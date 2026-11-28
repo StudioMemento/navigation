@@ -1,3 +1,4 @@
+import { readyCard } from '../../js/ready-card.mjs';
 import { catalogue } from './content.js';
 import { media } from './media.js';
 
@@ -11,11 +12,11 @@ export const escape = (value) =>
 export const icon = (name = 'caret-right') =>
   `<img class="chevron" src="assets/icons/${name}.svg" alt="" aria-hidden="true">`;
 const sizes = {
-  grid: '(max-width: 500px) 154px, (max-width: 927px) 200px, (min-width: 1900px) 325px, calc((100vw - 180px) / 5)',
+  grid: '(max-width: 767px) 39vw, (max-width: 1023px) 23vw, (max-width: 1279px) 17vw, (min-width:1600px) and (min-aspect-ratio:21/10) 10vw, 15vw',
   slide:
     '(max-width: 500px) 320px, (max-width: 1023px) calc(100vw - 180px), (min-width: 1900px) 1342px, calc((100vw - 180px) * .78)',
   detail:
-    '(max-width: 767px) 80vw, (min-width:1600px) and (min-aspect-ratio:21/10) 24vw, (max-width:1279px) 43vw, 37vw',
+    '(max-width:767px) 80vw, (max-width:1279px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 40vw, 60vw',
   thumbnail: '(max-width: 500px) 40px, 80px',
 };
 function image(name, profile, { deferred = true, eager = false, className = '' } = {}) {
@@ -29,8 +30,6 @@ const copyLines = (lines) =>
   `<p>${lines.map((line) => `<span class="item-master-copy-line">${escape(line)}</span>`).join(' ')}</p>`;
 export const includes = (ids) =>
   `<ul class="bundle-services">${ids.map((id) => `<li>${escape(getItem(id).title)}</li>`).join('')}</ul>`;
-const steps = (list) =>
-  `<dl class="item-master-steps">${list.map((step) => `<div><dt>${escape(step.title)}</dt><dd>${escape(step.copy)}</dd></div>`).join('')}</dl>`;
 export function balancedTitle(title) {
   const words = title.split(' ');
   if (words.length < 2) return escape(title);
@@ -87,27 +86,20 @@ function components(slide) {
     })
     .join('')}</ul><p class="bundle-scope">${escape(slide.scope)}</p></div>`;
 }
-const questions = ['Che cos’è?', 'Cosa ottieni?', 'Come lavoriamo?', 'Cominciamo?'];
-
-function answer(item, slide, index) {
-  const copy = slide.components ? components(slide) : slide.steps ? steps(slide.steps) :
-    slide.list ? `<ul class="answer-list">${slide.list.map(line=>`<li>${escape(line)}</li>`).join('')}</ul>` : copyLines(slide.copy);
-  const subtitle = (slide.list || slide.steps) ? `<h3 class="answer-title mm-type">${escape(slide.title.join(' '))}</h3>` : '';
-  const cta = slide.action === 'start' ? `<a class="answer-cta" href="${escape(catalogue.config.startUrl)}" target="_top">${escape(slide.cta)}${icon()}</a>` : '';
-  const photo = image(slide.image || item.cover, 'detail', {deferred:false,eager:index===0,className:'answer-photo'});
-  return `<section class="detail-section" aria-labelledby="question-${slide.key}">
-    <h2 class="detail-question mm-type" id="question-${slide.key}">${questions[index]}</h2>
-    <div class="answer-frame mm-tab"><div class="answer-face">
-      <div class="answer-art">${photo}</div>
-      <div class="answer-copy">${subtitle}${copy}${slide.includes ? includes(slide.includes) : ''}${cta}</div>
-    </div></div>
-  </section>`;
+function answerCard(question, art, content, first=false) {
+  return `<section class="answer-frame mm-tab"><div class="answer-face">
+    ${image(art, 'detail', {deferred:false,eager:first,className:'answer-photo'})}
+    <h2 class="detail-question mm-type">${question}</h2>
+    <div class="answer-copy">${content}</div>
+  </div></section>`;
 }
 
-export function detail(item, parent = null, backHash = '#catalogo') {
-  const back = parent ? parent.title : 'Servizi';
-  return `<header class="detail-heading">
-    <a class="detail-back" href="${escape(backHash)}" data-detail-back aria-label="Torna a ${escape(back)}">${icon('caret-left')}<span>${escape(back)}</span></a>
-    <h1 class="mm-type" id="detail-title" tabindex="-1">${escape(item.title)}</h1>
-  </header>${item.slides.map((slide,index)=>answer(item,slide,index)).join('')}`;
+export function detail(item) {
+  const [result,outputs,start]=item.slides;
+  const first=copyLines(result.copy)+(result.includes ? includes(result.includes) : '');
+  const second=outputs.components ? components(outputs) :
+    `<ul class="answer-list">${outputs.list.map(line=>`<li>${escape(line)}</li>`).join('')}</ul>`;
+  return answerCard('Cosa facciamo?', result.image || item.cover,first,true)+
+    answerCard('Cosa ottieni?', outputs.image || item.cover,second)+
+    readyCard({href:catalogue.config.startUrl,copy:start.copy,inDialog:true});
 }

@@ -62,11 +62,15 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 }
 .mm-tile {
   --c:8px;--cut:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));
-  --rim:linear-gradient(143deg,#c1bfb997,#77736f45 44%,#88847d57 83%,#c0bcb682);
-  --glass:linear-gradient(148deg,#393837b5,#222221a3 52%,#181818bf);
+  --rim:linear-gradient(139deg,#c7c6c0a0 0%,#87847e58 27%,#35343274 56%,#807d786b 85%,#b2afa891);
+  --glass:linear-gradient(142deg,#454442b5 0%,#292929ab 30%,#1e1e1eb8 60%,#333230ba);
   position:relative;isolation:isolate;display:grid;place-items:center;width:var(--plate-size);height:var(--plate-size);
-  clip-path:var(--cut);background:url('/navigation/satin-grain.png') repeat,var(--glass);
+  clip-path:var(--cut);background:var(--glass);
   -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+}
+.mm-tile::after {
+  content:'';position:absolute;inset:1px;z-index:-1;pointer-events:none;opacity:.30;
+  background:linear-gradient(152deg,#ffffff1b,transparent 44%),url('/navigation/satin-grain.png') repeat;
 }
 .mm-tile::before {
   content:'';position:absolute;inset:0;pointer-events:none;background:var(--rim);
@@ -76,9 +80,10 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 }
 .mm-dock .mm-nav-icon {position:relative;display:block;width:29px;height:29px;fill:currentColor;stroke:none;}
 .mm-dock .mm-link[aria-current] {color:var(--mm-amber);}
+.mm-link[aria-current] .mm-nav-icon {filter:drop-shadow(0 0 .8px #ffa34470) drop-shadow(0 0 3px #ff861940);}
 .mm-link[aria-current] .mm-tile {
-  --glass:radial-gradient(ellipse at 50% 116%,#c267285c,transparent 72%),linear-gradient(149deg,#383531c9,#191817b8);
-  --rim:linear-gradient(140deg,#c4aa8f92,#8263455c 53%,#c0783baa);
+  --glass:radial-gradient(ellipse at 49% 128%,#ce782e57,transparent 70%),linear-gradient(142deg,#494139c7,#28231fc0 36%,#211e1bc2 67%,#373028c2);
+  --rim:linear-gradient(138deg,#c5b198a8,#8e73534d 45%,#8f664785 76%,#ce8642b8);
 }
 @media (hover:hover) and (pointer:fine) {
   .mm-link:not([aria-current]):hover .mm-tile {--rim:linear-gradient(142deg,#e6e3daa5,#8b837774);--glass:linear-gradient(145deg,#464543c2,#242423b0);}

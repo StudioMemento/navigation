@@ -29,7 +29,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
   margin-bottom:-.13em;
 }
 .fitted-heading {width:100%;font-weight:350;letter-spacing:-.055em;line-height:1.11;font-size:clamp(28px,7vw,150px);}
-.fit-line {display:block;white-space:nowrap;}
+.fit-line {--fit-tracking:-.055;display:block;white-space:nowrap;letter-spacing:-.055em;}
 .opening {padding-top:calc(clamp(72px,8vw,160px) + env(safe-area-inset-top));padding-bottom:clamp(50px,6vw,96px);}
 .opening-heading {position:relative;z-index:2;margin-bottom:calc(clamp(20px,2vw,32px) - var(--carousel-bleed-top,12px));}
 .section-heading {margin-bottom:clamp(24px,3vw,48px);}

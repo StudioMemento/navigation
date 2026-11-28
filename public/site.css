@@ -28,15 +28,53 @@ html[data-memento-native=start] .explore-section {padding-bottom:var(--memento-s
 html[data-memento-native=projects] #main {padding-top:var(--memento-safe-top);padding-bottom:var(--memento-safe-bottom);}
 html[data-memento-native=services] #memento-catalogo,html[data-memento-native=levelup] #levelup {padding-bottom:var(--memento-safe-bottom);}
 html[data-memento-native=levelup] .bundle-opening,html[data-memento-native=services] .bundle-opening {padding-top:max(var(--memento-safe-top),7svh);}
-html[data-memento-native] .mm-ready-section {margin:clamp(64px,12vh,160px) auto 28px;width:var(--content-width);}
+html[data-memento-native] .mm-ready-section {width:var(--content-width);margin:clamp(64px,12vh,160px) auto 28px;}
 html[data-memento-native] .catalogue-frame .mm-ready-section {width:100%;}
-.mm-ready {
-  box-sizing:border-box;display:flex;align-items:flex-end;position:relative;isolation:isolate;overflow:hidden;width:100%;
-  aspect-ratio:2 / 1;min-height:160px;padding:6%;border:1px solid #48433c;background:#0b0b0b;color:var(--paper);
-  text-decoration:none;font-size:clamp(2rem,6.6vw,7.5rem);font-weight:340;letter-spacing:-.06em;line-height:.92;
+.mm-ready,.answer-frame {
+  --cut:clamp(12px,1.4vw,22px);
+  --card-clip:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+  --card-rim:polygon(evenodd,var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut),var(--cut) 0,calc(var(--cut) + .414px) 1px,1px calc(var(--cut) + .414px),1px calc(100% - 1px),calc(100% - var(--cut) - .414px) calc(100% - 1px),calc(100% - 1px) calc(100% - var(--cut) - .414px),calc(100% - 1px) 1px,calc(var(--cut) + .414px) 1px);
+  position:relative;display:block;width:100%;container-type:inline-size;text-decoration:none;color:var(--paper);
 }
-.mm-ready img {position:absolute;right:0;top:0;width:62%;height:100%;object-fit:contain;z-index:-1;}
-.mm-ready span {display:block;}
+.mm-ready-face,.answer-face {
+  --panel-inset:clamp(16px,4.4cqw,58px);
+  position:relative;isolation:isolate;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;
+  gap:clamp(26px,6cqw,82px);padding:var(--panel-inset);clip-path:var(--card-clip);background:#090909;
+}
+.mm-ready-face::after,.answer-face::after {
+  content:'';position:absolute;inset:0;z-index:3;pointer-events:none;clip-path:var(--card-rim);background:var(--frame-gradient);
+}
+.mm-ready-face {min-height:clamp(168px,38cqw,490px);}
+.mm-ready-art,.answer-photo {
+  position:absolute;inset:0;width:100%;height:100%;max-width:none;z-index:-2;pointer-events:none;object-fit:cover;
+}
+.mm-ready-face .mm-ready-art {object-fit:contain;object-position:right center;background:#030303;}
+html[data-memento-native] .mm-ready.mm-tab .mm-ready-art {filter:none;}
+.mm-ready-face::before {
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:linear-gradient(90deg,#050505a8,transparent 65%),linear-gradient(0deg,#04040466,transparent 48%);
+}
+.mm-ready-copy {margin:0;max-width:52%;text-wrap:pretty;color:#d6d2cc;font-size:clamp(14px,2cqw,24px);font-weight:400;letter-spacing:-.024em;line-height:1.38;}
+.mm-ready-action {
+  display:inline-flex;align-items:center;justify-content:flex-start;gap:.32em;min-height:44px;max-width:100%;white-space:nowrap;
+  color:var(--paper);text-decoration:none;font-size:clamp(28px,7.1cqw,106px);font-weight:380;letter-spacing:-.057em;line-height:1.12;
+}
+.mm-ready-action .mm-ready-arrow {width:.30em;height:.49em;flex:none;transition:transform .24s ease-out,color .24s ease-out;}
+a.mm-ready:is(:hover,:focus-visible) .mm-ready-arrow,a.mm-ready-action:is(:hover,:focus-visible) .mm-ready-arrow {color:var(--mm-amber);transform:translateX(.08em);}
+@media (max-width:767px) {
+  .mm-ready-face {min-height:max(174px,59cqw);}
+  .mm-ready-face .mm-ready-art {object-fit:cover;object-position:72% 48%;}
+  .mm-ready-copy {max-width:65%;}
+}
+@media (forced-colors:active) {
+  .mm-ready,.answer-frame {outline:1px solid CanvasText;}
+  .mm-ready-art,.answer-photo {visibility:hidden;}
+  .mm-ready-face,.answer-face,.mm-ready-copy,.mm-ready-action {background:Canvas;color:CanvasText;}
+}
+@media (prefers-reduced-motion:reduce) {.mm-ready-arrow {transition:none;}}
+/* Keep the V6 view switch clear of the shared site dock. */
+html[data-memento-native=studio] #experience .switch {bottom:calc(env(safe-area-inset-bottom,0px) + clamp(65px,9svh,92px));}
+
 /* The 404: the number written by the wall, and a card with every way back. */
 .mm-missing {
   box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(28px,6vh,64px);

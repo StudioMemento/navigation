@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { navigation, glyphField, glyphAtlas } from '../templates/navigation.mjs';
 import { PAGES } from '../templates/home-config.mjs';
+import { readyCard } from '../public/js/ready-card.mjs';
 import { startPage } from '../templates/start.mjs';
 import { catalogue } from '../public/services/src/content.js';
 import { cover, dots, categories, grid, includes } from '../public/services/src/render.js';
@@ -58,16 +59,14 @@ await output('navigation/type-facets.svg',facetTexture());
 await output('index.html',frame('home',`<main id="hub" aria-label="Esplora Memento" aria-roledescription="carosello" tabindex="-1"><h1 class="mm-sr">${escape(site.home.heading)}</h1>
 <div id="home-viewport"><div id="scene">${PAGES.map(homeCard).join('\n')}</div></div>${arrow('previous','Sezione precedente','M2 30 30 2 58 30')}${arrow('next','Sezione successiva','M2 2 30 30 58 2')}
 <p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p></main>`,'/home.css','/js/home.mjs'));
-// The Studio is built by Vite (studio-web/, npm run build:studio): its manifest names the hashed files.
-const studio=await readJSON('public/studio/app/.vite/manifest.json');
-const built=key=>'/studio/app/'+studio[key].file, entry=studio['src/studio.js'];
-const studioHead=`<link rel="preload" as="fetch" href="${built('studio/model/studio-web.glb')}" crossorigin="anonymous" fetchpriority="high">`+
-  ['src/scene/viewer.js',...studio['src/scene/viewer.js'].imports].map(key=>`<link rel="modulepreload" href="${built(key)}">`).join('');
-const studioBody=(await read('templates/studio.html')).replace('<!--studio-noscript-->',
-  `<noscript><img class="studio-poster" src="${built('studio/model/studio.webp')}" alt="Vista isometrica dello studio Memento."></noscript>`);
-await output('studio/index.html',frame('studio',studioBody,'/studio/app/'+entry.css[0],built('src/studio.js'),studioHead));
+// The supplied V6 build resolves its models, workers and WASM relative to its hashed JS modules.
+const studioEntry = (await read('templates/studio.html')).replaceAll('./assets/', '/studio/app/assets/');
+const studioBody = studioEntry.match(/<main\b[\s\S]*?<\/main>/)[0];
+const studioStyle = studioEntry.match(/rel="stylesheet"[^>]*href="([^"]+)"/)[1];
+const studioScript = studioEntry.match(/type="module"[^>]*src="([^"]+)"/)[1];
+await output('studio/index.html',frame('studio',studioBody,studioStyle,studioScript));
 await output('start/index.html',frame('start',startPage(await readJSON('templates/start.json')),'./styles.css','./start.js'));
-const cta=(id,link,href)=>`<section class="mm-ready-section" id="${id}"><a class="mm-ready mm-tab" id="${link}" href="${href}" aria-label="Ready to start? — Raccontaci la tua idea"><img src="/ready-to-start/sparkle.webp" alt="" width="512" height="512" loading="lazy"><span class="mm-type">Ready to<br>start?</span></a></section>`;
+const cta = (section,id,href,copy) => `<section class="mm-ready-section" id="${section}">${readyCard({id,href,copy:[copy]})}</section>`;
 function populate(html,id,content) {
   const slot = new RegExp('(<(?:div|nav)\\b[^>]*\\bid="'+id+'"[^>]*>)(\\s*</(?:div|nav)>)');
   if(!slot.test(html))throw Error('Missing slot '+id);
@@ -79,6 +78,7 @@ for(const slug of ['services','projects','levelup']) {
   let html=(await read('templates/'+slug+'.html')).replace('<!--global-head-->',sharedHead(slug)).replace('<!--navigation-->',navigation(slug))
     .replace(`data-memento-native="${slug}">`,`data-memento-native="${slug}"${introOf(slug)}>`);
   if(slug==='services'){
+    html=html.replace('<!--services-cta-->',cta('finale','start-link',catalogue.config.startUrl,'Raccontaci quale servizio ti interessa.'));
     for(const [id,body] of Object.entries({
       'bundle-boards':'<div class="carousel-stage">'+catalogue.bundles.map(cover).join('')+'</div>',
       'bundle-controls':dots(catalogue.bundles.map(item=>item.title)),
@@ -89,11 +89,11 @@ for(const slug of ['services','projects','levelup']) {
   if(slug==='projects'){
     html=populate(html,'filters',filtersMarkup());
     html=populate(html,'project-grid',projects.map((p,i)=>tileMarkup(p,i<4)).join(''));
-    html=html.replace('id="project-grid"','id="project-grid" data-initial-catalogue').replace('<!--projects-cta-->',cta('projects-contact','projects-start','/start/'));
+    html=html.replace('id="project-grid"','id="project-grid" data-initial-catalogue').replace('<!--projects-cta-->',cta('projects-contact','projects-start','/start/','Hai visto qualcosa che vorresti realizzare?'));
   }
   if(slug==='levelup'){
     html=html.replace('<div class="carousel-stage"></div>','<div class="carousel-stage">'+benefitMarkup()+'</div>')
-      .replace('<!--levelup-cta-->',cta('contatto','contact-link','/start/?from=levelup'));
+      .replace('<!--levelup-cta-->',cta('contatto','contact-link','/start/?from=levelup','Quale esperienza immagini per il tuo brand?'));
   }
   await output(slug+'/index.html',html);
 }
@@ -121,4 +121,4 @@ await output('404.html',`<!doctype html><html lang="it" data-memento-native="404
   <main class="mm-missing" id="main"><h1 class="mm-sr">Pagina non trovata (errore 404)</h1><canvas class="mm-missing-code" aria-hidden="true"></canvas>
   <section class="mm-missing-card mm-tab" aria-labelledby="missing-title"><h2 class="mm-type" id="missing-title">Questa pagina non esiste.</h2>
   <p>Forse si è spostata, o il link non è più valido. Riparti da qui:</p><nav class="mm-missing-links" aria-label="Sezioni del sito">${exits}</nav></section></main></body></html>`);
-console.log(`Memento R33 · Home + 5 sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle, ${projects.length} progetti.`);
+console.log(`Memento R34 · Home + 5 sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle, ${projects.length} progetti.`);

@@ -1,3 +1,4 @@
+import { fitInk, fitOnResize } from '../../js/fit-ink.mjs';
 import { escape, lines, image, benefitMarkup, PHONE } from './benefit-markup.js';
 import { benefits, experiences, visions, steps, contactUrl, serviceUrl } from './content.js';
 import { Slider, bindDots } from '/js/slider.mjs';
@@ -146,24 +147,21 @@ for(const comparison of document.querySelectorAll('.comparison')) {
   range.addEventListener('input',update); new ResizeObserver(update).observe(comparison); update();
 }
 
-// Fit real local-font metrics to the V40 wrapper. Long phone headings use two lines.
-const context=document.createElement('canvas').getContext('2d');
-for(const heading of document.querySelectorAll('[data-fit]')) {
-  const text=heading.textContent.trim();
-  let previousMode=null;
-  const fit=()=>{
-    const width=heading.parentElement.clientWidth;
-    const mobile=window.innerWidth<=767 && Boolean(heading.dataset.mobileLines);
-    const parts=mobile?heading.dataset.mobileLines.split('|'):[text];
-    if(previousMode!==mobile) {
-      heading.innerHTML=parts.map(part=>`<span class="fit-line">${escape(part)}</span>`).join(' ');
-      previousMode=mobile;
-    }
-    context.font='350 100px Inter';
-    const unit=Math.max(...parts.map(part=>context.measureText(part).width+(part.length-1)*100*(-.055)));
-    heading.style.fontSize=(Math.max(18,(width-2)*100/unit))+'px';
-  };
-  new ResizeObserver(fit).observe(heading.parentElement);
-  document.fonts.ready.then(fit); fit();
+const headlines=[...document.querySelectorAll('[data-fit]')];
+const headingText=new Map(headlines.map(h=>[h,h.textContent.trim()]));
+const mobileHeading=matchMedia('(max-width:767px)');
+function fitHeading(wrapper,width) {
+  const heading=wrapper.querySelector('[data-fit]');
+  const copy=mobileHeading.matches && heading.dataset.mobileLines ? heading.dataset.mobileLines.split('|') : [headingText.get(heading)];
+  if(heading.dataset.variant!==copy.join('|')) {
+    heading.replaceChildren(...copy.flatMap((text,index)=>{
+      const span=document.createElement('span');span.className='fit-line';span.textContent=text;
+      return index ? [document.createTextNode(' '),span] : [span];
+    }));
+    heading.dataset.variant=copy.join('|');
+  }
+  for(const line of heading.children)fitInk(line,width);
 }
+fitOnResize(headlines.map(h=>h.parentElement),fitHeading);
+mobileHeading.addEventListener('change',()=>headlines.forEach(h=>fitHeading(h.parentElement,h.parentElement.getBoundingClientRect().width)));
 $('#contact-link').addEventListener('click',()=>{if(engaged)$('#contact-link').href=contactUrl(engaged);});

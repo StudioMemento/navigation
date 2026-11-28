@@ -1,4 +1,4 @@
-# Memento Navigation R33
+# Memento Navigation R34
 
 Sito statico di mementostudio.it con una home a scorrimento verticale e cinque sezioni. La navbar apre Studio, Services, Projects, Level Up e Start. Il logotipo riporta alla home sulla sezione di provenienza.
 
@@ -6,7 +6,7 @@ Sito statico di mementostudio.it con una home a scorrimento verticale e cinque s
 
 Estrai lo ZIP e usa come radice la cartella che contiene `vercel.json` e `package.json`. Vercel esegue `node scripts/build.mjs` e pubblica `public/`. Il pacchetto include le pagine generate, lo Studio compilato e le risorse locali.
 
-Per lavorare in locale usa Node 22 o 24. `npm run dev` avvia il sito su `http://localhost:5173/`. `npm run build` rigenera le pagine dai template. Dopo modifiche allo Studio 3D, `npm run build:studio` compila lo Studio con Vite e rigenera le pagine.
+Per lavorare in locale usa Node 22 o 24. `npm run dev` avvia il sito su `http://localhost:5173/`. `npm run build` rigenera le pagine dai template.
 
 ## Contenuti
 
@@ -15,7 +15,7 @@ Per lavorare in locale usa Node 22 o 24. `npm run dev` avvia il sito su `http://
 | Home e navigazione | `templates/home-config.mjs`, `templates/navigation.mjs`, `templates/nav-icons.mjs` |
 | Favicon e monogramma del dock | `public/favicon.svg` |
 | Titoli e metadati | `templates/site.json` |
-| Studio 3D | `studio-web/`, `templates/studio.html` |
+| Studio 3D | `public/studio/app/`, `templates/studio.html` |
 | Servizi e bundle | `public/services/src/content.js` |
 | Progetti e immagini | `public/projects/projects.json`, `public/projects/images.json` |
 | Esperienze e confronti | `public/levelup/src/content.js` |
@@ -47,10 +47,10 @@ Su touch la fascia centrale illumina in modo continuo le card visibili e i titol
 
 ## Dettagli dei servizi
 
-Ogni servizio e bundle usa la pagina verticale in `public/services/src/render.js`. Le quattro sezioni rispondono a «Che cos’è?», «Cosa ottieni?», «Come lavoriamo?» e «Cominciamo?». I testi, le illustrazioni, le componenti dei bundle e il collegamento a Start provengono dal catalogo. I percorsi `#servizio/` e `#bundle/` supportano i link diretti e la cronologia del browser.
+Il catalogo dispone quattro servizi per riga su desktop, tre su tablet e due su telefono. Ogni servizio e bundle apre un dialogo sopra il catalogo. «Cosa facciamo?» presenta il servizio, «Cosa ottieni?» mostra le consegne o i componenti del bundle e «Ready to start?» porta a Start. La X, Esc o un clic sullo sfondo e sui contenuti di lettura chiudono il dettaglio. I percorsi `#servizio/` e `#bundle/` mantengono link diretti e cronologia.
 
-## Studio e Start
+La card finale e i richiami su Servizi, Projects e Level Up usano lo stesso componente in `public/js/ready-card.mjs` e le tre risoluzioni dello sparkle in `public/ready-to-start/`.
 
-Lo Studio isometrico usa il modello GLB con illuminazione precalcolata. I renderer WebGL e WebAssembly condividono modello e comandi di orbita. Il poster copre i dispositivi senza un renderer disponibile. I sorgenti e la procedura di bake sono in `studio-web/` e gli asset compilati in `public/studio/app/`. La configurazione Vercel esclude i sorgenti 3D dal caricamento della build statica.
+## Studio 3D
 
-Start presenta i canali di contatto, le FAQ e la mappa scura. I percorsi storici dei servizi e dei progetti rimandano alle schede interattive corrispondenti.
+La pagina Studio monta direttamente la V6 Clean fornita, con le viste Esterno e Interno. Rotella, pinch e tastiera controllano lo zoom. L’HTML di ingresso è in `templates/studio.html`. Moduli, worker, WebAssembly, modelli e licenze originali sono in `public/studio/app/`. Il build principale integra questa distribuzione precompilata nella navigazione del sito.

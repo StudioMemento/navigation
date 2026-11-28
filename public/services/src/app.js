@@ -1,3 +1,4 @@
+import { measureInk, fitOnResize } from '../../js/fit-ink.mjs';
 import { catalogue } from './content.js';
 import { getItem, cover, categories, grid, dots, includes } from './render.js';
 import { Slider, bindDots } from '/js/slider.mjs';
@@ -56,6 +57,44 @@ for (const type of ['focusin','pointerdown','click','keydown']) {
   categoryList.addEventListener(type, event => activateCategory(event.target.closest('.category-section')), {capture:true, passive:true});
 }
 
+const desktopGrid=matchMedia('(min-width:1024px)');
+function sizeLabels() {
+  if(!desktopGrid.matches) return;
+  for(const label of document.querySelectorAll('.service-title')) {
+    const css=getComputedStyle(label);
+    const available=label.parentElement.getBoundingClientRect().width-1;
+    const tile=label.closest('.service-card').getBoundingClientRect().width;
+    if(available<=0)continue;
+    let tracking=-.015;
+    const widthAt=size=>measureInk(label.textContent,size,css.fontWeight,css.fontFamily,size*tracking)?.advance || 1;
+    let high=Math.min(23,tile*.08),low=13;
+    const excess=widthAt(low)-available;
+    if(excess>0)tracking=Math.max(-.037,tracking-(excess+.25)/(low*label.textContent.length));
+    label.style.setProperty('--name-tracking',tracking.toFixed(5)+'em');
+    if(widthAt(high)>available) {
+      for(let i=0;i<7;i++) {
+        const mid=(low+high)/2;
+        if(widthAt(mid)<=available)low=mid;else high=mid;
+      }
+      high=low;
+    }
+    label.style.setProperty('--name-size',high.toFixed(3)+'px');
+    // On the narrowest ultrawide rail, keep a long name legible at 13 px.
+    const scale=Math.min(1,available/widthAt(high));
+    label.toggleAttribute('data-compact-name',scale<.998 && scale>=.87);
+    label.style.setProperty('--name-scale',scale.toFixed(4));
+  }
+}
+fitOnResize([$('.catalogue-heading')],sizeLabels);
+desktopGrid.addEventListener('change',sizeLabels);
+fitOnResize(document.querySelectorAll('.category-heading'),header=>{
+  const parts=header.querySelector('.spread-title').children;
+  for(const [child,first] of [[parts[0],true],[parts[parts.length-1],false]]) {
+    const css=getComputedStyle(child);
+    const m=measureInk(child.textContent,parseFloat(css.fontSize),css.fontWeight,css.fontFamily);
+    if(m)child.style[first?'marginInlineStart':'marginInlineEnd']=((first?m.left:m.right-m.advance)+.5).toFixed(2)+'px';
+  }
+});
 let medium = 'digital';
 function renderCatalogue(initial = false) {
   const { html, announcement } = grid(medium);
@@ -66,6 +105,7 @@ function renderCatalogue(initial = false) {
     .forEach((button) =>
       button.setAttribute('aria-pressed', String(button.dataset.medium === medium)),
     );
+  sizeLabels();
   announce(announcement);
 }
 $('.catalogue-filters').addEventListener('click', (event) => {

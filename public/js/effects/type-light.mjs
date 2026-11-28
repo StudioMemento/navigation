@@ -6,7 +6,7 @@ const smooth = t => t*t*(3-2*t);
 // Store word fragments relative to the title. Scrolling moves just the origin.
 // Ranges also handle the individual spans in spaced headings and mobile line wraps.
 function measure(title, box) {
-  const sample = title.querySelector('.hero-line,.explore-line') || title;
+  const sample = title.querySelector('.hero-line,.explore-line,.fit-line') || title;
   const em = parseFloat(getComputedStyle(sample).fontSize) || 16;
   const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
   const range = document.createRange(), words = [];

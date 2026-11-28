@@ -1,11 +1,10 @@
 {
   "name": "memento-navigation",
-  "version": "33.0.0",
+  "version": "34.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "build:studio": "npm --prefix studio-web ci && npm --prefix studio-web run build && node scripts/build.mjs",
     "dev": "node scripts/serve.mjs --dev",
     "preview": "node scripts/serve.mjs"
   },

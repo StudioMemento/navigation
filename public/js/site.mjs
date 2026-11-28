@@ -4,7 +4,7 @@ import { playIntro } from './effects/surface-intro.mjs';
 
 const root=document.documentElement;
 const layer=document.querySelector('.mm-glyph-field');
-// One field of glyphs for the margins and the surfaces: the site's visual DNA. The Studio feeds it too.
+// The page margins and interactive surfaces share one field of glyphs.
 export const field=layer ? mountGlyphField(layer) : null;
 mountSurfaces(field);
 if (root.getAttribute('data-mm-intro')==='') playIntro(field);
