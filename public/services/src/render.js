@@ -24,28 +24,10 @@ function image(name, profile, { deferred = true, eager = false, className = '' }
   const prefix = deferred ? 'data-' : '';
   return `<img class="${className}" ${prefix}src="${photo.src}" ${prefix}srcset="${photo.srcset}" sizes="${sizes[profile]}" width="${photo.width}" height="${photo.height}" alt="" draggable="false" decoding="async" ${eager ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'}>`;
 }
-const titleLines = (lines) =>
-  `<span class="item-master-gradient mm-type">${lines.map((line) => `<span class="item-master-title-line">${escape(line)} </span>`).join('')}</span>`;
-const copyLines = (lines) =>
-  `<p>${lines.map((line) => `<span class="item-master-copy-line">${escape(line)}</span>`).join(' ')}</p>`;
+const copyLines = (lines, className) =>
+  `<p class="${className}">${lines.map(line => `<span>${escape(line)}</span>`).join(' ')}</p>`;
 export const includes = (ids) =>
   `<ul class="bundle-services">${ids.map((id) => `<li>${escape(getItem(id).title)}</li>`).join('')}</ul>`;
-export function balancedTitle(title) {
-  const words = title.split(' ');
-  if (words.length < 2) return escape(title);
-  let split = 1,
-    score = Infinity;
-  for (let i = 1; i < words.length; i++) {
-    const balance =
-      Math.abs(words.slice(0, i).join(' ').length - words.slice(i).join(' ').length) +
-      (/^(di|del|degli|&|o)$/.test(words[i - 1]) ? 6 : 0);
-    if (balance < score) {
-      split = i;
-      score = balance;
-    }
-  }
-  return `<span>${escape(words.slice(0, split).join(' '))}</span> <span>${escape(words.slice(split).join(' '))}</span>`;
-}
 export function dots(labels, attribute = 'data-dot') {
   return `<div class="carousel-dots">${labels.map((label, i) => `<button class="carousel-dot" ${attribute}="${i}" aria-label="${escape(label)}" aria-pressed="${i === 0}"><span></span></button>`).join('')}</div>`;
 }
@@ -56,9 +38,11 @@ export function cover(item, index) {
     eager: bundle && index === 0,
     className: bundle ? 'bundle-visual' : 'slide-visual',
   });
-  const content = bundle
-    ? `<div class="bundle-layout"><div class="bundle-summary"><span class="bundle-kicker">Bundle di servizi</span><p class="bundle-intro">${escape(item.slides[0].copy[0])}</p>${includes(item.covers)}</div><h2 class="bundle-title">${titleLines(item.slides[0].title)}</h2></div>`
-    : `<span class="slide-description">${item.slides[0].copy.map((line) => `<span>${escape(line)}</span>`).join('')}</span><span class="slide-title mm-type">${balancedTitle(item.title)}</span>`;
+  const titleTag = bundle ? 'h2' : 'span';
+  const bundleInfo = bundle
+    ? `<div class="bundle-meta"><span class="bundle-kicker">Bundle di servizi</span>${includes(item.covers)}</div>` : '';
+  const content = `<div class="slide-caption">${bundleInfo}${copyLines(item.slides[0].copy,'slide-description')}
+    <${titleTag} class="slide-title mm-type">${escape(item.title)}</${titleTag}></div>`;
   return `<a ${bundle ? `id="percorso-${item.id}"` : ''} href="#${bundle ? 'bundle' : 'servizio'}/${item.id}" draggable="false" class="carousel-card showcase-card mm-tab${bundle ? ' bundle-board' : ''}" data-slide="${index}" data-item="${item.id}" aria-label="Scopri ${bundle ? 'il bundle ' : ''}${escape(item.title)}${bundle ? ': ' + escape(item.includes) : ''}" tabindex="${index === 0 ? 0 : -1}"><div class="mm-slide-face">${photo}<span class="photo-caption-shade" aria-hidden="true"></span>${content}</div></a>`;
 }
 export function categories() {
@@ -96,7 +80,7 @@ function answerCard(question, art, content, first=false) {
 
 export function detail(item) {
   const [result,outputs,start]=item.slides;
-  const first=copyLines(result.copy)+(result.includes ? includes(result.includes) : '');
+  const first=copyLines(result.copy,'answer-lines')+(result.includes ? includes(result.includes) : '');
   const second=outputs.components ? components(outputs) :
     `<ul class="answer-list">${outputs.list.map(line=>`<li>${escape(line)}</li>`).join('')}</ul>`;
   return answerCard('Cosa facciamo?', result.image || item.cover,first,true)+

@@ -25,28 +25,37 @@ function nearest(points, x, y) {
 // On a slide this SVG is a child of the moving card, beside the opaque clipped
 // face. The browser projects and composites both as one surface, also in a dialog.
 // On a stationary clipped panel a sibling provides room for the outside halo.
-function makeEdge(card) {
+function makeEdge(card, band) {
   const id = 'mm-edge-' + ++sequence;
-  const root = svg('svg', {class:'mm-edge', 'aria-hidden':'true', focusable:'false', preserveAspectRatio:'none'});
-  const defs = svg('defs'), shape = svg('path', {id});
-  const gradient = svg('radialGradient', {id:id+'-light', gradientUnits:'userSpaceOnUse'});
+  const root = svg('svg', {class:'mm-edge','aria-hidden':'true',focusable:'false',preserveAspectRatio:'none'});
+  const defs = svg('defs'), shape = svg('path',{id});
+  const radial = svg('radialGradient',{id:id+'-spot',gradientUnits:'userSpaceOnUse'});
   for (const [offset,color,opacity] of [[0,'#ffcf91',1],[.24,'#ffac5e',.96],[.62,'#ff911f',.58],[1,'#ff8619',0]]) {
-    gradient.append(svg('stop', {offset, 'stop-color':color, 'stop-opacity':opacity}));
+    radial.append(svg('stop',{offset,'stop-color':color,'stop-opacity':opacity}));
   }
-  const clip = svg('clipPath', {id:id+'-outside', clipPathUnits:'userSpaceOnUse'});
-  const exterior = svg('path', {'clip-rule':'evenodd'});
-  clip.append(exterior);
-  const flashGradient = svg('radialGradient',{id:id+'-flash',href:'#'+id+'-light',gradientUnits:'userSpaceOnUse'});
-  defs.append(shape,gradient,flashGradient,clip);
-  const glow = svg('g', {'clip-path':'url(#'+id+'-outside)'});
-  const stroke = (width, opacity) => svg('use', {href:'#'+id, fill:'none', stroke:'url(#'+id+'-light)', 'stroke-linejoin':'round', 'stroke-width':width, opacity});
-  for (const [width,opacity] of HALO) glow.append(stroke(width,opacity));
-  const base=svg('g',{class:'mm-edge-base'});
-  base.append(glow,stroke(1.35,1));
-  const pulse=svg('g',{opacity:0});
-  for(const [width,opacity] of [[6,.14],[2.15,.9]]) {
-    pulse.append(svg('use',{href:'#'+id,fill:'none',stroke:'url(#'+id+'-flash)','stroke-linejoin':'round','stroke-width':width,opacity}));
+  const gradient = band ? svg('linearGradient',{id:id+'-band',gradientUnits:'userSpaceOnUse',x1:0,x2:0}) : radial;
+  const flashGradient = svg('radialGradient',{id:id+'-flash',href:'#'+id+'-spot',gradientUnits:'userSpaceOnUse'});
+  defs.append(shape,radial,flashGradient);
+  const base = svg('g',{class:'mm-edge-base',stroke:'url(#'+gradient.id+')'});
+  const stroke = (width,opacity) => svg('use',{href:'#'+id,fill:'none','stroke-linejoin':'round','stroke-width':width,opacity});
+  let exterior = null;
+  if (band) {
+    for (const [offset,opacity] of [[0,0],[.16,.12],[.35,.63],[.5,1],[.65,.63],[.84,.12],[1,0]]) {
+      gradient.append(svg('stop',{offset,'stop-color':'#ffae61','stop-opacity':opacity}));
+    }
+    defs.append(gradient);
+    base.append(stroke(1.4,1));
+  } else {
+    const clip = svg('clipPath',{id:id+'-outside',clipPathUnits:'userSpaceOnUse'});
+    exterior = svg('path',{'clip-rule':'evenodd'});
+    clip.append(exterior);defs.append(clip);
+    const glow = svg('g',{'clip-path':'url(#'+clip.id+')'});
+    for (const [width,opacity] of HALO) glow.append(stroke(width,opacity));
+    base.append(glow,stroke(1.35,1));
   }
+  const pulse = svg('g',{opacity:0,stroke:'url(#'+flashGradient.id+')'});
+  if (!band) pulse.append(stroke(6,.14));
+  pulse.append(stroke(band ? 1.8 : 2.15,.9));
   root.append(defs,base,pulse);
   const face=faceOf(card);
   let holder = null;
@@ -59,7 +68,7 @@ function makeEdge(card) {
     holder.append(root);
     card.parentElement.append(holder);
   }
-  return {card,face,root,base,holder,shape,exterior,gradient,flashGradient,pulse,animation:null,lastPulse:0,until:0,key:'',timer:0};
+  return {card,face,root,base,band,holder,shape,exterior,gradient,flashGradient,pulse,animation:null,lastPulse:0,until:0,key:'',timer:0};
 }
 
 function align(edge, box) {
@@ -82,10 +91,10 @@ function align(edge, box) {
     edge.points = outlinePoints(clip,width,height);
     const path = 'M'+edge.points.map(p => p.x+' '+p.y).join(' L')+' Z';
     edge.shape.setAttribute('d',path);
-    edge.exterior.setAttribute('d','M-30 -30 H'+(width+30)+' V'+(height+30)+' H-30 Z '+path);
+    edge.exterior?.setAttribute('d','M-30 -30 H'+(width+30)+' V'+(height+30)+' H-30 Z '+path);
     root.setAttribute('viewBox','0 0 '+width+' '+height);
     const radius=Math.min(350,Math.max(110,Math.min(width,height)*.84));
-    edge.gradient.setAttribute('r',radius);
+    if (!edge.band) edge.gradient.setAttribute('r',radius);
     edge.flashGradient.setAttribute('r',Math.min(radius,190));
   }
   return true;
@@ -104,9 +113,10 @@ export function edgeLight(cards) {
     edge.base.style.opacity='0';
     edge.timer=setTimeout(()=>drop(edge),Math.max(165,edge.until-performance.now()+20));
   }
-  function getEdge(card,box) {
+  function getEdge(card,box,band=false) {
     let edge=live.get(card);
-    if(!edge) {edge=makeEdge(card);live.set(card,edge);}
+    if(edge && edge.band!==band) {drop(edge);edge=null;}
+    if(!edge) {edge=makeEdge(card,band);live.set(card,edge);}
     clearTimeout(edge.timer);edge.timer=0;
     if(align(edge,box))return edge;
     drop(edge);
@@ -130,8 +140,14 @@ export function edgeLight(cards) {
   }
   function band(matches) {
     const next=new Set();
-    for(const {card,point,box,strength} of matches) {
-      paint(card,point,box,strength);
+    for (const {card,box,y,strength} of matches) {
+      const edge=getEdge(card,box,true);
+      if (!edge) continue;
+      const center=(y-box.top)*edge.height/box.height;
+      const radius=Math.max(84,Math.min(210,edge.height*.74));
+      edge.gradient.setAttribute('y1',(center-radius).toFixed(2));
+      edge.gradient.setAttribute('y2',(center+radius).toFixed(2));
+      edge.base.style.opacity=strength.toFixed(3);
       next.add(card);
     }
     finishTargets(next);
@@ -158,20 +174,25 @@ export function edgeLight(cards) {
     }
     finishTargets(next);
   }
-  function pulse(edge,strength,duration) {
+  function pulse(edge,strength,duration,gradient=edge.flashGradient) {
+    edge.pulse.setAttribute('stroke','url(#'+gradient.id+')');
     edge.animation?.cancel();
     edge.until=performance.now()+duration;
     edge.animation=edge.pulse.animate?.([{opacity:.03},{opacity:strength,offset:.16},{opacity:0}],{duration,easing:'ease-out'});
   }
-  function flash(card,point,strength=.54) {
+  function flash(card,point,strength=.54,band=false) {
     if(!card || card.closest(MOVING) || !available(card))return;
     const box=faceOf(card).getBoundingClientRect();
     if(!box.width || !box.height)return;
-    const edge=getEdge(card,box);
+    const edge=getEdge(card,box,band);
     if(!edge)return;
     aimAt(edge,box,point,edge.flashGradient);
     pulse(edge,strength,340);
     edge.lastPulse=performance.now();
+  }
+  function accent(card) {
+    const edge=live.get(card);
+    if(edge?.band) pulse(edge,.26,260,edge.gradient);
   }
   function feed(card,strength) {
     const edge=live.get(card);
@@ -179,11 +200,10 @@ export function edgeLight(cards) {
     const now=performance.now();
     if(now<edge.until || now-edge.lastPulse<180)return;
     edge.lastPulse=now;
-    for(const key of ['cx','cy']) edge.flashGradient.setAttribute(key,edge.gradient.getAttribute(key) || 0);
-    pulse(edge,Math.min(.34,strength),220);
+    pulse(edge,Math.min(edge.band ? .22 : .34,strength),220,edge.gradient);
   }
   function stopMotion(deck) {for (const [card,edge] of live) if(deck.contains(card)) drop(edge);}
   function clear() {for (const edge of live.values()) drop(edge);}
-  return {target,band,flash,feed,stopMotion,clear};
+  return {target,band,accent,flash,feed,stopMotion,clear};
 }
 

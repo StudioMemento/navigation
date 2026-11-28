@@ -1,8 +1,9 @@
 // Canvas measures the visible strokes as well as the advance (which includes side bearings).
 const pen = document.createElement('canvas').getContext('2d');
-export function measureInk(text, size, weight, family, tracking=0) {
+export function measureInk(text, size, weight, family, tracking=0, rendering='auto') {
   if (!pen) return null;
   pen.font = weight+' '+size+'px '+family;
+  if ('textRendering' in pen) pen.textRendering = rendering;
   const hasTracking = 'letterSpacing' in pen;
   if(hasTracking)pen.letterSpacing = tracking+'px';
   const m=pen.measureText(text);

@@ -1,4 +1,4 @@
-# Memento Navigation R34
+# Memento Navigation R35
 
 Sito statico di mementostudio.it con una home a scorrimento verticale e cinque sezioni. La navbar apre Studio, Services, Projects, Level Up e Start. Il logotipo riporta alla home sulla sezione di provenienza.
 
@@ -13,7 +13,7 @@ Per lavorare in locale usa Node 22 o 24. `npm run dev` avvia il sito su `http://
 | Area | Sorgenti |
 | --- | --- |
 | Home e navigazione | `templates/home-config.mjs`, `templates/navigation.mjs`, `templates/nav-icons.mjs` |
-| Favicon e monogramma del dock | `public/favicon.svg` |
+| Favicon e icone del dock | `public/favicon.svg`, `public/navigation/*-facet.webp` |
 | Titoli e metadati | `templates/site.json` |
 | Studio 3D | `public/studio/app/`, `templates/studio.html` |
 | Servizi e bundle | `public/services/src/content.js` |
@@ -23,7 +23,7 @@ Per lavorare in locale usa Node 22 o 24. `npm run dev` avvia il sito su `http://
 
 ## Navbar e layout
 
-`public/site.css` definisce i margini responsive, `public/visuals.css` il dock e gli effetti condivisi. I cinque simboli vettoriali sono bianchi. La sezione corrente prende l’arancione `#ff7d00`. La piastra misura 40 px su desktop e 38 px su telefono, con un’area interattiva rispettivamente di 46 e 44 px. Le estremità delle piastre satinate si allineano alle estremità del logotipo anche su telefono. Il blur usa cinque fasce progressive da 0,6 a 12 px. Il filo sul bordo destro indica la porzione di pagina percorsa.
+`public/site.css` definisce i margini responsive, `public/visuals.css` il dock e gli effetti condivisi. Il dock usa cinque icone sfaccettate con fondo trasparente. La sezione corrente mostra i riflessi ambra del disegno originale. La piastra misura 40 px su desktop e 38 px su telefono, con un’area interattiva rispettivamente di 46 e 44 px. Le estremità delle piastre satinate si allineano alle estremità del logotipo anche su telefono. Il blur usa cinque fasce progressive da 0,6 a 12 px. Il filo sul bordo destro indica la porzione di pagina percorsa.
 
 ## Slider e luce
 
@@ -43,7 +43,7 @@ La faccia ritagliata e il bordo luminoso di una slide condividono la trasformazi
 
 `templates/facet-texture.mjs` genera la trama dei titoli. `INTRO` in `scripts/build.mjs` controlla il reveal iniziale. Con la preferenza di movimento ridotto la parete resta statica e gli slider passano direttamente alla selezione.
 
-Su touch la fascia centrale illumina in modo continuo le card visibili e i titoli su tutta la larghezza. Un tap genera una piccola onda tra i glifi e un riflesso sul bordo della tab toccata. I tap ravvicinati mantengono il feedback immediato, con un massimo di tre fronti manuali ancora in propagazione.
+Su touch la fascia centrale illumina i contorni delle card da entrambi i lati con un unico tratto sottile e accompagna anche i titoli. Un tap genera una piccola onda tra i glifi e un riflesso sul bordo della tab toccata. I tap ravvicinati mantengono il feedback immediato, con un massimo di tre fronti manuali ancora in propagazione.
 
 ## Dettagli dei servizi
 

@@ -35,8 +35,7 @@ export function mountSurfaces(field) {
       if(!box.width || !box.height || box.right<=0 || box.left>=innerWidth)continue;
       const gap=Math.max(box.top-cy,cy-box.bottom,0), t=Math.max(0,1-gap/half);
       if(t<.07)continue;
-      const at={x:Math.max(box.left+2,Math.min(box.right-2,cx)),y:Math.max(box.top,Math.min(box.bottom,cy))};
-      matches.push({card,box,point:at,strength:.68*t*t*(3-2*t)});
+      matches.push({card,box,y:cy,strength:.76*t*t*(3-2*t)});
       if(!gap)middle.add(card);
     }
     hover(new Set(matches.map(m=>m.card)));
@@ -46,7 +45,7 @@ export function mountSurfaces(field) {
     if(!scope && !reduced.matches && y!==lastScroll && Math.abs(y-pulseAt)>=Math.max(72,half*.65) && performance.now()-lastScrollFlash>160) {
       const entering=matches.filter(m=>middle.has(m.card) && !central.has(m.card));
       if(entering.length) {
-        for(const m of entering) edges.flash(m.card,m.point,.27);
+        for(const m of entering) edges.accent(m.card);
         const first=entering[0].box;
         const x=first.left>12 ? first.left-10 : Math.min(innerWidth-8,first.right+10);
         field?.impulse(x,cy,{power:.34,reach:Math.min(240,innerWidth*.58),speed:475,feed:false});
@@ -123,7 +122,7 @@ export function mountSurfaces(field) {
     if(tap && !reduced.matches && !forced.matches && !target.closest('.mm-scrollbar')) {
       const finger=event.pointerType==='touch' || (event.pointerType==='pen' && touch.matches);
       const card=target.closest('.mm-tab');
-      if(card && acceptsLight(card)) edges.flash(card,{x,y},finger ? .54 : .62);
+      if(card && acceptsLight(card)) edges.flash(card,{x,y},finger ? .54 : .62,finger);
       if(finger) {
         contact={x,y};
         contactTimer=setTimeout(()=>{contact=null;schedule();},270);

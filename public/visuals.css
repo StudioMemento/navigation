@@ -78,9 +78,9 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
     calc(var(--c) + .414px) 1px,1px calc(var(--c) + .414px),1px calc(100% - 1px),calc(100% - var(--c) - .414px) calc(100% - 1px),
     calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) 1px,calc(var(--c) + .414px) 1px);
 }
-.mm-dock .mm-nav-icon {position:relative;display:block;width:29px;height:29px;fill:currentColor;stroke:none;}
+.mm-dock .mm-nav-icon {position:relative;display:block;width:29px;height:29px;object-fit:contain;filter:grayscale(1) brightness(1.24);}
 .mm-dock .mm-link[aria-current] {color:var(--mm-amber);}
-.mm-link[aria-current] .mm-nav-icon {filter:drop-shadow(0 0 .8px #ffa34470) drop-shadow(0 0 3px #ff861940);}
+.mm-link[aria-current] .mm-nav-icon {filter:brightness(1.12) saturate(1.24) drop-shadow(0 0 1px #ff861944);}
 .mm-link[aria-current] .mm-tile {
   --glass:radial-gradient(ellipse at 49% 128%,#ce782e57,transparent 70%),linear-gradient(142deg,#494139c7,#28231fc0 36%,#211e1bc2 67%,#373028c2);
   --rim:linear-gradient(138deg,#c5b198a8,#8e73534d 45%,#8f664785 76%,#ce8642b8);

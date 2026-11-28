@@ -59,6 +59,7 @@ html[data-memento-native] .mm-ready.mm-tab .mm-ready-art {filter:none;}
   display:inline-flex;align-items:center;justify-content:flex-start;gap:.32em;min-height:44px;max-width:100%;white-space:nowrap;
   color:var(--paper);text-decoration:none;font-size:clamp(28px,7.1cqw,106px);font-weight:380;letter-spacing:-.057em;line-height:1.12;
 }
+.mm-ready-action .mm-type {display:inline-block;padding-inline-end:.14em;margin-inline-end:-.14em;}
 .mm-ready-action .mm-ready-arrow {width:.30em;height:.49em;flex:none;transition:transform .24s ease-out,color .24s ease-out;}
 a.mm-ready:is(:hover,:focus-visible) .mm-ready-arrow,a.mm-ready-action:is(:hover,:focus-visible) .mm-ready-arrow {color:var(--mm-amber);transform:translateX(.08em);}
 @media (max-width:767px) {

@@ -57,6 +57,50 @@ for (const type of ['focusin','pointerdown','click','keydown']) {
   categoryList.addEventListener(type, event => activateCategory(event.target.closest('.category-section')), {capture:true, passive:true});
 }
 
+// The file contains the authored line breaks. Fit them using Inter at its
+// actual reading size: its optical spacing changes between captions and titles.
+function fitCaptions(scope) {
+  const small = matchMedia('(max-width:767px)').matches;
+  const labels = Array.from(scope.querySelectorAll('.slide-title,.slide-description,.answer-lines,.answer-list,#service-detail .mm-ready-copy'));
+  for (const label of labels) {
+    label.style.removeProperty('--fitted-size');
+    label.style.removeProperty('--copy-scale');
+    label.removeAttribute('data-condensed-copy');
+  }
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  for (const label of labels) {
+    const title = label.matches('.slide-title');
+    if (!title && !small) continue;
+    const parent = label.parentElement, bounds = getComputedStyle(parent);
+    const available = parent.clientWidth - parseFloat(bounds.paddingLeft) - parseFloat(bounds.paddingRight) - 2;
+    if (available < 2) continue;
+    const css = getComputedStyle(label), nominal = parseFloat(css.fontSize);
+    const tracking = (parseFloat(css.letterSpacing) || 0) / nominal;
+    const lines = Array.from(label.children.length ? label.children : [label],line=>line.textContent);
+    const indent = label.matches('.answer-list') ? .83 : 0;
+    const widthAt = size => Math.max(...lines.map(line =>
+      measureInk(line,size,css.fontWeight,css.fontFamily,tracking*size,'geometricPrecision')?.advance || 0)) + indent*size;
+    if (widthAt(nominal) <= available) continue;
+    let low = Math.min(nominal,(title ? 1 : .7)*rem), high = nominal;
+    for (let i=0;i<7;i++) {
+      const mid = (low+high)/2;
+      if (widthAt(mid)>available) high=mid; else low=mid;
+    }
+    label.style.setProperty('--fitted-size',low.toFixed(3)+'px');
+    const scale = available/widthAt(low);
+    // On small phones, keep the reading size for the longest authored lines.
+    // At larger accessibility text sizes leave native wrapping in control.
+    if (!title && scale<1 && scale>=.82 && rem<=17) {
+      label.setAttribute('data-condensed-copy','');
+      label.style.setProperty('--copy-scale',scale.toFixed(5));
+    }
+  }
+}
+document.addEventListener('memento:view-change',()=> {
+  const dialog=document.querySelector('#service-detail[open]');
+  if(dialog) fitCaptions(dialog);
+});
+
 const desktopGrid=matchMedia('(min-width:1024px)');
 function sizeLabels() {
   if(!desktopGrid.matches) return;
@@ -85,7 +129,7 @@ function sizeLabels() {
     label.style.setProperty('--name-scale',scale.toFixed(4));
   }
 }
-fitOnResize([$('.catalogue-heading')],sizeLabels);
+fitOnResize([$('.catalogue-heading')],()=>{fitCaptions(document);sizeLabels();});
 desktopGrid.addEventListener('change',sizeLabels);
 fitOnResize(document.querySelectorAll('.category-heading'),header=>{
   const parts=header.querySelector('.spread-title').children;
