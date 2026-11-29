@@ -70,7 +70,7 @@ main {position:relative;isolation:isolate;overflow:clip;}
 }
 .email-photo {
   position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;object-fit:contain;
-  object-position:right center;
+  object-position:center;
 }
 .contact-section a>img {opacity:1;mask-image:none;}
 .card-legibility {
@@ -119,7 +119,7 @@ main {position:relative;isolation:isolate;overflow:clip;}
 }
 .channel img {
   position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;object-fit:contain;
-  object-position:center top;
+  object-position:center;
 }
 .channel-labels {min-width:0;}
 .channel-title {font-size:clamp(14px,1.6cqw,20px);line-height:1.25;font-weight:420;letter-spacing:-.025em;}
@@ -133,7 +133,7 @@ main {position:relative;isolation:isolate;overflow:clip;}
   mask-image:linear-gradient(100deg,transparent,#000 36%);
 }
 .faq-photo {
-  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:right top;
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;
   opacity:0;transition:opacity .4s ease;
 }
 .faq-photo.is-active {opacity:1;}
@@ -168,7 +168,7 @@ main {position:relative;isolation:isolate;overflow:clip;}
 .location-hours-card {grid-row:2;}
 .location-photo {
   position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;opacity:.8;object-fit:contain;
-  object-position:center top;
+  object-position:center;
 }
 .location-card>.icon,.location-card>.location-address,.location-card>.hours {position:relative;z-index:1;}
 .location-card>.icon {width:28px;height:28px;}
@@ -182,19 +182,40 @@ main {position:relative;isolation:isolate;overflow:clip;}
   letter-spacing:-.05em;line-height:1.25;
 }
 .hours dd>span {font-size:.7em;color:#a69b8b;}
-.map-area {position:relative;width:100%;min-width:0;min-height:0;background:#111416;}
-.map-frame {position:absolute;top:0;right:0;bottom:0;left:0;}
-/* Google's embed has no dark style: the map is turned to negative and its hues turned back, so it sits dark on the page. */
-.map-frame iframe {
-  display:block;width:100%;height:100%;border:0;color-scheme:normal;
-  filter:invert(1) hue-rotate(180deg) saturate(.55) brightness(.92) contrast(.9);
+.map-area {
+  position:relative;width:100%;min-width:0;min-height:0;background:#101010;
+  --detail-opacity:0;--overview-scale:1;--detail-scale:1.035;
 }
-.map-intro {
-  position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;flex-direction:column;
-  padding:24px;
+.map-photos,.map-photo {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.map-photo {object-fit:cover;object-position:50% 48%;transition:opacity .52s ease,transform .78s var(--ease);}
+.map-idle {transform-origin:38% 43%;transform:scale(var(--overview-scale));}
+.map-focus {opacity:var(--detail-opacity);transform:scale(var(--detail-scale));}
+.map-directions {
+  position:absolute;inset:0;display:flex;align-items:flex-end;padding:clamp(12px,2.5cqw,30px);
+  color:#fff;font-size:clamp(13px,1.6cqw,18px);
 }
-.map-intro>.icon {width:36px;height:36px;color:#bdb6ac;margin-bottom:12px;}
-.map-intro p {font-size:36px;font-weight:350;letter-spacing:-.055em;}
+.map-directions>span {
+  display:inline-flex;align-items:center;gap:.55em;min-height:44px;padding:0 .85em;
+  background:rgb(9 9 9 / .83);border:1px solid #ffffff35;
+}
+.map-directions .icon {width:1em;height:1em;}
+.map-directions:focus-visible {outline-offset:-5px;}
+.map-zoom {display:none;}
+.location-map[data-close-view],.location-map:has(.map-directions:focus-visible) {
+  --detail-opacity:1;--overview-scale:1.55;--detail-scale:1;
+}
+@media (hover:hover) and (pointer:fine) {
+  .location-map:hover {--detail-opacity:1;--overview-scale:1.55;--detail-scale:1;}
+}
+@media (hover:none),(pointer:coarse) {
+  .map-zoom {display:flex;position:absolute;inset:0;justify-content:flex-end;align-items:flex-start;padding:12px;color:#fff;touch-action:manipulation;}
+  .map-zoom .icon {box-sizing:content-box;width:18px;height:18px;padding:10px;background-color:#fff;}
+  .map-zoom[aria-pressed=true] .icon {--icon:url('icons/minus.svg');}
+  .map-directions {inset:auto auto 12px 12px;padding:0;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .map-photo {transition:none;transform:none;}
+}
 .legal-section {padding-top:clamp(16px,2cqw,28px);}
 .legal-layout {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.25cqw,16px);}
 .policy-link {
@@ -243,8 +264,6 @@ main {position:relative;isolation:isolate;overflow:clip;}
 .policy-body a:is(:hover,:focus-visible) {color:var(--hover);}
 .policy-contact {display:inline-flex;align-items:center;gap:.65em;width:fit-content;min-height:44px;color:var(--ink);}
 .policy-contact .inline-chevron {height:.8em;}
-.preference-row {display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;font-size:16px;color:var(--ink);cursor:pointer;}
-.preference-row input {width:21px;height:21px;accent-color:var(--amber);}
 .policy-body .vat-slots {margin-top:0;}
 
 @media (min-width:768px) and (max-width:1023px) {
@@ -275,13 +294,13 @@ main {position:relative;isolation:isolate;overflow:clip;}
   .email-address,.channel-title {font-size:clamp(12px,4.1cqw,19px);line-height:1.19;letter-spacing:-.04em;}
   .email-address {white-space:normal;}
   .channel>img,.email-card>img {object-fit:cover;object-position:center;}
-  .email-card:first-child>img {object-position:66% center;}
+  #mm-email-studio>img {object-fit:contain;}
   .faq-section,.location-section {padding-top:64px;}
   .faq-panel {min-height:0;gap:clamp(38px,15cqw,75px);--faq-pad:clamp(13px,4.5cqw,21px);}
   .faq-title {font-size:clamp(16px,6.2cqw,32px);}
   .faq-list {width:100%;}
   .faq-visual {width:73%;height:61%;mask-image:linear-gradient(150deg,#000 48%,transparent 96%);}
-  .faq-photo {object-fit:cover;object-position:76% top;}
+  .faq-photo {object-fit:contain;object-position:center;}
   .faq-photo.is-active {opacity:.76;}
   .faq-item summary {font-size:clamp(16px,5.2cqw,22px);}
   .faq-answer {font-size:clamp(13px,4cqw,16px);max-width:100%;}
@@ -335,7 +354,12 @@ main {position:relative;isolation:isolate;overflow:clip;}
 }
 .hero-title,.faq-title,.section-heading,.board-title,.explore-words {background:none;color:#f3f0ea;-webkit-text-fill-color:currentColor;}
 .faq-item[open] .faq-answer {display:block;}
-#mm-map-area:empty {display:none;}
+/* Both supplied email compositions belong to the same contact. */
+.contact-section .email-card .email-alt {opacity:0;transition:opacity .4s ease,filter .4s ease;}
+@media (hover:hover) and (pointer:fine) {
+  .contact-section .email-card:is(:hover,:focus-visible) .email-alt {opacity:1;}
+}
+@media (prefers-reduced-motion:reduce) {.contact-section .email-card .email-alt {transition:none;}}
 
 
 .legal-section {--legal-inset:clamp(16px,3cqw,38px);}

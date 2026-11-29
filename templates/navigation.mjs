@@ -28,11 +28,11 @@ export function navigation(slug) {
     ? scrollCue('Scorri la pagina') : '';
   // The gradual blur under the logotype and over the dock: five layers a side, each twice the blur of the one before.
   const blur = '<i></i>'.repeat(5);
-  const atmosphere = slug==='studio' ? '' : `<div class="mm-glyph-field" aria-hidden="true"><canvas></canvas></div>
-  <div class="mm-blur mm-blur-top" aria-hidden="true">${blur}</div><div class="mm-blur mm-blur-bottom" aria-hidden="true">${blur}</div>
+  const bands = slug==='studio' ? '' : `<div class="mm-blur mm-blur-top" aria-hidden="true">${blur}</div><div class="mm-blur mm-blur-bottom" aria-hidden="true">${blur}</div>
   <div class="mm-focus mm-focus-top" aria-hidden="true"></div><div class="mm-focus mm-focus-bottom" aria-hidden="true"></div>`;
-  return `${atmosphere}<header class="mm-header"><a class="mm-brand" href="${home||missing?'/':'/#'+slug}" aria-label="Memento — torna alla home"><span class="mm-letter-row">${mark}</span></a></header>
-  <nav class="mm-dock" aria-label="Navigazione principale">${items}</nav>${cue}`;
+  return `<div class="mm-glyph-field" aria-hidden="true"><canvas></canvas></div>
+  <div class="mm-site-chrome">${bands}<header class="mm-header"><a class="mm-brand" href="${home||missing?'/':'/#'+slug}" aria-label="Memento — torna alla home"><span class="mm-letter-row">${mark}</span></a></header>
+  <nav class="mm-dock" aria-label="Navigazione principale">${items}</nav></div>${cue}`;
 }
 
 // The wall at rest: the tile of glyph-tile.mjs, in grey. The live field lights the same letters.

@@ -1,4 +1,4 @@
-# Memento Navigation R38
+# Memento Navigation R39
 
 Sito statico di mementostudio.it con una home a scorrimento verticale e cinque sezioni. La navbar apre Studio, Services, Projects, Level Up e Start. Il logotipo riporta alla home sulla sezione di provenienza.
 
@@ -29,7 +29,7 @@ Per lavorare in locale usa Node 22 o 24. `npm run dev` avvia il sito su `http://
 
 Services, Projects e Level Up usano `public/js/slider.mjs` per trascinamento, touch, rotella orizzontale, tastiera e selezione. Il trascinamento segue il puntatore al ritmo del rendering. Al rilascio una molla raccorda posizione e velocità. La posa delle card in prospettiva è definita in `public/js/effects/deck-pose.mjs`. La home usa lo stesso stato di movimento per il suo slider verticale.
 
-La faccia ritagliata e il bordo luminoso di una slide condividono la trasformazione e l’ordine di sovrapposizione della card. La faccia opaca copre i bordi posteriori e il bagliore si estende all’esterno del contorno. Durante il gesto la luce si attenua e riprende sulla posizione finale. In Level Up il selettore mostra cinque esperienze alla volta. Su telefono il selettore e il player condividono la stessa schermata. Il player carica la demo selezionata quando lo slider si ferma. Il comando di apertura esplicito la carica subito.
+La faccia ritagliata e il bordo luminoso di una slide condividono la trasformazione e l’ordine di sovrapposizione della card. La faccia opaca copre i bordi posteriori e il bagliore si estende all’esterno del contorno. Durante il gesto la luce si attenua e riprende sulla posizione finale. In Level Up il selettore mostra sette delle undici esperienze alla volta. Il selettore e il player occupano insieme l’80% dell’altezza visibile. Il player carica la demo selezionata quando lo slider si ferma. Il comando di apertura esplicito la carica subito.
 
 | File in `public/js/effects/` | Funzione |
 | --- | --- |
@@ -55,20 +55,22 @@ Gli slider dei bundle e delle categorie usano card 16:9 su tablet e desktop, qua
 
 Il catalogo dispone quattro servizi per riga su desktop, tre su tablet e due su telefono. Ogni servizio e bundle apre un dialogo sopra il catalogo. «Cosa facciamo?» presenta il servizio, «Cosa ottieni?» descrive le consegne e il risultato del bundle e «READY TO START ?» porta a Start. La X, Esc o un clic sullo sfondo e sui contenuti di lettura chiudono il dettaglio. I percorsi `#servizio/` e `#bundle/` mantengono link diretti e cronologia.
 
-La card finale e i richiami su Servizi, Projects e Level Up usano lo stesso componente in `public/js/ready-card.mjs` e le tre risoluzioni dello sparkle in `public/ready-to-start/`.
+La card finale e i richiami su Servizi, Projects e Level Up usano lo stesso componente in `public/js/ready-card.mjs` e la GIF originale dello sparkle, 1200 × 600 px con un loop di quattro secondi. La preferenza di movimento ridotto seleziona il primo fotogramma statico.
 
 ## Progetti
 
-I link `#progetto/` aprono la scheda sopra il catalogo. I filtri dei domini condividono il selettore di Digitale e Fisico. I nomi rispettano le maiuscole dei progetti e delle varianti. Il titolo della scheda usa spaziatura uniforme e va a capo tra le parole.
+I link `#progetto/` aprono la scheda sopra il catalogo. Il logotipo, il dock e il blur seguono la scheda nella finestra di dialogo. I filtri dei domini condividono il selettore di Digitale e Fisico. I nomi rispettano le maiuscole dei progetti e delle varianti. Il titolo della scheda usa spaziatura uniforme e va a capo tra le parole.
 
 Sopra al player sono disponibili le icone per espandere e aprire la risorsa. Gli otto filmati di HyperKnife Epic, Sleek, Arctic e Chaos, Coricama Dark e Light, Graphite e HyperCity sono collegati al canale YouTube Memento in `public/projects/projects.json`. Il player carica il video alla prima attivazione.
 
-La galleria dispone cinque card 16:9, con quella centrale allineata ai margini del player e le due esterne in dissolvenza. Le sequenze brevi ripetono le foto del progetto in ciclo. I punti e i tasti freccia selezionano le fotografie originali. La scheda si conclude con VISION e due righe di testo. Gli URL precedenti con `#slideshow/` restano validi.
+La galleria mostra l’intera foto selezionata in un riquadro 16:9 allineato al player. Durante lo swipe le fotografie sfumano nello stesso riquadro, mentre quattro anteprime si muovono ai lati. Le sequenze brevi ripetono le foto del progetto in ciclo. I punti e i tasti freccia selezionano le fotografie originali. La scheda si conclude con VISION e due righe di testo. Gli URL precedenti con `#slideshow/` restano validi.
 
 ## Contatti e dati dello studio
+
+La mappa di Piazza Trento alterna due fotografie stilizzate su hover, focus da tastiera o tap sul pannello touch. «Apri in Maps» apre le indicazioni nella mappa esterna.
 
 In `templates/start.json` si aggiornano i sei canali di contatto, le FAQ e i tre pannelli Cookie, Privacy e Note legali. Per compilare le due partite IVA, inserisci l’intestatario in `holder` e il numero in `number` nelle due voci di `vatRegistrations`, poi esegui `npm run build`.
 
 ## Studio 3D
 
-La pagina Studio monta direttamente la V6 Clean fornita, con le viste Esterno e Interno. Rotella, pinch e tastiera controllano lo zoom. L’HTML di ingresso è in `templates/studio.html`. Moduli, worker, WebAssembly, modelli e licenze originali sono in `public/studio/app/`. Il build principale integra questa distribuzione precompilata nella navigazione del sito.
+La pagina Studio monta la V6 Clean sul campo di glifi condiviso, con le viste Esterno e Interno. Rotella, pinch e tastiera controllano lo zoom. L’HTML di ingresso è in `templates/studio.html`. Moduli, worker, WebAssembly, modelli e licenze originali sono in `public/studio/app/`. Il build principale integra questa distribuzione precompilata nella navigazione del sito.

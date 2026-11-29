@@ -181,7 +181,7 @@ section[id] {scroll-margin-top:24px;}
 .category-heading {width:var(--slide-width);margin:0 auto calc(clamp(12px, 1.2vw, 24px) - var(--heading-size) * 0.336);}
 .spread-title {
   display:flex;justify-content:space-between;width:100%;margin:0;padding-block:0.04em 0.12em;font-size:var(--heading-size);
-  font-weight:350;letter-spacing:normal;line-height:1.16;background:var(--title-gradient);-webkit-background-clip:text;
+  font-weight:170;letter-spacing:normal;line-height:1.16;background:var(--title-gradient);-webkit-background-clip:text;
   background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
 }
 .spread-title > span {flex:0 0 auto;}

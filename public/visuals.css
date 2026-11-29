@@ -41,6 +41,7 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 @media (prefers-reduced-motion:reduce) { .mm-glyph-field canvas {visibility:hidden;} }
 
 /* The logotype and the dock share one rail, centred. */
+.mm-site-chrome {display:contents;}
 .mm-header,.mm-dock {position:fixed;left:50%;transform:translateX(-50%);z-index:1000;box-sizing:border-box;}
 .mm-header {top:max(16px,env(safe-area-inset-top,0px));width:var(--mm-rail);}
 .mm-brand {
@@ -116,6 +117,8 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
   .mm-blur-bottom {--band:clamp(78px,15svh,124px);}
 }
 @media (max-height:520px) { .mm-blur {--band:clamp(40px,13svh,67px);} }
+
+html[data-experiences-in-view] .mm-blur {--band:9dvh;}
 
 /* On a phone the square at the centre of the screen is in colour; above and below, colour fades out gradually.
    Only saturation changes: the content stays as bright and readable as it is. */

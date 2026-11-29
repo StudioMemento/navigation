@@ -15,6 +15,7 @@ import { setDeckMoving } from './effects/surface-targets.mjs';
 //   focus       (distance) => --slide-focus, 1 on the active slide
 //   hydrate     (card) => loads the media of a slide about to be seen
 //   onSelect    the destination is chosen (click, key, wheel, released swipe), while the cards still move
+//   onPosition  optional continuous rendering for a stationary gallery print
 //   onSettle    the active slide changed, during the move
 //   onCommit    the cards came to rest
 //   onOpen      the active slide was clicked
@@ -32,11 +33,12 @@ export class Slider {
   constructor(element, {
     cards = ':scope > .carousel-stage > *', loop = true, active = 0, stride = .55, kind = 'wide', fit = null, bleed,
     hideNeighbours = true, focus = distance => 1 - ease(Math.min(1, Math.abs(distance))),
-    hydrate = hydrateImages, onSelect = () => {}, onSettle = () => {}, onCommit = () => {}, onOpen = () => {}
+    hydrate = hydrateImages, onPosition = null, onSelect = () => {}, onSettle = () => {}, onCommit = () => {}, onOpen = () => {}
   } = {}) {
     this.element = element;
     this.cards = [...element.querySelectorAll(cards)];
     this.count = this.cards.length;
+    this.focusTarget = element.querySelector('[data-slider-focus]');
     this.loop = loop === 'auto' ? this.count > 4 : loop;
     this.strideShare = stride;
     this.kind = kind;
@@ -51,7 +53,7 @@ export class Slider {
       controls:[...card.querySelectorAll('[data-slide-control]')], visible:null, active:null, hydrated:false
     }));
     this.saveData = !!navigator.connection?.saveData;
-    Object.assign(this, {onSelect, onSettle, onCommit, onOpen});
+    Object.assign(this, {onPosition, onSelect, onSettle, onCommit, onOpen});
     this.current = this.target = this.active = active;
     this.velocity = this.raf = 0;
     this.pointer = this.motion = this.wheelGesture = null;
@@ -137,7 +139,7 @@ export class Slider {
         card.setAttribute('aria-hidden',String(this.hideNeighbours ? !isActive : !visible));
         if (item.active !== isActive) {
           card.dataset.active = String(isActive);
-          card.tabIndex = isActive ? 0 : -1;
+          card.tabIndex = isActive && !this.focusTarget ? 0 : -1;
           if (isActive) card.setAttribute('aria-current','true'); else card.removeAttribute('aria-current');
           for (const control of item.controls) control.inert = !isActive;
           item.active = isActive;
@@ -147,12 +149,12 @@ export class Slider {
       if (!visible) continue;
       const pose = this.pose(distance);
       card.style.transform = poseTransform(pose,this.perspective);
-      if (pose.clip !== undefined) card.style.clipPath = pose.clip;
       card.style.zIndex = String(isActive ? 4 : 3-Math.floor(amount));
       card.style.opacity = String(Math.min(pose.opacity, Math.min(1,(edge-amount)/.35)));
       if (this.focusOf) card.style.setProperty('--slide-focus',this.focusOf(distance).toFixed(3));
 
     }
+    this.onPosition?.(this);
     if (active !== this.active) {
       this.active = active;
       this.onSettle(active);
@@ -196,7 +198,7 @@ export class Slider {
     setDeckMoving(this.element,false);
     this.onCommit(this.active);
     if (this.focusAfterSettle) {
-      this.cards[this.active].focus({preventScroll:true});
+      (this.focusTarget || this.cards[this.active]).focus({preventScroll:true});
       this.focusAfterSettle = false;
     }
   }

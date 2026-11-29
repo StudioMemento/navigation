@@ -4,7 +4,18 @@ export const lines = items => items.map(text => `<span>${escape(text)}</span>`).
 // A phone of three device pixels per CSS pixel gets its photographs at about two: the slot is declared at two
 // thirds of its width there (the heroes came at 1536 px, about 200 KB each, on every phone)
 export const PHONE = '(max-width:767px) and (min-resolution:2.5dppx) ';
-export const image = (item, eager = false) => `<img class="card-art" src="${item.asset}" srcset="${item.asset.replace('.webp','-640.webp')} 640w, ${item.asset} ${item.domain ? 1280 : 1536}w" sizes="${item.domain ? `${PHONE}60vw, (max-width:767px) 90vw, 60vw` : `(max-width:767px) 40vw, (min-width:1600px) and (min-aspect-ratio:21/10) 16vw, 25vw`}" alt="${escape(item.alt || '')}" width="${item.domain ? 1280 : 1536}" height="${item.domain ? 1280 : 1024}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" ${eager ? 'fetchpriority="high"' : ''} draggable="false">`;
+export const domainSizes = '(max-width:767px) 90vw, (max-width:1279px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 40vw, 60vw';
+export function domainSources(asset) {
+  const stem = asset.slice(0, -5);
+  return `${stem}-640.webp?v=39 640w, ${stem}-1280.webp?v=39 1280w, ${asset}?v=39 2160w`;
+}
+export function image(item, eager = false) {
+  const domain = !!item.domain;
+  const src = item.asset + (domain ? '?v=39' : '');
+  const srcset = domain ? domainSources(item.asset) : `${item.asset.replace('.webp','-640.webp')} 640w, ${item.asset} 1536w`;
+  const sizes = domain ? domainSizes : '(max-width:767px) 30vw, (max-width:1279px) 17vw, 14vw';
+  return `<img class="card-art" src="${src}" srcset="${srcset}" sizes="${sizes}" alt="${escape(item.alt || '')}" width="${domain ? 2160 : 1536}" height="${domain ? 800 : 1024}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" ${eager ? 'fetchpriority="high"' : ''} draggable="false">`;
+}
 
 export const benefitMarkup = () => benefits.map((item,i) => `
   <article class="showcase-card cut-frame mm-tab" data-slide="${i}" role="group" aria-roledescription="slide" aria-label="${i+1} di ${benefits.length}: ${escape(item.title.join(' '))}">

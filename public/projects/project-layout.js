@@ -54,11 +54,15 @@ function galleryMarkup(project, items) {
     return `<button class="gallery-slide mm-tab" data-photo="${index}" data-preview="${escapeHTML(preview)}" type="button" aria-label="Immagine ${index + 1} di ${items.length}">
       <span class="mm-slide-face cut-frame">${photo(item.src, {alt:item.alt || projectName(project), role:'stage', lazy:true})}</span></button>`;
   }).join('');
+  const prints = items.map(item =>
+    photo(item.src, {alt:'', role:'stage', className:'gallery-print', lazy:true})
+  ).join('');
   const dots = items.length > 1 ? '<div class="gallery-dots" role="group" aria-label="Scegli un’immagine">' +
     items.map((_, i) => `<button type="button" data-dot="${i}" aria-pressed="${i === 0}" aria-label="Immagine ${i + 1}"></button>`).join('') + '</div>' : '';
   return `<section id="project-gallery" class="project-gallery" aria-label="Immagini di ${name}">
     <div class="gallery-carousel" aria-roledescription="carosello" role="region" aria-label="Immagini del progetto">
-      <div class="carousel-stage">${slides}</div></div>${dots}</section>`;
+      <div class="carousel-stage"><div class="gallery-wings" aria-hidden="true">${slides}</div>
+        <button type="button" class="gallery-front cut-frame mm-tab" data-slider-focus aria-label="Immagini di ${name}"${items.length === 1 ? ' disabled' : ''}>${prints}</button></div></div>${dots}</section>`;
 }
 
 function experienceMarkup(project) {

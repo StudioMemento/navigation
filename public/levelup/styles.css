@@ -80,7 +80,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 }
 .benefit-carousel .card-shade {
   position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;
-  background:linear-gradient(90deg,#000 0%,#0009 30%,transparent 59%);
+  background:linear-gradient(90deg,#0008,transparent 55%),linear-gradient(0deg,#000b,transparent 45%);
 }
 .carousel-controls {display:flex;justify-content:center;align-items:center;gap:0;height:44px;margin:12px auto 0;width:min(100% - 16px,640px);}
 .carousel-controls button {width:44px;height:44px;display:grid;place-items:center;padding:0;flex:0 1 44px;min-width:26px;}
@@ -91,15 +91,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 .experiences-section .section-heading {margin-bottom:clamp(20px,2vw,32px);}
 .experience-console {
   box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
-  height:100vh;height:100svh;height:100dvh;gap:clamp(4px,.65svh,9px);
-  padding-block:var(--memento-safe-top) var(--memento-safe-bottom);
+  height:80vh;height:80dvh;gap:clamp(5px,.8svh,10px);
+  margin-block:10vh;margin-block:10dvh;scroll-margin-block:var(--memento-safe-bottom) var(--memento-safe-top);
 }
 .portfolio-carousel {
-  --slide-width:calc(var(--page-content) / var(--inner-span,2.9));--board-height:clamp(72px,min(12svh,calc(var(--slide-width)*.31)),140px);
+  --slide-width:calc(var(--page-content) / var(--inner-span,4.91));--board-height:clamp(76px,min(14svh,calc(var(--slide-width)*.5625)),162px);
+  --rail-half:min(50%,calc(var(--slide-width)*var(--outer-span,7.29)/2));
+  --edge-ramp:min(calc(var(--slide-width)*.55),calc(var(--safe-left)*.38));
   --card-inset:clamp(7px,calc(var(--slide-width)*.043),16px);--corner-cut:clamp(7px,1vw,15px);
   width:100%;min-width:0;margin:0;align-self:center;
   padding-block:calc(var(--carousel-bleed-top,24px) - 19px) calc(var(--carousel-bleed-bottom,24px) - 19px);
-  mask-image:linear-gradient(90deg,transparent max(0px,calc(var(--safe-left) - var(--slide-width)*.66)),#000 var(--safe-left),#000 calc(100% - var(--safe-right)),transparent min(100%,calc(100% - var(--safe-right) + var(--slide-width)*.66)));
+  mask-image:linear-gradient(90deg,transparent calc(50% - var(--rail-half)),#000 calc(50% - var(--rail-half) + var(--edge-ramp)),#000 calc(50% + var(--rail-half) - var(--edge-ramp)),transparent calc(50% + var(--rail-half)));
 }
 .portfolio-carousel .card-art {object-fit:cover;object-position:62% 46%;}
 .portfolio-carousel .showcase-card {cursor:pointer;}
@@ -206,7 +208,7 @@ html[data-demo-expanded=true] {overflow:hidden;}
 .vision-copy p {color:#c6c2bc;font-size:clamp(12px,1.4cqw,19px);line-height:1.35;letter-spacing:-.016em;}
 .steps-grid {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.8cqw,28px);}
 .step-card {container-type:inline-size;background:#000;aspect-ratio:1.12;overflow:hidden;}
-.step-art {position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;pointer-events:none;}
+.step-art {position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;object-position:center;pointer-events:none;}
 .step-card::after {content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#000d,transparent 55%);}
 .step-copy {position:absolute;z-index:3;inset:auto 6cqw 6cqw;display:grid;justify-items:start;gap:clamp(6px,2cqw,11px);}
 .step-copy h3 {
@@ -228,7 +230,7 @@ html[data-demo-expanded=true] {overflow:hidden;}
   .benefit-copy h2 {font-size:clamp(23px,calc(var(--slide-width)*.08),38px);}
   .benefit-copy p {max-width:97%;font-size:clamp(12px,calc(var(--slide-width)*.042),17px);line-height:1.35;}
   .experiences-section {padding-block:32px;}
-  .portfolio-carousel {--board-height:clamp(70px,9svh,86px);--card-inset:clamp(5px,1.5vw,9px);}
+  .portfolio-carousel {--board-height:clamp(77px,10svh,93px);--card-inset:clamp(5px,1.4vw,8px);}
   .experience-console {gap:4px;}
   .carousel-controls button {width:32px;flex-basis:32px;height:40px;}
   .demo-fallback {inset:auto 12px 12px;padding:16px;}
@@ -245,7 +247,7 @@ html[data-demo-expanded=true] {overflow:hidden;}
   .step-card {aspect-ratio:1.22;}
 }
 @media (orientation:landscape) and (max-height:510px) {
-  .experience-console {padding-block:40px 50px;}
+  .experience-console {gap:4px;}
   .portfolio-carousel {--board-height:clamp(60px,18svh,82px);padding-block:4px;}
 }
 
@@ -264,7 +266,7 @@ html[data-demo-expanded=true] {overflow:hidden;}
 }
 .benefit-domain {
   position:absolute;top:var(--card-inset);left:var(--card-inset);z-index:3;
-  font-size:clamp(27px,calc(var(--slide-width)*.061),94px);font-weight:270;letter-spacing:.11em;line-height:1;opacity:var(--slide-focus,1);
+  font-size:clamp(27px,calc(var(--slide-width)*.061),94px);font-weight:170;letter-spacing:.11em;line-height:1;opacity:var(--slide-focus,1);
 }
 .domain-link {
   position:absolute;inset:auto var(--card-inset) var(--card-inset) auto;z-index:5;
@@ -276,11 +278,11 @@ html[data-demo-expanded=true] {overflow:hidden;}
 .domain-link svg {width:.43em;height:.74em;fill:none;stroke:currentColor;stroke-width:1.4;}
 .domain-link:is(:hover,:focus-visible) svg {color:var(--amber);}
 .benefit-carousel .card-art {
-  top:50%;right:0;bottom:auto;left:auto;width:68%;height:160%;object-fit:contain;object-position:right center;transform:translateY(-50%);
+  inset:0;width:100%;height:100%;object-fit:cover;object-position:center;
 }
 @media (max-width:767px) {
   .benefit-domain,.domain-link {font-size:clamp(24px,calc(var(--slide-width)*.105),45px);}
-  .benefit-carousel .card-art {width:100%;height:110%;}
+  .benefit-carousel .card-art {object-fit:contain;}
 }
 .demo-play {
   position:absolute;z-index:3;top:50%;left:50%;transform:translate(-50%,-50%);min-height:44px;background:#151515;color:#fff;

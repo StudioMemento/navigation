@@ -26,7 +26,7 @@ $('#vision-grid').innerHTML = visions.map(item => `
     </div></div>
   </article>`).join('');
 $('#steps-grid').innerHTML = steps.map(item => `
-  <li class="step-card cut-frame mm-tab"><img class="step-art" src="${item.asset}" srcset="${item.asset.replace('.webp','-768.webp')} 768w, ${item.asset} 1536w" sizes="${PHONE}60vw, (max-width:900px) 90vw, 33vw" alt="" width="1536" height="1024" loading="lazy" decoding="async"><div class="step-copy"><h3 class="gradient-text mm-type">${escape(item.title.join(' '))}</h3><p>${escape(item.copy)}</p></div></li>`).join('');
+  <li class="step-card cut-frame mm-tab"><img class="step-art" src="${item.asset}?v=39" srcset="${item.asset.replace('.webp','-768.webp')}?v=39 768w, ${item.asset}?v=39 1056w" sizes="(max-width:900px) 80vw, 23vw" alt="" width="1056" height="942" loading="lazy" decoding="async"><div class="step-copy"><h3 class="gradient-text mm-type">${escape(item.title.join(' '))}</h3><p>${escape(item.copy)}</p></div></li>`).join('');
 
 function pagination(root, items, label, slider) {
   root.innerHTML = items.map((item,i) => `<button type="button" aria-label="${escape(label(item))}" aria-current="${i===0}" data-index="${i}"><span></span></button>`).join('');
@@ -74,13 +74,24 @@ function reachDemo() {
   player.load(selectedExperience());
   panel.focus({preventScroll:true});
 }
-// The three inner projected cards share the player’s rail. The two outer cards continue into the margins.
-$('#portfolio').style.setProperty('--inner-span', 2 * drumReach('experiences',1));
+// Five central cards run along the player's width. The third neighbour on each side reaches into the gutter.
+const compactRail = matchMedia('(max-width:767px)');
+function fitExperienceRail(slider) {
+  slider.kind = compactRail.matches ? 'experiencePhone' : 'experiences';
+  slider.element.style.setProperty('--inner-span', 2 * drumReach(slider.kind, 2));
+  slider.element.style.setProperty('--outer-span', 2 * drumReach(slider.kind, 3));
+}
 portfolio=new Slider($('#portfolio'),{
-  active:selected,kind:'experiences',stride:.68,
+  active:selected,kind:'experiences',stride:.68,fit:fitExperienceRail,
   onSelect:selectExperience,onCommit:commitSelection,onOpen:reachDemo
 });
 updateSelection(selected,false);
+const consolePanel = $('.experience-console');
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => {
+    document.documentElement.toggleAttribute('data-experiences-in-view', entry.intersectionRatio >= .85);
+  }, {threshold:[0, .85]}).observe(consolePanel);
+}
 $('#play-demo').addEventListener('click',reachDemo);
 $('#portfolio').addEventListener('keydown',event=>{
   if((event.key==='Enter'||event.key===' ') && event.target.matches('.showcase-card[data-active=true]')) {

@@ -5,7 +5,7 @@ import { readyCard } from '../public/js/ready-card.mjs';
 import { startPage } from '../templates/start.mjs';
 import { catalogue } from '../public/services/src/content.js';
 import { cover, dots, categories, grid } from '../public/services/src/render.js';
-import { benefitMarkup } from '../public/levelup/src/benefit-markup.js';
+import { benefitMarkup, domainSources, domainSizes } from '../public/levelup/src/benefit-markup.js';
 import { setManifest } from '../public/projects/media.js';
 import { validateProjects } from '../public/projects/catalogue.js';
 import { filtersMarkup, tileMarkup } from '../public/projects/catalogue-markup.js';
@@ -91,7 +91,8 @@ for(const slug of ['services','projects','levelup']) {
     html=html.replace('<!--project-scroll-cue-->',scrollCue('Scorri il progetto','project-view')).replace('id="project-grid"','id="project-grid" data-initial-catalogue').replace('<!--projects-cta-->',cta('projects-contact','projects-start','/start/'));
   }
   if(slug==='levelup'){
-    html=html.replace('<div class="carousel-stage"></div>','<div class="carousel-stage">'+benefitMarkup()+'</div>')
+    html=html.replace('<!--domain-sources-->',domainSources('assets/matrix/v14/web.webp')).replace('<!--domain-sizes-->',domainSizes)
+      .replace('<div class="carousel-stage"></div>','<div class="carousel-stage">'+benefitMarkup()+'</div>')
       .replace('<!--levelup-cta-->',cta('contatto','contact-link','/start/?from=levelup'));
   }
   await output(slug+'/index.html',html);
@@ -120,4 +121,4 @@ await output('404.html',`<!doctype html><html lang="it" data-memento-native="404
   <main class="mm-missing" id="main"><h1 class="mm-sr">Pagina non trovata (errore 404)</h1><canvas class="mm-missing-code" aria-hidden="true"></canvas>
   <section class="mm-missing-card mm-tab" aria-labelledby="missing-title"><h2 class="mm-type" id="missing-title">Questa pagina non esiste.</h2>
   <p>Forse si è spostata, o il link non è più valido. Riparti da qui:</p><nav class="mm-missing-links" aria-label="Sezioni del sito">${exits}</nav></section></main></body></html>`);
-console.log(`Memento R38 · Home + 5 sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle, ${projects.length} progetti.`);
+console.log(`Memento R39 · Home + 5 sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle, ${projects.length} progetti.`);

@@ -1,30 +1,11 @@
 import { fitInk, fitOnResize } from '../js/fit-ink.mjs';
-const preferenceKey = 'memento.maps.enabled';
-const checkbox = document.getElementById('map-enabled');
-const outlet = document.getElementById('mm-map-area');
-const loadMap = document.getElementById('mm-load-map');
-
-function setMap(enabled) {
-  checkbox.checked = enabled;
-  document.querySelector("#map-intro").hidden = enabled;
-  if (enabled && !outlet.firstElementChild) {
-    outlet.append(document.getElementById('map-template').content.cloneNode(true));
-  } else if (!enabled) {
-    outlet.textContent = '';
-  }
-}
-
-function chooseMap(enabled) {
-  setMap(enabled);
-  try { sessionStorage.setItem(preferenceKey, String(enabled)); } catch {}
-}
-
-let enabled = false;
-try { enabled = sessionStorage.getItem(preferenceKey) === 'true'; } catch {}
-setMap(enabled);
-checkbox.closest('label').hidden = false;
-checkbox.addEventListener('change', () => chooseMap(checkbox.checked));
-loadMap.addEventListener('click', () => chooseMap(true));
+const map = document.querySelector('.location-map');
+const zoom = map.querySelector('.map-zoom');
+zoom.addEventListener('click', () => {
+  const focused = zoom.getAttribute('aria-pressed') !== 'true';
+  zoom.setAttribute('aria-pressed', String(focused));
+  map.toggleAttribute('data-close-view', focused);
+});
 
 // Keep the selected LevelUp experience in the draft opened by the project contact.
 const params = new URLSearchParams(location.search);

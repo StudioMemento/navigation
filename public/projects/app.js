@@ -7,6 +7,9 @@ import { fitProjectTitle } from './title-fit.js';
 import { ExperiencePlayer } from './experience.js';
 
 const view = document.querySelector('#project-view'), stack = view.querySelector('.project-stack');
+const siteChrome = document.querySelector('.mm-site-chrome');
+const chromeAnchor = document.createComment('Navigazione del sito');
+siteChrome.before(chromeAnchor);
 const filters = document.querySelector('#filters'), grid = document.querySelector('#project-grid');
 const announce = text => { document.querySelector('#announcement').textContent = text; };
 const player = new ExperiencePlayer({announce});
@@ -19,7 +22,7 @@ const observer = 'IntersectionObserver' in window ? new IntersectionObserver(ent
 function images(scope, remove = false) {
   for (const img of scope.querySelectorAll('img[data-src]')) {
     if (remove) observer?.unobserve(img);
-    else if (!img.closest('.gallery-slide')) observer ? observer.observe(img) : hydrate(img);
+    else if (!img.closest('.gallery-carousel')) observer ? observer.observe(img) : hydrate(img);
   }
 }
 function updateCatalogue(next) {
@@ -51,6 +54,40 @@ function clearProject() {
   player.detach();
   images(stack, true);
 }
+// The selected photograph fills one stationary frame while the four previews travel beside it.
+function galleryExposure(strip) {
+  const prints = [...strip.querySelectorAll('.gallery-print')];
+  let visible = [], current;
+  function paint(slider) {
+    current = slider;
+    const from = Math.floor(slider.current);
+    const weight = slider.current - from;
+    const photoAt = slot => prints[Number(slider.cards[slider.mod(slot)].dataset.photo)];
+    const first = photoAt(from), second = photoAt(from + 1);
+    const wanted = weight > .001 && first !== second ? [first, second] : [first];
+    for (const image of wanted) {
+      if (image.dataset.src) {
+        image.loading = 'eager';
+        hydrate(image);
+      }
+    }
+    // Keep the last decoded print in view during a fast swipe or a slow image request.
+    const ready = wanted.filter(image => image.complete && image.naturalWidth);
+    if (!ready.length) return;
+    for (const image of visible) if (!ready.includes(image)) image.hidden = true;
+    ready.forEach((image, layer) => {
+      image.style.zIndex = String(layer);
+      image.style.opacity = layer ? String(weight * weight * (3 - 2 * weight)) : '1';
+      image.hidden = false;
+    });
+    visible = ready;
+  }
+  for (const print of prints) {
+    print.hidden = true;
+    print.addEventListener('load', () => { if (current && strip.isConnected) paint(current); }, {once:true});
+  }
+  return paint;
+}
 function openProject(project) {
   if (active?.id === project.id && view.open) return;
   clearProject();
@@ -58,6 +95,8 @@ function openProject(project) {
   stack.innerHTML = detailMarkup(project);
   if (!view.open) {
     document.documentElement.setAttribute('data-project-open', '');
+    // Native dialogs make everything outside their top layer inert.
+    view.prepend(siteChrome);
     view.showModal();
   }
   view.scrollTop = 0;
@@ -68,9 +107,12 @@ function openProject(project) {
   if (strip) {
     const selected = galleryPositions.get(project.id) || 0;
     let updateDots;
+    const front = strip.querySelector('.gallery-front');
     const sync = slot => {
       const index = Number(gallery.cards[slot].dataset.photo);
       galleryPositions.set(project.id, index);
+      const description = gallery.cards[slot].querySelector('img').alt;
+      front.setAttribute('aria-label', [gallery.cards[slot].getAttribute('aria-label'), description, dots ? 'Mostra la prossima immagine' : ''].filter(Boolean).join('. '));
       if (gallery.saveData) {
         for (const card of gallery.cards) {
           if (card.style.visibility !== 'visible') continue;
@@ -88,15 +130,19 @@ function openProject(project) {
       }
     };
     gallery = new Slider(strip, {cards:'.gallery-slide', active:selected, kind:'gallery', stride:.69, loop:strip.querySelectorAll('.gallery-slide').length > 1,
-      onSettle:sync, onOpen:() => gallery.step(1)});
+      onPosition:galleryExposure(strip), onSettle:sync, onOpen:() => gallery.step(1)});
+    front.addEventListener('click', event => {
+      if (gallery.suppressClick || event.button !== 0 || event.metaKey || event.ctrlKey) return;
+      gallery.step(1);
+    }, {signal:gallery.controller.signal});
     if (dots) {
       const count = dots.children.length;
       const mod = value => ((value % count) + count) % count;
       // Dots address a photograph even when a short sequence is repeated on the drum.
       const select = photo => gallery.select(gallery.current + mod(photo - gallery.current + count / 2) - count / 2);
       updateDots = bindDots(dots, {mod, select}, {signal:gallery.controller.signal});
-      sync(selected);
     }
+    sync(selected);
   }
   player.attach(stack.querySelector('.experience-section'), project);
   images(stack);
@@ -110,6 +156,7 @@ function hideProject() {
   clearProject();
   active = null;
   if (view.open) view.close();
+  chromeAnchor.after(siteChrome);
   stack.replaceChildren();
   document.documentElement.removeAttribute('data-project-open');
   document.title = 'Portfolio — Memento';
@@ -178,6 +225,12 @@ view.addEventListener('pointercancel', () => {down = null; dragged = true;}, {pa
 view.addEventListener('click', event => {
   if (event.defaultPrevented || (event.detail && dragged)) return;
   const el = event.target;
+  if (el.closest('.mm-dock a[aria-current="page"]') && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    dismiss();
+    return;
+  }
+  if (el.closest('.mm-site-chrome')) return;
   const action = el.closest('[data-action]')?.dataset.action;
   if (action === 'experience-start') {player.start();return;}
   if (action === 'experience-expand') {player.expand();return;}

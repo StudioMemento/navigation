@@ -12,7 +12,7 @@ const RAD = Math.PI / 180;
 export const PERSPECTIVE = 2.4;
 export const OVERLAP = .07;
 const DEPTH = .3, STEP_DEPTH = .26;
-const KINDS = {wide:{sides:1, angles:[50]}, compact:{sides:2, angles:[58, 72]}, experiences:{sides:2, angles:[19, 34], overlap:.025}};
+const KINDS = {wide:{sides:1, angles:[50]}, compact:{sides:2, angles:[58, 72]}, experiences:{sides:3, angles:[19, 34, 46], overlap:.025}, experiencePhone:{sides:3, angles:[66, 76, 81], overlap:.19}};
 const chains = new Map();
 
 // Rest poses in units of the card width: outer[k] is the screen position of the outer edge of the k-th card.
@@ -104,14 +104,8 @@ export function galleryPose(distance, width, railWidth) {
   const yaw = -side * (17 * near + 16 * far);
   const sin = Math.sin(yaw * RAD), cos = Math.cos(yaw * RAD), z = -.30 * near - .31 * far;
   const outer = galleryBoundary(distance + side / 2, gutter);
-  const inner = galleryBoundary(distance - side / 2, gutter);
   const x = outer * (PERSPECTIVE - z + side * sin / 2) / PERSPECTIVE - side * cos / 2;
-  // Crop only the part concealed by the next card. Meeting edges follow the
-  // same curve, including the frame where the two front cards trade places.
-  const localInner = (inner * (PERSPECTIVE - z) - PERSPECTIVE * x) / (PERSPECTIVE * cos - inner * sin);
-  const crop = Math.max(0, Math.min(100, 100 * (.5 + side * localInner)));
-  const clip = crop < .015 ? 'none' : side > 0 ? `inset(0 0 0 ${crop.toFixed(3)}%)` : `inset(0 ${crop.toFixed(3)}% 0 0)`;
-  return {x:x * width, y:0, z:z * width, yaw, scale:1, opacity:1 - .38 * far, clip};
+  return {x:x * width, y:0, z:z * width, yaw, scale:1, opacity:near * (1 - .38 * far)};
 }
 
 // The half extent on screen of the active card and its first `sides` neighbours, in card widths.
