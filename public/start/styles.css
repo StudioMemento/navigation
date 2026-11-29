@@ -225,10 +225,10 @@ main {position:relative;isolation:isolate;overflow:clip;}
 .explore-chevron {width:min(40cqw,440px);height:auto;aspect-ratio:1;background:#f0ede7;mask-size:contain;-webkit-mask-size:contain;}
 .explore-link:hover .explore-chevron,.explore-link:focus-visible .explore-chevron {background:var(--hover);}
 #mm-dialog {
-  border:0;padding:0;background:transparent;color:var(--ink);width:min(var(--content-width),760px);max-width:100%;
+  border:0;padding:0;background:transparent;color:var(--ink);width:var(--content-width);max-width:100%;
   max-height:none;overflow:visible;
 }
-.dialog-card {--dialog-pad:clamp(20px,4vw,48px);background:#000;position:relative;}
+.dialog-card {--dialog-pad:clamp(16px,4.3cqw,60px);container-type:inline-size;background:#000;position:relative;}
 .dialog-scroll {padding:var(--dialog-pad);max-height:calc(100dvh - 2 * max(20px,env(safe-area-inset-top),env(safe-area-inset-bottom)));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;}
 .dialog-close {
   position:absolute;right:max(9px,calc(var(--dialog-pad) - 12px));top:max(9px,calc(var(--dialog-pad) - 12px));
@@ -337,3 +337,15 @@ main {position:relative;isolation:isolate;overflow:clip;}
 .faq-item[open] .faq-answer {display:block;}
 #mm-map-area:empty {display:none;}
 
+
+.legal-section {--legal-inset:clamp(16px,3cqw,38px);}
+.legal-layout {align-items:stretch;}
+.policy-link {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:var(--legal-inset);width:100%;margin:0;line-height:1.1;}
+.policy-link .inline-chevron {margin:0;justify-self:end;align-self:center;}
+.vat-slots {position:relative;width:100%;margin:clamp(8px,1.25cqw,16px) 0 0;padding:var(--legal-inset,clamp(16px,3cqw,38px));background:#000;column-gap:var(--legal-inset,16px);}
+.vat-slots div {display:grid;justify-items:start;gap:5px;}
+.vat-slots dd {font-variant-numeric:tabular-nums;letter-spacing:.065em;}
+.dialog-card .dialog-close {right:calc(var(--dialog-pad) - 10px);top:calc(var(--dialog-pad) - 10px);background:transparent;}
+.dialog-card .policy-body {max-width:100%;}
+.dialog-card .policy-body>p {max-width:62ch;}
+@media (max-width:767px) {.legal-layout {gap:8px;}.vat-slots dd {font-size:clamp(10px,3.6cqw,14px);letter-spacing:.02em;}}

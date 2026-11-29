@@ -19,8 +19,8 @@ function chooseMap(enabled) {
   try { sessionStorage.setItem(preferenceKey, String(enabled)); } catch {}
 }
 
-let enabled = true;
-try { enabled = sessionStorage.getItem(preferenceKey) !== 'false'; } catch {}
+let enabled = false;
+try { enabled = sessionStorage.getItem(preferenceKey) === 'true'; } catch {}
 setMap(enabled);
 checkbox.closest('label').hidden = false;
 checkbox.addEventListener('change', () => chooseMap(checkbox.checked));

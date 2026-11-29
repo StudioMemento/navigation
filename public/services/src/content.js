@@ -1880,6 +1880,7 @@ export const catalogue = freeze({
               role: 'Pagine, contenuti e contatti.',
             },
           ],
+          copy: ['Un’identità riconoscibile, dal marchio alle pagine del sito.'],
           scope: 'Testi e contenuti del sito seguono la stessa identità.',
         },
         {
@@ -1932,6 +1933,7 @@ export const catalogue = freeze({
               role: 'I formati per annunci e social.',
             },
           ],
+          copy: ['Una presentazione del prodotto pronta per il lancio.'],
           scope: 'Concept e formati coordinati per i canali concordati.',
         },
         {
@@ -1973,6 +1975,7 @@ export const catalogue = freeze({
               role: 'Regole e applicazioni dell’identità.',
             },
           ],
+          copy: ['Un’identità visiva con una guida per applicarla.'],
           scope: 'Le applicazioni iniziali si definiscono sul tuo progetto.',
         },
         {
@@ -2021,6 +2024,7 @@ export const catalogue = freeze({
               role: 'Informazioni, servizi e contatti online.',
             },
           ],
+          copy: ['La tua attività si riconosce dalla vetrina al sito.'],
           scope: 'Produzione fisica e posa si concordano separatamente.',
         },
         {
@@ -2069,6 +2073,7 @@ export const catalogue = freeze({
               role: 'Una pagina per approfondire l’offerta.',
             },
           ],
+          copy: ['Una campagna coordinata, dagli annunci alla pagina di arrivo.'],
           scope: 'Spazi pubblicitari e gestione annunci si concordano a parte.',
         },
         {
@@ -2113,6 +2118,7 @@ export const catalogue = freeze({
               role: 'Video brevi per prodotti e novità.',
             },
           ],
+          copy: ['Un linguaggio visivo coerente per i tuoi contenuti social.'],
           scope: 'Quantità, frequenza e aggiornamenti si definiscono insieme.',
         },
         {

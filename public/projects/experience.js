@@ -1,3 +1,4 @@
+import { setPhoto } from './media.js';
 import { experienceFor } from './project-layout.js';
 
 const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-pointer-lock allow-downloads';
@@ -24,9 +25,9 @@ export class ExperiencePlayer {
     this.detach();
     this.section = section; this.board = section?.querySelector('.experience-board:not(.is-placeholder)') || null;
     this.data = this.board ? experienceFor(project) : null;
-    this.dialog = this.board?.closest('dialog');
+    this.dialog = this.board?.closest('.experience-dialog');
     if (this.dialog) {
-      this.dialog.oncancel = event => {event.preventDefault(); this.collapse();};
+      this.dialog.oncancel = event => {event.preventDefault(); event.stopPropagation(); this.collapse();};
       this.dialog.onclose = event => {if (this.expanded && !this.native && event.target===this.dialog && !this.dialog.open) this.collapse(true);};
       this.dialog.onclick = event => {if (event.target===this.dialog) this.collapse();};
     }
@@ -36,7 +37,7 @@ export class ExperiencePlayer {
     if (this.expanded) this.collapse();
     clearTimeout(this.timer); this.generation++;
     this.media?.remove(); this.media = null;
-    this.section = this.board = this.data = null;
+    this.section = this.board = this.data = this.dialog = null;
   }
 
   get live() { return !!this.media; }
@@ -47,7 +48,13 @@ export class ExperiencePlayer {
     const token = ++this.generation;
     const stage = board.querySelector('.experience-stage'), status = board.querySelector('.experience-status');
     let media;
-    if (x.type === 'model') {
+    if (x.type === 'image') {
+      media = document.createElement('img');
+      media.addEventListener('load', () => this.ready(token), {once:true});
+      media.addEventListener('error', () => this.fail(token), {once:true});
+      setPhoto(media, x.poster, {alt:x.name, role:'stage'});
+      status.textContent = 'Caricamento dell’immagine…';
+    } else if (x.type === 'model') {
       status.hidden = false; status.textContent = 'Caricamento del modello…';
       try { if (!modelViewer) modelViewer = import('./vendor/model-viewer.min.js'); await modelViewer; }
       catch { if (token === this.generation) this.fail(); return; }
@@ -121,8 +128,10 @@ export class ExperiencePlayer {
     document.dispatchEvent(new CustomEvent('memento:overlay-change'));
     const request = board.requestFullscreen || board.webkitRequestFullscreen;
     if (request && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
-      try { await request.call(board); this.native = true; }
-      catch { this.native = false; }
+      try { await request.call(board); }
+      catch { /* iOS can use the modal expansion when fullscreen is unavailable. */ }
+      if (board !== this.board || !this.expanded) return;
+      this.native = (document.fullscreenElement || document.webkitFullscreenElement) === board;
     }
     if (!this.native) {
       this.scroll = window.scrollY;

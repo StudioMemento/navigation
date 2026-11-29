@@ -25,7 +25,7 @@ export function mountSurfaces(field) {
     edges.clear(); ink.clear(); glyphs?.release();
   }
   function phoneFocus(scope) {
-    const view=window.visualViewport;
+    const view=window===window.top ? window.visualViewport : null;
     const cx=view ? view.offsetLeft+view.width/2 : innerWidth/2, cy=view ? view.offsetTop+view.height/2 : innerHeight/2;
     const half=Math.max(66,Math.min(innerWidth*.46,(view?.height || innerHeight)*.19));
     const point={x:cx,y:cy}, matches=[], middle=new Set();
@@ -58,7 +58,7 @@ export function mountSurfaces(field) {
     frame = 0;
     if (document.hidden || forced.matches) {clear();return;}
     const modal = document.documentElement.hasAttribute('data-mm-modal');
-    const scope = modal ? (document.fullscreenElement || document.webkitFullscreenElement || document.querySelector('dialog[open]')) : null;
+    const scope = modal ? (document.fullscreenElement || document.webkitFullscreenElement || [...document.querySelectorAll('dialog[open]')].at(-1)) : null;
     if (modal && !scope) {clear();return;}
     if (touchInput && !keyboard) {phoneFocus(scope);return;}
     const target = keyboard || (pointer && document.elementFromPoint(pointer.x,pointer.y));
@@ -66,7 +66,18 @@ export function mountSurfaces(field) {
       hover(new Set()); edges.target(null); ink.target(null); trail = null;
       return;
     }
-    const card = target.closest('.mm-tab'), primary = card && acceptsLight(card) ? card : null;
+    // A card can pass under a stationary pointer while the carousel springs into place.
+    const moving = pointer && target.closest('[data-mm-slider].is-moving,#hub.is-moving');
+    let card = target.closest('.mm-tab');
+    if (moving) {
+      const incoming = moving.querySelector('[data-active=true],.home-card[tabindex="0"]');
+      if (incoming && incoming !== card) {
+        const box = faceOf(incoming).getBoundingClientRect();
+        if (pointer.x >= box.left && pointer.x <= box.right && pointer.y >= box.top && pointer.y <= box.bottom) card = incoming;
+      }
+      schedule();
+    }
+    const primary = card && acceptsLight(card) ? card : null;
     hover(new Set(primary ? [primary] : []));
     let point = pointer;
     if (keyboard) {
@@ -145,6 +156,11 @@ export function mountSurfaces(field) {
     if (!pointer && (!touchInput || usingKeys) && event.target.matches(':focus-visible')) {keyboard = event.target; schedule();}
   });
   document.addEventListener('focusout',() => {keyboard = null;schedule();});
+  document.addEventListener('memento:slide-active',() => {
+    ink.invalidate();
+    cancelAnimationFrame(frame);
+    paint();
+  });
   document.addEventListener('memento:deck-motion',event => {
     if (event.detail.moving) {edges.stopMotion(event.target);glyphs?.release();trail = null;}
     changed();

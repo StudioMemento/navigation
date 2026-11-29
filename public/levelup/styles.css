@@ -66,7 +66,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
   object-position:right center;opacity:calc(.55 + .45*var(--slide-focus,1));pointer-events:none;
 }
 .benefit-copy {
-  position:absolute;z-index:3;inset:var(--card-inset) var(--card-inset) auto;pointer-events:none;
+  position:absolute;z-index:3;inset:auto calc(var(--card-inset) + 38px) var(--card-inset) var(--card-inset);pointer-events:none;
   display:grid;justify-items:start;gap:clamp(6px,1.2vw,16px);
   opacity:clamp(0,(var(--slide-focus,1) - .18)/.82,1);
 }
@@ -90,16 +90,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 .experiences-section {padding-block:clamp(36px,5vw,80px);display:block;scroll-margin-top:24px;}
 .experiences-section .section-heading {margin-bottom:clamp(20px,2vw,32px);}
 .experience-console {
-  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:clamp(6px,1.2svh,16px);
-  height:min(960px,calc(100svh - var(--memento-safe-top) - var(--memento-safe-bottom) - 8px));
+  box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+  height:100vh;height:100svh;height:100dvh;gap:clamp(4px,.65svh,9px);
+  padding-block:var(--memento-safe-top) var(--memento-safe-bottom);
 }
 .portfolio-carousel {
-  --slide-width:calc(var(--page-content)*.396);--board-height:clamp(90px,calc(var(--slide-width)*.45),20svh);
-  --card-inset:clamp(10px,calc(var(--slide-width)*.055),22px);--corner-cut:clamp(8px,1vw,16px);
+  --slide-width:calc(var(--page-content) / var(--inner-span,2.9));--board-height:clamp(72px,min(12svh,calc(var(--slide-width)*.31)),140px);
+  --card-inset:clamp(7px,calc(var(--slide-width)*.043),16px);--corner-cut:clamp(7px,1vw,15px);
   width:100%;min-width:0;margin:0;align-self:center;
-  padding-top:max(5px,calc(var(--carousel-bleed-top,24px) - 18px));
-  padding-bottom:max(5px,calc(var(--carousel-bleed-bottom,24px) - 18px));
-  mask-image:linear-gradient(90deg,transparent calc(var(--safe-left) - 16px),#000 var(--safe-left),#000 calc(100% - var(--safe-right)),transparent calc(100% - var(--safe-right) + 16px));
+  padding-block:calc(var(--carousel-bleed-top,24px) - 19px) calc(var(--carousel-bleed-bottom,24px) - 19px);
+  mask-image:linear-gradient(90deg,transparent max(0px,calc(var(--safe-left) - var(--slide-width)*.66)),#000 var(--safe-left),#000 calc(100% - var(--safe-right)),transparent min(100%,calc(100% - var(--safe-right) + var(--slide-width)*.66)));
 }
 .portfolio-carousel .card-art {object-fit:cover;object-position:62% 46%;}
 .portfolio-carousel .showcase-card {cursor:pointer;}
@@ -109,13 +109,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
   background:linear-gradient(110deg,#000b,transparent 82%);opacity:var(--slide-focus,1);
 }
 .project-copy {
-  position:absolute;z-index:3;inset:var(--card-inset) var(--card-inset) auto;
-  display:grid;justify-items:start;gap:clamp(4px,calc(var(--slide-width)*.023),9px);
-  opacity:clamp(0,(var(--slide-focus,1) - .18)/.82,1);pointer-events:none;
+  position:absolute;z-index:3;inset:var(--card-inset);display:flex;flex-direction:column-reverse;justify-content:space-between;
+  align-items:flex-start;gap:3px;opacity:clamp(0,(var(--slide-focus,1) - .18)/.82,1);pointer-events:none;
 }
-.project-name {font-size:clamp(13px,calc(var(--slide-width)*.087),32px);font-weight:420;line-height:1.07;letter-spacing:-.045em;}
+.project-name {font-size:clamp(11px,calc(var(--slide-width)*.060),26px);font-weight:410;line-height:1.03;letter-spacing:-.045em;}
 .project-name a {display:inline-block;max-width:100%;pointer-events:auto;}
-.project-category {margin:0;padding:0;list-style:none;font-size:clamp(10px,calc(var(--slide-width)*.043),15px);line-height:1.25;color:#d8d4cd;}
+.project-category {margin:0;padding:0;list-style:none;font-size:clamp(9px,calc(var(--slide-width)*.036),14px);line-height:1.14;letter-spacing:-.02em;color:#d8d4cd;}
+.project-category li {position:relative;padding-left:.85em;}
+.project-category li::before {content:'–';position:absolute;left:0;color:#c5b7a4;}
 #demo-slot {height:100%;min-height:0;}
 
 .demo-panel {position:relative;width:100%;height:100%;background:transparent;scroll-margin-top:24px;isolation:isolate;}
@@ -227,11 +228,8 @@ html[data-demo-expanded=true] {overflow:hidden;}
   .benefit-copy h2 {font-size:clamp(23px,calc(var(--slide-width)*.08),38px);}
   .benefit-copy p {max-width:97%;font-size:clamp(12px,calc(var(--slide-width)*.042),17px);line-height:1.35;}
   .experiences-section {padding-block:32px;}
-  .portfolio-carousel {
-    --board-height:clamp(72px,calc(var(--slide-width)*.54),122px);--card-inset:clamp(7px,2.4vw,13px);
-    mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
-  }
-  .experience-console {gap:6px;}
+  .portfolio-carousel {--board-height:clamp(70px,9svh,86px);--card-inset:clamp(5px,1.5vw,9px);}
+  .experience-console {gap:4px;}
   .carousel-controls button {width:32px;flex-basis:32px;height:40px;}
   .demo-fallback {inset:auto 12px 12px;padding:16px;}
   .demo-loading {font-size:14px;}
@@ -247,8 +245,8 @@ html[data-demo-expanded=true] {overflow:hidden;}
   .step-card {aspect-ratio:1.22;}
 }
 @media (orientation:landscape) and (max-height:510px) {
-  .experience-console {height:calc(100svh - 92px);}
-  .portfolio-carousel {--board-height:clamp(60px,18svh,82px);padding-block:8px;}
+  .experience-console {padding-block:40px 50px;}
+  .portfolio-carousel {--board-height:clamp(60px,18svh,82px);padding-block:4px;}
 }
 
 @media (prefers-reduced-motion:reduce) {
@@ -264,19 +262,24 @@ html[data-demo-expanded=true] {overflow:hidden;}
   .carousel-controls button[aria-current=true] span {background:Highlight;}
   .comparison-divider:before {background:CanvasText;}
 }
+.benefit-domain {
+  position:absolute;top:var(--card-inset);left:var(--card-inset);z-index:3;
+  font-size:clamp(27px,calc(var(--slide-width)*.061),94px);font-weight:270;letter-spacing:.11em;line-height:1;opacity:var(--slide-focus,1);
+}
 .domain-link {
   position:absolute;inset:auto var(--card-inset) var(--card-inset) auto;z-index:5;
   display:flex;align-items:center;gap:.18em;min-height:44px;
   font-size:clamp(27px,calc(var(--slide-width)*.061),94px);font-weight:380;letter-spacing:-.045em;line-height:1;
   color:var(--ink);cursor:pointer;opacity:var(--slide-focus,1);
 }
+.domain-link {justify-content:flex-end;min-width:44px;}
 .domain-link svg {width:.43em;height:.74em;fill:none;stroke:currentColor;stroke-width:1.4;}
 .domain-link:is(:hover,:focus-visible) svg {color:var(--amber);}
 .benefit-carousel .card-art {
   top:50%;right:0;bottom:auto;left:auto;width:68%;height:160%;object-fit:contain;object-position:right center;transform:translateY(-50%);
 }
 @media (max-width:767px) {
-  .domain-link {font-size:clamp(24px,calc(var(--slide-width)*.105),45px);}
+  .benefit-domain,.domain-link {font-size:clamp(24px,calc(var(--slide-width)*.105),45px);}
   .benefit-carousel .card-art {width:100%;height:110%;}
 }
 .demo-play {
@@ -285,24 +288,3 @@ html[data-demo-expanded=true] {overflow:hidden;}
 }
 /* Before a carousel is built its first card already sits centred and the others wait. */
 .carousel-stage:not([data-positioned])>.showcase-card:not(:first-child) {visibility:hidden;}
-
-/* The image supplied with R35 has the sparkle at 75% / 32% of the source. */
-#contatto .mm-ready-face {min-height:clamp(164px,36cqw,520px);gap:20px;background:#000;}
-#contatto .mm-ready-art {inset:0;width:100%;height:100%;object-fit:cover;object-position:center;background:#000;}
-#contatto .mm-ready-art[src*="matrix-r35"] {
-  inset:50% auto auto 50%;height:132%;width:auto;max-width:none;object-fit:contain;transform:translate(-75%,-32%);
-}
-#contatto .mm-ready-face::before {background:linear-gradient(0deg,#0009,transparent 43%);}
-#contatto .mm-ready-action {
-  display:grid;grid-template-columns:minmax(0,1fr) 5%;align-items:center;gap:1.8%;width:100%;
-  line-height:1;letter-spacing:-.04em;font-size:11cqw;
-}
-#contatto .mm-ready-action .mm-type {
-  --fit-tracking:-.04;display:block;width:100%;min-width:0;white-space:nowrap;padding:0;margin:0;line-height:1.05;
-}
-#contatto .mm-ready-arrow {width:100%;height:.74em;font-size:var(--cta-size,1em);overflow:visible;}
-@media (max-width:767px) {
-  html[data-memento-native=levelup] main#levelup {padding-bottom:50vh;padding-bottom:50svh;}
-  #levelup .mm-ready-section {margin-bottom:0;}
-  #contatto .mm-ready-face {min-height:59cqw;}
-}

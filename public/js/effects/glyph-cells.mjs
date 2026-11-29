@@ -1,4 +1,4 @@
-import { wallLetter, TILE_PITCH as PITCH } from './glyph-tile.mjs';
+import { TILE_PITCH as PITCH } from './glyph-tile.mjs';
 
 // All renderers share a fixed, viewport-aligned grid.
 export { PITCH };
@@ -16,7 +16,7 @@ const LIFE = {
   ambient:{rise:.3, steps:[3, 5], tempo:[.16, .24], fall:1},
   trail:{rise:.06, steps:[4, 6], tempo:[.11, .15], fall:.55},
   wave:{rise:.14, steps:[1, 2], tempo:[.13, .17], fall:[.6, .9]},
-  swell:{rise:.45, steps:0, tempo:.55, fall:.42},
+  swell:{rise:.38, steps:0, tempo:.55, fall:.72},
   word:{rise:.05, steps:[8, 10], tempo:[.07, .09], fall:.35}
 };
 // A front torn by slow noise: sparse cells reached at their own moment. Calm: slower, sparser, one at a time.
@@ -31,7 +31,7 @@ export function hash(col, row) {
   value = Math.imul(value, 0x297a2d39);
   return ((value ^ (value >>> 15)) >>> 0) / 4294967296;
 }
-function tear(x, y, seed) {
+export function noise(x, y, seed) {
   const col = Math.floor(x), row = Math.floor(y);
   const u = x - col, v = y - row;
   const a = u*u*(3-2*u), b = v*v*(3-2*v);
@@ -64,7 +64,16 @@ export class CellField {
     this.cols = Math.ceil(width / PITCH);
     this.rows = Math.ceil(view / PITCH);
     this.height = this.rows * PITCH;
-    this.base = Int8Array.from({length:this.count}, (_, id) => wallLetter(id % this.cols, Math.floor(id / this.cols)));
+    this.base = new Int8Array(this.count).fill(-1);
+    this.density = new Float32Array(this.count);
+    for (let id = 0; id < this.count; id++) {
+      const col = id % this.cols, row = Math.floor(id / this.cols);
+      const field = .68 * noise(col / 33, row / 20, 13) + .32 * noise(col / 12, row / 15, 43);
+      const density = clamp((field - .18) / .65);
+      this.density[id] = density;
+      if (hash(col + 89, row) < .022 + .73 * density ** 1.7)
+        this.base[id] = Math.floor(hash(col, row + 101) * 5);
+    }
     this.active.clear();
     this.scheduled.clear();
     this.inputWave = 0;
@@ -140,15 +149,27 @@ export class CellField {
       this.ignite(this.cellAt(x,y),strength*.87,spark);
       for(const [dx,dy] of [[-PITCH,PITCH],[PITCH,-PITCH]]) this.ignite(this.cellAt(x+dx,y+dy),strength*.52,spark);
     }
-    this.waveUntil = Math.max(this.waveUntil,this.time + far*1.22/speed + 1.1);
-    const seed=Math.floor(Math.random()*65535);
-    const options={life:'wave',quiet,warm,surface,feed,wave,floor:input ? .38 : WAVE.floor};
-    const visit=id=>{
-      if(Math.random()>(this.base[id]<0 ? WAVE.share[1] : WAVE.share[0])*strength) return;
-      const cx=this.x(id), cy=this.y(id), distance=Math.hypot(cx-x,cy-y);
-      if(distance>far)return;
-      const delay=Math.max(0,distance*(1+WAVE.tear*(2*tear(cx/WAVE.grain,cy/WAVE.grain,seed)-1))+range(-12,12))/speed;
-      this.schedule(id,delay,range(...WAVE.strength)*(1-WAVE.far*distance/far)*strength,{...options,hot:Math.random()<WAVE.hot});
+    const seed = Math.floor(Math.random() * 65535), heading = range(0, 2 * Math.PI);
+    const cos = Math.cos(heading), sin = Math.sin(heading), curvature = range(-.55, .55);
+    this.waveUntil = Math.max(this.waveUntil, this.time + far * 1.85 / speed + 1.4);
+    const options = {life:'wave', quiet, warm, surface, feed, wave, floor:input ? .44 : WAVE.floor};
+    const visit = id => {
+      const density = this.density[id];
+      const share = (this.base[id] < 0 ? WAVE.share[1] : WAVE.share[0]) * (.42 + density);
+      if (Math.random() > share * strength) return;
+      const dx = this.x(id) - x, dy = this.y(id) - y, distance = Math.hypot(dx, dy);
+      if (distance > far) return;
+      const along = dx * cos + dy * sin, side = dy * cos - dx * sin;
+      const bend = Math.sin(along / 185) * curvature * Math.min(distance, 220);
+      const grain = noise(dx / 180, dy / 180, seed);
+      const direction = Math.atan2(side, along);
+      const path = Math.hypot(along * .82, (side - bend) * 1.22);
+      const lobes = 1 + .22 * Math.sin(direction * 3 + grain * 2) + .11 * Math.sin(direction * 5);
+      const delay = (far / speed) * (path / far) ** 1.13 * lobes * (.79 + .37 * grain);
+      const light = range(...WAVE.strength) * (1 - WAVE.far * distance / far) * strength;
+      this.schedule(id, delay, light, {...options, hot:Math.random() < WAVE.hot});
+      if (input && grain > .56 && hash(id, seed) < .24)
+        this.schedule(id, delay + .32 + grain * .46, light * .55, {...options, feed:false});
     };
     if(cells) {for(const id of cells) visit(id);}
     else {

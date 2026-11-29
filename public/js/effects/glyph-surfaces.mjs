@@ -89,7 +89,7 @@ function edgeDistance(points, x, y) {
   return best;
 }
 function eligible(tab) {
-  if (!acceptsLight(tab) || tab.closest('dialog,.mm-header,.mm-dock')) return false;
+  if (!acceptsLight(tab) || tab.closest('dialog,.mm-header,.mm-dock,[data-mm-slider].is-moving,#hub.is-moving')) return false;
   const b = tab.getBoundingClientRect();
   return b.width > 0 && b.height > 0 && b.bottom > 0 && b.right > 0 && b.top < innerHeight && b.left < innerWidth;
 }

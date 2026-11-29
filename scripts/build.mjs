@@ -66,7 +66,7 @@ const studioStyle = studioEntry.match(/rel="stylesheet"[^>]*href="([^"]+)"/)[1];
 const studioScript = studioEntry.match(/type="module"[^>]*src="([^"]+)"/)[1];
 await output('studio/index.html',frame('studio',studioBody,studioStyle,studioScript));
 await output('start/index.html',frame('start',startPage(await readJSON('templates/start.json')),'./styles.css','./start.js'));
-const cta = (section,id,href,copy) => `<section class="mm-ready-section" id="${section}">${readyCard({id,href,copy:[copy],full:section==='contatto'})}</section>`;
+const cta = (section,id,href) => `<section class="mm-ready-section" id="${section}">${readyCard({id,href})}</section>`;
 function populate(html,id,content) {
   const slot = new RegExp('(<(?:div|nav)\\b[^>]*\\bid="'+id+'"[^>]*>)(\\s*</(?:div|nav)>)');
   if(!slot.test(html))throw Error('Missing slot '+id);
@@ -78,7 +78,7 @@ for(const slug of ['services','projects','levelup']) {
   let html=(await read('templates/'+slug+'.html')).replace('<!--global-head-->',sharedHead(slug)).replace('<!--navigation-->',navigation(slug))
     .replace(`data-memento-native="${slug}">`,`data-memento-native="${slug}"${introOf(slug)}>`);
   if(slug==='services'){
-    html=html.replace('<!--detail-scroll-cue-->',scrollCue('Scorri il dettaglio','service-detail')).replace('<!--services-cta-->',cta('finale','start-link',catalogue.config.startUrl,'Raccontaci quale servizio ti interessa.'));
+    html=html.replace('<!--detail-scroll-cue-->',scrollCue('Scorri il dettaglio','service-detail')).replace('<!--services-cta-->',cta('finale','start-link',catalogue.config.startUrl));
     for(const [id,body] of Object.entries({
       'bundle-boards':'<div class="carousel-stage">'+catalogue.bundles.map(cover).join('')+'</div>',
       'bundle-controls':dots(catalogue.bundles.map(item=>item.title)),
@@ -88,17 +88,17 @@ for(const slug of ['services','projects','levelup']) {
   if(slug==='projects'){
     html=populate(html,'filters',filtersMarkup());
     html=populate(html,'project-grid',projects.map((p,i)=>tileMarkup(p,i<4)).join(''));
-    html=html.replace('id="project-grid"','id="project-grid" data-initial-catalogue').replace('<!--projects-cta-->',cta('projects-contact','projects-start','/start/','Hai visto qualcosa che vorresti realizzare?'));
+    html=html.replace('<!--project-scroll-cue-->',scrollCue('Scorri il progetto','project-view')).replace('id="project-grid"','id="project-grid" data-initial-catalogue').replace('<!--projects-cta-->',cta('projects-contact','projects-start','/start/'));
   }
   if(slug==='levelup'){
     html=html.replace('<div class="carousel-stage"></div>','<div class="carousel-stage">'+benefitMarkup()+'</div>')
-      .replace('<!--levelup-cta-->',cta('contatto','contact-link','/start/?from=levelup','Quale esperienza immagini per il tuo brand?'));
+      .replace('<!--levelup-cta-->',cta('contatto','contact-link','/start/?from=levelup'));
   }
   await output(slug+'/index.html',html);
 }
 function historicDestination(path) {
   const [section,type,id]=path.split('/');
-  if(section==='projects')return '/projects/#slideshow/'+id;
+  if(section==='projects')return '/projects/#progetto/'+id;
   if(type==='richiesta')return '/services/#levelup';
   return '/services/#'+type+'/'+id;
 }
@@ -120,4 +120,4 @@ await output('404.html',`<!doctype html><html lang="it" data-memento-native="404
   <main class="mm-missing" id="main"><h1 class="mm-sr">Pagina non trovata (errore 404)</h1><canvas class="mm-missing-code" aria-hidden="true"></canvas>
   <section class="mm-missing-card mm-tab" aria-labelledby="missing-title"><h2 class="mm-type" id="missing-title">Questa pagina non esiste.</h2>
   <p>Forse si è spostata, o il link non è più valido. Riparti da qui:</p><nav class="mm-missing-links" aria-label="Sezioni del sito">${exits}</nav></section></main></body></html>`);
-console.log(`Memento R36 · Home + 5 sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle, ${projects.length} progetti.`);
+console.log(`Memento R37 · Home + 5 sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle, ${projects.length} progetti.`);

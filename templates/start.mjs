@@ -23,7 +23,7 @@ export function startPage(data) {
     ['fiverr',data.fiverrUrl,'Fiverr','Apri il profilo Fiverr di Memento Studio']
   ];
   function vatSlots() {
-    return `<dl class="vat-slots">${data.vatRegistrations.map(v=>`<div><dt>Partita IVA${v.holder ? ' · '+escape(v.holder) : ''}</dt><dd>${v.number ? escape(v.number) : '—'}</dd></div>`).join('')}</dl>`;
+    return `<dl class="vat-slots cut-frame mm-tab">${data.vatRegistrations.map(v=>`<div><dt>Partita IVA${v.holder ? ' · '+escape(v.holder) : ''}</dt><dd>${v.number ? escape(v.number) : '<span aria-hidden="true">00000000000</span><span class="sr-only">Numero da inserire</span>'}</dd></div>`).join('')}</dl>`;
   }
   function policyLink(key) {
     return `<button class="policy-link cut-frame mm-tab" type="button" aria-haspopup="dialog" aria-controls="mm-dialog" data-policy="${key}"><span class="mm-type">${escape(data.policies[key].title)}</span>${chevron}</button>`;

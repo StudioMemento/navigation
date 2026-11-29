@@ -1,6 +1,6 @@
 // The depth and mask of a slide belong to its own DOM stacking context.
-const SLIDE = '.home-card,.flow-card,.showcase-card[data-slide]';
-export const MOVING = '#hub.is-moving,[data-mm-slider].is-moving';
+const SLIDE = '.home-card,.gallery-slide,.showcase-card[data-slide]';
+export const MOVING = '#hub.is-dragging,[data-mm-slider].is-dragging';
 export const slideOf = element => element?.closest(SLIDE);
 
 export function setDeckMoving(deck, moving) {
@@ -10,7 +10,7 @@ export function setDeckMoving(deck, moving) {
 }
 
 export function available(element) {
-  return element?.isConnected && !element.closest('[hidden],[inert],dialog:not([open])');
+  return element?.isConnected && !element.closest('[hidden],[inert],dialog:not([open]):not([role=group])');
 }
 
 export function acceptsLight(element) {

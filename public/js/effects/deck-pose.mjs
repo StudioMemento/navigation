@@ -12,7 +12,7 @@ const RAD = Math.PI / 180;
 export const PERSPECTIVE = 2.4;
 export const OVERLAP = .07;
 const DEPTH = .3, STEP_DEPTH = .26;
-const KINDS = {wide:{sides:1, angles:[50]}, compact:{sides:2, angles:[58, 72]}, experiences:{sides:2, angles:[55, 70], overlap:.415}};
+const KINDS = {wide:{sides:1, angles:[50]}, compact:{sides:2, angles:[58, 72]}, experiences:{sides:2, angles:[19, 34], overlap:.025}};
 const chains = new Map();
 
 // Rest poses in units of the card width: outer[k] is the screen position of the outer edge of the k-th card.
@@ -87,7 +87,7 @@ export function drumPose(distance, width, kind = 'wide') {
 export const drumReach = (kind = 'wide', sides = KINDS[kind].sides) => chain(kind).outer[sides] - chain(kind).overlap * sides;
 export const drumEdge = (kind = 'wide') => KINDS[kind].sides + .75;
 // The card width that makes the strip (active card and every neighbour) exactly as wide as `room`.
-export const drumFit = (room, kind = 'compact') => room / 2 / drumReach(kind);
+export const drumFit = (room, kind = 'compact', sides) => room / (2 * drumReach(kind,sides));
 export const perspectiveFor = width => width * PERSPECTIVE;
 
 // One transform: centred on its slot, projected around its own centre.

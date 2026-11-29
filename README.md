@@ -1,4 +1,4 @@
-# Memento Navigation R36
+# Memento Navigation R37
 
 Sito statico di mementostudio.it con una home a scorrimento verticale e cinque sezioni. La navbar apre Studio, Services, Projects, Level Up e Start. Il logotipo riporta alla home sulla sezione di provenienza.
 
@@ -43,15 +43,19 @@ La faccia ritagliata e il bordo luminoso di una slide condividono la trasformazi
 
 `templates/facet-texture.mjs` genera la trama dei titoli. `INTRO` in `scripts/build.mjs` controlla il reveal iniziale. Con la preferenza di movimento ridotto la parete resta statica e gli slider passano direttamente alla selezione.
 
-Il fondo è nero puro. Una trama fissa con passo di 8 px si illumina a onde irregolari, con brevi accenti ambra.
+Il fondo è nero puro. Il campo fisso alterna zone dense e vuote su una griglia di 8 px. Ogni glifo cambia con il proprio ritmo. Onde ampie e scie attraversano il campo, con brevi accenti ambra.
 
 Su touch la fascia centrale illumina i contorni delle card da entrambi i lati con un unico tratto sottile e accompagna anche i titoli. Un tap genera una piccola onda tra i glifi e un riflesso sul bordo della tab toccata. I tap ravvicinati mantengono il feedback immediato, con un massimo di tre fronti manuali ancora in propagazione.
 
 ## Dettagli dei servizi
 
-Il catalogo dispone quattro servizi per riga su desktop, tre su tablet e due su telefono. Ogni servizio e bundle apre un dialogo sopra il catalogo. «Cosa facciamo?» presenta il servizio, «Cosa ottieni?» mostra le consegne o i componenti del bundle e «Ready to start?» porta a Start. La X, Esc o un clic sullo sfondo e sui contenuti di lettura chiudono il dettaglio. I percorsi `#servizio/` e `#bundle/` mantengono link diretti e cronologia.
+Il catalogo dispone quattro servizi per riga su desktop, tre su tablet e due su telefono. Ogni servizio e bundle apre un dialogo sopra il catalogo. «Cosa facciamo?» presenta il servizio, «Cosa ottieni?» descrive le consegne e il risultato del bundle e «READY TO START ?» porta a Start. La X, Esc o un clic sullo sfondo e sui contenuti di lettura chiudono il dettaglio. I percorsi `#servizio/` e `#bundle/` mantengono link diretti e cronologia.
 
 La card finale e i richiami su Servizi, Projects e Level Up usano lo stesso componente in `public/js/ready-card.mjs` e le tre risoluzioni dello sparkle in `public/ready-to-start/`.
+
+## Progetti
+
+I link `#progetto/` aprono la scheda sopra il catalogo. La scheda presenta il player, la galleria scorrevole e Vision. I progetti con sole immagini usano una tavola ingrandibile. Gli URL precedenti con `#slideshow/` restano validi.
 
 ## Contatti e dati dello studio
 

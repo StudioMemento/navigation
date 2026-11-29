@@ -1,4 +1,4 @@
-import { CellField, PITCH, WORD, TONE, range, clamp } from './glyph-cells.mjs';
+import { CellField, PITCH, WORD, TONE, range, clamp, hash } from './glyph-cells.mjs';
 
 import { MOVING } from './surface-targets.mjs';
 
@@ -12,12 +12,16 @@ const AMBIENT = {density:.0015, rate:[3, 9], length:[1, 5], gap:[.1, .18], stren
 // The pointer in the margins leaves the same trail as on the surfaces.
 const TRAIL = {every:8, radius:115, strength:[.45, .9], wave:170, gap:.4, reach:240, power:.4};
 
-// The margins: the lit glyphs of the wall (its letters at rest are drawn by CSS), the pointer's trail, the word.
+// The wall’s quiet lettering, travelling light, pointer trail and occasional decoded word.
 class Backdrop {
   constructor(field, canvas, layer) {
     this.field = field;
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
+    this.baseCanvas = document.createElement('canvas');
+    this.baseCanvas.className = 'mm-wall-base';
+    layer.insertBefore(this.baseCanvas, canvas);
+    this.baseCtx = this.baseCanvas.getContext('2d');
     this.wordAt = range(7, 13);
     this.wordLight = document.createElement('canvas');
     this.wordLight.className = 'mm-word-light';
@@ -44,8 +48,46 @@ class Backdrop {
       if (this.mask[col] > .12) this.marginCols.push(col);
     }
     this.rate = Math.max(AMBIENT.rate[0], Math.min(AMBIENT.rate[1], this.marginCols.length * (view / PITCH) * AMBIENT.density));
+    this.baseCanvas.width = this.canvas.width;
+    this.baseCanvas.height = this.canvas.height;
+    this.baseCanvas.style.height = this.canvas.style.height;
+    this.baseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.drift = Array.from({length:24}, () => []);
+    this.nextLetter = new Float32Array(count);
+    this.period = new Float32Array(count);
+    this.ink = new Float32Array(count);
+    this.turning = new Map();
+    this.lastDrift = Math.floor(field.time * 10);
+    for (let id = 0; id < count; id++) {
+      if (field.base[id] < 0) continue;
+      this.drift[id % this.drift.length].push(id);
+      this.period[id] = 2.5 + 6 * hash(id, 17);
+      this.nextLetter[id] = field.time + this.period[id] * hash(id, 77);
+      this.ink[id] = (.035 + .13 * field.density[id]) * (.15 + .85 * this.mask[id % cols]) * (.52 + .48 * hash(id, 5));
+      field.stamp(this.baseCtx, id, field.base[id], this.ink[id], TONE.grey);
+    }
     this.shownLetter = new Int8Array(count).fill(-1);
     this.shownAlpha = new Float32Array(count);
+  }
+  driftLetters() {
+    const f = this.field, tick = Math.floor(f.time * 10);
+    if (tick === this.lastDrift) return;
+    this.lastDrift = tick;
+    // Three interleaved sets per tick spread the work across the entire screen.
+    for (let lane = 0; lane < 3; lane++) {
+      for (const id of this.drift[(tick * 3 + lane) % this.drift.length]) {
+        if (f.time < this.nextLetter[id]) continue;
+        this.turning.set(id, {start:f.time, previous:f.base[id]});
+        f.base[id] = (f.base[id] + 1 + Math.floor(4 * hash(id, tick))) % 5;
+        this.nextLetter[id] = f.time + this.period[id] * (.8 + .4 * hash(tick, id));
+      }
+    }
+    for (const [id, change] of this.turning) {
+      const progress = clamp((f.time - change.start) / .65), alpha = this.ink[id];
+      const letter = progress < .5 ? change.previous : f.base[id];
+      f.stamp(this.baseCtx, id, letter, alpha * (.28 + .72 * Math.abs(2 * progress - 1)), TONE.grey);
+      if (progress === 1) this.turning.delete(id);
+    }
   }
   paint(id, cell) {
     const field = this.field, alpha = cell.level * Math.max(this.mask[id % field.cols], cell.floor);
@@ -144,10 +186,10 @@ class Backdrop {
     const startY = field.view * range(.12,.88);
     const heading = (startX < field.width / 2 ? 0 : Math.PI) + range(-.9,.9);
     const dx = Math.cos(heading), dy = Math.sin(heading);
-    const length = Math.min(1120, Math.max(245, scale * range(.95,1.55)));
-    const thickness = Math.max(18, Math.min(67, scale * .073));
+    const length = Math.min(2600, Math.max(450, Math.hypot(field.width, field.view) * range(.74,1.15)));
+    const thickness = Math.max(36, Math.min(125, scale * .115));
     const phase = range(0, Math.PI * 2), bend = range(.65,1.35);
-    const duration = range(3.6,5.6), accent = range(.25,.76);
+    const duration = range(4.1,6.2), accent = range(.25,.76);
     const options = {life:'swell', quiet:true, surface:false, feed:false, floor:.52};
     // Restrict the work to this fold's bounding box, even on an ultrawide display.
     const reach = thickness * 4.5;
@@ -162,20 +204,25 @@ class Backdrop {
       if (u <= 0 || u >= 1) continue;
       const curve = Math.sin(u*7*bend+phase)*1.4 + Math.sin(u*13-phase)*.42;
       const cross = (-x*dy+y*dx)/thickness - curve;
-      if (Math.abs(cross)>1.9) continue;
+      if (Math.abs(cross)>2.8) continue;
       const ridge = Math.exp(-cross*cross*6);
-      const echo = .34*Math.exp(-((cross-.8)**2)*11);
+      const echo = .48*Math.exp(-((cross-.82)**2)*10) + .24*Math.exp(-((cross+1.45)**2)*7);
       const envelope = Math.sin(Math.PI*u)**.7;
       const light = (ridge+echo)*envelope*(.65+.35*Math.sin(u*19+phase));
-      if (Math.random() > light*.78 + .035) continue;
+      const id = row * field.cols + col;
+      if (Math.random() > (light*.82 + .036) * (.48 + field.density[id])) continue;
       const warm = Math.abs(u-accent) < .084 && cross>.02 && Math.random()<.67;
-      field.schedule(row*field.cols+col, Math.max(0,u*duration + cross*.24 + range(-.06,.06)),
-        (.12+.61*light)*range(.55,1), {...options,warm,hot:warm && light>.58});
+      const at = Math.max(0, u ** 1.17 * duration + cross * .32 + range(-.045,.045));
+      const luminosity = (.12 + .64 * light) * range(.62,1);
+      field.schedule(id, at, luminosity, {...options, warm, hot:warm && light>.58});
+      if (cross < .7 && light > .2 && hash(id, Math.floor(phase*1000)) < .44)
+        field.schedule(id, at + .9 + .38*Math.sin(u*9+phase), luminosity * .43, options);
     }
   }
   // Runs before the shared cells advance.
   before(dt) {
     const field = this.field;
+    this.driftLetters();
     this.paintWord();
     if (field.time >= this.nextSwell) {
       this.swell();

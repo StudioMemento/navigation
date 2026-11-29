@@ -2,7 +2,7 @@ import { fitInk, fitOnResize } from '../../js/fit-ink.mjs';
 import { escape, lines, image, benefitMarkup, PHONE } from './benefit-markup.js';
 import { benefits, experiences, visions, steps, contactUrl, serviceUrl } from './content.js';
 import { Slider, bindDots } from '/js/slider.mjs';
-import { drumFit } from '/js/effects/deck-pose.mjs';
+import { drumReach } from '/js/effects/deck-pose.mjs';
 import { DemoPlayer } from './player.js';
 
 const $ = selector => document.querySelector(selector);
@@ -11,7 +11,7 @@ if (!initialBenefits.firstElementChild) initialBenefits.innerHTML = benefitMarku
 $('#portfolio .carousel-stage').innerHTML = experiences.map((item,i) => `
   <article class="showcase-card cut-frame mm-tab" data-slide="${i}" role="group" aria-roledescription="slide" aria-label="${escape(item.title)}, ${escape(item.categories.join(', '))}">
     <div class="mm-slide-face">${image(item)}<span class="card-shade" aria-hidden="true"></span>
-      <div class="project-copy"><h3 class="project-name" data-slide-control><a data-no-swipe class="gradient-text mm-type" href="${escape(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="Apri ${escape(item.title)} in una nuova scheda">${escape(item.title)}</a></h3>
+      <div class="project-copy"><h3 class="project-name" data-slide-control><a data-slide-link draggable="false" class="gradient-text mm-type" href="${escape(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="Apri ${escape(item.title)} in una nuova scheda">${escape(item.title)}</a></h3>
       <ul class="project-category" role="list">${item.categories.map(category=>`<li>${escape(category)}</li>`).join('')}</ul></div></div>
   </article>`).join('');
 $('#vision-grid').innerHTML = visions.map(item => `
@@ -74,14 +74,10 @@ function reachDemo() {
   player.load(selectedExperience());
   panel.focus({preventScroll:true});
 }
-function fitExperiences(slider) {
-  const room = matchMedia('(max-width:767px)').matches
-    ? slider.element.clientWidth * .94
-    : $('#demo-slot').clientWidth;
-  if (room > 0) slider.element.style.setProperty('--slide-width',drumFit(room,'experiences').toFixed(2)+'px');
-}
+// The three inner projected cards share the player’s rail. The two outer cards continue into the margins.
+$('#portfolio').style.setProperty('--inner-span', 2 * drumReach('experiences',1));
 portfolio=new Slider($('#portfolio'),{
-  active:selected,kind:'experiences',stride:.68,fit:fitExperiences,
+  active:selected,kind:'experiences',stride:.68,
   onSelect:selectExperience,onCommit:commitSelection,onOpen:reachDemo
 });
 updateSelection(selected,false);
@@ -162,9 +158,3 @@ function fitHeading(wrapper,width) {
 fitOnResize(headlines.map(h=>h.parentElement),fitHeading);
 mobileHeading.addEventListener('change',()=>headlines.forEach(h=>fitHeading(h.parentElement,h.parentElement.getBoundingClientRect().width)));
 $('#contact-link').addEventListener('click',()=>{if(engaged)$('#contact-link').href=contactUrl(engaged);});
-
-fitOnResize(document.querySelectorAll('.mm-ready-full .mm-ready-action'), action => {
-  const label = action.querySelector('.mm-type');
-  fitInk(label, label.clientWidth);
-  action.style.setProperty('--cta-size',label.style.fontSize);
-});

@@ -52,6 +52,7 @@ function draw() {
     card.style.opacity = String((1-.63*Math.min(1,amount))*rim);
     title.style.opacity = String(Math.max(0,1-2*amount));
   }
+  if (activeIndex !== active) hub.dispatchEvent(new CustomEvent('memento:slide-active',{bubbles:true}));
   activeIndex = active;
 }
 function commit() {

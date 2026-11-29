@@ -27,7 +27,7 @@ function hydrateImages(card) {
     img.loading = 'eager';
   }
 }
-const OMEGA = 1 / 95;
+const OMEGA = 1 / 76;
 
 export class Slider {
   constructor(element, {
@@ -64,6 +64,7 @@ export class Slider {
     this.observer.observe(element);
     if (this.cards[0]) this.observer.observe(this.cards[0]);
     this.measure();
+    listen(window, 'resize', () => this.measure(), {passive:true});
     element.querySelector('.carousel-stage')?.setAttribute('data-positioned', '');
     listen(element, 'dragstart', e => e.preventDefault());
     listen(element, 'pointerdown', e => this.down(e));
@@ -144,7 +145,11 @@ export class Slider {
       if (this.focusOf) card.style.setProperty('--slide-focus',this.focusOf(distance).toFixed(3));
 
     }
-    if (active !== this.active) {this.active = active; this.onSettle(active);}
+    if (active !== this.active) {
+      this.active = active;
+      this.onSettle(active);
+      this.element.dispatchEvent(new CustomEvent('memento:slide-active',{bubbles:true}));
+    }
   }
   requestFrame() {
     if (this.raf || this.suspended) return;
@@ -166,7 +171,7 @@ export class Slider {
     const offset = this.current-this.target, mixed = this.velocity+OMEGA*offset, decay = Math.exp(-OMEGA*dt);
     this.current = this.target+(offset+mixed*dt)*decay;
     this.velocity = (this.velocity-OMEGA*mixed*dt)*decay;
-    if (Math.abs(this.target-this.current)*this.width < .22 && Math.abs(this.velocity)*this.width < .003) {
+    if (Math.abs(this.target-this.current)*this.width < .5 && Math.abs(this.velocity)*this.width < .003) {
       this.finish();
       return;
     }
@@ -212,7 +217,7 @@ export class Slider {
     if (!card || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.target.closest('[data-no-swipe]')) return;
     if (this.suppressClick) {e.preventDefault(); e.stopImmediatePropagation(); return;}
     const index = this.cards.indexOf(card), here = Math.abs(this.delta(index - this.current)) <= .025;
-    if (here && e.target.closest('[data-domain-link]')) return;
+    if (here && e.target.closest('[data-domain-link],[data-slide-link]')) return;
     e.preventDefault();
     e.stopPropagation();
     if (here) this.onOpen(index); else this.select(index);
@@ -328,6 +333,8 @@ export class Slider {
     let destination = Math.round(this.target + projection);
     if (Math.abs(dx) >= 18 || Math.abs(progress) > .12 || (Math.abs(dx) >= 12 && Math.abs(velocity) > .0005)) {
       const direction = Math.sign(Math.abs(dx) >= 18 ? -dx : Math.abs(progress) > .04 ? progress : velocity);
+      // A short flick selects the adjacent card even when narrow cards make its velocity high.
+      if (Math.abs(progress) < 1) destination = pointer.origin + direction;
       destination = direction > 0 ? Math.max(destination, pointer.origin + 1) : Math.min(destination, pointer.origin - 1);
     }
     this.target = destination;

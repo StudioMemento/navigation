@@ -44,7 +44,8 @@
     "cookies": {
       "title": "Cookie",
       "paragraphs": [
-        "La mappa di Google Maps è incorporata nella pagina e può usare cookie propri. Puoi attivarla o disattivarla qui. La scelta vale per questa visita."
+        "Memento non imposta cookie propri e non raccoglie dati per monitorare la tua navigazione.",
+        "Google Maps si carica quando attivi la mappa e può usare cookie propri. Puoi cambiare la scelta qui durante la visita. Le demo esterne si collegano al relativo fornitore quando le selezioni o le avvii."
       ],
       "contact": "Richiedi la cookie policy completa",
       "subject": "Richiesta cookie policy completa"
@@ -52,9 +53,8 @@
     "privacy": {
       "title": "Privacy",
       "paragraphs": [
-        "Puoi contattare Memento Design Studio via email, telefono o tramite i canali esterni indicati nella pagina.",
-        "Il link email apre la tua app di posta. Facebook, WhatsApp, Instagram e Fiverr si aprono nei rispettivi servizi. Scegli tu quando inviare il messaggio.",
-        "Puoi gestire la mappa di Google Maps nella sezione Cookie."
+        "Puoi esplorare il sito senza registrarti. Se ci contatti, riceviamo i recapiti e le informazioni che scegli di inviarci.",
+        "Email e telefono aprono le app del tuo dispositivo. Facebook, WhatsApp, Instagram e Fiverr aprono i rispettivi servizi."
       ],
       "contact": "Richiedi l’informativa privacy completa",
       "subject": "Richiesta informativa privacy"

@@ -8,6 +8,6 @@ export const image = (item, eager = false) => `<img class="card-art" src="${item
 
 export const benefitMarkup = () => benefits.map((item,i) => `
   <article class="showcase-card cut-frame mm-tab" data-slide="${i}" role="group" aria-roledescription="slide" aria-label="${i+1} di ${benefits.length}: ${escape(item.title.join(' '))}">
-    <div class="mm-slide-face">${image(item,i===0)}<span class="card-shade" aria-hidden="true"></span><div class="benefit-copy"><h2 class="gradient-text mm-type">${lines(item.title)}</h2><p>${escape(item.copy)}</p></div>
-    <a class="domain-link" data-domain-link data-slide-control href="${serviceUrl(item)}" target="_top" aria-label="Esplora i servizi ${item.domain}"><span class="mm-type">${escape(item.domain)}</span><svg viewBox="0 0 15 26" aria-hidden="true"><path d="m1.5 1.5 11.5 11.5L1.5 24.5"/></svg></a></div>
+    <div class="mm-slide-face">${image(item,i===0)}<span class="card-shade" aria-hidden="true"></span><span class="benefit-domain mm-type">${escape(item.domain)}</span><div class="benefit-copy"><h2 class="gradient-text mm-type">${lines(item.title)}</h2><p>${escape(item.copy)}</p></div>
+    <a class="domain-link" data-domain-link data-slide-control href="${serviceUrl(item)}" target="_top" aria-label="Esplora i servizi ${item.domain}"><svg viewBox="0 0 15 26" aria-hidden="true"><path d="m1.5 1.5 11.5 11.5L1.5 24.5"/></svg></a></div>
   </article>`).join('');

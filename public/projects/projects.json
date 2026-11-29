@@ -53,7 +53,10 @@
         "thumb": "assets/auren-01-thumb.webp",
         "alt": "Il flacone"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Un flacone, un riflesso e un paesaggio di roccia. La luce ambrata accompagna lo sguardo dal vetro fino all’orizzonte."
+    }
   },
   {
     "id": "hyperknife-epic",
@@ -228,7 +231,10 @@
         "thumb": "assets/hyperknife/hyperknife-lvl1-epic-profile__960w.webp",
         "alt": "Il profilo"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Un profilo si ripete fino a diventare una scultura. Il controluce separa i piani e lascia emergere la geometria dal nero."
+    }
   },
   {
     "id": "hyperknife-sleek",
@@ -403,7 +409,10 @@
         "thumb": "assets/hyperknife/hyperknife-lvl1-sleek-profile__960w.webp",
         "alt": "Il profilo"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Una luce fredda corre sul profilo scuro. Il vuoto al centro rende leggibile la forma anche quando il metallo si confonde con il fondo."
+    }
   },
   {
     "id": "hyperknife-arctic",
@@ -578,7 +587,10 @@
         "thumb": "assets/hyperknife/hyperknife-lvl2-arctic-profile__960w.webp",
         "alt": "Il profilo"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "La stessa geometria cambia carattere sulla neve. I riflessi azzurri e viola disegnano i bordi sul bianco."
+    }
   },
   {
     "id": "hyperknife-chaos",
@@ -753,7 +765,10 @@
         "thumb": "assets/hyperknife/hyperknife-lvl3-chaos-diagonal__960w.webp",
         "alt": "La prospettiva"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Visto di taglio, il profilo diventa quasi una linea. I riflessi freddi sul fondo guidano l’occhio lungo la sua lunghezza."
+    }
   },
   {
     "id": "food",
@@ -809,7 +824,10 @@
         "thumb": "assets/food-01-thumb.webp",
         "alt": "Affumicato"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Il primo incontro con il menù avviene sullo schermo. L’immagine apre l’appetito e porta direttamente alla scelta del piatto."
+    }
   },
   {
     "id": "elite",
@@ -865,7 +883,10 @@
         "thumb": "assets/elite-01-thumb.webp",
         "alt": "Il luogo"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "La sala, le luci, l’ora del tramonto. L’atmosfera del luogo accompagna chi lo scopre prima della visita."
+    }
   },
   {
     "id": "coricama-dark",
@@ -925,7 +946,10 @@
         "thumb": "assets/coricama/coricama-dark-profile__960w.webp",
         "alt": "Lo strumento"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Un riflesso sottile fa emergere lo strumento dal fondo scuro. La luce descrive la precisione della forma."
+    }
   },
   {
     "id": "coricama-light",
@@ -985,7 +1009,10 @@
         "thumb": "assets/coricama/coricama-light-profile__960w.webp",
         "alt": "Lo strumento"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "La silhouette affiora da un campo di luce rosa. Il riflesso sul metallo tiene insieme la scena e i dettagli."
+    }
   },
   {
     "id": "footwear-hyper",
@@ -1061,7 +1088,10 @@
         "thumb": "assets/footwear-hyper/hyper-archive-01__960w.webp",
         "alt": "HYPER — tavola 1"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Il bianco della tomaia incontra il nero del piedistallo. La luce radente mette in evidenza cuciture, strati e proporzioni."
+    }
   },
   {
     "id": "ice-cream",
@@ -1111,7 +1141,10 @@
         "thumb": "assets/ice-cream-01-thumb.webp",
         "alt": "Chocofragoloso"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Un guscio di cioccolato si apre in una nuvola di frammenti. Il dettaglio della copertura racconta la consistenza del gelato."
+    }
   },
   {
     "id": "hypercity",
@@ -1187,7 +1220,10 @@
         "thumb": "assets/hypercity/hypercity-original-640.webp",
         "alt": "HyperCity — tavola originale"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "La città prende colore nelle insegne e nei riflessi sull’asfalto. Il movimento collega le luci, l’auto e l’architettura."
+    }
   },
   {
     "id": "mementosl",
@@ -1243,7 +1279,10 @@
         "thumb": "assets/mementosl-01-thumb.webp",
         "alt": "Clothwear"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Dalla figura intera al dettaglio, le viste mostrano come un oggetto cambia presenza dentro uno spazio virtuale."
+    }
   },
   {
     "id": "knives",
@@ -1293,7 +1332,10 @@
         "thumb": "assets/knives-01-thumb.webp",
         "alt": "Lo showroom"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Un oggetto al centro di uno showroom digitale. Cambiare vista o finitura permette di leggerne proporzioni e materiali."
+    }
   },
   {
     "id": "eurobeer",
@@ -1349,7 +1391,10 @@
         "thumb": "assets/eurobeer-01-thumb.webp",
         "alt": "New Euro Burger"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Il panino apre il menù come una fotografia al tavolo. La stessa atmosfera accompagna la scelta sul telefono."
+    }
   },
   {
     "id": "via-roma",
@@ -1405,7 +1450,10 @@
         "thumb": "assets/via-roma-01-thumb.webp",
         "alt": "Via Roma"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Una pizza al centro e il menù a portata di mano. Carta e schermo condividono la stessa grafica, dal primo sguardo alla scelta."
+    }
   },
   {
     "id": "techref",
@@ -1460,7 +1508,10 @@
         "thumb": "assets/techref-01-thumb.webp",
         "alt": "GPU"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Esplorare un prodotto da vicino aiuta a capirne la costruzione. Le viste affiancano la silhouette ai dettagli dell’hardware."
+    }
   },
   {
     "id": "productvis",
@@ -1510,7 +1561,10 @@
         "thumb": "assets/productvis-01-thumb.webp",
         "alt": "Lo studio"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Lo stesso prodotto cambia aspetto con luce, materiali e inquadratura. L’esperienza permette di osservare queste differenze direttamente."
+    }
   },
   {
     "id": "visualref",
@@ -1560,7 +1614,10 @@
         "thumb": "assets/visualref-01-thumb.webp",
         "alt": "L’inquadratura"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Una scena di prodotto si costruisce scegliendo cosa illuminare e cosa inquadrare. Il punto di vista cambia insieme alle scelte di chi la esplora."
+    }
   },
   {
     "id": "footwear-hyqos",
@@ -1642,7 +1699,10 @@
         "thumb": "assets/footwear-hyqos/01-640.webp",
         "alt": "HYQOS — tavola 1"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Superfici stratificate e terreno bagnato raccolgono la stessa luce. Il profilo della scarpa emerge attraverso i riflessi."
+    }
   },
   {
     "id": "footwear-neo",
@@ -1724,7 +1784,10 @@
         "thumb": "assets/footwear-neo/01-640.webp",
         "alt": "NEO — tavola 1"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "La suola spessa dà peso alla silhouette. Una luce bassa attraversa il pavimento e descrive il volume dello stivale."
+    }
   },
   {
     "id": "footwear-phonk",
@@ -1806,7 +1869,10 @@
         "thumb": "assets/footwear-phonk/01-640.webp",
         "alt": "PHONK — tavola 1"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Lo scarpone si staglia contro una cresta di roccia. Le forme della suola riprendono il ritmo irregolare del paesaggio."
+    }
   },
   {
     "id": "footwear-x3reme",
@@ -1888,7 +1954,10 @@
         "thumb": "assets/footwear-x3reme/01-640.webp",
         "alt": "X3REME — tavola 1"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Il profilo scuro si appoggia su un terreno lucido. I toni freddi separano la tomaia, la suola e il loro riflesso."
+    }
   },
   {
     "id": "hyperknife-print",
@@ -1977,7 +2046,10 @@
         "thumb": "assets/hyperknife-print/01-640.webp",
         "alt": "HyperKnife Print — tavola 1"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "La forma passa dallo schermo alla pagina. La sequenza delle tavole mette in relazione viste d’insieme, dettagli e impaginazione."
+    }
   },
   {
     "id": "desk",
@@ -2131,7 +2203,10 @@
         "thumb": "assets/desk/01-640.webp",
         "alt": "Desk — tavola 1"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Pochi piani definiscono un tavolo. La vista di tre quarti lascia leggere insieme il piano di lavoro, i sostegni e il vuoto sottostante."
+    }
   },
   {
     "id": "studio",
@@ -2278,7 +2353,10 @@
         "thumb": "assets/studio/01-640.webp",
         "alt": "Memento Studio — tavola 1"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Una visita allo spazio in cui lavoriamo. La luce della finestra collega la postazione, i materiali e gli oggetti dello studio."
+    }
   },
   {
     "id": "graphite",
@@ -2317,6 +2395,9 @@
         "thumb": "assets/graphite/01-640.webp",
         "alt": "Graphite — tavola 1"
       }
-    ]
+    ],
+    "vision": {
+      "copy": "Un profilo sottile attraversa il buio. Due riflessi, uno caldo e uno freddo, ne rendono leggibile il contorno."
+    }
   }
 ]

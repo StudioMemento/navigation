@@ -26,8 +26,6 @@ function image(name, profile, { deferred = true, eager = false, className = '' }
 }
 const copyLines = (lines, className) =>
   `<p class="${className}">${lines.map(line => `<span>${escape(line)}</span>`).join(' ')}</p>`;
-export const includes = (ids) =>
-  `<ul class="bundle-services">${ids.map((id) => `<li>${escape(getItem(id).title)}</li>`).join('')}</ul>`;
 export function dots(labels, attribute = 'data-dot') {
   return `<div class="carousel-dots">${labels.map((label, i) => `<button class="carousel-dot" ${attribute}="${i}" aria-label="${escape(label)}" aria-pressed="${i === 0}"><span></span></button>`).join('')}</div>`;
 }
@@ -40,11 +38,11 @@ export function cover(item, index) {
   });
   const titleTag = bundle ? 'h2' : 'span';
   const bundleInfo = bundle
-    ? `<div class="bundle-meta"><span class="bundle-kicker">Bundle di servizi</span>${includes(item.covers)}</div>` : '';
+    ? `<div class="bundle-meta"><span class="bundle-kicker">Bundle di servizi</span></div>` : '';
   const arrow = bundle ? '' : '<svg class="category-chevron" viewBox="0 0 14 24" fill="none" aria-hidden="true"><path d="m1 1 11 11L1 23" stroke="currentColor" stroke-width="1.4"/></svg>';
   const content = `<div class="slide-caption">${bundleInfo}<${titleTag} class="slide-title mm-type">${escape(item.title)}</${titleTag}>
     ${copyLines(item.slides[0].copy,'slide-description')}</div>${arrow}`;
-  return `<a ${bundle ? `id="percorso-${item.id}"` : ''} href="#${bundle ? 'bundle' : 'servizio'}/${item.id}" draggable="false" class="carousel-card showcase-card mm-tab${bundle ? ' bundle-board' : ''}" data-slide="${index}" data-item="${item.id}" aria-label="Scopri ${bundle ? 'il bundle ' : ''}${escape(item.title)}${bundle ? ': ' + escape(item.includes) : ''}" tabindex="${index === 0 ? 0 : -1}"><div class="mm-slide-face">${photo}<span class="photo-caption-shade" aria-hidden="true"></span>${content}</div></a>`;
+  return `<a ${bundle ? `id="percorso-${item.id}"` : ''} href="#${bundle ? 'bundle' : 'servizio'}/${item.id}" draggable="false" class="carousel-card showcase-card mm-tab${bundle ? ' bundle-board' : ''}" data-slide="${index}" data-item="${item.id}" aria-label="Scopri ${bundle ? 'il bundle ' : ''}${escape(item.title)}" tabindex="${index === 0 ? 0 : -1}"><div class="mm-slide-face">${photo}<span class="photo-caption-shade" aria-hidden="true"></span>${content}</div></a>`;
 }
 export function categories() {
   return catalogue.categories
@@ -63,14 +61,6 @@ export function grid(medium) {
   const html = `<section class="catalogue-group" aria-labelledby="group-${medium}"><h3 id="group-${medium}" class="sr-only">${label}</h3><div class="catalogue-page"><div class="service-grid">${matching.map((item) => `<a href="#servizio/${item.id}" class="service-card mm-tab" data-service="${item.id}" aria-label="Scopri ${escape(item.title)}">${image(item.cover, 'grid', { deferred: false, className: 'service-visual' })}<span class="service-copy"><span class="service-title mm-type">${escape(item.title)}</span></span><span class="service-action" aria-hidden="true"></span></a>`).join('')}</div></div></section>`;
   return { html, announcement: `${label}: ${matching.length} servizi` };
 }
-function components(slide) {
-  return `<div class="bundle-components-content"><p class="sr-only">${escape(slide.intro)}</p><ul class="bundle-components">${slide.components
-    .map(({ id, role }) => {
-      const item = getItem(id);
-      return `<li><a href="#servizio/${id}" class="component-row" data-component="${id}"><span class="component-thumbnail">${image(item.cover, 'thumbnail', {deferred:false})}</span><span class="component-copy"><strong class="mm-type">${escape(item.title)}</strong><span>${escape(role)}</span></span><span class="component-arrow" aria-hidden="true">${icon()}</span></a></li>`;
-    })
-    .join('')}</ul><p class="bundle-scope">${escape(slide.scope)}</p></div>`;
-}
 function answerCard(question, art, content, first=false) {
   return `<section class="answer-frame mm-tab"><div class="answer-face">
     ${image(art, 'detail', {deferred:false,eager:first,className:'answer-photo'})}
@@ -82,8 +72,8 @@ function answerCard(question, art, content, first=false) {
 
 export function detail(item) {
   const [result,outputs,start]=item.slides;
-  const first=copyLines(result.copy,'answer-lines')+(result.includes ? includes(result.includes) : '');
-  const second=outputs.components ? components(outputs) :
+  const first=copyLines(result.copy,'answer-lines');
+  const second=outputs.copy ? copyLines([...outputs.copy, outputs.scope],'answer-lines') :
     `<ul class="answer-list">${outputs.list.map(line=>`<li>${escape(line)}</li>`).join('')}</ul>`;
   return answerCard('Cosa facciamo?', result.image || item.cover,first,true)+
     answerCard('Cosa ottieni?', outputs.image || item.cover,second)+

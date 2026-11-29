@@ -1,5 +1,5 @@
 import { projectName, modulesFor } from './catalogue.js';
-import { escapeHTML, photo, imageRatio } from './media.js';
+import { escapeHTML, photo, imageRatio, imageData } from './media.js';
 
 export { escapeHTML };
 const icons = {
@@ -40,92 +40,68 @@ export function galleryRatio(items) {
 const KIND = { web: 'Sito web', video: 'Video', model: 'Modello 3D' };
 const START = { web: 'Avvia l’esperienza', video: 'Guarda il video', model: 'Esplora il modello' };
 
-/** The experience of a project (null: placeholder slot; false in the data: no section). */
+/** Prefer the authored player and use the project artwork when no live media is supplied. */
 export function experienceFor(project) {
   const x = project.experience;
   if (x === false) return false;
-  if (!x) return null;
+  if (!x) {
+    const poster = project.hero || project.cover;
+    const link = imageData(poster)?.variants?.at(-1)?.src || poster;
+    const kind = modulesFor(project).some(m => m.id === 'render') ? 'Render 3D' : modulesFor(project).some(m => m.id === 'foto') ? 'Fotografia' : 'Tavola';
+    return {type:'image', poster, link, kind, ratio:16/9, start:'Ingrandisci la tavola', name:projectName(project)};
+  }
   const poster = x.poster || project.cover;
   const link = x.url || x.embed || x.src;
   const ratio = x.ratio ? Number(String(x.ratio).split('/').reduce((a, b) => a / b)) : null;
   return { ...x, poster, link, ratio: Number.isFinite(ratio) && ratio > 0 ? ratio : null, kind: KIND[x.type], start: START[x.type], name: x.title || projectName(project) };
 }
 
-/** The vision copy (placeholder until it is written in projects.json; false in the data: no section). */
-export function visionFor(project) {
-  const v = project.vision;
-  if (v === false) return false;
-  if (v?.copy?.trim()) return { copy: v.copy.trim(), placeholder: false };
-  return { copy: '[Breve copy della visione: l’idea di partenza, la direzione scelta e il perché del progetto.]', placeholder: true };
-}
-
-export function distributedHeading(text, id) {
-  return `<h2 class="display-heading" id="${id}" aria-label="${escapeHTML(text)}"><span class="display-letters gradient-text mm-type" aria-hidden="true">${[...text.toUpperCase()].map(letter => `<span>${escapeHTML(letter)}</span>`).join('')}</span></h2>`;
-}
-
-export function thumbMarkup(item, index, active) {
-  return `<button class="gallery-thumb" type="button" data-action="select-slide" data-index="${index}" aria-label="Mostra immagine ${index + 1}" aria-pressed="${index === active}">${photo(item.thumb || item.src, { role: 'thumb' })}</button>`;
-}
-
-function galleryMarkup(project, items, active) {
-  const ratio = galleryRatio(items), item = items[active] || items[0];
-  const many = items.length > 1;
-  return `<section class="project-gallery content-width" id="project-gallery" aria-label="Gallery di ${escapeHTML(projectName(project))}">
-    <div class="gallery" data-slider="gallery" role="region" aria-roledescription="carosello" aria-label="Immagini del progetto" tabindex="0" style="--gallery-ratio:${ratio.toFixed(4)}">
-      <div class="gallery-stage board cut-frame mm-tab">
-        ${photo(item.src, { role: 'thumb', className: 'gallery-fill' }).replace('<img', '<img aria-hidden="true"')}
-        ${photo(item.src, { alt: item.alt || projectName(project), role: 'stage', eager: true, className: 'gallery-image' })}
-      </div>
-      ${many ? `<div class="gallery-nav" style="--count:${items.length}">
-        <button class="gallery-arrow" type="button" data-action="gallery-step" data-step="-1" aria-label="Immagine precedente">${icon('left')}</button>
-        <div class="gallery-thumbs" role="group" aria-label="Anteprime della gallery">${items.map((entry, index) => thumbMarkup(entry, index, active)).join('')}</div>
-        <button class="gallery-arrow" type="button" data-action="gallery-step" data-step="1" aria-label="Immagine successiva">${icon('right')}</button>
-      </div>` : ''}
-    </div>
-  </section>`;
+function galleryMarkup(project, items) {
+  if (!items.length) return '';
+  const name = escapeHTML(projectName(project)), ratio = galleryRatio(items);
+  const slides = items.map((item, index) => `<button class="gallery-slide mm-tab" type="button" aria-label="Immagine ${index + 1} di ${items.length}">
+    <span class="mm-slide-face cut-frame">${photo(item.src, {alt:item.alt || projectName(project), role:'stage', lazy:true})}</span></button>`).join('');
+  const dots = items.length > 1 ? '<div class="gallery-dots" role="group" aria-label="Scegli un’immagine">' +
+    items.map((_, i) => `<button type="button" data-dot="${i}" aria-pressed="${i === 0}" aria-label="Immagine ${i + 1}"></button>`).join('') + '</div>' : '';
+  return `<section id="project-gallery" class="project-gallery" aria-label="Immagini di ${name}">
+    <div class="gallery-carousel" aria-roledescription="carosello" role="region" aria-label="Immagini del progetto" style="--gallery-ratio:${ratio.toFixed(4)}">
+      <div class="carousel-stage">${slides}</div></div>${dots}</section>`;
 }
 
 function experienceMarkup(project) {
   const x = experienceFor(project);
   if (x === false) return '';
-  if (!x) return `<section class="experience-section content-width" id="project-experience" aria-labelledby="experience-heading">
-    <header class="section-bar"><h2 class="section-label" id="experience-heading"><span>Experience</span><span class="section-kind">[Formato da definire]</span></h2></header>
-    <div class="board experience-board cut-frame is-placeholder mm-tab">
-      <div class="experience-placeholder">${icon('cube')}<p>EXP / VIDEO / 3D</p><span>[Esperienza, film o modello del progetto]</span></div>
-    </div>
-  </section>`;
   const ratio = x.ratio ? ` style="--exp-ratio:${x.ratio.toFixed(4)}"` : '';
   return `<section class="experience-section content-width" id="project-experience" aria-labelledby="experience-heading">
     <header class="section-bar">
       <h2 class="section-label" id="experience-heading"><span>Experience</span><span class="section-kind">${escapeHTML(x.kind)}</span></h2>
       <div class="experience-tools">
-        <a class="experience-tool" href="${escapeHTML(x.link)}" target="_blank" rel="noopener noreferrer" aria-label="Apri ${escapeHTML(x.name)} in una nuova scheda">${icon('open')}<span>Apri</span></a>
+        <a class="experience-tool" href="${escapeHTML(x.link)}" target="_blank" rel="noopener noreferrer" aria-label="Apri ${escapeHTML(x.name)} in una nuova scheda">${icon('right')}<span>Apri</span></a>
         <button class="experience-tool" type="button" data-action="experience-expand" aria-label="Espandi ${escapeHTML(x.name)}">${icon('expand')}<span>Espandi</span></button>
       </div>
     </header>
     <dialog class="experience-dialog" role="group" aria-label="${escapeHTML(x.name)}"><div class="board experience-board cut-frame mm-tab" data-type="${x.type}"${ratio} aria-label="${escapeHTML(x.name)} — ${escapeHTML(x.kind)}" role="group">
-      <div class="experience-poster">${photo(x.poster, { role: 'poster', lazy: true })}</div>
+      <div class="experience-poster">${photo(x.poster, { role:'poster', eager:true })}</div>
       <div class="experience-stage"></div>
-      <button class="experience-start" type="button" data-action="experience-start"><span class="experience-play">${icon('play')}</span><span class="experience-start-label">${escapeHTML(x.start)}</span></button>
+      <button class="experience-start" type="button" data-action="${x.type === 'image' ? 'experience-expand' : 'experience-start'}"><span class="experience-play">${icon(x.type === 'image' ? 'expand' : 'play')}</span><span class="experience-start-label">${escapeHTML(x.start)}</span></button>
       <p class="experience-status" role="status" hidden></p>
       <button class="experience-exit" type="button" data-action="experience-collapse" hidden aria-label="Riduci">${icon('close')}</button>
     </div></dialog>
   </section>`;
 }
 
-function visionMarkup(project) {
-  const v = visionFor(project);
-  if (!v) return '';
-  return `<section class="vision-section content-width" id="project-vision" aria-labelledby="vision-heading">
-    ${distributedHeading('Vision', 'vision-heading')}
-    <div class="vision-body">
-      <p class="section-label"><span>Vision</span><span class="section-kind">${escapeHTML(project.title)}</span></p>
-      <p class="vision-copy${v.placeholder ? ' is-placeholder' : ''}">${escapeHTML(v.copy)}</p>
-    </div>
-  </section>`;
+function visionMarkup(project, items) {
+  if (!project.vision?.copy) return '';
+  const image = project.vision.image || items.at(-1)?.src || project.cover;
+  return `<section class="vision-section content-width cut-frame mm-tab" id="project-vision" aria-labelledby="vision-heading">
+    ${photo(image, {role:'poster', className:'vision-image', lazy:true})}
+    <div class="vision-body"><h3 id="vision-heading" class="gradient-text mm-type">Vision</h3>
+    <p>${escapeHTML(project.vision.copy)}</p></div></section>`;
 }
 
-export function detailMarkup(project, galleryIndex = 0) {
-  const items = galleryFor(project);
-  return galleryMarkup(project, items, Math.min(galleryIndex, items.length - 1)) + experienceMarkup(project) + visionMarkup(project);
+export function detailMarkup(project) {
+  const items = galleryFor(project), name = escapeHTML(projectName(project));
+  const heading = `<header class="project-heading content-width"><button type="button" class="project-close" data-action="close-project" aria-label="Chiudi il progetto" autofocus>${icon('close')}</button>
+    <h2 id="selected-title" class="gradient-text mm-type" aria-label="${name}">${name}</h2></header>`;
+  return heading + experienceMarkup(project) + galleryMarkup(project, items) + visionMarkup(project, items);
 }
