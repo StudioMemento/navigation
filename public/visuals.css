@@ -186,8 +186,8 @@ svg.mm-edge {
   html[data-memento-native]:not([data-memento-native=start]) .mm-tab[data-mm-hover] :is(img,video) {filter:grayscale(0);}
 }
 /* The copy of a hovered surface takes a little of its warmth, as light, never as ink. */
-.mm-tab :is(p,li,dd,dt,address,small,time,.tile-domains,.bundle-kicker):not(.mm-type,.mm-type *) {transition:text-shadow .4s ease-out;}
-.mm-tab[data-mm-hover] :is(p,li,dd,dt,address,small,time,.tile-domains,.bundle-kicker):not(.mm-type,.mm-type *) {text-shadow:0 0 12px rgba(255,140,40,.3);}
+.mm-tab :is(p,li,dd,dt,address,small,time,.tile-domains):not(.mm-type,.mm-type *) {transition:text-shadow .4s ease-out;}
+.mm-tab[data-mm-hover] :is(p,li,dd,dt,address,small,time,.tile-domains):not(.mm-type,.mm-type *) {text-shadow:0 0 12px rgba(255,140,40,.3);}
 
 /* Opening a page: surfaces wait for the front of glyphs. The gate opens by itself if the script never runs. */
 @keyframes mm-intro-gate {from {opacity:0;}}
@@ -224,5 +224,6 @@ html[data-memento-native][data-mm-scroll-cue]::-webkit-scrollbar {display:none;w
 
 @media (any-hover:hover) and (any-pointer:fine) {
   html[data-memento-native],html[data-memento-native] :is(a,button,summary,label,[role=button],[role=scrollbar],[tabindex],.carousel,.carousel-card,.showcase-card,.domain-link,.comparison input,.experience-media,canvas) {cursor:url('/navigation/cursor.svg') 3 3,auto;}
+  html[data-memento-native] :is(a[href],button:enabled,summary,label[for],label:has(input:enabled),[role=button],.gallery-slide,.home-card,.showcase-card,input[type=checkbox]):not([aria-disabled=true]) {cursor:url('/navigation/cursor-link.svg') 3 3,pointer;}
   html[data-memento-native] :is(input:not([type=range]):not([type=checkbox]),textarea,[contenteditable=true]) {cursor:text;}
 }

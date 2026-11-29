@@ -24,20 +24,29 @@ function images(scope, remove = false) {
 }
 function updateCatalogue(next) {
   domain = domains[next] ? next : 'all';
+  filters.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.domain === domain)));
+  if (!projects.length) {
+    grid.setAttribute('aria-busy', 'true');
+    return;
+  }
+  grid.removeAttribute('aria-busy');
   const shown = filterProjects(projects, domain);
   images(grid, true);
   grid.innerHTML = shown.map((p, i) => tileMarkup(p, i < 4)).join('');
   images(grid);
-  filters.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.domain === domain)));
   document.querySelector('#empty-state').hidden = !!shown.length;
   announce(shown.length + (shown.length === 1 ? ' progetto' : ' progetti'));
 }
-function fitTitle() {
-  if (active && view.open) fitProjectTitle(stack.querySelector('#selected-title'), [active.title, active.variant].filter(Boolean).join(' '));
+let headingWidth = 0;
+function checkTitle() {
+  if (active && view.open) fitProjectTitle(stack.querySelector('#selected-title'), projectName(active));
 }
-const titleObserver = new ResizeObserver(fitTitle);
+const titleObserver = new ResizeObserver(entries => {
+  const width = entries.at(-1).contentRect.width;
+  if (width !== headingWidth) {headingWidth = width; checkTitle();}
+});
 function clearProject() {
-  titleObserver.disconnect();
+  titleObserver.disconnect(); headingWidth = 0;
   gallery?.destroy(); gallery = null;
   player.detach();
   images(stack, true);
@@ -53,25 +62,39 @@ function openProject(project) {
   }
   view.scrollTop = 0;
   stack.querySelector('.project-close').focus({preventScroll:true});
-  const heading = stack.querySelector('.project-heading');
-  titleObserver.observe(heading);
-  fitTitle();
+  titleObserver.observe(stack.querySelector('.project-heading'));
+  checkTitle();
   const strip = stack.querySelector('.gallery-carousel'), dots = stack.querySelector('.gallery-dots');
   if (strip) {
     const selected = galleryPositions.get(project.id) || 0;
     let updateDots;
-    const sync = index => {
+    const sync = slot => {
+      const index = Number(gallery.cards[slot].dataset.photo);
       galleryPositions.set(project.id, index);
+      if (gallery.saveData) {
+        for (const card of gallery.cards) {
+          if (card.style.visibility !== 'visible') continue;
+          const image = card.querySelector('img[data-src]:not([src])');
+          if (image) {
+            image.loading = 'eager';
+            image.src = card.dataset.preview;
+          }
+        }
+      }
       updateDots?.(index);
       if (dots) {
         const item = dots.children[index];
         dots.scrollLeft += item.getBoundingClientRect().left + item.offsetWidth/2 - dots.getBoundingClientRect().left - dots.clientWidth/2;
       }
     };
-    gallery = new Slider(strip, {cards:'.gallery-slide', active:selected, loop:strip.querySelectorAll('.gallery-slide').length > 3,
+    gallery = new Slider(strip, {cards:'.gallery-slide', active:selected, kind:'gallery', stride:.69, loop:strip.querySelectorAll('.gallery-slide').length > 1,
       onSettle:sync, onOpen:() => gallery.step(1)});
     if (dots) {
-      updateDots = bindDots(dots, gallery, {signal:gallery.controller.signal});
+      const count = dots.children.length;
+      const mod = value => ((value % count) + count) % count;
+      // Dots address a photograph even when a short sequence is repeated on the drum.
+      const select = photo => gallery.select(gallery.current + mod(photo - gallery.current + count / 2) - count / 2);
+      updateDots = bindDots(dots, {mod, select}, {signal:gallery.controller.signal});
       sync(selected);
     }
   }
@@ -136,7 +159,7 @@ grid.addEventListener('click', event => {
 });
 filters.addEventListener('click', event => {
   const button = event.target.closest('[data-domain]');
-  if (!button || !projects.length) return;
+  if (!button) return;
   updateCatalogue(button.dataset.domain);
   history.replaceState({...history.state, mementoCatalogue:{domain,y:window.scrollY}}, '');
 });
@@ -175,11 +198,12 @@ async function init() {
     projects = validateProjects(await res.json());
     if (!filters.firstElementChild) filters.innerHTML = filtersMarkup();
     const saved = history.state?.mementoCatalogue;
-    if ((saved?.domain && saved.domain !== 'all') || !grid.hasAttribute('data-initial-catalogue')) updateCatalogue(saved?.domain);
+    if (saved?.domain || !grid.hasAttribute('data-initial-catalogue')) updateCatalogue(saved?.domain);
     else images(grid);
     route();
-    document.fonts?.ready.then(fitTitle);
+    document.fonts?.ready.then(checkTitle);
   } catch (error) {
+    grid.removeAttribute('aria-busy');
     grid.innerHTML = '<div class="empty-state">Portfolio non disponibile. <button type="button" data-action="reload">Riprova</button></div>';
     console.error(error);
   }

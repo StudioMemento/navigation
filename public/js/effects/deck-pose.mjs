@@ -83,6 +83,37 @@ export function drumPose(distance, width, kind = 'wide') {
     visible: a < sides + .75
   };
 }
+// The project gallery keeps its centre at the page margins. Each side of the
+// viewport contains two additional cards, even when a phone leaves only 10%.
+function galleryBoundary(offset, gutter) {
+  const v = Math.abs(offset), sign = Math.sign(offset);
+  if (v <= .5) {
+    const t = 2 * v;
+    return sign * .5 * (t + (1 - .74 * gutter) * t * (1 - t));
+  }
+  const t = v - .5;
+  if (t <= 1) return sign * (.5 + gutter * (.74 * t - .15 * t * t));
+  const next = Math.min(1, t - 1);
+  return sign * (.5 + gutter * (.59 + .44 * next - .03 * next * next + .38 * Math.max(0, t - 2)));
+}
+
+export function galleryPose(distance, width, railWidth) {
+  const side = Math.sign(distance) || 1, amount = Math.abs(distance);
+  const gutter = Math.max(0, (railWidth - width) / (2 * width));
+  const near = smooth(amount), far = smooth(amount - 1);
+  const yaw = -side * (17 * near + 16 * far);
+  const sin = Math.sin(yaw * RAD), cos = Math.cos(yaw * RAD), z = -.30 * near - .31 * far;
+  const outer = galleryBoundary(distance + side / 2, gutter);
+  const inner = galleryBoundary(distance - side / 2, gutter);
+  const x = outer * (PERSPECTIVE - z + side * sin / 2) / PERSPECTIVE - side * cos / 2;
+  // Crop only the part concealed by the next card. Meeting edges follow the
+  // same curve, including the frame where the two front cards trade places.
+  const localInner = (inner * (PERSPECTIVE - z) - PERSPECTIVE * x) / (PERSPECTIVE * cos - inner * sin);
+  const crop = Math.max(0, Math.min(100, 100 * (.5 + side * localInner)));
+  const clip = crop < .015 ? 'none' : side > 0 ? `inset(0 0 0 ${crop.toFixed(3)}%)` : `inset(0 ${crop.toFixed(3)}% 0 0)`;
+  return {x:x * width, y:0, z:z * width, yaw, scale:1, opacity:1 - .38 * far, clip};
+}
+
 // The half extent on screen of the active card and its first `sides` neighbours, in card widths.
 export const drumReach = (kind = 'wide', sides = KINDS[kind].sides) => chain(kind).outer[sides] - chain(kind).overlap * sides;
 export const drumEdge = (kind = 'wide') => KINDS[kind].sides + .75;

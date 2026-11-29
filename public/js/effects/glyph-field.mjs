@@ -10,7 +10,7 @@ function marginOpacity(distance, margin) {
 // Short runs of glyphs scramble and settle between the wider travelling folds.
 const AMBIENT = {density:.0015, rate:[3, 9], length:[1, 5], gap:[.1, .18], strength:[.19, .43]};
 // The pointer in the margins leaves the same trail as on the surfaces.
-const TRAIL = {every:8, radius:115, strength:[.45, .9], wave:170, gap:.4, reach:240, power:.4};
+const TRAIL = {every:8, radius:115, strength:[.45, .9], wave:55, gap:.30, reach:345, power:.64};
 
 // The wall’s quiet lettering, travelling light, pointer trail and occasional decoded word.
 class Backdrop {
@@ -117,9 +117,9 @@ class Backdrop {
     }
   }
   // The pointer's trail in the margins: glyphs wake around it and decode; every few steps a small front.
-  trail(x, y, distance) {
+  trail(x, y, distance, localSparks) {
     const field = this.field;
-    this.travel = (this.travel || 0) + Math.min(distance, 200);
+    this.travel = localSparks ? (this.travel || 0) + Math.min(distance, 120) : 0;
     this.waveTravel = (this.waveTravel || 0) + Math.min(distance, 200);
     while (this.travel > TRAIL.every) {
       this.travel -= TRAIL.every;
@@ -130,7 +130,7 @@ class Backdrop {
     }
     if (this.waveTravel >= TRAIL.wave && field.time - (this.lastWave || -5) >= TRAIL.gap) {
       this.waveTravel = 0; this.lastWave = field.time;
-      field.impulse(x, y, {power:TRAIL.power, reach:TRAIL.reach, surface:false, feed:false});
+      field.impulse(x, y, {input:true,moving:true,power:TRAIL.power,reach:Math.min(field.width * .75,TRAIL.reach),speed:460,surface:false,feed:false});
     }
   }
   decrypt() {
@@ -245,14 +245,17 @@ export function mountGlyphField(layer) {
   const atlas = new Image();
   const field = new CellField(atlas);
   let backdrop = null, timer = 0, frame = 0, resizing = 0, previous = 0, sizeKey = '';
-  let pointer = null;
+  let pointer = null, motionSample = null, nextMotionAt = 0;
   const pending=[];
   let lastInput=-Infinity;
   const listeners = {ready:new Set(), impulse:new Set()};
   const emit = (name, ...args) => { for (const listener of listeners[name]) listener(...args); };
   const still = () => motion.matches || forced.matches;
   const halted = () => still() || document.hidden || document.documentElement.hasAttribute('data-mm-modal');
-  function stop() { clearTimeout(timer); cancelAnimationFrame(frame); timer = frame = previous = 0; }
+  function stop() {
+    clearTimeout(timer); cancelAnimationFrame(frame); timer = frame = previous = 0;
+    pointer = motionSample = null;
+  }
   function rest() { stop(); layer.removeAttribute('data-live'); }
   function tick(now) {
     frame = 0;
@@ -260,7 +263,15 @@ export function mountGlyphField(layer) {
     if (halted() || !backdrop) return;
     const dt = previous ? Math.min(.1, (now - previous) / 1000) : 0;
     previous = now;
+    const started = performance.now();
+    if (motionSample && now >= nextMotionAt) {
+      const {x,y,distance,localSparks} = motionSample;
+      backdrop.trail(x,y,distance,localSparks);
+    }
+    motionSample = null;
     field.step(dt,saveData ? null : () => backdrop.before(dt));
+    // Reserve time for scrolling and card transforms on a busy device.
+    if (performance.now() - started > 11) nextMotionAt = now + 700;
     if(saveData && !field.active.size && !field.scheduled.size){previous=0;return;}
     timer = setTimeout(() => {timer = 0; frame = requestAnimationFrame(tick);}, 1000 / (coarse.matches ? 18 : 30) - 8);
   }
@@ -301,7 +312,10 @@ export function mountGlyphField(layer) {
     }
     const now=performance.now();
     // A tap inside the 3D Studio can also report a model-edge reflection during the same input.
-    if(options.input)lastInput=now;
+    if(options.input) {
+      if(now-lastInput<60) return false;
+      lastInput=now;
+    }
     else if(options.feed===undefined && now-lastInput<95)return false;
     emit('impulse', x, y, options);
     const sent = field.impulse(x, y, options);
@@ -321,15 +335,19 @@ export function mountGlyphField(layer) {
   window.addEventListener('pagehide', stop);
   window.addEventListener('pageshow', requestResize);
   document.addEventListener('pointermove', event => {
-    if (!backdrop || halted() || event.pointerType === 'touch') return;
-    if (!layer.hasAttribute('data-live')) resize();
-    const distance = pointer ? Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) : 0;
-    pointer = {x:event.clientX, y:event.clientY};
-    // Over a surface, the surface draws the trail.
-    if (event.target?.closest?.('.mm-tab,.mm-header,.mm-dock,dialog,'+MOVING)) return;
-    backdrop.trail(pointer.x, pointer.y, distance);
+    if (!backdrop || saveData || halted() || event.isPrimary === false) return;
+    const x=event.clientX, y=event.clientY;
+    const distance = pointer?.id === event.pointerId ? Math.hypot(x-pointer.x,y-pointer.y) : 0;
+    pointer = {id:event.pointerId,x,y};
+    if (!distance) return;
+    const localSparks = event.pointerType !== 'touch' && !event.target?.closest?.('.mm-tab,.mm-header,.mm-dock,dialog,'+MOVING);
+    motionSample = {x,y,distance:Math.min(200,(motionSample?.distance || 0)+distance),localSparks};
     start();
   }, {passive:true});
+  const endPointer = () => {pointer = null;};
+  document.addEventListener('pointercancel',endPointer,{passive:true});
+  document.addEventListener('pointerup',event=>{if(event.pointerType !== 'mouse') endPointer();},{passive:true});
+  document.addEventListener('pointerout',event=>{if(!event.relatedTarget) endPointer();},{passive:true});
   return {
     cells: field,
     impulse,

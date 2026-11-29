@@ -1,4 +1,4 @@
-import { drumPose, drumEdge, perspectiveFor, poseTransform, poseBleed } from './effects/deck-pose.mjs';
+import { drumPose, galleryPose, drumEdge, perspectiveFor, poseTransform, poseBleed } from './effects/deck-pose.mjs';
 import { setDeckMoving } from './effects/surface-targets.mjs';
 
 // The one slider engine of the site (Services, LevelUp, the Portfolio strip). It owns horizontal gestures, the
@@ -27,7 +27,6 @@ function hydrateImages(card) {
     img.loading = 'eager';
   }
 }
-const OMEGA = 1 / 76;
 
 export class Slider {
   constructor(element, {
@@ -41,6 +40,7 @@ export class Slider {
     this.loop = loop === 'auto' ? this.count > 4 : loop;
     this.strideShare = stride;
     this.kind = kind;
+    this.omega = kind === 'gallery' ? 1 / 91 : 1 / 76;
     this.fit = fit;
     this.bleed = bleed === undefined ? (element.closest('.bundle-opening') && element.classList.contains('bundle-carousel') ? element.closest('.bundle-opening') : element) : bleed;
     this.hideNeighbours = hideNeighbours;
@@ -91,14 +91,21 @@ export class Slider {
   mod(value) { return ((value % this.count) + this.count) % this.count; }
   delta(value) { return this.loop ? this.mod(value + this.count / 2) - this.count / 2 : value; }
   // Cards hide before they wrap around to the other side.
-  get edge() { return this.loop ? Math.min(drumEdge(this.kind), this.count / 2 - .06) : drumEdge(this.kind); }
-  pose(distance) { return drumPose(distance, this.width, this.kind); }
+  get edge() {
+    const edge = this.kind === 'gallery' ? 2.5 : drumEdge(this.kind);
+    return this.loop ? Math.min(edge, this.count / 2 - .06) : edge;
+  }
+  pose(distance) {
+    return this.kind === 'gallery' ? galleryPose(distance,this.width,this.railWidth) : drumPose(distance,this.width,this.kind);
+  }
 
   measure() {
     this.fit?.(this);
     const width = this.cards[0]?.offsetWidth || 1;
     const height = this.cards[0]?.offsetHeight || 1;
-    if (this.width === width && this.height === height) return;
+    const railWidth = this.element.clientWidth;
+    if (this.width === width && this.height === height && this.railWidth === railWidth) return;
+    this.railWidth = railWidth;
     if (this.width && this.width !== width && this.pointer) this.up({pointerId:this.pointer.id}, true);
     this.width = width;
     this.height = height;
@@ -140,6 +147,7 @@ export class Slider {
       if (!visible) continue;
       const pose = this.pose(distance);
       card.style.transform = poseTransform(pose,this.perspective);
+      if (pose.clip !== undefined) card.style.clipPath = pose.clip;
       card.style.zIndex = String(isActive ? 4 : 3-Math.floor(amount));
       card.style.opacity = String(Math.min(pose.opacity, Math.min(1,(edge-amount)/.35)));
       if (this.focusOf) card.style.setProperty('--slide-focus',this.focusOf(distance).toFixed(3));
@@ -168,9 +176,9 @@ export class Slider {
     }
     const dt = Math.max(0,now-this.previous);
     this.previous = now;
-    const offset = this.current-this.target, mixed = this.velocity+OMEGA*offset, decay = Math.exp(-OMEGA*dt);
+    const offset = this.current-this.target, mixed = this.velocity+this.omega*offset, decay = Math.exp(-this.omega*dt);
     this.current = this.target+(offset+mixed*dt)*decay;
-    this.velocity = (this.velocity-OMEGA*mixed*dt)*decay;
+    this.velocity = (this.velocity-this.omega*mixed*dt)*decay;
     if (Math.abs(this.target-this.current)*this.width < .5 && Math.abs(this.velocity)*this.width < .003) {
       this.finish();
       return;
@@ -197,7 +205,7 @@ export class Slider {
     if (!this.loop) this.target = Math.max(0, Math.min(this.count - 1, this.target));
     if (!quiet) this.onSelect(this.mod(Math.round(this.target)));
     const gap = this.target - this.current;
-    this.velocity = Math.sign(gap) === Math.sign(velocity) ? Math.sign(velocity) * Math.min(Math.abs(velocity), Math.abs(gap) * OMEGA) : 0;
+    this.velocity = Math.sign(gap) === Math.sign(velocity) ? Math.sign(velocity) * Math.min(Math.abs(velocity), Math.abs(gap) * this.omega) : 0;
     this.motion = 'settle';
     if (this.reduced.matches || Math.abs(gap) < .00001) this.finish(); else this.requestFrame();
   }

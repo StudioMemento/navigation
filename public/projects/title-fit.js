@@ -1,43 +1,37 @@
-/** Balance at word boundaries; measure the loaded font, never stretch glyphs. */
+// Prefer the common type size. Only unusually long names need a smaller size.
 export function titleLayout(value, width, maximum, measure) {
-  const text = String(value || '').trim().toLocaleUpperCase('it');
-  const explicit = text.split(/\n+/).map(line => line.trim()).filter(Boolean);
-  const sizeFor = lines => Math.min(maximum, ...lines.map(line => width / Math.max(.001, measure(line))));
-  if (explicit.length > 1) return { lines: explicit, size: sizeFor(explicit) };
-  const words = text.split(/\s+/), one = { lines: [text], size: sizeFor([text]) };
-  if (words.length < 2) return one;
-  if (one.size >= maximum * .68) return one;
-  let best = one;
-  for (let split = 1; split < words.length; split++) {
-    const lines = [words.slice(0, split).join(' '), words.slice(split).join(' ')];
-    const size = sizeFor(lines);
-    if (size > best.size) best = { lines, size };
+  const text = String(value || '').trim(), words = text.split(/\s+/);
+  const sizeFor = line => Math.min(maximum, width / Math.max(.001, measure(line)));
+  let best = {lines:[text],size:sizeFor(text)};
+  if (best.size === maximum) return best;
+  for (let at=1; at<words.length; at++) {
+    const lines = [words.slice(0,at).join(' '),words.slice(at).join(' ')];
+    const size = Math.min(...lines.map(sizeFor));
+    if (size > best.size) best = {lines,size};
   }
   return best;
 }
 
-const canvas = typeof document === 'undefined' ? null : document.createElement('canvas');
 export function fitProjectTitle(title, value) {
-  if (!title || !canvas) return;
-  const style = getComputedStyle(title), context = canvas.getContext('2d');
-  if (!context) return;
-  const width = title.clientWidth - 2;
-  if (width <= 0) return;
-  context.font = `${style.fontWeight} 100px ${style.fontFamily}`;
-  const tracking = -.035;
-  const measure = text => {
-    const metrics = context.measureText(text);
-    const ink = (metrics.actualBoundingBoxLeft || 0) + (metrics.actualBoundingBoxRight || metrics.width);
-    return (Math.max(metrics.width, ink) + Math.max(0, [...text].length - 1) * tracking * 100) / 100;
-  };
-  const result = titleLayout(value, width, Math.max(width * .27, 32), measure);
-  title.style.fontSize = `${Math.floor(result.size * 10) / 10}px`;
-  title.dataset.lines = String(result.lines.length);
-  title.textContent = '';
-  title.append(...result.lines.map(line => {
-    const span = document.createElement('span'); span.className = 'title-line'; span.textContent = line; return span;
+  if (!title || !title.clientWidth) return;
+  const text = String(value || '').trim();
+  if (title.textContent !== text || title.firstElementChild) title.textContent = text;
+  title.style.removeProperty('font-size');
+  const range = document.createRange();
+  range.selectNodeContents(title);
+  const box = title.getBoundingClientRect(), lines = [...range.getClientRects()];
+  if (lines.length <= 2 && lines.every(line => line.left >= box.left-1 && line.right <= box.right+1)) return;
+
+  const style = getComputedStyle(title), size = parseFloat(style.fontSize);
+  const pen = document.createElement('canvas').getContext('2d');
+  if (!pen) return;
+  pen.font = style.fontWeight+' '+size+'px '+style.fontFamily;
+  const tracking = parseFloat(style.letterSpacing) || 0;
+  const measure = line => (pen.measureText(line).width + [...line].length * tracking) / size;
+  const result = titleLayout(text, title.clientWidth-3, size, measure);
+  title.style.fontSize = Math.max(1, result.size * .99)+'px';
+  title.replaceChildren(...result.lines.map(line => {
+    const span = document.createElement('span');
+    span.className = 'title-line'; span.textContent = line; return span;
   }));
-  // Font engines can round kerning differently: check actual line boxes too.
-  const measured = Math.max(...[...title.children].map(line => line.getBoundingClientRect().width));
-  if (measured > 0) title.style.fontSize = `${result.size * width / measured}px`;
 }

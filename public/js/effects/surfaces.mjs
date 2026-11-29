@@ -122,6 +122,8 @@ export function mountSurfaces(field) {
     press = {id:event.pointerId,x:event.clientX,y:event.clientY,target:event.target,drag:false};
     touchInput=event.pointerType==='touch' || (event.pointerType==='pen' && touch.matches);
     if (touchInput) {
+      if (!reduced.matches && !forced.matches && !event.target.closest('.mm-scrollbar'))
+        field?.impulse(press.x,press.y,{input:true,power:.83,reach:Math.min(490,innerWidth*.94),speed:525,feed:true});
       pointer = null;
       schedule();
     } else move(event);
@@ -138,7 +140,7 @@ export function mountSurfaces(field) {
         contact={x,y};
         contactTimer=setTimeout(()=>{contact=null;schedule();},270);
       }
-      field?.impulse(x,y,{input:true,power:finger ? .63 : .82,reach:finger ? Math.min(440,innerWidth*.94) : Math.min(1050,innerWidth*.87),feed:true});
+      if (!finger) field?.impulse(x,y,{input:true,power:.96,reach:Math.min(790,innerWidth*.82),speed:610,feed:true});
     }
     press = null;
     if (event.pointerType === 'mouse') move(event); else schedule();

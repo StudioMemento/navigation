@@ -101,3 +101,30 @@ html[data-memento-native=projects],html[data-memento-native=services],html[data-
 html[data-memento-native]::-webkit-scrollbar {display:block;width:6px;}
 html[data-memento-native]::-webkit-scrollbar-thumb {background:#615a52;}
 html[data-memento-native=projects] #catalogue,html[data-memento-native=projects] #project-view .project-station {padding-top:0;}
+
+/* Segmented category selectors in Services and Projects. */
+.mm-segments {
+  --corner-cut:10px;--cut:var(--corner-cut);
+  --segment-face:polygon(var(--corner-cut) 0,100% 0,100% calc(100% - var(--corner-cut)),calc(100% - var(--corner-cut)) 100%,0 100%,0 var(--corner-cut));
+  --segment-rim:polygon(evenodd,var(--corner-cut) 0,100% 0,100% calc(100% - var(--corner-cut)),calc(100% - var(--corner-cut)) 100%,0 100%,0 var(--corner-cut),var(--corner-cut) 0,calc(var(--corner-cut) + .414px) 1px,1px calc(var(--corner-cut) + .414px),1px calc(100% - 1px),calc(100% - var(--corner-cut) - .414px) calc(100% - 1px),calc(100% - 1px) calc(100% - var(--corner-cut) - .414px),calc(100% - 1px) 1px,calc(var(--corner-cut) + .414px) 1px);
+  position:relative;isolation:isolate;padding:4px;clip-path:var(--segment-face);background:#14161759;
+}
+.mm-segments::before {
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:var(--frame-gradient);clip-path:var(--segment-rim);
+}
+.mm-segments button {
+  position:relative;--corner-cut:7px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:8px clamp(10px,1.2vw,20px);color:#99958f;font-size:15px;font-weight:450;white-space:nowrap;
+  clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);
+}
+.mm-segments button[aria-pressed=true] {color:var(--mm-mark);background:rgb(255 255 255 / .07);}
+.mm-segments button[aria-pressed=true]::after,.mm-segments button:focus-visible::after {
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:0;background:currentColor;
+  --corner-cut:7px;clip-path:polygon(evenodd,7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px,7px 0,7.42px 1px,1px 7.42px,1px calc(100% - 1px),calc(100% - 7.42px) calc(100% - 1px),calc(100% - 1px) calc(100% - 7.42px),calc(100% - 1px) 1px,7.42px 1px);
+  opacity:.65;
+}
+.mm-segments button:focus-visible {outline:1px solid currentColor;outline-offset:-4px;}
+.mm-segments svg {width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.4;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+@media (hover:hover) and (pointer:fine) {.mm-segments button:hover {color:var(--mm-mark);}}
+@media (max-width:767px) {.mm-segments button {font-size:14px;} .mm-segments svg {width:18px;height:18px;}}
+@media (forced-colors:active) {.mm-segments button[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-5px;}}

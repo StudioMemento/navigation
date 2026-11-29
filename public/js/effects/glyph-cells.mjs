@@ -22,6 +22,23 @@ const LIFE = {
 // A front torn by slow noise: sparse cells reached at their own moment. Calm: slower, sparser, one at a time.
 const WAVE = {speed:600, reach:1600, share:[.34, .08], strength:[.18, .5], far:.55, tear:.22, grain:260, floor:.22, hot:.02};
 
+// Unit disc samples shared by every input. A new gesture only rotates and scales them.
+function frontSamples(count) {
+  const samples = new Float32Array(count * 4);
+  for (let i = 0; i < count; i++) {
+    const angle = i * 2.39996323, radius = Math.sqrt((i + .5) / count), index = i * 4;
+    samples[index] = Math.cos(angle) * radius;
+    samples[index + 1] = Math.sin(angle) * radius;
+    samples[index + 2] = radius * (1 + .10 * Math.sin(3 * angle) + .06 * Math.cos(2 * angle));
+    samples[index + 3] = (1 - .48 * radius) * (.68 + .28 * hash(i,count));
+  }
+  return samples;
+}
+const frontPatterns = {
+  compact:{move:frontSamples(60), press:frontSamples(170)},
+  wide:{move:frontSamples(104), press:frontSamples(320)}
+};
+
 // Stable station-to-station hash.
 export function hash(col, row) {
   let value = Math.imul(col ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(row + 0x632be5ab, 0xc2b2ae35);
@@ -135,24 +152,31 @@ export class CellField {
     this.active.set(id, cell);
     this.onIgnite?.(id, strength, cell);
   }
-  impulse(x, y, {power=1, quiet=false, cells=null, reach=Infinity, input=false, warm=true, surface=true, feed=true, speed=WAVE.speed} = {}) {
+  // Sample a fixed number of points along the expanding front. Cost depends
+  // on the interaction, never on the number of pixels or glyphs in the window.
+  inputFront(x, y, radius, strength, {speed, warm, surface, feed, moving}) {
+    const wave = ++this.inputWave, pattern = frontPatterns[this.width < 768 ? 'compact' : 'wide'];
+    const samples = moving ? pattern.move : pattern.press;
+    const angle = range(0, 2 * Math.PI), dx = radius * Math.cos(angle), dy = radius * Math.sin(angle);
+    const travel = radius / speed, options = {life:'wave', warm, surface, feed, wave, floor:moving ? .58 : .78};
+    this.waveUntil = Math.max(this.waveUntil, this.time + travel + 1.1);
+    this.ignite(this.cellAt(x,y),strength * .8,{...options,life:'trail'});
+    for (let i = 0; i < samples.length; i += 4) {
+      const sx = samples[i], sy = samples[i + 1];
+      const id = this.cellAt(x + dx * sx - dy * sy, y + dy * sx + dx * sy);
+      if (id >= 0) this.schedule(id, travel * samples[i + 2], strength * samples[i + 3], options);
+    }
+    return true;
+  }
+  impulse(x, y, {power=1, quiet=false, cells=null, reach=Infinity, input=false, moving=false, warm=true, surface=true, feed=true, speed=WAVE.speed} = {}) {
     if (!this.cols) return false;
     const far = Math.max(1,Math.min(reach,WAVE.reach,Math.hypot(Math.max(x,this.width-x),Math.max(y,this.view-y))));
-    const strength = clamp(power), wave = input ? ++this.inputWave : 0;
-    if (input) {
-      // Only the last three user fronts need future cells. Existing light finishes its natural fade.
-      if (wave>3) for (const [bucket,events] of this.scheduled) {
-        const kept=events.filter(e=>!e.options.wave || e.options.wave>wave-3);
-        if(kept.length) this.scheduled.set(bucket,kept); else this.scheduled.delete(bucket);
-      }
-      const spark={life:'trail',warm,surface,feed,floor:.56};
-      this.ignite(this.cellAt(x,y),strength*.87,spark);
-      for(const [dx,dy] of [[-PITCH,PITCH],[PITCH,-PITCH]]) this.ignite(this.cellAt(x+dx,y+dy),strength*.52,spark);
-    }
+    const strength = clamp(power);
+    if (input) return this.inputFront(x,y,far,strength,{speed,warm,surface,feed,moving});
     const seed = Math.floor(Math.random() * 65535), heading = range(0, 2 * Math.PI);
     const cos = Math.cos(heading), sin = Math.sin(heading), curvature = range(-.55, .55);
     this.waveUntil = Math.max(this.waveUntil, this.time + far * 1.85 / speed + 1.4);
-    const options = {life:'wave', quiet, warm, surface, feed, wave, floor:input ? .44 : WAVE.floor};
+    const options = {life:'wave', quiet, warm, surface, feed, floor:WAVE.floor};
     const visit = id => {
       const density = this.density[id];
       const share = (this.base[id] < 0 ? WAVE.share[1] : WAVE.share[0]) * (.42 + density);
@@ -168,8 +192,6 @@ export class CellField {
       const delay = (far / speed) * (path / far) ** 1.13 * lobes * (.79 + .37 * grain);
       const light = range(...WAVE.strength) * (1 - WAVE.far * distance / far) * strength;
       this.schedule(id, delay, light, {...options, hot:Math.random() < WAVE.hot});
-      if (input && grain > .56 && hash(id, seed) < .24)
-        this.schedule(id, delay + .32 + grain * .46, light * .55, {...options, feed:false});
     };
     if(cells) {for(const id of cells) visit(id);}
     else {
@@ -186,7 +208,10 @@ export class CellField {
     for (; this.nextBucket <= Math.floor(this.time * 30); this.nextBucket++) {
       const events = this.scheduled.get(this.nextBucket);
       if (!events) continue;
-      for (const event of events) this.ignite(event.id, event.strength, event.options);
+      for (const event of events) {
+        if (!event.options.wave || event.options.wave > this.inputWave - 3)
+          this.ignite(event.id, event.strength, event.options);
+      }
       this.scheduled.delete(this.nextBucket);
     }
     for (const [id, cell] of this.active) {

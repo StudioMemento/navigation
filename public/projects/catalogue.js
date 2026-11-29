@@ -1,7 +1,7 @@
 /** The same data drives the catalogue, the archive at the end of a project, the selector and the project sections. */
 export const domains = { web:'Web', '3d':'3D', video:'Video', visual:'Visual', design:'Design', branding:'Branding' };
 export const aliases = { hyperknife:'hyperknife-epic', coricama:'coricama-dark' };
-export const projectName = project => [project.title, project.variant].filter(Boolean).join(' — ');
+export const projectName = project => [project.title, project.variant].filter(Boolean).join(' ');
 export const filterProjects = (projects, domain) => domain === 'all' ? projects : projects.filter(project => project.domains.includes(domain));
 export const wrapIndex = (index, length) => (index % length + length) % length;
 export const modulesFor = project => (project.modules || []).filter(module => module.items?.length);

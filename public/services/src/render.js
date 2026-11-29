@@ -37,10 +37,8 @@ export function cover(item, index) {
     className: bundle ? 'bundle-visual' : 'slide-visual',
   });
   const titleTag = bundle ? 'h2' : 'span';
-  const bundleInfo = bundle
-    ? `<div class="bundle-meta"><span class="bundle-kicker">Bundle di servizi</span></div>` : '';
-  const arrow = bundle ? '' : '<svg class="category-chevron" viewBox="0 0 14 24" fill="none" aria-hidden="true"><path d="m1 1 11 11L1 23" stroke="currentColor" stroke-width="1.4"/></svg>';
-  const content = `<div class="slide-caption">${bundleInfo}<${titleTag} class="slide-title mm-type">${escape(item.title)}</${titleTag}>
+  const arrow = '<svg class="category-chevron" viewBox="0 0 14 24" fill="none" aria-hidden="true"><path d="m1 1 11 11L1 23" stroke="currentColor" stroke-width="1.4"/></svg>';
+  const content = `<div class="slide-caption"><${titleTag} class="slide-title mm-type">${escape(item.title)}</${titleTag}>
     ${copyLines(item.slides[0].copy,'slide-description')}</div>${arrow}`;
   return `<a ${bundle ? `id="percorso-${item.id}"` : ''} href="#${bundle ? 'bundle' : 'servizio'}/${item.id}" draggable="false" class="carousel-card showcase-card mm-tab${bundle ? ' bundle-board' : ''}" data-slide="${index}" data-item="${item.id}" aria-label="Scopri ${bundle ? 'il bundle ' : ''}${escape(item.title)}" tabindex="${index === 0 ? 0 : -1}"><div class="mm-slide-face">${photo}<span class="photo-caption-shade" aria-hidden="true"></span>${content}</div></a>`;
 }

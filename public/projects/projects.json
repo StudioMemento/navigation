@@ -55,7 +55,7 @@
       }
     ],
     "vision": {
-      "copy": "Un flacone, un riflesso e un paesaggio di roccia. La luce ambrata accompagna lo sguardo dal vetro fino all’orizzonte."
+      "copy": "L’ambra attraversa il vetro.\nIl riflesso incontra la roccia."
     }
   },
   {
@@ -233,7 +233,12 @@
       }
     ],
     "vision": {
-      "copy": "Un profilo si ripete fino a diventare una scultura. Il controluce separa i piani e lascia emergere la geometria dal nero."
+      "copy": "Il profilo diventa scultura.\nIl controluce distingue i piani."
+    },
+    "experience": {
+      "type": "video",
+      "url": "https://www.youtube.com/watch?v=U7Nc6Mb14eU",
+      "embed": "https://www.youtube-nocookie.com/embed/U7Nc6Mb14eU?rel=0"
     }
   },
   {
@@ -411,7 +416,12 @@
       }
     ],
     "vision": {
-      "copy": "Una luce fredda corre sul profilo scuro. Il vuoto al centro rende leggibile la forma anche quando il metallo si confonde con il fondo."
+      "copy": "Luce fredda sul metallo.\nIl vuoto disegna la forma."
+    },
+    "experience": {
+      "type": "video",
+      "url": "https://www.youtube.com/watch?v=iEElyrH-6Zs",
+      "embed": "https://www.youtube-nocookie.com/embed/iEElyrH-6Zs?rel=0"
     }
   },
   {
@@ -589,7 +599,12 @@
       }
     ],
     "vision": {
-      "copy": "La stessa geometria cambia carattere sulla neve. I riflessi azzurri e viola disegnano i bordi sul bianco."
+      "copy": "La neve accoglie la forma.\nIl bordo vira dal viola al blu."
+    },
+    "experience": {
+      "type": "video",
+      "url": "https://www.youtube.com/watch?v=9yYZ6RHJbU4",
+      "embed": "https://www.youtube-nocookie.com/embed/9yYZ6RHJbU4?rel=0"
     }
   },
   {
@@ -767,7 +782,12 @@
       }
     ],
     "vision": {
-      "copy": "Visto di taglio, il profilo diventa quasi una linea. I riflessi freddi sul fondo guidano l’occhio lungo la sua lunghezza."
+      "copy": "Una lama vista di taglio.\nIl riflesso ne segue la linea."
+    },
+    "experience": {
+      "type": "video",
+      "url": "https://www.youtube.com/watch?v=93Dd0RJMKWo",
+      "embed": "https://www.youtube-nocookie.com/embed/93Dd0RJMKWo?rel=0"
     }
   },
   {
@@ -826,7 +846,7 @@
       }
     ],
     "vision": {
-      "copy": "Il primo incontro con il menù avviene sullo schermo. L’immagine apre l’appetito e porta direttamente alla scelta del piatto."
+      "copy": "Il menù comincia con una foto.\nIl piatto si sceglie al tocco."
     }
   },
   {
@@ -885,7 +905,7 @@
       }
     ],
     "vision": {
-      "copy": "La sala, le luci, l’ora del tramonto. L’atmosfera del luogo accompagna chi lo scopre prima della visita."
+      "copy": "La sala nella luce del tramonto.\nLa visita comincia da qui."
     }
   },
   {
@@ -948,7 +968,12 @@
       }
     ],
     "vision": {
-      "copy": "Un riflesso sottile fa emergere lo strumento dal fondo scuro. La luce descrive la precisione della forma."
+      "copy": "Un filo di luce sul metallo.\nLo strumento affiora dal nero."
+    },
+    "experience": {
+      "type": "video",
+      "url": "https://www.youtube.com/watch?v=Kvb2nQlQW4U",
+      "embed": "https://www.youtube-nocookie.com/embed/Kvb2nQlQW4U?rel=0"
     }
   },
   {
@@ -1011,12 +1036,17 @@
       }
     ],
     "vision": {
-      "copy": "La silhouette affiora da un campo di luce rosa. Il riflesso sul metallo tiene insieme la scena e i dettagli."
+      "copy": "Il metallo emerge dal rosa.\nLa luce ne segue la curva."
+    },
+    "experience": {
+      "type": "video",
+      "url": "https://www.youtube.com/watch?v=7KTTo1QVCF8",
+      "embed": "https://www.youtube-nocookie.com/embed/7KTTo1QVCF8?rel=0"
     }
   },
   {
     "id": "footwear-hyper",
-    "title": "HYPER",
+    "title": "Hyper",
     "cover": "assets/covers-landscape/footwear-hyper.webp",
     "thumbnail": "assets/covers-landscape/footwear-hyper-thumb.webp",
     "hero": "assets/footwear-hyper/footwear-hyper-wide__1672w.webp",
@@ -1090,7 +1120,7 @@
       }
     ],
     "vision": {
-      "copy": "Il bianco della tomaia incontra il nero del piedistallo. La luce radente mette in evidenza cuciture, strati e proporzioni."
+      "copy": "Bianco su un piano scuro.\nLa luce rivela ogni cucitura."
     }
   },
   {
@@ -1143,7 +1173,7 @@
       }
     ],
     "vision": {
-      "copy": "Un guscio di cioccolato si apre in una nuvola di frammenti. Il dettaglio della copertura racconta la consistenza del gelato."
+      "copy": "Il cioccolato si spezza.\nSi intravede il gelato."
     }
   },
   {
@@ -1222,7 +1252,7 @@
       }
     ],
     "vision": {
-      "copy": "La città prende colore nelle insegne e nei riflessi sull’asfalto. Il movimento collega le luci, l’auto e l’architettura."
+      "copy": "Le insegne colorano l’asfalto.\nL’auto attraversa i riflessi."
     }
   },
   {
@@ -1281,7 +1311,7 @@
       }
     ],
     "vision": {
-      "copy": "Dalla figura intera al dettaglio, le viste mostrano come un oggetto cambia presenza dentro uno spazio virtuale."
+      "copy": "Prima la figura, poi il dettaglio.\nL’oggetto vive su un avatar."
     }
   },
   {
@@ -1334,7 +1364,7 @@
       }
     ],
     "vision": {
-      "copy": "Un oggetto al centro di uno showroom digitale. Cambiare vista o finitura permette di leggerne proporzioni e materiali."
+      "copy": "Un oggetto da ogni lato.\nLa finitura cambia con la luce."
     }
   },
   {
@@ -1393,7 +1423,7 @@
       }
     ],
     "vision": {
-      "copy": "Il panino apre il menù come una fotografia al tavolo. La stessa atmosfera accompagna la scelta sul telefono."
+      "copy": "Il panino apre il menù.\nDal tavolo allo schermo."
     }
   },
   {
@@ -1452,7 +1482,7 @@
       }
     ],
     "vision": {
-      "copy": "Una pizza al centro e il menù a portata di mano. Carta e schermo condividono la stessa grafica, dal primo sguardo alla scelta."
+      "copy": "La pizza al centro della carta.\nSul telefono, la stessa grafica."
     }
   },
   {
@@ -1510,7 +1540,7 @@
       }
     ],
     "vision": {
-      "copy": "Esplorare un prodotto da vicino aiuta a capirne la costruzione. Le viste affiancano la silhouette ai dettagli dell’hardware."
+      "copy": "Dalla sagoma ai componenti.\nL’hardware visto da vicino."
     }
   },
   {
@@ -1563,7 +1593,7 @@
       }
     ],
     "vision": {
-      "copy": "Lo stesso prodotto cambia aspetto con luce, materiali e inquadratura. L’esperienza permette di osservare queste differenze direttamente."
+      "copy": "Un prodotto, più finiture.\nLa luce cambia la superficie."
     }
   },
   {
@@ -1616,12 +1646,12 @@
       }
     ],
     "vision": {
-      "copy": "Una scena di prodotto si costruisce scegliendo cosa illuminare e cosa inquadrare. Il punto di vista cambia insieme alle scelte di chi la esplora."
+      "copy": "Scegli la luce sulla scena.\nDecidi cosa tenere nel quadro."
     }
   },
   {
     "id": "footwear-hyqos",
-    "title": "HYQOS",
+    "title": "Hyqos",
     "cover": "assets/covers-landscape/footwear-hyqos.webp",
     "thumbnail": "assets/covers-landscape/footwear-hyqos-thumb.webp",
     "hero": "assets/footwear-hyqos/08-1600.webp",
@@ -1701,12 +1731,12 @@
       }
     ],
     "vision": {
-      "copy": "Superfici stratificate e terreno bagnato raccolgono la stessa luce. Il profilo della scarpa emerge attraverso i riflessi."
+      "copy": "Strati di luce sulla tomaia.\nIl suolo bagnato li riflette."
     }
   },
   {
     "id": "footwear-neo",
-    "title": "NEO",
+    "title": "Neo",
     "cover": "assets/covers-landscape/footwear-neo.webp",
     "thumbnail": "assets/covers-landscape/footwear-neo-thumb.webp",
     "hero": "assets/footwear-neo/08-1600.webp",
@@ -1786,12 +1816,12 @@
       }
     ],
     "vision": {
-      "copy": "La suola spessa dà peso alla silhouette. Una luce bassa attraversa il pavimento e descrive il volume dello stivale."
+      "copy": "Una suola dal volume pieno.\nLa luce radente la scolpisce."
     }
   },
   {
     "id": "footwear-phonk",
-    "title": "PHONK",
+    "title": "Phonk",
     "cover": "assets/covers-landscape/footwear-phonk.webp",
     "thumbnail": "assets/covers-landscape/footwear-phonk-thumb.webp",
     "hero": "assets/footwear-phonk/02-1600.webp",
@@ -1871,12 +1901,12 @@
       }
     ],
     "vision": {
-      "copy": "Lo scarpone si staglia contro una cresta di roccia. Le forme della suola riprendono il ritmo irregolare del paesaggio."
+      "copy": "Lo scarpone sulla roccia.\nLa suola ne riprende il ritmo."
     }
   },
   {
     "id": "footwear-x3reme",
-    "title": "X3REME",
+    "title": "X3reme",
     "cover": "assets/covers-landscape/footwear-x3reme.webp",
     "thumbnail": "assets/covers-landscape/footwear-x3reme-thumb.webp",
     "hero": "assets/footwear-x3reme/02-1600.webp",
@@ -1956,7 +1986,7 @@
       }
     ],
     "vision": {
-      "copy": "Il profilo scuro si appoggia su un terreno lucido. I toni freddi separano la tomaia, la suola e il loro riflesso."
+      "copy": "Un profilo scuro sul bagnato.\nIl blu lo separa dal riflesso."
     }
   },
   {
@@ -2048,7 +2078,7 @@
       }
     ],
     "vision": {
-      "copy": "La forma passa dallo schermo alla pagina. La sequenza delle tavole mette in relazione viste d’insieme, dettagli e impaginazione."
+      "copy": "La forma passa sulla carta.\nOgni tavola svela un dettaglio."
     }
   },
   {
@@ -2205,7 +2235,7 @@
       }
     ],
     "vision": {
-      "copy": "Pochi piani definiscono un tavolo. La vista di tre quarti lascia leggere insieme il piano di lavoro, i sostegni e il vuoto sottostante."
+      "copy": "Il piano poggia sui sostegni.\nTra i due si apre il vuoto."
     }
   },
   {
@@ -2355,7 +2385,7 @@
       }
     ],
     "vision": {
-      "copy": "Una visita allo spazio in cui lavoriamo. La luce della finestra collega la postazione, i materiali e gli oggetti dello studio."
+      "copy": "La luce entra dalla finestra.\nRivela materiali e postazioni."
     }
   },
   {
@@ -2397,7 +2427,12 @@
       }
     ],
     "vision": {
-      "copy": "Un profilo sottile attraversa il buio. Due riflessi, uno caldo e uno freddo, ne rendono leggibile il contorno."
+      "copy": "Un profilo sottile nel buio.\nLuce calda e fredda ai lati."
+    },
+    "experience": {
+      "type": "video",
+      "url": "https://www.youtube.com/watch?v=ppApzJZJU38",
+      "embed": "https://www.youtube-nocookie.com/embed/ppApzJZJU38?rel=0"
     }
   }
 ]

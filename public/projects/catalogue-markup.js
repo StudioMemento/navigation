@@ -20,7 +20,7 @@ export function tileMarkup(project, eager) {
     <span class="tile-frame"><span class="tile-visual">${photo(project.cover, { role, eager, lazy: !eager })}</span></span>
     <span class="tile-meta">
       <span class="tile-domains">${project.domains.map(domain => `<span>${domains[domain]}</span>`).join('')}</span>
-      <span class="tile-name mm-type">${escapeHTML(project.title)}${project.variant ? ` <span class="tile-variant">${escapeHTML(project.variant)}</span>` : ''}</span>
+      <span class="tile-name mm-type">${escapeHTML(projectName(project))}</span>
       <span class="tile-arrow">${icon('arrow')}</span>
     </span></a>`;
 }

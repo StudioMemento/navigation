@@ -1,4 +1,4 @@
-# Memento Navigation R37
+# Memento Navigation R38
 
 Sito statico di mementostudio.it con una home a scorrimento verticale e cinque sezioni. La navbar apre Studio, Services, Projects, Level Up e Start. Il logotipo riporta alla home sulla sezione di provenienza.
 
@@ -43,11 +43,15 @@ La faccia ritagliata e il bordo luminoso di una slide condividono la trasformazi
 
 `templates/facet-texture.mjs` genera la trama dei titoli. `INTRO` in `scripts/build.mjs` controlla il reveal iniziale. Con la preferenza di movimento ridotto la parete resta statica e gli slider passano direttamente alla selezione.
 
+Con un mouse, il puntatore geometrico ruota di 12° attorno alla punta sui controlli attivi. Movimento, clic e tocco accendono onde tra i glifi del fondo. Gli eventi di movimento vengono raggruppati nel ciclo di rendering esistente. Il numero di glifi per fronte è limitato e le scie da movimento si sospendono quando il rendering rallenta.
+
 Il fondo è nero puro. Il campo fisso alterna zone dense e vuote su una griglia di 8 px. Ogni glifo cambia con il proprio ritmo. Onde ampie e scie attraversano il campo, con brevi accenti ambra.
 
 Su touch la fascia centrale illumina i contorni delle card da entrambi i lati con un unico tratto sottile e accompagna anche i titoli. Un tap genera una piccola onda tra i glifi e un riflesso sul bordo della tab toccata. I tap ravvicinati mantengono il feedback immediato, con un massimo di tre fronti manuali ancora in propagazione.
 
 ## Dettagli dei servizi
+
+Gli slider dei bundle e delle categorie usano card 16:9 su tablet e desktop, quadrate fino a 767 px. Titolo e descrizione poggiano sulla sfumatura inferiore, con il chevron a destra.
 
 Il catalogo dispone quattro servizi per riga su desktop, tre su tablet e due su telefono. Ogni servizio e bundle apre un dialogo sopra il catalogo. «Cosa facciamo?» presenta il servizio, «Cosa ottieni?» descrive le consegne e il risultato del bundle e «READY TO START ?» porta a Start. La X, Esc o un clic sullo sfondo e sui contenuti di lettura chiudono il dettaglio. I percorsi `#servizio/` e `#bundle/` mantengono link diretti e cronologia.
 
@@ -55,7 +59,11 @@ La card finale e i richiami su Servizi, Projects e Level Up usano lo stesso comp
 
 ## Progetti
 
-I link `#progetto/` aprono la scheda sopra il catalogo. La scheda presenta il player, la galleria scorrevole e Vision. I progetti con sole immagini usano una tavola ingrandibile. Gli URL precedenti con `#slideshow/` restano validi.
+I link `#progetto/` aprono la scheda sopra il catalogo. I filtri dei domini condividono il selettore di Digitale e Fisico. I nomi rispettano le maiuscole dei progetti e delle varianti. Il titolo della scheda usa spaziatura uniforme e va a capo tra le parole.
+
+Sopra al player sono disponibili le icone per espandere e aprire la risorsa. Gli otto filmati di HyperKnife Epic, Sleek, Arctic e Chaos, Coricama Dark e Light, Graphite e HyperCity sono collegati al canale YouTube Memento in `public/projects/projects.json`. Il player carica il video alla prima attivazione.
+
+La galleria dispone cinque card 16:9, con quella centrale allineata ai margini del player e le due esterne in dissolvenza. Le sequenze brevi ripetono le foto del progetto in ciclo. I punti e i tasti freccia selezionano le fotografie originali. La scheda si conclude con VISION e due righe di testo. Gli URL precedenti con `#slideshow/` restano validi.
 
 ## Contatti e dati dello studio
 
