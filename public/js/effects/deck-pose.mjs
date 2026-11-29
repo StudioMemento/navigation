@@ -12,13 +12,13 @@ const RAD = Math.PI / 180;
 export const PERSPECTIVE = 2.4;
 export const OVERLAP = .07;
 const DEPTH = .3, STEP_DEPTH = .26;
-const KINDS = {wide:{sides:1, angles:[50]}, compact:{sides:2, angles:[58, 72]}};
+const KINDS = {wide:{sides:1, angles:[50]}, compact:{sides:2, angles:[58, 72]}, experiences:{sides:2, angles:[55, 70], overlap:.415}};
 const chains = new Map();
 
 // Rest poses in units of the card width: outer[k] is the screen position of the outer edge of the k-th card.
 function chain(kind) {
   if (chains.has(kind)) return chains.get(kind);
-  const {sides, angles} = KINDS[kind], outer = [.5], turn = [0];
+  const {sides, angles, overlap = OVERLAP} = KINDS[kind], outer = [.5], turn = [0];
   for (let k = 1; k <= sides + 3; k++) {
     const angle = angles[Math.min(k, sides) - 1] * RAD, sin = Math.sin(angle), cos = Math.cos(angle);
     const z = -(DEPTH + (k - 1) * STEP_DEPTH);
@@ -34,7 +34,7 @@ function chain(kind) {
     const left = secant[k], right = secant[k + 1] ?? secant[k];
     return k === 0 ? 1 : 2 * left * right / (left + right);
   });
-  const result = {sides, outer, turn, secant, slope};
+  const result = {sides, overlap, outer, turn, secant, slope};
   chains.set(kind, result);
   return result;
 }
@@ -65,7 +65,7 @@ function tuck(a) {
 
 export function drumPose(distance, width, kind = 'wide') {
   const ch = chain(kind), a = Math.abs(distance), side = Math.sign(distance) || 1;
-  const theta = turnAt(a, ch), yaw = -side * theta, inward = side * OVERLAP * tuck(a);
+  const theta = turnAt(a, ch), yaw = -side * theta, inward = side * ch.overlap * tuck(a);
   // Projected edges of this card and the turn it has: solve its centre (x, z).
   const left = boundary(distance - .5, ch) - inward, right = boundary(distance + .5, ch) - inward;
   const cos = Math.cos(yaw), sigma = Math.sin(yaw) / 2, P = PERSPECTIVE;
@@ -84,7 +84,7 @@ export function drumPose(distance, width, kind = 'wide') {
   };
 }
 // The half extent on screen of the active card and its first `sides` neighbours, in card widths.
-export const drumReach = (kind = 'wide', sides = KINDS[kind].sides) => chain(kind).outer[sides] - OVERLAP * sides;
+export const drumReach = (kind = 'wide', sides = KINDS[kind].sides) => chain(kind).outer[sides] - chain(kind).overlap * sides;
 export const drumEdge = (kind = 'wide') => KINDS[kind].sides + .75;
 // The card width that makes the strip (active card and every neighbour) exactly as wide as `room`.
 export const drumFit = (room, kind = 'compact') => room / 2 / drumReach(kind);

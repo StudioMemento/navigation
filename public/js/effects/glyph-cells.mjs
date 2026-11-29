@@ -1,9 +1,7 @@
-import { wallLetter } from './glyph-tile.mjs';
+import { wallLetter, TILE_PITCH as PITCH } from './glyph-tile.mjs';
 
-// The visual DNA of the site: one grid of the logotype's glyphs, shared by the margins and by every surface.
-// The grid is a wall that belongs to the document and scrolls with it. Only a window of it around the screen is
-// live: when the page scrolls past the window, the window moves and the lit glyphs keep their place on the wall.
-export const PITCH = 12;
+// All renderers share a fixed, viewport-aligned grid.
+export { PITCH };
 export const WORD = [0, 1, 0, 1, 2, 3, 4];
 export const range = (low, high) => low + Math.random() * (high - low);
 export const clamp = value => Math.max(0, Math.min(1, value));
@@ -18,6 +16,7 @@ const LIFE = {
   ambient:{rise:.3, steps:[3, 5], tempo:[.16, .24], fall:1},
   trail:{rise:.06, steps:[4, 6], tempo:[.11, .15], fall:.55},
   wave:{rise:.14, steps:[1, 2], tempo:[.13, .17], fall:[.6, .9]},
+  swell:{rise:.45, steps:0, tempo:.55, fall:.42},
   word:{rise:.05, steps:[8, 10], tempo:[.07, .09], fall:.35}
 };
 // A front torn by slow noise: sparse cells reached at their own moment. Calm: slower, sparser, one at a time.
@@ -40,7 +39,6 @@ function tear(x, y, seed) {
   const bottom = hash(col+seed,row+1)*(1-a) + hash(col+seed+1,row+1)*a;
   return top*(1-b) + bottom*b;
 }
-const scrollTop = () => window.scrollY || document.documentElement.scrollTop || 0;
 
 export class CellField {
   constructor(atlas) {
@@ -48,7 +46,6 @@ export class CellField {
     this.time = 0;
     this.cols = 0;
     this.rows = 0;
-    this.anchorTop = 0;
     this.renderers = [];
     this.active = new Map();
     this.scheduled = new Map();
@@ -60,19 +57,14 @@ export class CellField {
   get count() { return this.cols * this.rows; }
   // A front is still on its way, or its last cells are still falling.
   get waving() { return this.time < this.waveUntil; }
-  // width: the page; view: the screen's height; the window of the wall is taller than the screen.
   resize(width, view, dpr) {
     this.width = width;
     this.view = view;
-    // A margin of 30% above and below: the window moves every third of a screen, not on every notch of the wheel.
-    this.pad = Math.ceil(view * .3 / PITCH) * PITCH;
-    this.height = Math.ceil((view + 2 * this.pad) / PITCH) * PITCH;
     this.dpr = dpr;
     this.cols = Math.ceil(width / PITCH);
-    this.rows = this.height / PITCH;
-    this.anchorTop = this.anchorFor(scrollTop());
-    this.base = new Int8Array(this.count);
-    this.fillBase(0, this.rows);
+    this.rows = Math.ceil(view / PITCH);
+    this.height = this.rows * PITCH;
+    this.base = Int8Array.from({length:this.count}, (_, id) => wallLetter(id % this.cols, Math.floor(id / this.cols)));
     this.active.clear();
     this.scheduled.clear();
     this.inputWave = 0;
@@ -86,46 +78,11 @@ export class CellField {
     this.sprites.getContext('2d').drawImage(this.atlas, 0, 0, this.sprites.width, this.sprites.height);
     for (const renderer of this.renderers) renderer.resize(this);
   }
-  anchorFor(top) { return Math.max(0, Math.floor((top - this.pad) / PITCH) * PITCH); }
-  fillBase(from, to) {
-    const top = this.anchorTop / PITCH;
-    for (let row = from; row < to; row++) for (let col = 0; col < this.cols; col++) this.base[row * this.cols + col] = wallLetter(col, top + row);
-  }
-  // The page scrolled: when the screen leaves the live window, the window moves along the wall.
-  follow() {
-    if (!this.cols) return false;
-    const top = scrollTop();
-    if (top >= this.anchorTop + PITCH && top + this.view <= this.anchorTop + this.height - PITCH) return false;
-    const next = this.anchorFor(top);
-    const shift = (next - this.anchorTop) / PITCH;
-    if (!shift) return false;
-    this.anchorTop = next;
-    const offset = shift * this.cols, count = this.count;
-    const moved = new Map();
-    for (const [id, cell] of this.active) { const to = id - offset; if (to >= 0 && to < count) moved.set(to, cell); }
-    this.active = moved;
-    for (const [bucket, events] of this.scheduled) {
-      const kept = events.filter(event => (event.id -= offset) >= 0 && event.id < count);
-      if (kept.length) this.scheduled.set(bucket, kept); else this.scheduled.delete(bucket);
-    }
-    if (Math.abs(shift) >= this.rows) this.fillBase(0, this.rows);
-    else if (shift > 0) {this.base.copyWithin(0, offset); this.fillBase(this.rows - shift, this.rows);}
-    else {this.base.copyWithin(-offset, 0, count + offset); this.fillBase(0, -shift);}
-    for (const renderer of this.renderers) renderer.shift?.(shift, this);
-    return true;
-  }
-  // Cells in page coordinates; x() and y() are on screen now.
   x(id) { return (id % this.cols + .5) * PITCH; }
-  docY(id) { return this.anchorTop + (Math.floor(id / this.cols) + .5) * PITCH; }
-  y(id) { return this.docY(id) - scrollTop(); }
+  y(id) { return (Math.floor(id / this.cols) + .5) * PITCH; }
   cellAt(x, y) {
-    const col = Math.floor(x / PITCH), row = Math.floor((y + scrollTop() - this.anchorTop) / PITCH);
+    const col = Math.floor(x / PITCH), row = Math.floor(y / PITCH);
     return col < 0 || col >= this.cols || row < 0 || row >= this.rows ? -1 : row * this.cols + col;
-  }
-  // Rows of the window that are on screen now.
-  visibleRows() {
-    const first = Math.max(0, Math.floor((scrollTop() - this.anchorTop) / PITCH));
-    return [first, Math.min(this.rows, first + Math.ceil(this.view / PITCH) + 1)];
   }
   stamp(ctx, id, letter, alpha, tone = TONE.warm, ground = 0) {
     const x = (id % this.cols) * PITCH, y = Math.floor(id / this.cols) * PITCH;
@@ -134,7 +91,7 @@ export class CellField {
     if (ground) {
       // The lit glyph covers the letter of the wall beneath it.
       ctx.globalAlpha = Math.min(1, ground);
-      ctx.fillStyle = '#090909';
+      ctx.fillStyle = '#000';
       ctx.fillRect(x, y, PITCH, PITCH);
     }
     ctx.globalAlpha = clamp(alpha);
@@ -152,12 +109,14 @@ export class CellField {
   ignite(id, strength, options = {}) {
     if (id < 0 || id >= this.count) return;
     const existing = this.active.get(id);
+    const swell = options.life === 'swell';
+    if (swell && existing && existing.life !== 'swell') return;
     if (existing?.pinned && this.time < existing.until && options.letter === undefined) return;
     const pinned = options.letter !== undefined, life = LIFE[options.life] || LIFE.ambient;
     const warm = !!options.warm, hot = pinned || !!options.hot, quiet = !!options.quiet;
     const cell = {
       start:this.time, strength:Math.max(strength, existing?.level || 0), level:0,
-      letter:pinned ? options.letter : Math.floor(Math.random() * 5), target:this.base[id], pinned,
+      letter:pinned ? options.letter : swell && this.base[id] >= 0 ? this.base[id] : Math.floor(Math.random() * 5), target:this.base[id], pinned,
       steps:pinned ? 0 : Math.round(pick(life.steps)), tempo:life.tempo, next:this.time + pick(life.tempo),
       rise:life.rise, fall:pick(life.fall), until:pinned ? this.time + (options.hold ?? 1) : Infinity, resolved:pinned,
       flash:0, floor:options.floor || 0, life:options.life || 'ambient', tone:warm ? (hot ? TONE.hot : TONE.warm) : (hot ? TONE.light : TONE.grey),
@@ -193,9 +152,8 @@ export class CellField {
     };
     if(cells) {for(const id of cells) visit(id);}
     else {
-      const [visibleTop,visibleBottom]=this.visibleRows(), rowOrigin=y+scrollTop()-this.anchorTop;
-      const firstRow=Math.max(visibleTop,Math.floor((rowOrigin-far)/PITCH));
-      const endRow=Math.min(visibleBottom,Math.ceil((rowOrigin+far)/PITCH)+1);
+      const firstRow=Math.max(0,Math.floor((y-far)/PITCH));
+      const endRow=Math.min(this.rows,Math.ceil((y+far)/PITCH)+1);
       const firstCol=Math.max(0,Math.floor((x-far)/PITCH)), endCol=Math.min(this.cols,Math.ceil((x+far)/PITCH)+1);
       for(let row=firstRow;row<endRow;row++) for(let col=firstCol;col<endCol;col++) visit(row*this.cols+col);
     }
@@ -222,7 +180,7 @@ export class CellField {
           // Decoded: the glyph settles on the letter of the wall beneath it, with a short flash.
           cell.resolved = true;
           cell.until = this.time;
-          if (cell.target >= 0) {cell.letter = cell.target; cell.flash = 1;}
+          if (cell.target >= 0) {cell.letter = cell.target; cell.flash = cell.life === 'swell' ? 0 : 1;}
         }
       }
       const age = this.time - cell.start, after = Math.max(0, this.time - cell.until);
@@ -237,30 +195,4 @@ export class CellField {
       for (const renderer of this.renderers) renderer.paint(id, cell);
     }
   }
-}
-
-// Moves the pixels of a window canvas by whole rows, so lit glyphs keep their place on the wall.
-export function shiftCanvas(canvas, rows, field) {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  const dy = -rows * PITCH * field.dpr, w = canvas.width, h = canvas.height;
-  ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  if (Math.abs(dy) >= h) ctx.clearRect(0, 0, w, h);
-  else {
-    // One copy of the canvas onto itself (no scratch canvas), then the uncovered band is cleared.
-    ctx.globalCompositeOperation = 'copy';
-    if (dy < 0) ctx.drawImage(canvas, 0, -dy, w, h + dy, 0, 0, w, h + dy);
-    else ctx.drawImage(canvas, 0, 0, w, h - dy, 0, dy, w, h - dy);
-    ctx.globalCompositeOperation = 'source-over';
-    if (dy < 0) ctx.clearRect(0, h + dy, w, -dy); else ctx.clearRect(0, 0, w, dy);
-  }
-  ctx.restore();
-}
-// Moves per-cell arrays of a window by whole rows.
-export function shiftArray(array, rows, cols, empty = 0) {
-  const offset = rows * cols, count = array.length;
-  if (Math.abs(offset) >= count) {array.fill(empty); return;}
-  if (offset > 0) {array.copyWithin(0, offset); array.fill(empty, count - offset);}
-  else {array.copyWithin(-offset, 0, count + offset); array.fill(empty, 0, -offset);}
 }

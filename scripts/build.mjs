@@ -1,10 +1,10 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { navigation, glyphField, glyphAtlas } from '../templates/navigation.mjs';
+import { navigation, scrollCue, glyphField, glyphAtlas } from '../templates/navigation.mjs';
 import { PAGES } from '../templates/home-config.mjs';
 import { readyCard } from '../public/js/ready-card.mjs';
 import { startPage } from '../templates/start.mjs';
 import { catalogue } from '../public/services/src/content.js';
-import { cover, dots, categories, grid, includes } from '../public/services/src/render.js';
+import { cover, dots, categories, grid } from '../public/services/src/render.js';
 import { benefitMarkup } from '../public/levelup/src/benefit-markup.js';
 import { setManifest } from '../public/projects/media.js';
 import { validateProjects } from '../public/projects/catalogue.js';
@@ -40,7 +40,7 @@ function sharedHead(slug) {
 function frame(slug,body,css,js,head='') {
   const page=meta(slug);
   return `<!doctype html><html lang="it" data-memento-native="${slug}"${introOf(slug)}><head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#090909">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#000000">
   <title>${escape(page.title)}</title><meta name="description" content="${escape(page.description)}">
   ${head}<link rel="stylesheet" href="${css}">${sharedHead(slug)}<script type="module" src="${js}"></script></head><body>${navigation(slug)}${body}</body></html>`;
 }
@@ -66,7 +66,7 @@ const studioStyle = studioEntry.match(/rel="stylesheet"[^>]*href="([^"]+)"/)[1];
 const studioScript = studioEntry.match(/type="module"[^>]*src="([^"]+)"/)[1];
 await output('studio/index.html',frame('studio',studioBody,studioStyle,studioScript));
 await output('start/index.html',frame('start',startPage(await readJSON('templates/start.json')),'./styles.css','./start.js'));
-const cta = (section,id,href,copy) => `<section class="mm-ready-section" id="${section}">${readyCard({id,href,copy:[copy]})}</section>`;
+const cta = (section,id,href,copy) => `<section class="mm-ready-section" id="${section}">${readyCard({id,href,copy:[copy],full:section==='contatto'})}</section>`;
 function populate(html,id,content) {
   const slot = new RegExp('(<(?:div|nav)\\b[^>]*\\bid="'+id+'"[^>]*>)(\\s*</(?:div|nav)>)');
   if(!slot.test(html))throw Error('Missing slot '+id);
@@ -78,11 +78,10 @@ for(const slug of ['services','projects','levelup']) {
   let html=(await read('templates/'+slug+'.html')).replace('<!--global-head-->',sharedHead(slug)).replace('<!--navigation-->',navigation(slug))
     .replace(`data-memento-native="${slug}">`,`data-memento-native="${slug}"${introOf(slug)}>`);
   if(slug==='services'){
-    html=html.replace('<!--services-cta-->',cta('finale','start-link',catalogue.config.startUrl,'Raccontaci quale servizio ti interessa.'));
+    html=html.replace('<!--detail-scroll-cue-->',scrollCue('Scorri il dettaglio','service-detail')).replace('<!--services-cta-->',cta('finale','start-link',catalogue.config.startUrl,'Raccontaci quale servizio ti interessa.'));
     for(const [id,body] of Object.entries({
       'bundle-boards':'<div class="carousel-stage">'+catalogue.bundles.map(cover).join('')+'</div>',
       'bundle-controls':dots(catalogue.bundles.map(item=>item.title)),
-      'bundle-includes':includes(catalogue.bundles[0].covers),
       'category-sections':categories(), 'catalogue-groups':grid('digital').html
     }))html=populate(html,id,body);
   }
@@ -116,9 +115,9 @@ await output('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmln
 await output('robots.txt','User-agent: *\nAllow: /\nSitemap: '+site.origin+'/sitemap.xml');
 // The 404: the number written by the wall of glyphs, and a card with the way back to every section.
 const exits=[{slug:'',label:'Home'},...PAGES].map(page=>`<a href="/${page.slug?page.slug+'/':''}">${escape(page.label)}</a>`).join('');
-await output('404.html',`<!doctype html><html lang="it" data-memento-native="404"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#090909"><meta name="robots" content="noindex"><title>Pagina non trovata — Memento</title>
+await output('404.html',`<!doctype html><html lang="it" data-memento-native="404"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#000000"><meta name="robots" content="noindex"><title>Pagina non trovata — Memento</title>
   ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script><script type="module" src="/js/missing.mjs"></script></head><body>${navigation('404')}
   <main class="mm-missing" id="main"><h1 class="mm-sr">Pagina non trovata (errore 404)</h1><canvas class="mm-missing-code" aria-hidden="true"></canvas>
   <section class="mm-missing-card mm-tab" aria-labelledby="missing-title"><h2 class="mm-type" id="missing-title">Questa pagina non esiste.</h2>
   <p>Forse si è spostata, o il link non è più valido. Riparti da qui:</p><nav class="mm-missing-links" aria-label="Sezioni del sito">${exits}</nav></section></main></body></html>`);
-console.log(`Memento R35 · Home + 5 sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle, ${projects.length} progetti.`);
+console.log(`Memento R36 · Home + 5 sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle, ${projects.length} progetti.`);

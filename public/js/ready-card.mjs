@@ -2,8 +2,8 @@
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chevron = '<svg class="mm-ready-arrow" viewBox="0 0 16 26" fill="none" aria-hidden="true"><path d="m3 2 10.5 11L3 24" stroke="currentColor" stroke-width="1.4" stroke-linejoin="miter"/></svg>';
 
-export function readyCard({href='/start/', id='', copy=[], inDialog=false} = {}) {
-  const label = '<span class="mm-type">Ready to start?</span>'+chevron;
+export function readyCard({href='/start/', id='', copy=[], inDialog=false, full=false} = {}) {
+  const label = '<span class="mm-type">'+(full ? 'READY TO START?' : 'Ready to start?')+'</span>'+chevron;
   const url = 'href="'+escape(href)+'"';
   const ident = id ? ' id="'+escape(id)+'"' : '';
   const action = inDialog
@@ -13,6 +13,6 @@ export function readyCard({href='/start/', id='', copy=[], inDialog=false} = {})
     '<p class="mm-ready-copy">'+copy.map(line=>'<span>'+escape(line)+'</span>').join(' ')+'</p>'+action;
   return inDialog
     ? '<section class="mm-ready mm-tab" aria-label="Ready to start?"><div class="mm-ready-face">'+content+'</div></section>'
-    : '<a class="mm-ready mm-tab"'+ident+' '+url+'><div class="mm-ready-face">'+content+'</div></a>';
+    : '<a class="mm-ready mm-tab'+(full?' mm-ready-full':'')+'"'+ident+' '+url+'><div class="mm-ready-face">'+content+'</div></a>';
 }
 

@@ -1,6 +1,6 @@
 @font-face {font-family:Inter;src:url("/assets/fonts/InterVariable.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap;}
 :root {
-  color-scheme:dark;--ground:#090909;--paper:#f3f0ea;--accent:#ff9854;
+  color-scheme:dark;--ground:#000;--paper:#f3f0ea;--accent:#ff9854;
   --memento-safe-top:max(76px, calc(env(safe-area-inset-top, 0px) + 60px));
   --memento-safe-bottom:max(88px, calc(env(safe-area-inset-bottom, 0px) + 72px));
 }
@@ -39,7 +39,7 @@ html[data-memento-native] .catalogue-frame .mm-ready-section {width:100%;}
 .mm-ready-face,.answer-face {
   --panel-inset:clamp(16px,4.4cqw,58px);
   position:relative;isolation:isolate;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;
-  gap:clamp(26px,6cqw,82px);padding:var(--panel-inset);clip-path:var(--card-clip);background:#090909;
+  gap:clamp(26px,6cqw,82px);padding:var(--panel-inset);clip-path:var(--card-clip);background:#000;
 }
 .mm-ready-face::after,.answer-face::after {
   content:'';position:absolute;inset:0;z-index:3;pointer-events:none;clip-path:var(--card-rim);background:var(--frame-gradient);

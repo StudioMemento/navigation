@@ -1,17 +1,16 @@
-import { PITCH, range, shiftCanvas, shiftArray } from './glyph-cells.mjs';
+import { PITCH, range } from './glyph-cells.mjs';
 import { acceptsLight, outlineOf } from './surface-targets.mjs';
 
 // The surfaces are windows on the same wall of glyphs as the margins: the same grid, the same letters, the same
 // fronts. They stay clean at rest: only what the pointer (or a finger) wakes shows on them, never the slow glitches
 // of the wall. The pointer leaves a trail of glyphs; a touch or a click sends a torn front across every surface on
 // screen and into the margins. Glyphs are full along the outline and on the black, faint over a photograph, never
-// over type. Everything is measured in page coordinates, so the glyphs stay on their surface while the page scrolls.
+// over type. The viewport grid is remapped after a scroll.
 const GAIN = {rim:.7, panel:.42, photo:.1};
 const RIM = PITCH * 1.6;
 const TRAIL = {radius:110, every:7, burst:6, wave:150, gap:.4, reach:260, power:.35};
 
 const smoothstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const page = () => ({x:window.scrollX || 0, y:window.scrollY || 0});
 function position(value) {
   const named = {left:0, top:0, center:.5, right:1, bottom:1};
   return value in named ? named[value] : value.endsWith('%') ? parseFloat(value) / 100 : .5;
@@ -34,9 +33,9 @@ function sample(img, done) {
     done(src);
   }).catch(() => {});
 }
-function photoOf(img, at) {
+function photoOf(img) {
   const r = img.getBoundingClientRect(), style = getComputedStyle(img), [px = '50%', py = '50%'] = style.objectPosition.split(' ');
-  const box = {left:r.left + at.x, right:r.right + at.x, top:r.top + at.y, bottom:r.bottom + at.y, width:r.width, height:r.height};
+  const box = {left:r.left, right:r.right, top:r.top, bottom:r.bottom, width:r.width, height:r.height};
   return {img, src:img.currentSrc || img.src, box, fit:style.objectFit, px:position(px), py:position(py), nw:img.naturalWidth || r.width, nh:img.naturalHeight || r.height};
 }
 function photoGain(photos, x, y) {
@@ -58,13 +57,13 @@ function photoGain(photos, x, y) {
   return -1;
 }
 
-function textRects(tab, at) {
+function textRects(tab) {
   const rects = [], walker = document.createTreeWalker(tab, NodeFilter.SHOW_TEXT), range = document.createRange();
   while (walker.nextNode()) {
     const node = walker.currentNode;
     if (!node.data.trim() || node.parentElement?.closest('[hidden],.mm-sr,.sr-only')) continue;
     range.selectNodeContents(node);
-    for (const r of range.getClientRects()) if (r.width && r.height) rects.push({left:r.left + at.x, right:r.right + at.x, top:r.top + at.y, bottom:r.bottom + at.y});
+    for (const r of range.getClientRects()) if (r.width && r.height) rects.push({left:r.left, right:r.right, top:r.top, bottom:r.bottom});
   }
   return rects;
 }
@@ -119,21 +118,9 @@ export function glyphSurfaces(field, {cards, feed}) {
       canvas.width = Math.max(1, Math.round(f.width * f.dpr));
       canvas.height = Math.max(1, Math.round(f.height * f.dpr));
       canvas.style.height = f.height + 'px';
-      canvas.style.top = f.anchorTop + 'px';
       ctx?.setTransform(f.dpr, 0, 0, f.dpr, 0, 0);
       gain = new Float32Array(f.count); owner = new Int16Array(f.count); rim = new Uint8Array(f.count); shown = new Float32Array(f.count); letters = new Int8Array(f.count);
       tabs = []; members = new Map(); current = null;
-    },
-    // The live window moved along the wall: the glyphs and their surfaces keep their place on the page.
-    shift(rows, f) {
-      shiftCanvas(canvas, rows, f);
-      canvas.style.top = f.anchorTop + 'px';
-      for (const array of [gain, owner, rim, shown, letters]) shiftArray(array, rows, f.cols, 0);
-      const offset = rows * f.cols, count = f.count;
-      for (const entry of members.values()) {
-        entry.ids = entry.ids.map(id => id - offset).filter(id => id >= 0 && id < count);
-        entry.stale = true;
-      }
     },
     paint(id, cell) {
       if (!ctx) return;
@@ -166,34 +153,32 @@ export function glyphSurfaces(field, {cards, feed}) {
     if (!entry) return;
     for (const id of entry.ids) {
       if (owner[id] !== entry.index) continue;
-      const photo = rim[id] ? -1 : photoGain(entry.photos, cells.x(id), cells.docY(id));
+      const photo = rim[id] ? -1 : photoGain(entry.photos, cells.x(id), cells.y(id));
       gain[id] = rim[id] ? GAIN.rim : photo >= 0 ? photo : GAIN.panel;
     }
   }
   function sampled(src) { for (const [tab, entry] of members) if (entry.photos.some(p => p.src === src)) shade(tab); }
-  function unmap(entry) { for (const id of entry.ids) if (owner[id] === entry.index) {owner[id] = 0; gain[id] = 0; rim[id] = 0;} }
   function map(tab) {
     const known = members.get(tab);
-    if (known && !known.stale) return known.ids;
+    if (known) return known.ids;
     if (!cells.cols) return null;
-    if (known) unmap(known);
-    const at = page(), index = known ? known.index : tabs.push(tab);
-    const points = outlineOf(tab).map(p => ({x:p.x + at.x, y:p.y + at.y}));
-    const photos = [...tab.querySelectorAll('img:not([aria-hidden=true]),video')].map(img => photoOf(img, at)).filter(p => p.box.width && p.box.height);
-    const texts = textRects(tab, at);
+    const index = tabs.push(tab);
+    const points = outlineOf(tab);
+    const photos = [...tab.querySelectorAll('img:not([aria-hidden=true]),video')].map(img => photoOf(img)).filter(p => p.box.width && p.box.height);
+    const texts = textRects(tab);
     const xs = points.map(p => p.x), ys = points.map(p => p.y);
     const c0 = Math.max(0, Math.floor(Math.min(...xs) / PITCH)), c1 = Math.min(cells.cols - 1, Math.floor(Math.max(...xs) / PITCH));
-    const r0 = Math.max(0, Math.floor((Math.min(...ys) - cells.anchorTop) / PITCH)), r1 = Math.min(cells.rows - 1, Math.floor((Math.max(...ys) - cells.anchorTop) / PITCH));
+    const r0 = Math.max(0, Math.floor(Math.min(...ys) / PITCH)), r1 = Math.min(cells.rows - 1, Math.floor(Math.max(...ys) / PITCH));
     const list = [];
     for (let row = r0; row <= r1; row++) for (let col = c0; col <= c1; col++) {
-      const id = row * cells.cols + col, x = cells.x(id), y = cells.docY(id);
+      const id = row * cells.cols + col, x = cells.x(id), y = cells.y(id);
       if (owner[id] || !insidePolygon(points, x, y) || within(texts, x, y, 3)) continue;
       owner[id] = index;
       rim[id] = edgeDistance(points, x, y) < RIM ? 1 : 0;
       list.push(id);
     }
     const ids = Int32Array.from(list);
-    members.set(tab, {ids, photos, index, stale:false});
+    members.set(tab, {ids, photos, index});
     shade(tab);
     for (const p of photos) if (p.img instanceof HTMLImageElement) sample(p.img, sampled);
     return ids;
@@ -209,12 +194,12 @@ export function glyphSurfaces(field, {cards, feed}) {
     }
     if (queue.length) idle(next,{timeout:1000});
   }
-  function mapVisible() { for (const tab of cards) if ((!members.has(tab) || members.get(tab).stale) && eligible(tab)) map(tab); }
+  function mapVisible() { for (const tab of cards) if (!members.has(tab) && eligible(tab)) map(tab); }
   function show() {
     if (!hidden) return;
     hidden = false;
   }
-  // Page-aligned glyph cells are invalid as soon as their slide moves.
+  // Viewport-aligned glyph cells are invalid as soon as their slide moves.
   function release() {
     if (hidden) return;
     hidden = true;

@@ -41,8 +41,9 @@ export function cover(item, index) {
   const titleTag = bundle ? 'h2' : 'span';
   const bundleInfo = bundle
     ? `<div class="bundle-meta"><span class="bundle-kicker">Bundle di servizi</span>${includes(item.covers)}</div>` : '';
-  const content = `<div class="slide-caption">${bundleInfo}${copyLines(item.slides[0].copy,'slide-description')}
-    <${titleTag} class="slide-title mm-type">${escape(item.title)}</${titleTag}></div>`;
+  const arrow = bundle ? '' : '<svg class="category-chevron" viewBox="0 0 14 24" fill="none" aria-hidden="true"><path d="m1 1 11 11L1 23" stroke="currentColor" stroke-width="1.4"/></svg>';
+  const content = `<div class="slide-caption">${bundleInfo}<${titleTag} class="slide-title mm-type">${escape(item.title)}</${titleTag}>
+    ${copyLines(item.slides[0].copy,'slide-description')}</div>${arrow}`;
   return `<a ${bundle ? `id="percorso-${item.id}"` : ''} href="#${bundle ? 'bundle' : 'servizio'}/${item.id}" draggable="false" class="carousel-card showcase-card mm-tab${bundle ? ' bundle-board' : ''}" data-slide="${index}" data-item="${item.id}" aria-label="Scopri ${bundle ? 'il bundle ' : ''}${escape(item.title)}${bundle ? ': ' + escape(item.includes) : ''}" tabindex="${index === 0 ? 0 : -1}"><div class="mm-slide-face">${photo}<span class="photo-caption-shade" aria-hidden="true"></span>${content}</div></a>`;
 }
 export function categories() {
@@ -73,7 +74,8 @@ function components(slide) {
 function answerCard(question, art, content, first=false) {
   return `<section class="answer-frame mm-tab"><div class="answer-face">
     ${image(art, 'detail', {deferred:false,eager:first,className:'answer-photo'})}
-    <h2 class="detail-question mm-type">${question}</h2>
+    <header class="detail-heading">${first ? '<button class="detail-close" type="button" data-close-detail aria-label="Chiudi dettaglio" autofocus><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m1 1 18 18m0-18L1 19"/></svg></button>' : ''}
+      <h2 class="detail-question mm-type">${question}</h2></header>
     <div class="answer-copy">${content}</div>
   </div></section>`;
 }

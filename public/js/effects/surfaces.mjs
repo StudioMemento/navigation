@@ -150,7 +150,7 @@ export function mountSurfaces(field) {
     changed();
   });
   document.addEventListener('scroll',event => {
-    if (event.target !== document && event.target !== document.scrollingElement) glyphs?.release();
+    glyphs?.release();
     schedule();
   },{capture:true,passive:true});
   document.addEventListener('memento:view-change',()=>{

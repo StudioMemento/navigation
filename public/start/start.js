@@ -30,7 +30,7 @@ loadMap.addEventListener('click', () => chooseMap(true));
 const params = new URLSearchParams(location.search);
 const idea = (params.get('idea') || '').trim().slice(0, 2000);
 if (params.get('from') === 'levelup' && idea) {
-  const contact = document.getElementById('mm-email-project');
+  const contact = document.getElementById('mm-email-studio');
   contact.href += '?body=' + encodeURIComponent(idea);
 }
 const dialog = document.querySelector('#mm-dialog');
@@ -41,7 +41,9 @@ for (const button of document.querySelectorAll('[data-policy]')) {
     const target = document.getElementById('policy-'+button.dataset.policy);
     for (const section of dialog.querySelectorAll('section')) section.hidden = section!==target;
     const heading=target.querySelector('h2');
-    dialog.setAttribute('aria-label',heading.textContent);
+    heading.id=target.id+'-heading';
+    dialog.setAttribute('aria-labelledby',heading.id);
+    dialog.querySelector('.dialog-scroll').scrollTop=0;
     dialog.showModal();
     document.body.classList.add('modal-open');
     heading.focus();
@@ -51,6 +53,9 @@ document.querySelector('#mm-dialog-close').addEventListener('click',()=>dialog.c
 dialog.addEventListener('close',()=>{document.body.classList.remove('modal-open');opener?.focus({preventScroll:true});});
 dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
 for (const question of document.querySelectorAll('.faq-item')) {
+  question.querySelector('summary').addEventListener('click',event=>{
+    if(question.open) event.preventDefault();
+  });
   question.addEventListener('toggle',()=>{
     if(!question.open)return;
     for(const item of document.querySelectorAll('.faq-item')) if(item!==question)item.open=false;

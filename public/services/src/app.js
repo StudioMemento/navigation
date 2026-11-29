@@ -1,6 +1,6 @@
 import { measureInk, fitOnResize } from '../../js/fit-ink.mjs';
 import { catalogue } from './content.js';
-import { getItem, cover, categories, grid, dots, includes } from './render.js';
+import { getItem, cover, categories, grid, dots } from './render.js';
 import { Slider, bindDots } from '/js/slider.mjs';
 import { createDialogs } from './dialogs.js';
 
@@ -17,7 +17,6 @@ const bundleCarousel = new Slider($('#bundle-boards'), {
   onOpen: (index) => dialogs.open(bundles[index]),
   onSettle: (index) => {
     updateBundle(index);
-    $('#bundle-includes').innerHTML = includes(bundles[index].covers);
     announce(bundles[index].title);
   },
 });

@@ -1,4 +1,4 @@
-# Memento Navigation R35
+# Memento Navigation R36
 
 Sito statico di mementostudio.it con una home a scorrimento verticale e cinque sezioni. La navbar apre Studio, Services, Projects, Level Up e Start. Il logotipo riporta alla home sulla sezione di provenienza.
 
@@ -29,7 +29,7 @@ Per lavorare in locale usa Node 22 o 24. `npm run dev` avvia il sito su `http://
 
 Services, Projects e Level Up usano `public/js/slider.mjs` per trascinamento, touch, rotella orizzontale, tastiera e selezione. Il trascinamento segue il puntatore al ritmo del rendering. Al rilascio una molla raccorda posizione e velocità. La posa delle card in prospettiva è definita in `public/js/effects/deck-pose.mjs`. La home usa lo stesso stato di movimento per il suo slider verticale.
 
-La faccia ritagliata e il bordo luminoso di una slide condividono la trasformazione e l’ordine di sovrapposizione della card. La faccia opaca copre i bordi posteriori e il bagliore si estende all’esterno del contorno. Durante il gesto la luce si attenua e riprende sulla posizione finale. In Level Up il player carica la demo selezionata quando lo slider si ferma. Il comando di apertura esplicito la carica subito.
+La faccia ritagliata e il bordo luminoso di una slide condividono la trasformazione e l’ordine di sovrapposizione della card. La faccia opaca copre i bordi posteriori e il bagliore si estende all’esterno del contorno. Durante il gesto la luce si attenua e riprende sulla posizione finale. In Level Up il selettore mostra cinque esperienze alla volta. Su telefono il selettore e il player condividono la stessa schermata. Il player carica la demo selezionata quando lo slider si ferma. Il comando di apertura esplicito la carica subito.
 
 | File in `public/js/effects/` | Funzione |
 | --- | --- |
@@ -43,6 +43,8 @@ La faccia ritagliata e il bordo luminoso di una slide condividono la trasformazi
 
 `templates/facet-texture.mjs` genera la trama dei titoli. `INTRO` in `scripts/build.mjs` controlla il reveal iniziale. Con la preferenza di movimento ridotto la parete resta statica e gli slider passano direttamente alla selezione.
 
+Il fondo è nero puro. Una trama fissa con passo di 8 px si illumina a onde irregolari, con brevi accenti ambra.
+
 Su touch la fascia centrale illumina i contorni delle card da entrambi i lati con un unico tratto sottile e accompagna anche i titoli. Un tap genera una piccola onda tra i glifi e un riflesso sul bordo della tab toccata. I tap ravvicinati mantengono il feedback immediato, con un massimo di tre fronti manuali ancora in propagazione.
 
 ## Dettagli dei servizi
@@ -50,6 +52,10 @@ Su touch la fascia centrale illumina i contorni delle card da entrambi i lati co
 Il catalogo dispone quattro servizi per riga su desktop, tre su tablet e due su telefono. Ogni servizio e bundle apre un dialogo sopra il catalogo. «Cosa facciamo?» presenta il servizio, «Cosa ottieni?» mostra le consegne o i componenti del bundle e «Ready to start?» porta a Start. La X, Esc o un clic sullo sfondo e sui contenuti di lettura chiudono il dettaglio. I percorsi `#servizio/` e `#bundle/` mantengono link diretti e cronologia.
 
 La card finale e i richiami su Servizi, Projects e Level Up usano lo stesso componente in `public/js/ready-card.mjs` e le tre risoluzioni dello sparkle in `public/ready-to-start/`.
+
+## Contatti e dati dello studio
+
+In `templates/start.json` si aggiornano i sei canali di contatto, le FAQ e i tre pannelli Cookie, Privacy e Note legali. Per compilare le due partite IVA, inserisci l’intestatario in `holder` e il numero in `number` nelle due voci di `vatRegistrations`, poi esegui `npm run build`.
 
 ## Studio 3D
 

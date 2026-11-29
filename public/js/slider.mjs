@@ -31,7 +31,7 @@ const OMEGA = 1 / 95;
 
 export class Slider {
   constructor(element, {
-    cards = ':scope > .carousel-stage > *', loop = true, active = 0, stride = .55, fit = null, bleed,
+    cards = ':scope > .carousel-stage > *', loop = true, active = 0, stride = .55, kind = 'wide', fit = null, bleed,
     hideNeighbours = true, focus = distance => 1 - ease(Math.min(1, Math.abs(distance))),
     hydrate = hydrateImages, onSelect = () => {}, onSettle = () => {}, onCommit = () => {}, onOpen = () => {}
   } = {}) {
@@ -40,6 +40,7 @@ export class Slider {
     this.count = this.cards.length;
     this.loop = loop === 'auto' ? this.count > 4 : loop;
     this.strideShare = stride;
+    this.kind = kind;
     this.fit = fit;
     this.bleed = bleed === undefined ? (element.closest('.bundle-opening') && element.classList.contains('bundle-carousel') ? element.closest('.bundle-opening') : element) : bleed;
     this.hideNeighbours = hideNeighbours;
@@ -89,8 +90,8 @@ export class Slider {
   mod(value) { return ((value % this.count) + this.count) % this.count; }
   delta(value) { return this.loop ? this.mod(value + this.count / 2) - this.count / 2 : value; }
   // Cards hide before they wrap around to the other side.
-  get edge() { return this.loop ? Math.min(drumEdge('wide'), this.count / 2 - .06) : drumEdge('wide'); }
-  pose(distance) { return drumPose(distance, this.width, 'wide'); }
+  get edge() { return this.loop ? Math.min(drumEdge(this.kind), this.count / 2 - .06) : drumEdge(this.kind); }
+  pose(distance) { return drumPose(distance, this.width, this.kind); }
 
   measure() {
     this.fit?.(this);

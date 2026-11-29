@@ -1,4 +1,4 @@
-import { CellField, PITCH, WORD, TONE, range, clamp, shiftCanvas, shiftArray } from './glyph-cells.mjs';
+import { CellField, PITCH, WORD, TONE, range, clamp } from './glyph-cells.mjs';
 
 import { MOVING } from './surface-targets.mjs';
 
@@ -7,9 +7,8 @@ function marginOpacity(distance, margin) {
   const t = clamp((distance - start) / (end - start));
   return 1 - t * t * t * (t * (t * 6 - 15) + 10);
 }
-// The wall on its own keeps decoding, slowly: short runs of glyphs that scramble and settle, about one margin glyph in
-// three hundred a second (8 to 26 runs a second, by the size of the margins).
-const AMBIENT = {density:.0035, rate:[8, 26], length:[1, 5], gap:[.1, .18], strength:[.32, .65]};
+// Short runs of glyphs scramble and settle between the wider travelling folds.
+const AMBIENT = {density:.0015, rate:[3, 9], length:[1, 5], gap:[.1, .18], strength:[.19, .43]};
 // The pointer in the margins leaves the same trail as on the surfaces.
 const TRAIL = {every:8, radius:115, strength:[.45, .9], wave:170, gap:.4, reach:240, power:.4};
 
@@ -35,7 +34,7 @@ class Backdrop {
     this.canvas.width = Math.max(1, Math.round(width * dpr));
     this.canvas.height = Math.max(1, Math.round(height * dpr));
     this.canvas.style.height = height + 'px';
-    this.canvas.style.top = field.anchorTop + 'px';
+    this.nextSwell = field.time + range(.8, 1.8);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.mask = new Float32Array(cols);
     this.marginCols = [];
@@ -47,14 +46,6 @@ class Backdrop {
     this.rate = Math.max(AMBIENT.rate[0], Math.min(AMBIENT.rate[1], this.marginCols.length * (view / PITCH) * AMBIENT.density));
     this.shownLetter = new Int8Array(count).fill(-1);
     this.shownAlpha = new Float32Array(count);
-  }
-  shift(rows, field) {
-    shiftCanvas(this.canvas, rows, field);
-    shiftArray(this.shownLetter, rows, field.cols, -1);
-    shiftArray(this.shownAlpha, rows, field.cols, 0);
-    this.canvas.style.top = field.anchorTop + 'px';
-    if (this.word) this.word.first -= rows * field.cols;
-    if (this.wordWave) this.wordWave.id -= rows * field.cols;
   }
   paint(id, cell) {
     const field = this.field, alpha = cell.level * Math.max(this.mask[id % field.cols], cell.floor);
@@ -75,7 +66,7 @@ class Backdrop {
   glitch() {
     const field = this.field, col = this.marginCols[Math.floor(Math.random() * this.marginCols.length)];
     if (col === undefined) return;
-    const [first, last] = field.visibleRows(), row = Math.floor(range(first, last));
+    const row = Math.floor(range(0, field.rows));
     const direction = Math.random() < .5 ? -1 : 1, length = Math.round(range(...AMBIENT.length)), strength = range(...AMBIENT.strength);
     for (let n = 0; n < length; n++) {
       const c = col + n * direction;
@@ -105,7 +96,7 @@ class Backdrop {
     let band = 0;
     while (band < field.cols / 2 && this.mask[band] > .45) band++;
     const vertical = band < 9;
-    const [first, last] = field.visibleRows();
+    const first = 0, last = field.rows;
     if (!band || (vertical && last - first < 8)) return;
     const inset = Math.floor(range(0, Math.max(1, band - (vertical ? 0 : 7))));
     const col = Math.random() < .5 ? inset : field.cols - 1 - inset - (vertical ? 0 : 6);
@@ -122,7 +113,7 @@ class Backdrop {
     light.style.width = width + 'px';
     light.style.height = height + 'px';
     light.style.left = (col * PITCH - pad) + 'px';
-    light.style.top = (field.anchorTop + row * PITCH - pad) + 'px';
+    light.style.top = (row * PITCH - pad) + 'px';
     this.word = {start:field.time, vertical, first:start, step, pad};
     light.hidden = false;
     const centre = start + step * 3;
@@ -144,10 +135,52 @@ class Backdrop {
       ctx.drawImage(field.sprites, WORD[i] * field.slot, TONE.light * field.slot, field.slot, field.slot, pad + (vertical ? 0 : i * PITCH), pad + (vertical ? i * PITCH : 0), PITCH, PITCH);
     }
   }
+  // A travelling fold of lettering. Its spine bends in two directions, with only
+  // short crests catching amber. The time of arrival changes along the fold.
+  swell() {
+    const field = this.field;
+    const scale = Math.min(field.view, field.width);
+    const startX = field.width * (Math.random() < .5 ? range(-.08,.14) : range(.86,1.08));
+    const startY = field.view * range(.12,.88);
+    const heading = (startX < field.width / 2 ? 0 : Math.PI) + range(-.9,.9);
+    const dx = Math.cos(heading), dy = Math.sin(heading);
+    const length = Math.min(1120, Math.max(245, scale * range(.95,1.55)));
+    const thickness = Math.max(18, Math.min(67, scale * .073));
+    const phase = range(0, Math.PI * 2), bend = range(.65,1.35);
+    const duration = range(3.6,5.6), accent = range(.25,.76);
+    const options = {life:'swell', quiet:true, surface:false, feed:false, floor:.52};
+    // Restrict the work to this fold's bounding box, even on an ultrawide display.
+    const reach = thickness * 4.5;
+    const endX = startX + dx * length, endY = startY + dy * length;
+    const x0 = Math.max(0, Math.floor((Math.min(startX,endX) - reach) / PITCH));
+    const x1 = Math.min(field.cols, Math.ceil((Math.max(startX,endX) + reach) / PITCH));
+    const y0 = Math.max(0, Math.floor((Math.min(startY,endY) - reach) / PITCH));
+    const y1 = Math.min(field.rows, Math.ceil((Math.max(startY,endY) + reach) / PITCH));
+    for (let row=y0; row<y1; row++) for (let col=x0; col<x1; col++) {
+      const x = (col+.5)*PITCH-startX, y = (row+.5)*PITCH-startY;
+      const u = (x*dx + y*dy) / length;
+      if (u <= 0 || u >= 1) continue;
+      const curve = Math.sin(u*7*bend+phase)*1.4 + Math.sin(u*13-phase)*.42;
+      const cross = (-x*dy+y*dx)/thickness - curve;
+      if (Math.abs(cross)>1.9) continue;
+      const ridge = Math.exp(-cross*cross*6);
+      const echo = .34*Math.exp(-((cross-.8)**2)*11);
+      const envelope = Math.sin(Math.PI*u)**.7;
+      const light = (ridge+echo)*envelope*(.65+.35*Math.sin(u*19+phase));
+      if (Math.random() > light*.78 + .035) continue;
+      const warm = Math.abs(u-accent) < .084 && cross>.02 && Math.random()<.67;
+      field.schedule(row*field.cols+col, Math.max(0,u*duration + cross*.24 + range(-.06,.06)),
+        (.12+.61*light)*range(.55,1), {...options,warm,hot:warm && light>.58});
+    }
+  }
   // Runs before the shared cells advance.
   before(dt) {
     const field = this.field;
     this.paintWord();
+    if (field.time >= this.nextSwell) {
+      this.swell();
+      this.nextSwell = field.time + range(3.1,5.8);
+    }
     for (let n = (this.rate || AMBIENT.rate[0]) * dt; n > 0; n--) if (Math.random() < n) this.glitch();
     if (field.time >= this.wordAt) {this.decrypt(); this.wordAt = field.time + range(16, 30) + 3;}
     // The word announces itself in the margins only, in grey.
@@ -180,7 +213,6 @@ export function mountGlyphField(layer) {
     if (halted() || !backdrop) return;
     const dt = previous ? Math.min(.1, (now - previous) / 1000) : 0;
     previous = now;
-    field.follow();
     field.step(dt,saveData ? null : () => backdrop.before(dt));
     if(saveData && !field.active.size && !field.scheduled.size){previous=0;return;}
     timer = setTimeout(() => {timer = 0; frame = requestAnimationFrame(tick);}, 1000 / (coarse.matches ? 18 : 30) - 8);
@@ -224,7 +256,6 @@ export function mountGlyphField(layer) {
     // A tap inside the 3D Studio can also report a model-edge reflection during the same input.
     if(options.input)lastInput=now;
     else if(options.feed===undefined && now-lastInput<95)return false;
-    field.follow();
     emit('impulse', x, y, options);
     const sent = field.impulse(x, y, options);
     start();
@@ -242,8 +273,6 @@ export function mountGlyphField(layer) {
   document.addEventListener('memento:modal-visibility', sync);
   window.addEventListener('pagehide', stop);
   window.addEventListener('pageshow', requestResize);
-  // The wall scrolls with the page by itself; its live window follows, and the glyphs keep living.
-  window.addEventListener('scroll', () => { if (backdrop && !still()) {field.follow(); start();} }, {passive:true});
   document.addEventListener('pointermove', event => {
     if (!backdrop || halted() || event.pointerType === 'touch') return;
     if (!layer.hasAttribute('data-live')) resize();

@@ -1,6 +1,5 @@
 {
   "email": "info@mementostudio.it",
-  "projectEmail": "mementoxdesign@gmail.com",
   "phone": "+393285454661",
   "phoneLabel": "328 545 4661",
   "whatsapp": "393285454661",
@@ -42,35 +41,38 @@
     }
   ],
   "policies": {
-    "privacy": {
-      "title": "Privacy policy",
-      "paragraphs": [
-        "Questa pagina permette di contattare Memento Design Studio tramite email, telefono e servizi esterni. Non contiene un modulo per inviare messaggi.",
-        "I collegamenti email aprono la tua app di posta; i collegamenti WhatsApp, Instagram e Fiverr aprono i rispettivi servizi. Nessun messaggio viene inviato automaticamente.",
-        "Google Maps è incorporato nella pagina e può essere disattivato dalle preferenze cookie per questa visita.",
-        "Per ricevere l’informativa privacy completa di Memento Design Studio, scrivici:"
-      ],
-      "subject": "Richiesta informativa privacy"
-    },
     "cookies": {
-      "title": "Cookie & contenuti",
+      "title": "Cookie",
       "paragraphs": [
-        "I collegamenti email aprono la tua app di posta. Questa pagina non raccoglie messaggi tramite un modulo.",
-        "Google Maps è un servizio esterno incorporato nella pagina e può usare cookie propri. Puoi disattivare la mappa dalle preferenze cookie; la scelta vale per questa visita.",
-        "Per ricevere la cookie policy completa di Memento Design Studio, scrivici:"
+        "La mappa di Google Maps è incorporata nella pagina e può usare cookie propri. Puoi attivarla o disattivarla qui. La scelta vale per questa visita."
       ],
+      "contact": "Richiedi la cookie policy completa",
       "subject": "Richiesta cookie policy completa"
     },
-    "preferences": {
-      "title": "Le tue preferenze",
+    "privacy": {
+      "title": "Privacy",
       "paragraphs": [
-        "Scegli se caricare Google Maps in questa pagina. La scelta vale per questa visita."
-      ]
+        "Puoi contattare Memento Design Studio via email, telefono o tramite i canali esterni indicati nella pagina.",
+        "Il link email apre la tua app di posta. Facebook, WhatsApp, Instagram e Fiverr si aprono nei rispettivi servizi. Scegli tu quando inviare il messaggio.",
+        "Puoi gestire la mappa di Google Maps nella sezione Cookie."
+      ],
+      "contact": "Richiedi l’informativa privacy completa",
+      "subject": "Richiesta informativa privacy"
     },
     "studio": {
-      "title": "Memento Design Studio",
-      "paragraphs": [],
-      "subject": "Informazioni su Memento Design Studio"
+      "title": "Note legali",
+      "paragraphs": []
     }
-  }
+  },
+  "facebookUrl": "https://www.facebook.com/mementostudio.it/",
+  "vatRegistrations": [
+    {
+      "holder": "",
+      "number": ""
+    },
+    {
+      "holder": "",
+      "number": ""
+    }
+  ]
 }

@@ -13,9 +13,9 @@ export const benefits = [
 export const serviceUrl = item => `${SERVICES_URL}#${item.id}`;
 
 export const visions = [
-  { id: 'product', title: ['Il tuo prodotto, protagonista.'], copy: 'Materiali e dettagli che raccontano\nil\u00a0suo\u00a0valore.', alt: 'Cuffie premium con materiali e dettagli di prodotto', before: 'assets/v14/product-before.webp', after: 'assets/v14/product-after.webp' },
-  { id: 'brand', title: ['La tua identità, ovunque.'], copy: 'Dal packaging allo schermo.\nLo\u00a0stesso\u00a0carattere.', alt: 'Packaging per caffetteria e pagina mobile con la stessa composizione grafica', before: 'assets/v14/brand-before.webp', after: 'assets/v14/brand-after.webp' },
-  { id: 'collection', title: ['La tua collezione, da scoprire.'], copy: 'Prodotti da esplorare,\nanche\u00a0prima\u00a0di averli davanti.', alt: 'Poltrona, lampada e catalogo digitale della collezione', before: 'assets/v14/collection-before.webp', after: 'assets/v14/collection-after.webp' },
+  { id: 'product', title: ['Il tuo prodotto, protagonista.'], copy: 'Il suo valore, nei materiali e nei dettagli.', alt: 'Cuffie premium con materiali e dettagli di prodotto', before: 'assets/v14/product-before.webp', after: 'assets/v14/product-after.webp' },
+  { id: 'brand', title: ['La tua identità, ovunque.'], copy: 'Un solo stile, dal packaging allo schermo.', alt: 'Packaging per caffetteria e pagina mobile con la stessa composizione grafica', before: 'assets/v14/brand-before.webp', after: 'assets/v14/brand-after.webp' },
+  { id: 'collection', title: ['La tua collezione, da scoprire.'], copy: 'Esplora i prodotti prima di averli davanti.', alt: 'Poltrona, lampada e catalogo digitale della collezione', before: 'assets/v14/collection-before.webp', after: 'assets/v14/collection-after.webp' },
 ];
 
 export const steps = [

@@ -1,6 +1,6 @@
-// The wall at rest: one tile of the logotype's letters, repeated over the whole document.
+// The wall at rest: one tile of the logotype's letters, repeated across the viewport.
 // The build draws it as an SVG; the live field reads the same cells, so a lit glyph resolves on the letter beneath it.
-export const TILE_COLS = 23, TILE_ROWS = 29, TILE_PITCH = 12;
+export const TILE_COLS = 23, TILE_ROWS = 29, TILE_PITCH = 8;
 const LETTERS = [...'MEMENTO'];
 // Index of each letter of MEMENTO in the atlas (M, E, N, T, O).
 const ATLAS = {M:0, E:1, N:2, T:3, O:4};
@@ -19,14 +19,14 @@ export const tile = (() => {
       const char = LETTERS[Math.floor(next() * LETTERS.length)];
       const i = row * TILE_COLS + col;
       letters[i] = ATLAS[char];
-      opacity[i] = .08 + next() * .045;
+      opacity[i] = .025 + next() * .035;
       chars.push({col, row, char, opacity:opacity[i]});
     }
   }
   return {letters, opacity, chars};
 })();
 
-// The letter of the wall at a document cell, or -1 where the wall is empty.
+// The letter of the wall at a grid cell, or -1 where the wall is empty.
 export function wallLetter(col, row) {
   return tile.letters[(row % TILE_ROWS) * TILE_COLS + (col % TILE_COLS)];
 }

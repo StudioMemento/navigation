@@ -18,14 +18,13 @@ html[data-memento-native] {
 @media (max-width:767px) { html[data-memento-native] {--mm-rail:80vw;} }
 html[data-memento-native] body { isolation:isolate; position:relative; min-height:100vh; }
 
-/* The wall of glyphs belongs to the document and scrolls with it. Its letters at rest are one repeated tile; the
-   canvas holds only the glyphs that are alive, in a window around the screen that follows the scroll. */
+/* A fixed tile supplies resting glyphs. The canvas paints only moving light. */
 .mm-glyph-field {
   --gutter:calc((100vw - var(--content-width)) / 2);
   --full:calc(var(--gutter) * .4);
   --fade:max(calc(var(--gutter) * 1.3),calc(var(--gutter) + 20px));
   --fade-mask:linear-gradient(to right,#000 var(--full),transparent var(--fade),transparent calc(100% - var(--fade)),#000 calc(100% - var(--full)));
-  position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;overflow:hidden;
+  position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
 }
 .mm-glyph-field canvas {position:absolute;left:0;top:0;display:block;width:100%;}
 .mm-glyph-field .mm-word-light {position:absolute;pointer-events:none;width:auto;}
@@ -33,7 +32,7 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 .mm-glyph-field:not([data-live]) canvas {visibility:hidden;}
 .mm-glyph-field::before {
   content:"";position:absolute;top:0;right:0;bottom:0;left:0;
-  background:url("/navigation/glyph-field.svg") 0 0/276px 348px repeat;
+  background:url("/navigation/glyph-field.svg") 0 0 repeat;
   -webkit-mask-image:var(--fade-mask);mask-image:var(--fade-mask);
 }
 @keyframes mm-wall-in {from {opacity:0;}}
@@ -172,7 +171,7 @@ svg.mm-edge {
   overflow:visible;pointer-events:none;fill:none;stroke:none;
 }
 .mm-edge-base {opacity:0;transition:opacity .13s ease-out;}
-.mm-glyph-surface {position:absolute;inset:0;z-index:640;pointer-events:none;overflow:hidden;}
+.mm-glyph-surface {position:fixed;inset:0;z-index:640;pointer-events:none;overflow:hidden;}
 .mm-glyph-surface canvas {position:absolute;left:0;top:0;display:block;width:100%;}
 @media (prefers-reduced-motion:reduce) {
   .mm-glyph-surface {display:none;}

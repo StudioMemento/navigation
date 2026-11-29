@@ -4,7 +4,7 @@ import { detail as renderDetail } from './render.js';
 export function createDialogs(bundleCarousel) {
   const $ = selector => document.querySelector(selector);
   const detail = $('#service-detail'), stack = detail.querySelector('.detail-stack');
-  const closeButton = detail.querySelector('[data-close-detail]'), lead = $('#lead-dialog');
+  const lead = $('#lead-dialog');
   const root = document.documentElement, pageTitle = document.title;
   const byId = new Map([...catalogue.services,...catalogue.bundles].map(item=>[item.id,item]));
   const aliases = {stampa:'design',grafica:'design',fotografia:'visual',rd:'design'};
@@ -84,7 +84,7 @@ export function createDialogs(bundleCarousel) {
     root.setAttribute('data-service-detail','');
     if(!detail.open) detail.showModal();
     detail.scrollTop=Number.isFinite(from.y)?from.y:0;
-    restoreFocus(from.focus && detail.querySelector(from.focus) ? from.focus : null,closeButton);
+    restoreFocus(from.focus && detail.querySelector(from.focus) ? from.focus : null,detail.querySelector('[data-close-detail]'));
   }
   function hideDetail() {
     if(!detail.open)return;
@@ -166,7 +166,7 @@ export function createDialogs(bundleCarousel) {
   detail.addEventListener('click',event=>{
     if(event.defaultPrevented || event.button!==0)return;
     if(event.detail && dragged){event.preventDefault();return;}
-    if(event.target.closest('a[href]'))return;
+    if(event.target.closest('a[href],.mm-scrollbar'))return;
     if(event.target===detail && event.clientX>=detail.clientWidth)return;
     event.preventDefault();dismissDetail();
   });

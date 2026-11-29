@@ -14,6 +14,10 @@ const mark = letters.map(letter => {
   return `<svg class="mm-glyph" viewBox="${box}" style="--glyph-aspect:${(w/h).toFixed(7)}" aria-hidden="true" focusable="false">${shape}</svg>`;
 }).join('');
 
+export function scrollCue(label, target='') {
+  return `<div class="mm-scrollbar" role="scrollbar" tabindex="0" aria-label="${label}"${target?' aria-controls="'+target+'"':''} aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span class="mm-scrollbar-thumb" aria-hidden="true"></span></div>`;
+}
+
 export function navigation(slug) {
   const home=slug==='home', missing=slug==='404';
   const items=PAGES.map(page=>{
@@ -21,7 +25,7 @@ export function navigation(slug) {
     return `<a class="mm-link" href="/${page.slug}/" aria-label="${page.label}" title="${page.label}"${current}>${iconTile(page.id)}</a>`;
   }).join('');
   const cue=['services','projects','levelup','start'].includes(slug)
-    ? '<div class="mm-scrollbar" role="scrollbar" tabindex="0" aria-label="Scorri la pagina" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span class="mm-scrollbar-thumb" aria-hidden="true"></span></div>' : '';
+    ? scrollCue('Scorri la pagina') : '';
   // The gradual blur under the logotype and over the dock: five layers a side, each twice the blur of the one before.
   const blur = '<i></i>'.repeat(5);
   const atmosphere = slug==='studio' ? '' : `<div class="mm-glyph-field" aria-hidden="true"><canvas></canvas></div>
@@ -33,7 +37,7 @@ export function navigation(slug) {
 
 // The wall at rest: the tile of glyph-tile.mjs, in grey. The live field lights the same letters.
 export function glyphField() {
-  const uses=tile.chars.map(({col,row,char,opacity})=>`<use href="#letter-${char}" x="${col*TILE_PITCH+2}" y="${row*TILE_PITCH+2}" width="8" height="8" opacity="${opacity.toFixed(3)}"/>`);
+  const uses=tile.chars.map(({col,row,char,opacity})=>`<use href="#letter-${char}" x="${(col+1/6)*TILE_PITCH}" y="${(row+1/6)*TILE_PITCH}" width="${TILE_PITCH*2/3}" height="${TILE_PITCH*2/3}" opacity="${opacity.toFixed(3)}"/>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${TILE_COLS*TILE_PITCH}" height="${TILE_ROWS*TILE_PITCH}" viewBox="0 0 ${TILE_COLS*TILE_PITCH} ${TILE_ROWS*TILE_PITCH}"><defs>${symbols.map(m=>m[0]).join('')}</defs><g fill="#b9b2a8">${uses.join('')}</g></svg>`;
 }
 
