@@ -13,7 +13,7 @@ export function image(item, eager = false) {
   const domain = !!item.domain;
   const src = item.asset + (domain ? '?v=39' : '');
   const srcset = domain ? domainSources(item.asset) : `${item.asset.replace('.webp','-640.webp')} 640w, ${item.asset} 1536w`;
-  const sizes = domain ? domainSizes : '(max-width:767px) min(64vw, 240px), (max-width:1279px) max(226px, 25vw), (min-width:1600px) and (min-aspect-ratio:21/10) 14.4vw, 21.6vw';
+  const sizes = domain ? domainSizes : '(max-width:767px) min(48vw, 198px), (max-width:1279px) max(184px, 22.4vw), (min-width:1600px) and (min-aspect-ratio:21/10) 12.8vw, 19.2vw';
   const prefix = eager ? '' : 'data-';
   const preview = item.asset.replace('.webp', '-640.webp') + (domain ? '?v=39' : '');
   return `<img class="card-art" data-slider-art data-preview="${preview}" ${prefix}src="${src}" ${prefix}srcset="${srcset}" sizes="${sizes}" alt="${escape(item.alt || '')}" width="${domain ? 2160 : 1536}" height="${domain ? 800 : 1024}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" ${eager ? 'fetchpriority="high"' : ''} draggable="false">`;

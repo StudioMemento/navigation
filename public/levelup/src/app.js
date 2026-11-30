@@ -9,15 +9,12 @@ const $ = selector => document.querySelector(selector);
 const initialBenefits = $('#benefits .carousel-stage');
 if (!initialBenefits.firstElementChild) initialBenefits.innerHTML = benefitMarkup();
 $('#portfolio .carousel-stage').innerHTML = experiences.map((item, i) => {
-  const title = escape(item.title), href = escape(item.url);
+  const title = escape(item.title);
   return `<article class="showcase-card cut-frame mm-tab" data-slide="${i}" role="group" aria-roledescription="slide" aria-label="${i+1} di ${experiences.length}">
     <div class="mm-slide-face">${image(item)}<span class="mm-slide-blur" aria-hidden="true"></span>
-      <a class="thumb-select" data-slide-primary role="button" href="${href}" target="_blank" rel="noopener noreferrer" draggable="false" aria-controls="demo-panel" aria-pressed="${i === 0}" aria-label="${title}"></a>
+      <button type="button" class="thumb-select" data-slide-primary aria-controls="demo-panel" aria-pressed="${i === 0}" aria-label="${title}"></button>
       <div class="thumb-caption"><span class="project-name mm-type">${title}</span>
-        <span class="thumb-actions">
-          <a data-slide-control href="${href}" target="_blank" rel="noopener noreferrer" draggable="false" aria-label="Apri ${title} in una nuova scheda">${icon('link')}</a>
-          <button type="button" data-expand-demo data-slide-control aria-controls="demo-panel" aria-haspopup="dialog" aria-label="Espandi ${title} a schermo intero">${icon('expand')}</button>
-        </span>
+        <button type="button" class="thumb-expand" data-expand-demo data-slide-control aria-controls="demo-panel" aria-haspopup="dialog" aria-label="Espandi ${title} a schermo intero">${icon('expand')}</button>
       </div>
     </div></article>`;
 }).join('');

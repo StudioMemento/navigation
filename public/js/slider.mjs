@@ -133,11 +133,13 @@ export class Slider {
     const width = box.boxSizing === 'border-box' ? parseFloat(box.width) || first.offsetWidth : first.offsetWidth;
     const height = box.boxSizing === 'border-box' ? parseFloat(box.height) || first.offsetHeight : first.offsetHeight;
     const room = this.vertical ? this.element.clientHeight : this.element.clientWidth;
-    if (!width || !height || !room || (width === this.width && height === this.height && room === this.room)) return;
+    const compact = box.getPropertyValue('--mm-visible-cards').trim() === '3';
+    if (!width || !height || !room || (width === this.width && height === this.height && room === this.room && compact === this.geometry?.compact)) return;
     Object.assign(this, {width, height, room});
     const size = this.vertical ? height : width;
-    this.geometry = deckGeometry(size, room);
-    this.element.style.setProperty('--mm-edge-fade', (.40 * this.geometry.gutter * size).toFixed(2) + 'px');
+    this.geometry = deckGeometry(size, room, compact);
+    this.element.style.setProperty('--mm-edge-fade', this.geometry.fadeWidth.toFixed(2) + 'px');
+    this.element.style.setProperty('--mm-edge-inset', this.geometry.fadeInset.toFixed(2) + 'px');
     this.stride = Math.max(40, this.geometry.stride);
     // Keep the content under the finger through a change of orientation or browser chrome.
     const held = this.pointer;
@@ -154,17 +156,18 @@ export class Slider {
       if (!this.element.hasAttribute('tabindex')) this.element.tabIndex = -1;
       this.element.focus({preventScroll:true});
     }
-    for (let slot = Math.floor(this.current - EDGE); slot <= Math.ceil(this.current + EDGE); slot++) {
+    const edge = this.geometry.edge;
+    for (let slot = Math.floor(this.current - edge); slot <= Math.ceil(this.current + edge); slot++) {
       const distance = slot - this.current, amount = Math.abs(distance);
       if (!this.loop && (slot < 0 || slot >= length)) continue;
       const item = this.items[this.loop ? wrap(slot, length) : slot];
       const front = slot === nearest;
       const quality = front || (!this.saveData && amount < 1.65) ? 2 : 1;
-      if (item.loaded < quality && (amount < EDGE || (!this.saveData && amount < EDGE + .5))) {
+      if (item.loaded < quality && (amount < edge || (!this.saveData && amount <= edge + .5))) {
         hydrateImages(item, quality === 2);
         item.loaded = quality;
       }
-      if (amount >= EDGE) continue;
+      if (amount >= edge) continue;
       next.add(item);
       if (!this.visible.has(item)) {
         item.card.style.visibility = 'visible';
@@ -177,6 +180,9 @@ export class Slider {
       const opacity = pose.opacity === 1 ? '1' : pose.opacity.toFixed(4);
       if (style.opacity !== opacity) style.opacity = opacity;
       style.setProperty('--slide-focus', pose.focus.toFixed(3));
+      const side = pose.sign < 0 ? 'before' : 'after';
+      if (item.card.dataset.depthSide !== side) item.card.dataset.depthSide = side;
+      style.setProperty('--mm-depth-alpha', pose.shadow.toFixed(3));
     }
     for (const item of this.visible) {
       if (next.has(item)) continue;

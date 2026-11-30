@@ -1,4 +1,4 @@
-# Memento Navigation R41
+# Memento Navigation R42
 
 Sito statico di mementostudio.it con una home a scorrimento verticale e cinque sezioni. La navbar apre Studio, Services, Projects, Level Up e Start. Il logotipo riporta alla home sulla sezione di provenienza.
 
@@ -29,7 +29,7 @@ Per lavorare in locale usa Node 22 o 24. `npm run dev` avvia il sito su `http://
 
 Home, bundle e categorie di Servizi, gallerie Progetti, domini Level Up e miniature delle Esperienze usano la classe `Slider` in `public/js/slider.mjs`. Il dito controlla la posizione durante il gesto. Al rilascio la velocità determina quante card attraversare prima dell’aggancio. Un nuovo gesto può interrompere quello precedente. Mouse, touch, penna, trackpad, frecce e dots condividono la stessa selezione. Sui caroselli orizzontali un gesto verticale scorre la pagina o il dialogo.
 
-La geometria di `public/js/effects/deck-pose.mjs` mantiene cinque card a riposo e ne mostra sei a metà passaggio. Il bordo esterno delle due vicine resta sul piano della card attiva, mentre il bordo interno arretra. Entrambe restano opache. Le ultime due sfumano ai margini. La Home usa la stessa geometria in verticale e centra le frecce fra la card e il limite visibile del ventaglio. Le sequenze da due a cinque elementi ripetono le posizioni visive necessarie al loop. Punti, collegamenti e annunci si riferiscono sempre ai contenuti originali. Il motore disegna le card visibili, raggruppa i campioni di movimento in un aggiornamento per fotogramma e si ferma a riposo. Durante il gesto il fondo conserva l’ultimo fotogramma dei glifi.
+La geometria di `public/js/effects/deck-pose.mjs` dispone cinque card a riposo su tablet e desktop. Sui telefoni gli slider orizzontali mostrano la centrale a piena colonna e le due adiacenti in dissolvenza. La proprietà CSS `--mm-visible-cards:3` applica questa composizione a un singolo slider a ogni larghezza. Il bordo esterno di ciascuna vicina resta sul piano della card attiva e il bordo interno arretra. Lungo la giunzione, la faccia arretrata riceve un’ombra corta con la trama satinata del sito. La Home dispone cinque posizioni in verticale e centra le frecce fra la card e il limite visibile del ventaglio. Le sequenze da due a cinque elementi ripetono le posizioni visive necessarie al loop. Punti, collegamenti e annunci si riferiscono sempre ai contenuti originali. Il motore disegna le card visibili, raggruppa i campioni di movimento in un aggiornamento per fotogramma e si ferma a riposo. Durante il gesto il fondo conserva l’ultimo fotogramma dei glifi.
 
 Per aggiungere un carosello, inserisci le card come figlie di `.carousel-stage`. Nel CSS definisci dimensione dello stage, larghezza e altezza delle card, stile dei contenuti e maschera del bordo. Per il blur inferiore, marca l’immagine con `data-slider-art` e la sua anteprima con `data-preview`. Inserisci uno span decorativo `.mm-slide-blur` dopo la foto. Le variabili `--slide-fit` e `--slide-position` riprendono il ritaglio dell’originale. Due sfocature statiche sull’anteprima accompagnano il movimento. Posiziona le card in assoluto al centro dello stage con `top:50%;left:50%`. Il motore gestisce trasformazione, profondità, opacità e la variabile `--slide-focus` utilizzabile per la dissolvenza del testo.
 
@@ -46,7 +46,7 @@ const markDot = bindDots(dots, slider);
 
 Usa `axis: 'y'` per l’orientamento verticale. `onSettle` segnala il cambio della card che attraversa il centro. `onCommit` viene chiamato all’arrivo ed è il punto in cui caricare media pesanti. `select(index)` seleziona un contenuto, `step(1)` e `step(-1)` avanzano di una posizione. `destroy()` rilascia listener, osservatori, copie e animazioni quando viene smontata una vista.
 
-In Level Up i domini conservano il formato panoramico su tutti i breakpoint. Le cinque miniature delle Esperienze terminano in dissolvenza ai margini del player. Il nome appare sulla miniatura centrale, la cui base passa dietro al player. Il gruppo occupa `80dvh` con fallback a `80vh`. La prima demo si carica quando il player entra in vista, oppure su richiesta con il risparmio dati attivo. Al cambio di selezione viene montato un solo iframe a scorrimento concluso. Le due azioni in basso a destra della miniatura aprono il link originale in una nuova scheda o espandono il player. La chiusura dello schermo intero riporta il focus al comando originale.
+In Level Up i domini conservano il formato panoramico su tutti i breakpoint. Le tre miniature delle Esperienze terminano in dissolvenza ai margini del player. Il nome appare sulla miniatura centrale, la cui base passa dietro al player. Il gruppo occupa `80dvh` con fallback a `80vh`. La prima demo si carica quando il player entra in vista, oppure su richiesta con il risparmio dati attivo. Al cambio di selezione viene montato un solo iframe a scorrimento concluso. Un tocco seleziona la demo nel player. Il pulsante in basso a destra della miniatura la espande a schermo intero. La chiusura dello schermo intero riporta il focus al comando originale.
 
 | File in `public/js/effects/` | Funzione |
 | --- | --- |
@@ -80,7 +80,7 @@ I link `#progetto/` aprono la scheda sopra il catalogo. Il logotipo, il dock e i
 
 Sopra al player sono disponibili le icone per espandere e aprire la risorsa. Gli otto filmati di HyperKnife Epic, Sleek, Arctic e Chaos, Coricama Dark e Light, Graphite e HyperCity sono collegati al canale YouTube Memento in `public/projects/projects.json`. Il player carica il video alla prima attivazione.
 
-La galleria del dettaglio usa card 16:9 allineate al player. Ogni fotografia si sposta fisicamente con la propria card. La foto in primo piano si vede per intero. Per i formati differenti, una versione a bassa risoluzione dello stesso scatto riempie il fondo con una sfocatura fissa. Le cinque posizioni, i dots e le frecce usano il motore condiviso. La scheda si conclude con VISION e due righe di testo. Gli URL precedenti con `#slideshow/` restano validi.
+La galleria del dettaglio usa card 16:9 allineate al player. Ogni fotografia si sposta fisicamente con la propria card. La foto in primo piano si vede per intero. Per i formati differenti, una versione a bassa risoluzione dello stesso scatto riempie il fondo con una sfocatura fissa. Le posizioni responsive, i dots e le frecce usano il motore condiviso. La scheda si conclude con VISION e due righe di testo. Gli URL precedenti con `#slideshow/` restano validi.
 
 ## Contatti e dati dello studio
 

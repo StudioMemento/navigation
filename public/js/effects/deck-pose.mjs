@@ -7,20 +7,31 @@ function smooth(value) {
   const t = clamp(value, 0, 1);
   return t * t * (3 - 2 * t);
 }
-export function deckGeometry(size, room) {
-  const gutter = clamp((room / size - 1) / 2, 0, 1.3);
-  return {size, gutter, camera:CAMERA * size, stride:size * clamp(.68 + .21 * gutter, .70, .90)};
+export function deckGeometry(size, room, compact = false) {
+  const space = Math.max(0, (room / size - 1) / 2);
+  const gutter = Math.min(space, compact ? .94 : 1.3);
+  // In the three-card layout the first neighbour spans the whole available
+  // gutter. Keep a slight tilt even on a wide row of small thumbnails.
+  const bend = compact ? Math.min(.9 * gutter, 1 - gutter) : .07 * gutter;
+  const slope = compact ? gutter + bend : .645 * gutter;
+  return {
+    size, gutter, slope, bend, compact, edge:compact ? 1.5 : EDGE, camera:CAMERA * size,
+    stride:size * clamp(.68 + .21 * Math.min(space, 1.3), .70, .90),
+    fadeWidth:(compact ? 1 : .40) * gutter * size,
+    fadeInset:compact ? (space - gutter) * size : 0
+  };
 }
 
-// Projected position of the outward-facing hinge. The last card reaches the rail's
-// mask at rest. Halfway through a turn, three separate faces fit on each side.
-export function outerEdge(distance, {gutter}) {
-  return .5 + gutter * distance * (.645 - .07 * distance);
+// Project the outside hinge. Beyond the compact gutter the outgoing face
+// continues along the same tangent until it disappears into the mask.
+export function outerEdge(distance, {gutter, slope, bend, compact}) {
+  if (compact && distance > 1) return .5 + gutter + (slope - 2 * bend) * (distance - 1);
+  return .5 + distance * (slope - bend * distance);
 }
 export function deckPose(distance, geometry) {
   const d = Math.abs(distance), sign = distance < 0 ? -1 : 1;
   const outer = outerEdge(d, geometry);
-  const slope = .645 * geometry.gutter;
+  const slope = geometry.slope;
   // The two centre faces meet along one moving seam. Farther out, each inner
   // edge follows the preceding hinge. Both curves have the same tangent at d=1.
   const inner = d <= 1 ? -.5 + slope * d + (1 - slope) * smooth(d) : outerEdge(d - 1, geometry);
@@ -30,7 +41,10 @@ export function deckPose(distance, geometry) {
   const angle = Math.acos(clamp(width / Math.hypot(1, k), -1, 1)) - Math.atan(k);
   return {
     sign, hinge:sign * outer * geometry.size, tilt:sign * angle * 180 / Math.PI,
-    focus:1 - smooth(d), opacity:(1 - .28 * smooth((d - 1.10) / .90)) * (1 - smooth(d - 2))
+    focus:1 - smooth(d),
+    opacity:geometry.compact ? 1 - smooth((d - 1) * 2) : (1 - .28 * smooth((d - 1.10) / .90)) * (1 - smooth(d - 2)),
+    // Only the receding face receives its neighbour's contact shadow.
+    shadow:smooth(2 * d - 1) * (.40 - .16 * smooth(d - 1))
   };
 }
 export function deckTransform(pose, geometry, vertical) {
