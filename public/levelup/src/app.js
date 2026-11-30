@@ -2,18 +2,16 @@ import { fitInk, fitOnResize } from '../../js/fit-ink.mjs';
 import { escape, lines, image, benefitMarkup, PHONE } from './benefit-markup.js';
 import { benefits, experiences, visions, steps, contactUrl, serviceUrl } from './content.js';
 import { Slider, bindDots } from '/js/slider.mjs';
-import { drumReach } from '/js/effects/deck-pose.mjs';
 import { DemoPlayer } from './player.js';
 
 const $ = selector => document.querySelector(selector);
 const initialBenefits = $('#benefits .carousel-stage');
 if (!initialBenefits.firstElementChild) initialBenefits.innerHTML = benefitMarkup();
-$('#portfolio .carousel-stage').innerHTML = experiences.map((item,i) => `
-  <article class="showcase-card cut-frame mm-tab" data-slide="${i}" role="group" aria-roledescription="slide" aria-label="${escape(item.title)}, ${escape(item.categories.join(', '))}">
-    <div class="mm-slide-face">${image(item)}<span class="card-shade" aria-hidden="true"></span>
-      <div class="project-copy"><h3 class="project-name" data-slide-control><a data-slide-link draggable="false" class="gradient-text mm-type" href="${escape(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="Apri ${escape(item.title)} in una nuova scheda">${escape(item.title)}</a></h3>
-      <ul class="project-category" role="list">${item.categories.map(category=>`<li>${escape(category)}</li>`).join('')}</ul></div></div>
-  </article>`).join('');
+$('#portfolio .carousel-stage').innerHTML = experiences.map((item, i) => `
+  <a role="button" href="${escape(item.url)}" target="_blank" rel="noopener noreferrer" draggable="false" class="showcase-card cut-frame mm-tab" data-slide="${i}" aria-controls="demo-panel" aria-pressed="${i === 0}" aria-label="${escape(item.title)}">
+    <span class="mm-slide-face">${image(item)}<span class="card-shade" aria-hidden="true"></span>
+      <span class="project-name mm-type">${escape(item.title)}</span></span>
+  </a>`).join('');
 $('#vision-grid').innerHTML = visions.map(item => `
   <article class="vision-card cut-frame vision-${item.id} mm-tab" aria-labelledby="vision-${item.id}-title">
     <div class="vision-copy"><h3 class="gradient-text mm-type" id="vision-${item.id}-title">${lines(item.title)}</h3><p>${escape(item.copy)}</p></div>
@@ -34,6 +32,7 @@ function pagination(root, items, label, slider) {
 }
 const openTop = url => { location.assign(url); };
 const benefitsCarousel = new Slider($('#benefits'),{
+  bleed:$('#benefits').closest('.bundle-opening'),
   onOpen:index => openTop(serviceUrl(benefits[index])),
   onSettle:index => {
     markBenefit(index);
@@ -41,63 +40,40 @@ const benefitsCarousel = new Slider($('#benefits'),{
   }
 });
 const markBenefit = pagination($('#benefit-dots'),benefits,item=>item.title.join(' '),benefitsCarousel);
-$('#benefits').addEventListener('keydown',event=>{
-  if((event.key==='Enter'||event.key===' ') && event.target.matches('.showcase-card[data-active=true]')) {
-    event.preventDefault(); openTop(serviceUrl(benefits[benefitsCarousel.active]));
-  }
-});
-
-let selected=0, engaged=null, portfolio, demoRequested=false;
-const panel=$('#demo-panel'), dialog=$('#demo-dialog');
+const panel = $('#demo-panel'), dialog = $('#demo-dialog');
 const player = new DemoPlayer({mount:$('#frame-mount'),loading:$('#demo-loading'),fallback:$('#demo-fallback'),poster:$('#demo-poster'),link:$('#fallback-link'),play:$('#play-demo'),panel});
+let selected = 0, engaged = null, userSelected = false;
 const selectedExperience = () => experiences[selected];
-function updateSelection(index,announce=true) {
-  selected=index;
-  const item=selectedExperience();
-  $('#expand-demo').setAttribute('aria-label','Espandi '+item.title);
-  if(announce) {
-    engaged=item;
-    $('#announcement').textContent=item.title+'. Demo selezionata sotto il portfolio.';
-    $('#contact-link').href=contactUrl(item);
-  }
-}
 function commitSelection(index) {
-  updateSelection(index,false);
-  if(demoRequested || player.frame) player.load(selectedExperience());
-  demoRequested=false;
-}
-function selectExperience(index) {
-  updateSelection(index);
-  demoRequested=true;
+  selected = index;
+  const item = selectedExperience();
+  $('#expand-demo').setAttribute('aria-label', 'Espandi ' + item.title);
+  if (userSelected) {
+    engaged = item;
+    $('#announcement').textContent = item.title + '. Esperienza selezionata nel player.';
+    $('#contact-link').href = contactUrl(item);
+  }
+  if (userSelected || player.frame) player.load(item);
+  userSelected = false;
 }
 function reachDemo() {
-  player.load(selectedExperience());
+  userSelected = true;
+  portfolio.finish();
   panel.focus({preventScroll:true});
 }
-// Five central cards run along the player's width. The third neighbour on each side reaches into the gutter.
-const compactRail = matchMedia('(max-width:767px)');
-function fitExperienceRail(slider) {
-  slider.kind = compactRail.matches ? 'experiencePhone' : 'experiences';
-  slider.element.style.setProperty('--inner-span', 2 * drumReach(slider.kind, 2));
-  slider.element.style.setProperty('--outer-span', 2 * drumReach(slider.kind, 3));
-}
-portfolio=new Slider($('#portfolio'),{
-  active:selected,kind:'experiences',stride:.68,fit:fitExperienceRail,
-  onSelect:selectExperience,onCommit:commitSelection,onOpen:reachDemo
+const portfolio = new Slider($('#portfolio'), {
+  bleed:null, onSelect:() => { userSelected = true; }, onCommit:commitSelection, onOpen:reachDemo
 });
-updateSelection(selected,false);
 const consolePanel = $('.experience-console');
 if ('IntersectionObserver' in window) {
   new IntersectionObserver(([entry]) => {
     document.documentElement.toggleAttribute('data-experiences-in-view', entry.intersectionRatio >= .85);
-  }, {threshold:[0, .85]}).observe(consolePanel);
+    if (entry.intersectionRatio >= .18 && !player.frame && !portfolio.motion && !portfolio.pointer && !portfolio.saveData) {
+      player.load(selectedExperience());
+    }
+  }, {threshold:[0,.18,.85]}).observe(consolePanel);
 }
-$('#play-demo').addEventListener('click',reachDemo);
-$('#portfolio').addEventListener('keydown',event=>{
-  if((event.key==='Enter'||event.key===' ') && event.target.matches('.showcase-card[data-active=true]')) {
-    event.preventDefault(); reachDemo();
-  }
-});
+$('#play-demo').addEventListener('click', reachDemo);
 $('#retry-demo').addEventListener('click',()=>player.load(selectedExperience(),true));
 
 let savedScroll=0, opener=null, nativeFull=false, expanding=false;

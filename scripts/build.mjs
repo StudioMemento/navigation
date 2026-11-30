@@ -47,11 +47,11 @@ function frame(slug,body,css,js,head='') {
 function homeCard(page,i) {
   const base='/assets/scenes/'+page.slug, small=base+'-768.webp',srcset=small+' 768w, '+base+'-1536.webp 1536w';
   return `<a class="home-card mm-tab" href="/${page.slug}/" draggable="false" aria-label="Apri ${page.label}" data-page="${page.slug}" data-title-em="${page.titleEm}" style="--focal:${page.focal}%"${i?' hidden':''}>
-  <img data-src="${small}" data-srcset="${srcset}" ${i?'':`src="${small}" srcset="${srcset}" sizes="(max-width:767px) 80vw, 60vw" fetchpriority="high"`} alt="${escape(page.alt)}" width="1536" height="1024" decoding="async" draggable="false">
+  <img data-preview="${small}" data-src="${small}" data-srcset="${srcset}" ${i?'':`src="${small}" srcset="${srcset}" sizes="(max-width:767px) 80vw, 60vw" fetchpriority="high"`} alt="${escape(page.alt)}" width="1536" height="1024" decoding="async" draggable="false">
   <span class="home-shade" aria-hidden="true"></span><h2 class="mm-type" aria-hidden="true">${[...page.title].map(c=>`<span>${c}</span>`).join('')}</h2></a>`;
 }
 function arrow(id,label,path) {
-  return `<button type="button" class="home-arrow" id="${id}" aria-label="${label}" hidden><svg viewBox="0 0 60 32" aria-hidden="true"><path d="${path}"/></svg></button>`;
+  return `<button type="button" class="home-arrow" data-no-swipe id="${id}" aria-label="${label}" hidden><svg viewBox="0 0 60 32" aria-hidden="true"><path d="${path}"/></svg></button>`;
 }
 await output('navigation/glyph-field.svg',glyphField());
 await output('navigation/glyph-atlas.svg',glyphAtlas());
@@ -121,4 +121,4 @@ await output('404.html',`<!doctype html><html lang="it" data-memento-native="404
   <main class="mm-missing" id="main"><h1 class="mm-sr">Pagina non trovata (errore 404)</h1><canvas class="mm-missing-code" aria-hidden="true"></canvas>
   <section class="mm-missing-card mm-tab" aria-labelledby="missing-title"><h2 class="mm-type" id="missing-title">Questa pagina non esiste.</h2>
   <p>Forse si è spostata, o il link non è più valido. Riparti da qui:</p><nav class="mm-missing-links" aria-label="Sezioni del sito">${exits}</nav></section></main></body></html>`);
-console.log(`Memento R39 · Home + 5 sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle, ${projects.length} progetti.`);
+console.log(`Memento R40 · Home + 5 sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle, ${projects.length} progetti.`);

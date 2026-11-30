@@ -10,6 +10,7 @@ export function media(name) {
         : `assets/responsive/${name}-${width}.webp`;
   return {
     src: variant(1536),
+    preview: variant(widths[0]),
     srcset: widths.map((width) => `${variant(width)} ${width}w`).join(', '),
     width: 1536,
     height: 1024,

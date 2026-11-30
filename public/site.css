@@ -127,3 +127,10 @@ html[data-memento-native=projects] #catalogue,html[data-memento-native=projects]
 @media (hover:hover) and (pointer:fine) {.mm-segments button:hover {color:var(--mm-mark);}}
 @media (max-width:767px) {.mm-segments button {font-size:14px;} .mm-segments svg {width:18px;height:18px;}}
 @media (forced-colors:active) {.mm-segments button[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-5px;}}
+
+/* Keep the cross-axis available to the document when a finger starts on a rail. */
+[data-mm-slider="x"] {touch-action:pan-y;touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain;}
+#hub[data-mm-slider="y"] {touch-action:pan-x;touch-action:pan-x pinch-zoom;}
+[data-mm-slider="x"] :is(.carousel-stage,[data-slider-card],.mm-slide-face) {touch-action:pan-y;touch-action:pan-y pinch-zoom;}
+[data-mm-slider="y"] [data-slider-card] {touch-action:pan-x;touch-action:pan-x pinch-zoom;}
+[data-mm-slider].is-moving [data-slider-card]:not([aria-hidden=true]) {will-change:transform,opacity;}

@@ -1,4 +1,4 @@
-# Memento Navigation R39
+# Memento Navigation R40
 
 Sito statico di mementostudio.it con una home a scorrimento verticale e cinque sezioni. La navbar apre Studio, Services, Projects, Level Up e Start. Il logotipo riporta alla home sulla sezione di provenienza.
 
@@ -27,9 +27,26 @@ Per lavorare in locale usa Node 22 o 24. `npm run dev` avvia il sito su `http://
 
 ## Slider e luce
 
-Services, Projects e Level Up usano `public/js/slider.mjs` per trascinamento, touch, rotella orizzontale, tastiera e selezione. Il trascinamento segue il puntatore al ritmo del rendering. Al rilascio una molla raccorda posizione e velocità. La posa delle card in prospettiva è definita in `public/js/effects/deck-pose.mjs`. La home usa lo stesso stato di movimento per il suo slider verticale.
+Home, bundle e categorie di Servizi, gallerie Progetti, domini Level Up e miniature delle Esperienze usano la classe `Slider` in `public/js/slider.mjs`. Il dito controlla la posizione durante il gesto. Al rilascio la velocità determina quante card attraversare prima dell’aggancio. Un nuovo gesto può interrompere quello precedente. Mouse, touch, penna, trackpad, frecce e dots condividono la stessa selezione. Sui caroselli orizzontali un gesto verticale scorre la pagina o il dialogo.
 
-La faccia ritagliata e il bordo luminoso di una slide condividono la trasformazione e l’ordine di sovrapposizione della card. La faccia opaca copre i bordi posteriori e il bagliore si estende all’esterno del contorno. Durante il gesto la luce si attenua e riprende sulla posizione finale. In Level Up il selettore mostra sette delle undici esperienze alla volta. Il selettore e il player occupano insieme l’80% dell’altezza visibile. Il player carica la demo selezionata quando lo slider si ferma. Il comando di apertura esplicito la carica subito.
+La geometria di `public/js/effects/deck-pose.mjs` calcola le cinque posizioni dalla dimensione della card e dallo spazio disponibile ai lati. L'orientamento della Home ruota la stessa composizione in verticale. Le sequenze di due, tre o quattro elementi ripetono solo le posizioni visive necessarie. Punti, collegamenti e annunci si riferiscono sempre ai contenuti originali. Il motore disegna le card visibili, raggruppa i campioni di movimento in un aggiornamento per fotogramma e si ferma a riposo. Durante il gesto il fondo conserva l’ultimo fotogramma dei glifi.
+
+Per aggiungere un carosello, inserisci le card come figlie di `.carousel-stage`. Nel CSS definisci dimensione dello stage, larghezza e altezza delle card, stile dei contenuti e maschera del bordo. Posiziona le card in assoluto al centro dello stage con `top:50%;left:50%`. Il motore gestisce trasformazione, profondità, opacità e la variabile `--slide-focus` utilizzabile per la dissolvenza del testo.
+
+```js
+import { Slider, bindDots } from '/js/slider.mjs';
+
+const slider = new Slider(rail, {
+  axis: 'x',
+  onOpen: index => openDetail(items[index]),
+  onSettle: index => markDot(index)
+});
+const markDot = bindDots(dots, slider);
+```
+
+Usa `axis: 'y'` per l’orientamento verticale. `onSettle` segnala il cambio della card che attraversa il centro. `onCommit` viene chiamato all’arrivo ed è il punto in cui caricare media pesanti. `select(index)` seleziona un contenuto, `step(1)` e `step(-1)` avanzano di una posizione. `destroy()` rilascia listener, osservatori, copie e animazioni quando viene smontata una vista.
+
+In Level Up i domini conservano il formato panoramico su tutti i breakpoint. Le cinque miniature delle Esperienze terminano in dissolvenza ai margini del player. Il nome appare sulla miniatura centrale, la cui base passa dietro al player. Il gruppo occupa `80dvh` con fallback a `80vh`. La prima demo si carica quando il player entra in vista, oppure su richiesta con il risparmio dati attivo. Al cambio di selezione viene montato un solo iframe a scorrimento concluso.
 
 | File in `public/js/effects/` | Funzione |
 | --- | --- |
@@ -63,7 +80,7 @@ I link `#progetto/` aprono la scheda sopra il catalogo. Il logotipo, il dock e i
 
 Sopra al player sono disponibili le icone per espandere e aprire la risorsa. Gli otto filmati di HyperKnife Epic, Sleek, Arctic e Chaos, Coricama Dark e Light, Graphite e HyperCity sono collegati al canale YouTube Memento in `public/projects/projects.json`. Il player carica il video alla prima attivazione.
 
-La galleria mostra l’intera foto selezionata in un riquadro 16:9 allineato al player. Durante lo swipe le fotografie sfumano nello stesso riquadro, mentre quattro anteprime si muovono ai lati. Le sequenze brevi ripetono le foto del progetto in ciclo. I punti e i tasti freccia selezionano le fotografie originali. La scheda si conclude con VISION e due righe di testo. Gli URL precedenti con `#slideshow/` restano validi.
+La galleria del dettaglio usa card 16:9 allineate al player. Ogni fotografia si sposta fisicamente con la propria card. La foto in primo piano si vede per intero. Per i formati differenti, una versione a bassa risoluzione dello stesso scatto riempie il fondo con una sfocatura fissa. Le cinque posizioni, i dots e le frecce usano il motore condiviso. La scheda si conclude con VISION e due righe di testo. Gli URL precedenti con `#slideshow/` restano validi.
 
 ## Contatti e dati dello studio
 

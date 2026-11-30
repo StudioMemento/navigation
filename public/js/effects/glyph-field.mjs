@@ -251,7 +251,8 @@ export function mountGlyphField(layer) {
   const listeners = {ready:new Set(), impulse:new Set()};
   const emit = (name, ...args) => { for (const listener of listeners[name]) listener(...args); };
   const still = () => motion.matches || forced.matches;
-  const halted = () => still() || document.hidden || document.documentElement.hasAttribute('data-mm-modal');
+  let movingDeck = false;
+  const halted = () => movingDeck || still() || document.hidden || document.documentElement.hasAttribute('data-mm-modal');
   function stop() {
     clearTimeout(timer); cancelAnimationFrame(frame); timer = frame = previous = 0;
     pointer = motionSample = null;
@@ -332,6 +333,11 @@ export function mountGlyphField(layer) {
   window.visualViewport?.addEventListener('resize', requestResize, {passive:true});
   document.addEventListener('visibilitychange', sync);
   document.addEventListener('memento:modal-visibility', sync);
+  document.addEventListener('memento:deck-motion', event => {
+    // Keep the last painted glyph field while the foreground uses the frame budget.
+    movingDeck = event.detail.moving || !!document.querySelector('[data-mm-slider].is-moving');
+    if (movingDeck) stop(); else start();
+  });
   window.addEventListener('pagehide', stop);
   window.addEventListener('pageshow', requestResize);
   document.addEventListener('pointermove', event => {

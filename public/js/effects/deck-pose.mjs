@@ -1,135 +1,68 @@
-// The sliders of the site move like the Home: cards in perspective around the active one, which faces the camera.
-// Each neighbour is turned with its outer edge toward the camera and set back, and it tucks a little behind the card
-// before it (OVERLAP, in card widths): the slider reads as depth, never as a strip being dragged.
-//
-// The chain is built from its edges. E(u) is where, on screen, the boundary between two cards lands when it is u cards
-// from the centre; a card at distance d spans E(d - ½)…E(d + ½), then moves inward by OVERLAP · tuck(d). The turn of
-// each card follows its distance; its depth and position are then solved so that its projected edges land there.
-// tuck() is flat until half a step, so the two cards that swap places in the middle of a move meet edge to edge, and
-// nothing pops when the one in front changes.
-const smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+// One unit is the active card's width (its height on the vertical rail).
+export const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+function smooth(value) {
+  const t = clamp(value, 0, 1);
+  return t * t * (3 - 2 * t);
+}
 const RAD = Math.PI / 180;
-export const PERSPECTIVE = 2.4;
-export const OVERLAP = .07;
-const DEPTH = .3, STEP_DEPTH = .26;
-const KINDS = {wide:{sides:1, angles:[50]}, compact:{sides:2, angles:[58, 72]}, experiences:{sides:3, angles:[19, 34, 46], overlap:.025}, experiencePhone:{sides:3, angles:[66, 76, 81], overlap:.19}};
-const chains = new Map();
+const CAMERA = 2.8;
+export const EDGE = 2.5;
+const knots = [0, .5, 1, 2, 3];
 
-// Rest poses in units of the card width: outer[k] is the screen position of the outer edge of the k-th card.
-function chain(kind) {
-  if (chains.has(kind)) return chains.get(kind);
-  const {sides, angles, overlap = OVERLAP} = KINDS[kind], outer = [.5], turn = [0];
-  for (let k = 1; k <= sides + 3; k++) {
-    const angle = angles[Math.min(k, sides) - 1] * RAD, sin = Math.sin(angle), cos = Math.cos(angle);
-    const z = -(DEPTH + (k - 1) * STEP_DEPTH);
-    // The inner edge (x - cos/2, z - sin/2) projects onto the previous outer edge.
-    const x = outer[k - 1] * (PERSPECTIVE - z + sin / 2) / PERSPECTIVE + cos / 2;
-    outer.push((x + cos / 2) * PERSPECTIVE / (PERSPECTIVE - z - sin / 2));
-    turn.push(angle);
-  }
-  // Monotone cubic through the boundaries (Fritsch–Butland slopes); the centre segment is flat, slope 1.
-  const secant = [1];
-  for (let k = 0; k < outer.length - 1; k++) secant.push(outer[k + 1] - outer[k]);
-  const slope = outer.map((_, k) => {
-    const left = secant[k], right = secant[k + 1] ?? secant[k];
-    return k === 0 ? 1 : 2 * left * right / (left + right);
+function shape(d, angle) {
+  const near = smooth(d), far = smooth(d - 1);
+  const tilt = angle * near + (Math.min(84, angle + 14) - angle) * far;
+  return {tilt, z:-.43 * near - .29 * far, scale:1 - .04 * near - .09 * far, near, far};
+}
+export function deckGeometry(size, room) {
+  const gutter = clamp((room / size - 1) / 2, 0, 1.3);
+  const angle = clamp(88 - 76 * gutter, 27, 82);
+  const centers = knots.map(d => {
+    const {tilt, z, scale} = shape(d, angle);
+    const face = .5 * scale * Math.cos(tilt * RAD);
+    if (d === 0) return 0;
+    if (d === .5) return face; // The two inner edges meet exactly when depth order changes.
+    const tip = .5 * scale * Math.sin(tilt * RAD);
+    const outer = .5 + gutter * (.62 + .42 * (d - 1));
+    return outer * (CAMERA - z - tip) / CAMERA - face;
   });
-  const result = {sides, overlap, outer, turn, secant, slope};
-  chains.set(kind, result);
-  return result;
-}
-
-// Where the boundary u cards from the centre lands on screen.
-function boundary(u, {outer, secant, slope}) {
-  const v = Math.abs(u), s = Math.sign(u);
-  if (v <= .5) return u;
-  const last = outer.length - 1, k = Math.floor(v - .5), t = v - .5 - k;
-  if (k >= last) return s * (outer[last] + (v - .5 - last) * secant[last]);
-  const t2 = t * t, t3 = t2 * t;
-  return s * ((2 * t3 - 3 * t2 + 1) * outer[k] + (t3 - 2 * t2 + t) * slope[k] +
-    (-2 * t3 + 3 * t2) * outer[k + 1] + (t3 - t2) * slope[k + 1]);
-}
-
-// The angle has a continuous first derivative at the front and at each side pose.
-function turnAt(a, {turn}) {
-  const k = Math.min(Math.floor(a), turn.length - 2), t = Math.min(1, a - k);
-  return turn[k] + (turn[k + 1] - turn[k]) * smooth(t);
-}
-// How far a card at distance a tucks behind the cards before it, in steps of OVERLAP.
-function tuck(a) {
-  if (a <= 1) return smooth((a-.5)/.5);
-  if (a >= 2) return a;
-  const t = a-1;
-  return 1+t*t*(2-t);
-}
-
-export function drumPose(distance, width, kind = 'wide') {
-  const ch = chain(kind), a = Math.abs(distance), side = Math.sign(distance) || 1;
-  const theta = turnAt(a, ch), yaw = -side * theta, inward = side * ch.overlap * tuck(a);
-  // Projected edges of this card and the turn it has: solve its centre (x, z).
-  const left = boundary(distance - .5, ch) - inward, right = boundary(distance + .5, ch) - inward;
-  const cos = Math.cos(yaw), sigma = Math.sin(yaw) / 2, P = PERSPECTIVE;
-  // left·(P - z - σ) = P·(x - cos/2),  right·(P - z + σ) = P·(x + cos/2)
-  const z = P - (P * cos - (left + right) * sigma) / Math.max(1e-6, right - left);
-  const x = (left * (P - z - sigma)) / P + cos / 2;
-  const sides = ch.sides;
-  return {
-    x: x * width,
-    y: 0,
-    z: z * width,
-    yaw: yaw / RAD,
-    scale: 1,
-    opacity: a <= sides + .25 ? 1 : Math.max(0, 1 - (a - sides - .25) / .5),
-    visible: a < sides + .75
-  };
-}
-// The project gallery keeps its centre at the page margins. Each side of the
-// viewport contains two additional cards, even when a phone leaves only 10%.
-function galleryBoundary(offset, gutter) {
-  const v = Math.abs(offset), sign = Math.sign(offset);
-  if (v <= .5) {
-    const t = 2 * v;
-    return sign * .5 * (t + (1 - .74 * gutter) * t * (1 - t));
+  const secants = centers.slice(1).map((x, i) => (x - centers[i]) / (knots[i+1] - knots[i]));
+  const slopes = [1];
+  for (let i = 1; i < secants.length; i++) {
+    const a = secants[i-1], b = secants[i];
+    slopes.push(a * b > 0 ? 2 * a * b / (a + b) : 0);
   }
-  const t = v - .5;
-  if (t <= 1) return sign * (.5 + gutter * (.74 * t - .15 * t * t));
-  const next = Math.min(1, t - 1);
-  return sign * (.5 + gutter * (.59 + .44 * next - .03 * next * next + .38 * Math.max(0, t - 2)));
+  slopes.push(secants.at(-1));
+  return {size, angle, centers, slopes, camera:CAMERA * size};
 }
 
-export function galleryPose(distance, width, railWidth) {
-  const side = Math.sign(distance) || 1, amount = Math.abs(distance);
-  const gutter = Math.max(0, (railWidth - width) / (2 * width));
-  const near = smooth(amount), far = smooth(amount - 1);
-  const yaw = -side * (17 * near + 16 * far);
-  const sin = Math.sin(yaw * RAD), cos = Math.cos(yaw * RAD), z = -.30 * near - .31 * far;
-  const outer = galleryBoundary(distance + side / 2, gutter);
-  const x = outer * (PERSPECTIVE - z + side * sin / 2) / PERSPECTIVE - side * cos / 2;
-  return {x:x * width, y:0, z:z * width, yaw, scale:1, opacity:near * (1 - .38 * far)};
+// Monotone cubic interpolation keeps the centres travelling in one direction,
+// including while a card moves from the narrow phone gutter into the foreground.
+function centerAt(d, {centers, slopes}) {
+  const i = d < .5 ? 0 : d < 1 ? 1 : d < 2 ? 2 : 3;
+  const length = knots[i+1] - knots[i], t = (d - knots[i]) / length, t2 = t*t, t3 = t2*t;
+  return (2*t3 - 3*t2 + 1) * centers[i] + (t3 - 2*t2 + t) * length * slopes[i]
+       + (3*t2 - 2*t3) * centers[i+1] + (t3 - t2) * length * slopes[i+1];
 }
-
-// The half extent on screen of the active card and its first `sides` neighbours, in card widths.
-export const drumReach = (kind = 'wide', sides = KINDS[kind].sides) => chain(kind).outer[sides] - chain(kind).overlap * sides;
-export const drumEdge = (kind = 'wide') => KINDS[kind].sides + .75;
-// The card width that makes the strip (active card and every neighbour) exactly as wide as `room`.
-export const drumFit = (room, kind = 'compact', sides) => room / (2 * drumReach(kind,sides));
-export const perspectiveFor = width => width * PERSPECTIVE;
-
-// One transform: centred on its slot, projected around its own centre.
-export function poseTransform(pose, perspective) {
-  return 'translate3d(-50%,0,0) perspective(' + perspective.toFixed(1) + 'px) translate3d(' + pose.x.toFixed(3) + 'px,' +
-    pose.y.toFixed(3) + 'px,' + pose.z.toFixed(3) + 'px) rotateY(' + pose.yaw.toFixed(3) + 'deg)' + (pose.scale !== 1 ? ' scale(' + pose.scale.toFixed(5) + ')' : '');
+export function deckPose(distance, geometry) {
+  const d = Math.abs(distance), sign = Math.sign(distance);
+  const {tilt, z, scale, near, far} = shape(d, geometry.angle);
+  return {along:sign * centerAt(d, geometry) * geometry.size, depth:z * geometry.size, tilt:sign * tilt,
+    scale, focus:1 - near, opacity:(1 - .12 * near - .35 * far) * (1 - smooth((d - 2.03) / (EDGE - 2.03)))};
 }
-
-// How far a projected card can reach above and below its slot, for masks that clip to their box.
-export function poseBleed(poseAt, width, height, perspective, edge) {
-  let top = 0, bottom = 0;
-  for (let sample = 0; sample <= 80; sample++) {
-    const pose = poseAt((sample / 80) * edge);
-    const toward = pose.z + (width * pose.scale / 2) * Math.abs(Math.sin(pose.yaw * RAD));
-    const half = (height * pose.scale / 2) * perspective / Math.max(1, perspective - toward);
-    top = Math.max(top, half - height / 2 - pose.y);
-    bottom = Math.max(bottom, half - height / 2 + pose.y);
+export function deckTransform(pose, geometry, vertical) {
+  const along = pose.along.toFixed(2) + 'px', depth = pose.depth.toFixed(2) + 'px';
+  const move = vertical ? '0,' + along : along + ',0';
+  const turn = vertical ? 'rotateX(' + pose.tilt.toFixed(2) : 'rotateY(' + (-pose.tilt).toFixed(2);
+  return 'translate(-50%,-50%) perspective(' + geometry.camera.toFixed(1) + 'px) translate3d(' +
+    move + ',' + depth + ') ' + turn + 'deg) scale(' + pose.scale.toFixed(4) + ')';
+}
+export function crossBleed(geometry, crossSize) {
+  let envelope = 1;
+  for (let i = 1; i <= 32; i++) {
+    const {tilt, z, scale} = shape(i * EDGE / 32, geometry.angle);
+    const tip = .5 * scale * Math.sin(tilt * RAD);
+    envelope = Math.max(envelope, scale * CAMERA / (CAMERA - z - tip));
   }
-  return {top, bottom};
+  return Math.ceil((envelope - 1) * crossSize / 2) + 5;
 }

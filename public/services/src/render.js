@@ -14,7 +14,7 @@ export const icon = (name = 'caret-right') =>
 const sizes = {
   grid: '(max-width: 767px) 39vw, (max-width: 1023px) 23vw, (max-width: 1279px) 17vw, (min-width:1600px) and (min-aspect-ratio:21/10) 10vw, 15vw',
   slide:
-    '(max-width: 500px) 320px, (max-width: 1023px) calc(100vw - 180px), (min-width: 1900px) 1342px, calc((100vw - 180px) * .78)',
+    '(max-width:767px) 80vw, (max-width:1279px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 40vw, 60vw',
   detail:
     '(max-width:767px) 80vw, (max-width:1279px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 40vw, 60vw',
   thumbnail: '(max-width: 500px) 40px, 80px',
@@ -22,7 +22,7 @@ const sizes = {
 function image(name, profile, { deferred = true, eager = false, className = '' } = {}) {
   const photo = media(name);
   const prefix = deferred ? 'data-' : '';
-  return `<img class="${className}" ${prefix}src="${photo.src}" ${prefix}srcset="${photo.srcset}" sizes="${sizes[profile]}" width="${photo.width}" height="${photo.height}" alt="" draggable="false" decoding="async" ${eager ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'}>`;
+  return `<img class="${className}" ${profile === 'slide' ? `data-preview="${photo.preview}" ` : ''}${prefix}src="${photo.src}" ${prefix}srcset="${photo.srcset}" sizes="${sizes[profile]}" width="${photo.width}" height="${photo.height}" alt="" draggable="false" decoding="async" ${eager ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'}>`;
 }
 const copyLines = (lines, className) =>
   `<p class="${className}">${lines.map(line => `<span>${escape(line)}</span>`).join(' ')}</p>`;

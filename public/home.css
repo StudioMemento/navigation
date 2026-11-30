@@ -1,6 +1,6 @@
 html[data-memento-native=home],html[data-memento-native=home] body {height:100%;overflow:hidden;overscroll-behavior:none;}
 #hub {position:relative;height:100vh;height:var(--view-height,100dvh);touch-action:pan-x pinch-zoom;overflow:hidden;user-select:none;}
-#scene {position:absolute;top:0;right:0;bottom:0;left:0;perspective-origin:center;transform-style:preserve-3d;pointer-events:none;}
+#scene {position:absolute;top:0;right:0;bottom:0;left:0;isolation:isolate;pointer-events:none;}
 .home-card {
   position:absolute;top:50%;left:50%;width:var(--card-w,min(var(--content-width),110vh));height:var(--card-h,min(42vw,50vh));
   transform:translate(-50%,-50%);transform-origin:center;pointer-events:auto;text-decoration:none;color:var(--paper);
@@ -23,10 +23,10 @@ html[data-memento-native] #scene .home-card[aria-hidden=true] img {filter:graysc
 .home-card h2 {
   position:absolute;z-index:1;bottom:var(--card-pad,6%);left:var(--card-pad,6%);right:var(--card-pad,6%);margin:0;display:flex;
   align-items:baseline;justify-content:space-between;color:#f5f2ea;font-size:var(--title-size,7vw);font-weight:280;line-height:.95;
-  pointer-events:none;
+  pointer-events:none;opacity:var(--slide-focus,1);
 }
 .home-arrow {
-  position:absolute;z-index:2;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:76px;
+  position:absolute;z-index:12;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:76px;
   height:var(--arrow-h,52px);margin:0;padding:0;border:0;background:transparent;color:#eeeae3;cursor:pointer;
   touch-action:manipulation;
 }
@@ -37,4 +37,4 @@ html[data-memento-native] #scene .home-card[aria-hidden=true] img {filter:graysc
 @media (max-height:420px) {
   .home-arrow svg {width:32px;height:18px;}
 }
-#home-viewport {position:absolute;top:0;right:0;bottom:0;left:0;}
+#home-viewport {position:absolute;inset:0;mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 92%,transparent);}

@@ -14,6 +14,7 @@ if (!$('#bundle-controls').firstElementChild) $('#bundle-controls').innerHTML = 
 $('#bundle-controls').setAttribute('role', 'group');
 $('#bundle-controls').setAttribute('aria-label', 'Scegli un bundle');
 const bundleCarousel = new Slider($('#bundle-boards'), {
+  bleed:$('#bundle-boards').closest('.bundle-opening'),
   onOpen: (index) => dialogs.open(bundles[index]),
   onSettle: (index) => {
     updateBundle(index);

@@ -61,9 +61,9 @@ section[id] {scroll-margin-top:24px;}
 .carousel.is-dragging {cursor:grabbing;}
 .carousel-stage {position:relative;width:100%;height:var(--board-height);isolation:isolate;}
 .carousel-card {
-  position:absolute;left:50%;top:0;width:var(--slide-width);height:100%;aspect-ratio:16 / 9;
+  position:absolute;left:50%;top:50%;width:var(--slide-width);height:100%;aspect-ratio:16 / 9;
   backface-visibility:hidden;contain:layout style;text-align:left;transform-origin:center;cursor:inherit;
-  transform:translate3d(-50%,0,0);
+  transform:translate(-50%,-50%);
 }
 .carousel-card * {touch-action:pan-y pinch-zoom;}
 .service-carousel,#bundle-boards {
@@ -72,8 +72,8 @@ section[id] {scroll-margin-top:24px;}
   -webkit-mask:var(--slider-alpha);mask:var(--slider-alpha);
 }
 .category-section .service-carousel {
-  padding-block:var(--carousel-bleed-top) var(--carousel-bleed-bottom);
-  margin-block:calc(-1 * var(--carousel-bleed-top)) 0;
+  padding-block:var(--carousel-bleed-top,5px) var(--carousel-bleed-bottom,5px);
+  margin-block:calc(-1 * var(--carousel-bleed-top,5px)) calc(-1 * var(--carousel-bleed-bottom,5px) - 3px);
 }
 .carousel-controls {
   display:flex;justify-content:center;align-items:center;width:max-content;max-width:var(--page-content);min-height:44px;
@@ -87,14 +87,14 @@ section[id] {scroll-margin-top:24px;}
 .carousel-dot[aria-pressed='true'] span {background:var(--mm-mark);opacity:1;transform:scale(1.65);}
 .carousel-dot:focus-visible {outline-offset:-2px;}
 .bundle-opening {
-  --carousel-bleed-top:54px;--carousel-bleed-bottom:26px;position:relative;display:flex;flex-direction:column;isolation:isolate;
+  --carousel-bleed-top:5px;--carousel-bleed-bottom:5px;position:relative;display:flex;flex-direction:column;isolation:isolate;
   overflow:hidden;overflow:clip;
   padding:calc(max(clamp(96px, 8vw, 160px), var(--carousel-bleed-top) + 24px) + env(safe-area-inset-top, 0px)) 0 clamp(28px, 4vw, 64px);
 }
 .section-anchor {position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none;}
 #bundle-boards {
-  flex:none;padding-block:var(--carousel-bleed-top) var(--carousel-bleed-bottom);
-  margin-block:calc(-1 * var(--carousel-bleed-top)) 0;
+  flex:none;padding-block:var(--carousel-bleed-top,5px) var(--carousel-bleed-bottom,5px);
+  margin-block:calc(-1 * var(--carousel-bleed-top,5px)) calc(-1 * var(--carousel-bleed-bottom,5px) - 3px);
 }
 .bundle-board {cursor:pointer;}
 .showcase-card > .mm-slide-face {container-type:inline-size;}

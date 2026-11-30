@@ -47,22 +47,20 @@ export function experienceFor(project) {
 function galleryMarkup(project, items) {
   if (!items.length) return '';
   const name = escapeHTML(projectName(project));
-  const copies = items.length === 1 ? 1 : Math.ceil(5 / items.length);
-  const slides = Array.from({length:items.length * copies}, (_, slot) => {
-    const index = slot % items.length, item = items[index];
-    const preview = imageData(item.src)?.variants?.[0]?.src || item.thumb || item.src;
-    return `<button class="gallery-slide mm-tab" data-photo="${index}" data-preview="${escapeHTML(preview)}" type="button" aria-label="Immagine ${index + 1} di ${items.length}">
-      <span class="mm-slide-face cut-frame">${photo(item.src, {alt:item.alt || projectName(project), role:'stage', lazy:true})}</span></button>`;
+  const slides = items.map((item, index) => {
+    const data = imageData(item.src);
+    const preview = data?.variants?.[0]?.src || item.src;
+    const full = photo(item.src, {alt:item.alt || projectName(project), role:'gallery', className:'gallery-photo', lazy:true, preview});
+    const matchesFrame = data && Math.abs(data.width / data.height - 16 / 9) < .005;
+    const mat = matchesFrame ? '' : `<span class="gallery-mat" aria-hidden="true"><img data-src="${escapeHTML(preview)}" alt="" fetchpriority="low" decoding="async" draggable="false"></span>`;
+    return `<button type="button" class="gallery-slide mm-tab" aria-label="Immagine ${index + 1} di ${items.length}: ${escapeHTML(item.alt || projectName(project))}" data-photo="${index}">
+      <span class="mm-slide-face cut-frame">${mat}${full}</span></button>`;
   }).join('');
-  const prints = items.map(item =>
-    photo(item.src, {alt:'', role:'stage', className:'gallery-print', lazy:true})
-  ).join('');
   const dots = items.length > 1 ? '<div class="gallery-dots" role="group" aria-label="Scegli un’immagine">' +
     items.map((_, i) => `<button type="button" data-dot="${i}" aria-pressed="${i === 0}" aria-label="Immagine ${i + 1}"></button>`).join('') + '</div>' : '';
   return `<section id="project-gallery" class="project-gallery" aria-label="Immagini di ${name}">
-    <div class="gallery-carousel" aria-roledescription="carosello" role="region" aria-label="Immagini del progetto">
-      <div class="carousel-stage"><div class="gallery-wings" aria-hidden="true">${slides}</div>
-        <button type="button" class="gallery-front cut-frame mm-tab" data-slider-focus aria-label="Immagini di ${name}"${items.length === 1 ? ' disabled' : ''}>${prints}</button></div></div>${dots}</section>`;
+    <div class="gallery-carousel" role="region" aria-roledescription="carosello" aria-label="Immagini del progetto">
+      <div class="carousel-stage">${slides}</div></div>${dots}</section>`;
 }
 
 function experienceMarkup(project) {

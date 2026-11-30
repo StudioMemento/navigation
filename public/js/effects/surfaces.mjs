@@ -66,17 +66,11 @@ export function mountSurfaces(field) {
       hover(new Set()); edges.target(null); ink.target(null); trail = null;
       return;
     }
-    // A card can pass under a stationary pointer while the carousel springs into place.
-    const moving = pointer && target.closest('[data-mm-slider].is-moving,#hub.is-moving');
-    let card = target.closest('.mm-tab');
-    if (moving) {
-      const incoming = moving.querySelector('[data-active=true],.home-card[tabindex="0"]');
-      if (incoming && incoming !== card) {
-        const box = faceOf(incoming).getBoundingClientRect();
-        if (pointer.x >= box.left && pointer.x <= box.right && pointer.y >= box.top && pointer.y <= box.bottom) card = incoming;
-      }
-      schedule();
+    if (target.closest('[data-mm-slider].is-moving')) {
+      hover(new Set()); edges.target(null); ink.target(null); trail = null;
+      return;
     }
+    const card = target.closest('.mm-tab');
     const primary = card && acceptsLight(card) ? card : null;
     hover(new Set(primary ? [primary] : []));
     let point = pointer;
@@ -158,10 +152,8 @@ export function mountSurfaces(field) {
     if (!pointer && (!touchInput || usingKeys) && event.target.matches(':focus-visible')) {keyboard = event.target; schedule();}
   });
   document.addEventListener('focusout',() => {keyboard = null;schedule();});
-  document.addEventListener('memento:slide-active',() => {
-    ink.invalidate();
-    cancelAnimationFrame(frame);
-    paint();
+  document.addEventListener('memento:slide-active', event => {
+    if (!event.target.classList.contains('is-moving')) changed();
   });
   document.addEventListener('memento:deck-motion',event => {
     if (event.detail.moving) {edges.stopMotion(event.target);glyphs?.release();trail = null;}

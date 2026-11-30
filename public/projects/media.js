@@ -15,17 +15,18 @@ const sizes = {
   wide:phone('100vw - 40px') + ', (max-width:1100px) 62vw, (min-width:2100px) 950px, 46vw',
   flow:phone('50vw') + ', min(38vw, 640px)',
   thumb:phone('72px') + ', 120px',
+  gallery:phone('80vw') + ', (max-width:1279px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 40vw, 60vw',
   stage:phone('100vw - 40px') + ', min(88vw, 1720px)',
   poster:phone('100vw - 40px') + ', min(88vw, 1720px)',
 };
 
-export function photo(src, { alt = '', role = 'stage', eager = false, lazy = false, className = '' } = {}) {
+export function photo(src, { alt = '', role = 'stage', eager = false, lazy = false, className = '', preview = '' } = {}) {
   const canonical = manifest.aliases[src] || src, data = manifest.images[canonical];
   const variants = data?.variants || [];
   const fallback = (role === 'thumb' ? variants.find(item => item.width >= 160) : variants.find(item => item.width >= 480))?.src || canonical;
   const set = variants.map(item => `${item.src} ${item.width}w`).join(', ');
   const prefix = lazy ? 'data-' : '';
-  return `<img${className ? ` class="${className}"` : ''} ${prefix}src="${escapeHTML(fallback)}"${set ? ` ${prefix}srcset="${escapeHTML(set)}" sizes="${sizes[role] || sizes.stage}"` : ''}${data ? ` width="${data.width}" height="${data.height}"` : ''} alt="${escapeHTML(alt)}" loading="${eager ? 'eager' : 'lazy'}"${eager && (role === 'stage' || role === 'flow') ? ' fetchpriority="high"' : ''} decoding="async" draggable="false">`;
+  return `<img${preview ? ` data-preview="${escapeHTML(preview)}"` : ''}${className ? ` class="${className}"` : ''} ${prefix}src="${escapeHTML(fallback)}"${set ? ` ${prefix}srcset="${escapeHTML(set)}" sizes="${sizes[role] || sizes.stage}"` : ''}${data ? ` width="${data.width}" height="${data.height}"` : ''} alt="${escapeHTML(alt)}" loading="${eager ? 'eager' : 'lazy'}"${eager && (role === 'stage' || role === 'flow') ? ' fetchpriority="high"' : ''} decoding="async" draggable="false">`;
 }
 
 /** Sets the sources of an existing <img> (the gallery keeps one element, so the engine follows its 'load'). */

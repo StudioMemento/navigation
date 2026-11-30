@@ -1,6 +1,6 @@
 // The depth and mask of a slide belong to its own DOM stacking context.
 const SLIDE = '.home-card,.gallery-slide,.showcase-card[data-slide]';
-export const MOVING = '#hub.is-dragging,[data-mm-slider].is-dragging';
+export const MOVING = '[data-mm-slider].is-moving';
 export const slideOf = element => element?.closest(SLIDE);
 
 export function setDeckMoving(deck, moving) {
