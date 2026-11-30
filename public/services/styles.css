@@ -62,9 +62,6 @@ section[id] {scroll-margin-top:24px;}
   transform:translate(-50%,-50%);
 }
 .carousel-card * {touch-action:pan-y pinch-zoom;}
-.service-carousel,#bundle-boards {
-  -webkit-mask-image:var(--mm-rail-mask);mask-image:var(--mm-rail-mask);
-}
 .category-section .service-carousel {
   padding-block:var(--carousel-bleed-top,5px) var(--carousel-bleed-bottom,5px);
   margin-block:calc(-1 * var(--carousel-bleed-top,5px)) calc(-1 * var(--carousel-bleed-bottom,5px));

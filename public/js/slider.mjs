@@ -138,8 +138,6 @@ export class Slider {
     Object.assign(this, {width, height, room});
     const size = this.vertical ? height : width;
     this.geometry = deckGeometry(size, room, compact);
-    this.element.style.setProperty('--mm-edge-fade', this.geometry.fadeWidth.toFixed(2) + 'px');
-    this.element.style.setProperty('--mm-edge-inset', this.geometry.fadeInset.toFixed(2) + 'px');
     this.stride = Math.max(40, this.geometry.stride);
     // Keep the content under the finger through a change of orientation or browser chrome.
     const held = this.pointer;
@@ -183,6 +181,8 @@ export class Slider {
       const side = pose.sign < 0 ? 'before' : 'after';
       if (item.card.dataset.depthSide !== side) item.card.dataset.depthSide = side;
       style.setProperty('--mm-depth-alpha', pose.shadow.toFixed(3));
+      item.card.toggleAttribute('data-edge-fade', pose.edgeFade > 0);
+      if (pose.edgeFade > 0) style.setProperty('--mm-edge-strength', pose.edgeFade.toFixed(3));
     }
     for (const item of this.visible) {
       if (next.has(item)) continue;

@@ -175,7 +175,6 @@ html[data-project-open] {overflow:hidden;overscroll-behavior:none;}
   --slide-width:var(--content-width);
   position:relative;width:100%;overflow:hidden;isolation:isolate;touch-action:pan-y pinch-zoom;
   padding-block:var(--carousel-bleed-top,5px) var(--carousel-bleed-bottom,5px);
-  -webkit-mask-image:var(--mm-rail-mask);mask-image:var(--mm-rail-mask);
 }
 .gallery-carousel .carousel-stage {width:var(--slide-width);margin-inline:auto;aspect-ratio:16/9;position:relative;isolation:isolate;}
 .gallery-slide {

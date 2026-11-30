@@ -33,4 +33,4 @@ html[data-memento-native=home],html[data-memento-native=home] body {height:100%;
 @media (max-height:420px) {
   .home-arrow svg {width:42px;height:auto;}
 }
-#home-viewport {position:absolute;inset:0;-webkit-mask-image:var(--mm-rail-mask);mask-image:var(--mm-rail-mask);}
+#home-viewport {position:absolute;inset:0;}

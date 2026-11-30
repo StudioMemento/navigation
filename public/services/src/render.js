@@ -1,6 +1,6 @@
 import { readyCard } from '../../js/ready-card.mjs';
 import { catalogue } from './content.js';
-import { media } from './media.js';
+import { media, serviceThumbnail } from './media.js';
 
 const items = new Map([...catalogue.services, ...catalogue.bundles].map((item) => [item.id, item]));
 export const getItem = (id) => items.get(id);
@@ -19,8 +19,7 @@ const sizes = {
     '(max-width:767px) 80vw, (max-width:1279px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 40vw, 60vw',
   thumbnail: '(max-width: 500px) 40px, 80px',
 };
-function image(name, profile, { deferred = true, eager = false, className = '' } = {}) {
-  const photo = media(name);
+function image(photo, profile, { deferred = true, eager = false, className = '' } = {}) {
   const prefix = deferred ? 'data-' : '';
   return `<img class="${className}" ${profile === 'slide' ? `data-slider-art data-preview="${photo.preview}" ` : ''}${prefix}src="${photo.src}" ${prefix}srcset="${photo.srcset}" sizes="${sizes[profile]}" width="${photo.width}" height="${photo.height}" alt="" draggable="false" decoding="async" ${eager ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'}>`;
 }
@@ -31,7 +30,7 @@ export function dots(labels, attribute = 'data-dot') {
 }
 export function cover(item, index) {
   const bundle = item.kind === 'bundle';
-  const photo = image(item.cover, 'slide', {
+  const photo = image(media(item.cover), 'slide', {
     deferred: !bundle || index !== 0,
     eager: bundle && index === 0,
     className: bundle ? 'bundle-visual' : 'slide-visual',
@@ -56,12 +55,12 @@ export function grid(medium) {
     .map(getItem)
     .filter((item) => item.medium === medium);
   const label = medium === 'digital' ? 'Digitale' : 'Fisico';
-  const html = `<section class="catalogue-group" aria-labelledby="group-${medium}"><h3 id="group-${medium}" class="sr-only">${label}</h3><div class="catalogue-page"><div class="service-grid">${matching.map((item) => `<a href="#servizio/${item.id}" class="service-card mm-tab" data-service="${item.id}" aria-label="Scopri ${escape(item.title)}">${image(item.cover, 'grid', { deferred: false, className: 'service-visual' })}<span class="service-copy"><span class="service-title mm-type">${escape(item.title)}</span></span><span class="service-action" aria-hidden="true"></span></a>`).join('')}</div></div></section>`;
+  const html = `<section class="catalogue-group" aria-labelledby="group-${medium}"><h3 id="group-${medium}" class="sr-only">${label}</h3><div class="catalogue-page"><div class="service-grid">${matching.map((item) => `<a href="#servizio/${item.id}" class="service-card mm-tab" data-service="${item.id}" aria-label="Scopri ${escape(item.title)}">${image(serviceThumbnail(item.id), 'grid', { deferred: false, className: 'service-visual' })}<span class="service-copy"><span class="service-title mm-type">${escape(item.title)}</span></span><span class="service-action" aria-hidden="true"></span></a>`).join('')}</div></div></section>`;
   return { html, announcement: `${label}: ${matching.length} servizi` };
 }
 function answerCard(question, art, content, first=false) {
   return `<section class="answer-frame mm-tab"><div class="answer-face">
-    ${image(art, 'detail', {deferred:false,eager:first,className:'answer-photo'})}
+    ${image(media(art), 'detail', {deferred:false,eager:first,className:'answer-photo'})}
     <header class="detail-heading">${first ? '<button class="detail-close" type="button" data-close-detail aria-label="Chiudi dettaglio" autofocus><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m1 1 18 18m0-18L1 19"/></svg></button>' : ''}
       <h2 class="detail-question mm-type">${question}</h2></header>
     <div class="answer-copy">${content}</div>
