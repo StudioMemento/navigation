@@ -1,4 +1,4 @@
-import { clamp } from './effects/deck-pose.mjs';
+import { deckGeometry, outerEdge } from './effects/deck-pose.mjs';
 
 export function titleSize(frame, titleEm) {
  return Math.min(frame.height * .27, (frame.width - frame.padding * 2) / titleEm);
@@ -17,8 +17,10 @@ export function layout(w,h,insets={}){
  // The card stands between the site's margins (10 / 15 / 20 / 30% a side, as --content-width in site.css)
  const pad=phone?.1:(w>=1600&&w/Math.max(1,h)>=2.1)?.3:w<1280?.15:.2;
  const width=Math.min(w*(1-2*pad),h*.6*ratio,Math.max(40,h-2*clearance)*ratio),height=width/ratio;
- const preferredOffset=Math.max(34,Math.min(62,(h-height)*.18));
- const previousY=clamp(h/2-height/2-preferredOffset,logoBottom+controlGap+arrowHeight/2,h/2-height/2-controlGap-arrowHeight/2);
- const nextY=clamp(h/2+height/2+preferredOffset,h/2+height/2+controlGap+arrowHeight/2,dockTop-controlGap-arrowHeight/2);
+ // Centre each chevron in the exposed part of the fan, clipped to the wordmark and dock.
+ const farEdge=height*outerEdge(2,deckGeometry(height,h));
+ const firstTop=(h-height)/2,firstBottom=(h+height)/2;
+ const previousY=(firstTop+Math.max(logoBottom,h/2-farEdge))/2;
+ const nextY=(firstBottom+Math.min(dockTop,h/2+farEdge))/2;
  return {width,height,padding:width*(small?.045:.06),cut:Math.max(10,Math.min(18,width*.017)),previousY,nextY,arrowHeight};
 }

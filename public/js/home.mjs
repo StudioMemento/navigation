@@ -23,7 +23,7 @@ function sizeHome() {
     '--card-pad':frame.padding, '--cut':frame.cut, '--previous-y':frame.previousY,
     '--next-y':frame.nextY, '--arrow-h':frame.arrowHeight};
   for (const [name, value] of Object.entries(sizes)) hub.style.setProperty(name, value + 'px');
-  for (const card of cards) {
+  for (const card of hub.querySelectorAll('.home-card')) {
     card.style.setProperty('--title-size', titleSize(frame, Number(card.dataset.titleEm)) + 'px');
     card.querySelector('img').sizes = Math.ceil(frame.width) + 'px';
   }
@@ -36,13 +36,12 @@ function markSection(index) {
 }
 const initial = Math.max(0, hashIndex());
 const slider = new Slider(hub, {
-  cards:'.home-card', axis:'y', active:initial, fit:sizeHome, bleed:null,
+  cards:'.home-card', axis:'y', active:initial, fit:sizeHome,
   onSettle:markSection,
   onCommit(index) {
     const card = cards[index];
     status.textContent = card.getAttribute('aria-label');
     history.replaceState(history.state, '', '#' + card.dataset.page);
-    if (document.activeElement?.matches('.home-card') && document.activeElement !== card) card.focus({preventScroll:true});
   }
 });
 markSection(initial);
@@ -54,7 +53,7 @@ document.addEventListener('keydown', event => {
   if (document.activeElement !== document.body && document.activeElement !== hub) return;
   if (event.key === 'Enter') {
     event.preventDefault();
-    cards[slider.active].click();
+    hub.querySelector('.home-card[data-active=true]')?.click();
   } else slider.key(event);
 });
 window.addEventListener('hashchange', () => {

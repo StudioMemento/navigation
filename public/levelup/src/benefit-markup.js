@@ -13,14 +13,14 @@ export function image(item, eager = false) {
   const domain = !!item.domain;
   const src = item.asset + (domain ? '?v=39' : '');
   const srcset = domain ? domainSources(item.asset) : `${item.asset.replace('.webp','-640.webp')} 640w, ${item.asset} 1536w`;
-  const sizes = domain ? domainSizes : '(max-width:767px) 41vw, (max-width:1279px) 23vw, (min-width:1600px) and (min-aspect-ratio:21/10) 13vw, 19.2vw';
+  const sizes = domain ? domainSizes : '(max-width:767px) min(64vw, 240px), (max-width:1279px) max(226px, 25vw), (min-width:1600px) and (min-aspect-ratio:21/10) 14.4vw, 21.6vw';
   const prefix = eager ? '' : 'data-';
   const preview = item.asset.replace('.webp', '-640.webp') + (domain ? '?v=39' : '');
-  return `<img class="card-art" data-preview="${preview}" ${prefix}src="${src}" ${prefix}srcset="${srcset}" sizes="${sizes}" alt="${escape(item.alt || '')}" width="${domain ? 2160 : 1536}" height="${domain ? 800 : 1024}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" ${eager ? 'fetchpriority="high"' : ''} draggable="false">`;
+  return `<img class="card-art" data-slider-art data-preview="${preview}" ${prefix}src="${src}" ${prefix}srcset="${srcset}" sizes="${sizes}" alt="${escape(item.alt || '')}" width="${domain ? 2160 : 1536}" height="${domain ? 800 : 1024}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" ${eager ? 'fetchpriority="high"' : ''} draggable="false">`;
 }
 
 export const benefitMarkup = () => benefits.map((item,i) => `
   <article class="showcase-card cut-frame mm-tab" data-slide="${i}" role="group" aria-roledescription="slide" aria-label="${i+1} di ${benefits.length}: ${escape(item.title.join(' '))}">
-    <div class="mm-slide-face">${image(item,i===0)}<span class="card-shade" aria-hidden="true"></span><span class="benefit-domain mm-type">${escape(item.domain)}</span><div class="benefit-copy"><h2 class="gradient-text mm-type">${lines(item.title)}</h2><p>${escape(item.copy)}</p></div>
+    <div class="mm-slide-face">${image(item,i===0)}<span class="mm-slide-blur" aria-hidden="true"></span><span class="benefit-domain mm-type">${escape(item.domain)}</span><div class="benefit-copy"><h2 class="gradient-text mm-type">${lines(item.title)}</h2><p>${escape(item.copy)}</p></div>
     <a class="domain-link" data-domain-link data-slide-control href="${serviceUrl(item)}" target="_top" aria-label="Esplora i servizi ${item.domain}"><svg viewBox="0 0 15 26" aria-hidden="true"><path d="m1.5 1.5 11.5 11.5L1.5 24.5"/></svg></a></div>
   </article>`).join('');

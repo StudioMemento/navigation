@@ -16,10 +16,10 @@ export function available(element) {
 export function acceptsLight(element) {
   if (!available(element) || element.closest(MOVING)) return false;
   const slide = slideOf(element);
-  return !slide || (slide.tabIndex === 0 && slide.dataset.active !== 'false' && slide.getAttribute('aria-hidden') !== 'true');
+  return !slide || (slide.dataset.active === 'true' && slide.getAttribute('aria-hidden') !== 'true');
 }
 
-const faceSelector = ':scope > :is(.mm-slide-face,.flow-face,.tile-frame,.home-shade,.answer-face,.mm-ready-face)';
+const faceSelector = ':scope > :is(.mm-slide-face,.flow-face,.tile-frame,.answer-face,.mm-ready-face)';
 export const faceOf = card => card.querySelector(faceSelector) || card;
 
 // Resolve the polygons already used by the stylesheets, in the face's own CSS pixels.

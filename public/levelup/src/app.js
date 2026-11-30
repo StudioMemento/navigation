@@ -3,15 +3,24 @@ import { escape, lines, image, benefitMarkup, PHONE } from './benefit-markup.js'
 import { benefits, experiences, visions, steps, contactUrl, serviceUrl } from './content.js';
 import { Slider, bindDots } from '/js/slider.mjs';
 import { DemoPlayer } from './player.js';
+import { icon } from '../../js/interface-icons.mjs';
 
 const $ = selector => document.querySelector(selector);
 const initialBenefits = $('#benefits .carousel-stage');
 if (!initialBenefits.firstElementChild) initialBenefits.innerHTML = benefitMarkup();
-$('#portfolio .carousel-stage').innerHTML = experiences.map((item, i) => `
-  <a role="button" href="${escape(item.url)}" target="_blank" rel="noopener noreferrer" draggable="false" class="showcase-card cut-frame mm-tab" data-slide="${i}" aria-controls="demo-panel" aria-pressed="${i === 0}" aria-label="${escape(item.title)}">
-    <span class="mm-slide-face">${image(item)}<span class="card-shade" aria-hidden="true"></span>
-      <span class="project-name mm-type">${escape(item.title)}</span></span>
-  </a>`).join('');
+$('#portfolio .carousel-stage').innerHTML = experiences.map((item, i) => {
+  const title = escape(item.title), href = escape(item.url);
+  return `<article class="showcase-card cut-frame mm-tab" data-slide="${i}" role="group" aria-roledescription="slide" aria-label="${i+1} di ${experiences.length}">
+    <div class="mm-slide-face">${image(item)}<span class="mm-slide-blur" aria-hidden="true"></span>
+      <a class="thumb-select" data-slide-primary role="button" href="${href}" target="_blank" rel="noopener noreferrer" draggable="false" aria-controls="demo-panel" aria-pressed="${i === 0}" aria-label="${title}"></a>
+      <div class="thumb-caption"><span class="project-name mm-type">${title}</span>
+        <span class="thumb-actions">
+          <a data-slide-control href="${href}" target="_blank" rel="noopener noreferrer" draggable="false" aria-label="Apri ${title} in una nuova scheda">${icon('link')}</a>
+          <button type="button" data-expand-demo data-slide-control aria-controls="demo-panel" aria-haspopup="dialog" aria-label="Espandi ${title} a schermo intero">${icon('expand')}</button>
+        </span>
+      </div>
+    </div></article>`;
+}).join('');
 $('#vision-grid').innerHTML = visions.map(item => `
   <article class="vision-card cut-frame vision-${item.id} mm-tab" aria-labelledby="vision-${item.id}-title">
     <div class="vision-copy"><h3 class="gradient-text mm-type" id="vision-${item.id}-title">${lines(item.title)}</h3><p>${escape(item.copy)}</p></div>
@@ -32,7 +41,6 @@ function pagination(root, items, label, slider) {
 }
 const openTop = url => { location.assign(url); };
 const benefitsCarousel = new Slider($('#benefits'),{
-  bleed:$('#benefits').closest('.bundle-opening'),
   onOpen:index => openTop(serviceUrl(benefits[index])),
   onSettle:index => {
     markBenefit(index);
@@ -47,7 +55,6 @@ const selectedExperience = () => experiences[selected];
 function commitSelection(index) {
   selected = index;
   const item = selectedExperience();
-  $('#expand-demo').setAttribute('aria-label', 'Espandi ' + item.title);
   if (userSelected) {
     engaged = item;
     $('#announcement').textContent = item.title + '. Esperienza selezionata nel player.';
@@ -62,7 +69,7 @@ function reachDemo() {
   panel.focus({preventScroll:true});
 }
 const portfolio = new Slider($('#portfolio'), {
-  bleed:null, onSelect:() => { userSelected = true; }, onCommit:commitSelection, onOpen:reachDemo
+  onSelect:() => { userSelected = true; }, onCommit:commitSelection, onOpen:reachDemo
 });
 const consolePanel = $('.experience-console');
 if ('IntersectionObserver' in window) {
@@ -84,10 +91,11 @@ function surface(open) {
 async function expand(button) {
   if(expanding || nativeFull || dialog.open)return;
   expanding=true; opener=button; savedScroll=window.scrollY;
-  // Commit only the named card before opening; never detach the live iframe.
-  portfolio.finish(); player.load(selectedExperience());
+  // A control belongs to its own thumbnail even if a preceding snap was interrupted.
+  const index=Number(button.closest('[data-slide]').dataset.slide);
+  portfolio.select(index); portfolio.finish(); player.load(selectedExperience());
   engaged=selectedExperience(); $('#contact-link').href=contactUrl(engaged);
-  $('#expand-demo').hidden=true; $('#close-demo').hidden=false;
+  $('#close-demo').hidden=false;
   if(panel.requestFullscreen && document.fullscreenEnabled) {
     try { await panel.requestFullscreen(); nativeFull=true; surface(true); $('#close-demo').focus(); expanding=false; return; }
     catch { /* The permanent dialog is the in-place fallback for embedded browsers. */ }
@@ -96,10 +104,13 @@ async function expand(button) {
   dialog.showModal(); surface(true); $('#close-demo').focus(); expanding=false;
 }
 function restore() {
-  nativeFull=false; $('#expand-demo').hidden=false; $('#close-demo').hidden=true; dialog.setAttribute('role','group'); surface(false);
+  nativeFull=false; $('#close-demo').hidden=true; dialog.setAttribute('role','group'); surface(false);
   window.scrollTo({top:savedScroll,behavior:'instant'}); opener?.focus({preventScroll:true});
 }
-$('#expand-demo').addEventListener('click',event=>expand(event.currentTarget));
+$('#portfolio').addEventListener('click',event=>{
+  const button=event.target.closest('[data-expand-demo]');
+  if(button)expand(button);
+});
 $('#close-demo').addEventListener('click',()=>{
   if(document.fullscreenElement)document.exitFullscreen(); else if(dialog.open)dialog.close();
 });

@@ -167,6 +167,27 @@ html[data-memento-native=services] dialog[open]::backdrop {background:rgba(3,4,5
 
 /* A slide and its light share one transform, z-order and carousel mask. */
 .mm-slide-face {position:absolute;inset:0;display:block;overflow:hidden;background:#000;}
+/* Two static, masked samples of the same photograph diffuse the lower band.
+   They travel with the opaque face. The player and the page behind it are never sampled. */
+.mm-slide-blur {
+  position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;
+  clip-path:inset(var(--blur-start,46%) 0 0);
+}
+.mm-slide-blur::before,.mm-slide-blur::after {
+  content:"";position:absolute;top:0;left:0;width:25%;height:25%;transform:scale(4);transform-origin:0 0;
+  background-image:var(--mm-blur-image,none);background-repeat:no-repeat;
+  background-size:var(--slide-fit,cover);background-position:var(--slide-position,center);
+  -webkit-mask-image:var(--blur-ramp);mask-image:var(--blur-ramp);
+}
+.mm-slide-blur::before {
+  --blur-ramp:linear-gradient(transparent var(--blur-start,46%),black 82%);
+  filter:blur(var(--blur-fine,.9px));
+}
+.mm-slide-blur::after {
+  --blur-ramp:linear-gradient(transparent var(--blur-deep,66%),black 100%);
+  filter:blur(var(--blur-soft,2.5px));
+}
+@media (forced-colors:active) {.mm-slide-blur {display:none;}}
 .showcase-card[data-slide],.gallery-slide {pointer-events:none;}
 .showcase-card[data-slide]>.mm-slide-face,.gallery-slide>.mm-slide-face {pointer-events:auto;}
 .mm-static-edge {position:absolute;left:0;top:0;pointer-events:none;z-index:7;}
@@ -185,8 +206,8 @@ svg.mm-edge {
 /* Surfaces at rest are black and white on a desk; the one under the pointer shows its colour. On a phone the square
    of focus does the same with one gradient of saturation (.mm-focus). */
 @media (hover:hover) and (pointer:fine) {
-  html[data-memento-native]:not([data-memento-native=start]) .mm-tab :is(img,video) {filter:grayscale(1);transition:filter .45s ease-out;}
-  html[data-memento-native]:not([data-memento-native=start]) .mm-tab[data-mm-hover] :is(img,video) {filter:grayscale(0);}
+  html[data-memento-native]:not([data-memento-native=start]) .mm-tab :is(img,video,.mm-slide-blur) {filter:grayscale(1);transition:filter .45s ease-out;}
+  html[data-memento-native]:not([data-memento-native=start]) .mm-tab[data-mm-hover] :is(img,video,.mm-slide-blur) {filter:grayscale(0);}
 }
 /* The copy of a hovered surface takes a little of its warmth, as light, never as ink. */
 .mm-tab :is(p,li,dd,dt,address,small,time,.tile-domains):not(.mm-type,.mm-type *) {transition:text-shadow .4s ease-out;}
@@ -199,8 +220,8 @@ svg.mm-edge {
 }
 
 @media (hover:hover) and (pointer:fine) {
-  html[data-memento-native] [data-mm-slider] .mm-tab img {transition:filter .16s ease-out;}
-  html[data-memento-native]:not([data-memento-native=start]) [data-mm-slider] .mm-tab[data-active=true]:hover img {filter:grayscale(0);}
+  html[data-memento-native] [data-mm-slider] .mm-tab :is(img,.mm-slide-blur) {transition:filter .16s ease-out;}
+  html[data-memento-native]:not([data-memento-native=start]) [data-mm-slider] .mm-tab[data-active=true]:hover :is(img,.mm-slide-blur) {filter:grayscale(0);}
 }
 
 /* The document keeps native scrolling; the overlay exposes its position and accepts optional desktop input. */

@@ -22,7 +22,7 @@ const sizes = {
 function image(name, profile, { deferred = true, eager = false, className = '' } = {}) {
   const photo = media(name);
   const prefix = deferred ? 'data-' : '';
-  return `<img class="${className}" ${profile === 'slide' ? `data-preview="${photo.preview}" ` : ''}${prefix}src="${photo.src}" ${prefix}srcset="${photo.srcset}" sizes="${sizes[profile]}" width="${photo.width}" height="${photo.height}" alt="" draggable="false" decoding="async" ${eager ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'}>`;
+  return `<img class="${className}" ${profile === 'slide' ? `data-slider-art data-preview="${photo.preview}" ` : ''}${prefix}src="${photo.src}" ${prefix}srcset="${photo.srcset}" sizes="${sizes[profile]}" width="${photo.width}" height="${photo.height}" alt="" draggable="false" decoding="async" ${eager ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'}>`;
 }
 const copyLines = (lines, className) =>
   `<p class="${className}">${lines.map(line => `<span>${escape(line)}</span>`).join(' ')}</p>`;
@@ -40,7 +40,7 @@ export function cover(item, index) {
   const arrow = '<svg class="category-chevron" viewBox="0 0 14 24" fill="none" aria-hidden="true"><path d="m1 1 11 11L1 23" stroke="currentColor" stroke-width="1.4"/></svg>';
   const content = `<div class="slide-caption"><${titleTag} class="slide-title mm-type">${escape(item.title)}</${titleTag}>
     ${copyLines(item.slides[0].copy,'slide-description')}</div>${arrow}`;
-  return `<a ${bundle ? `id="percorso-${item.id}"` : ''} href="#${bundle ? 'bundle' : 'servizio'}/${item.id}" draggable="false" class="carousel-card showcase-card mm-tab${bundle ? ' bundle-board' : ''}" data-slide="${index}" data-item="${item.id}" aria-label="Scopri ${bundle ? 'il bundle ' : ''}${escape(item.title)}" tabindex="${index === 0 ? 0 : -1}"><div class="mm-slide-face">${photo}<span class="photo-caption-shade" aria-hidden="true"></span>${content}</div></a>`;
+  return `<a ${bundle ? `id="percorso-${item.id}"` : ''} href="#${bundle ? 'bundle' : 'servizio'}/${item.id}" draggable="false" class="carousel-card showcase-card mm-tab${bundle ? ' bundle-board' : ''}" data-slide="${index}" data-item="${item.id}" aria-label="Scopri ${bundle ? 'il bundle ' : ''}${escape(item.title)}" tabindex="${index === 0 ? 0 : -1}"><div class="mm-slide-face">${photo}<span class="mm-slide-blur" aria-hidden="true"></span>${content}</div></a>`;
 }
 export function categories() {
   return catalogue.categories

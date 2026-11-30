@@ -1,9 +1,9 @@
-import { clamp, EDGE, deckGeometry, deckPose, deckTransform, crossBleed } from './effects/deck-pose.mjs';
+import { clamp, EDGE, deckGeometry, deckPose, deckTransform } from './effects/deck-pose.mjs';
 import { setDeckMoving } from './effects/surface-targets.mjs';
 
 const wrap = (value, length) => ((value % length) + length) % length;
 const shortest = (value, length) => wrap(value + length / 2, length) - length / 2;
-const SPRING = .015; // critically damped, in inverse milliseconds
+const SPRING = .021; // critically damped, in inverse milliseconds
 const fields = 'input,textarea,select,[contenteditable=true],[data-no-swipe]';
 
 function inputTime(event) {
@@ -12,8 +12,13 @@ function inputTime(event) {
   return stamp > 1e12 ? stamp - (performance.timeOrigin || Date.now() - performance.now()) : stamp;
 }
 
-function hydrateImages(card, full) {
-  for (const image of card.querySelectorAll('img')) {
+function hydrateImages(item, full) {
+  if (!item.loaded && item.blur) {
+    const art = item.card.querySelector('[data-slider-art]');
+    const source = art?.dataset.preview || art?.dataset.src || art?.currentSrc || art?.getAttribute('src');
+    if (source) item.blur.style.setProperty('--mm-blur-image', 'url(' + JSON.stringify(new URL(source, document.baseURI).href) + ')');
+  }
+  for (const image of item.images) {
     image.loading = 'eager';
     if (!full && image.dataset.preview) {
       if (!image.hasAttribute('src')) image.src = image.dataset.preview;
@@ -35,14 +40,13 @@ function hydrateImages(card, full) {
 export class Slider {
   constructor(element, {
     cards = ':scope > .carousel-stage > *', axis = 'x', active = 0, loop = true,
-    fit, bleed = element, onSelect, onSettle, onCommit, onOpen
+    fit, onSelect, onSettle, onCommit, onOpen
   } = {}) {
     this.element = element;
     this.cards = [...element.querySelectorAll(cards)];
     this.count = this.cards.length;
     this.vertical = axis === 'y';
     this.loop = loop && this.count > 1;
-    this.bleed = bleed;
     this.fit = fit;
     Object.assign(this, {onSelect, onSettle, onCommit, onOpen});
     this.active = this.count ? wrap(active, this.count) : 0;
@@ -59,8 +63,8 @@ export class Slider {
 
     const nodes = [...this.cards];
     // Preserve real pagination and URLs. Extra DOM slots exist only for a collection
-    // of 2–4 items, when an original must appear at both edges at the same time.
-    while (this.loop && nodes.length < 5) {
+    // of 2–5 items, when one face must enter before its opposite copy leaves.
+    while (this.loop && nodes.length < 2 * EDGE) {
       for (const original of this.cards) {
         const copy = original.cloneNode(true);
         copy.removeAttribute('id');
@@ -75,12 +79,15 @@ export class Slider {
       card.dataset.active = 'false';
       card.removeAttribute('aria-current');
       if (card.hasAttribute('aria-pressed')) card.setAttribute('aria-pressed', 'false');
-      card.tabIndex = -1;
+      const primary = card.querySelector('[data-slide-primary]') || card;
+      card.tabIndex = primary.tabIndex = -1;
       card.setAttribute('aria-hidden', 'true');
       card.style.visibility = 'hidden';
       const controls = [...card.querySelectorAll('[data-slide-control]')];
-      for (const control of controls) control.inert = true;
-      const item = {card, slot, index:slot % this.count, controls, loaded:0, active:false};
+      for (const control of controls) { control.inert = true; control.tabIndex = -1; }
+      const item = {card, primary, slot, index:slot % this.count, controls, loaded:0, active:false,
+        images:[...card.querySelectorAll('img')], blur:card.querySelector('.mm-slide-blur')};
+      if (primary.hasAttribute('aria-pressed')) primary.setAttribute('aria-pressed', 'false');
       this.byNode.set(card, item);
       return item;
     });
@@ -122,21 +129,19 @@ export class Slider {
   measure() {
     if (!this.count) return;
     this.fit?.();
-    const first = this.cards[0], width = first.offsetWidth, height = first.offsetHeight;
+    const first = this.cards[0], box = getComputedStyle(first);
+    const width = box.boxSizing === 'border-box' ? parseFloat(box.width) || first.offsetWidth : first.offsetWidth;
+    const height = box.boxSizing === 'border-box' ? parseFloat(box.height) || first.offsetHeight : first.offsetHeight;
     const room = this.vertical ? this.element.clientHeight : this.element.clientWidth;
     if (!width || !height || !room || (width === this.width && height === this.height && room === this.room)) return;
     Object.assign(this, {width, height, room});
     const size = this.vertical ? height : width;
-    this.stride = Math.max(52, size * .9);
+    this.geometry = deckGeometry(size, room);
+    this.element.style.setProperty('--mm-edge-fade', (.40 * this.geometry.gutter * size).toFixed(2) + 'px');
+    this.stride = Math.max(40, this.geometry.stride);
     // Keep the content under the finger through a change of orientation or browser chrome.
     const held = this.pointer;
     if (held?.lock === 'rail') held.along = this.coordinate(held.last) - (held.start - this.target) * this.stride;
-    this.geometry = deckGeometry(size, room);
-    if (this.bleed) {
-      const inset = crossBleed(this.geometry, this.vertical ? width : height) + 'px';
-      this.bleed.style.setProperty('--carousel-bleed-top', inset);
-      this.bleed.style.setProperty('--carousel-bleed-bottom', inset);
-    }
     this.render();
   }
   render() {
@@ -156,22 +161,27 @@ export class Slider {
       const front = slot === nearest;
       const quality = front || (!this.saveData && amount < 1.65) ? 2 : 1;
       if (item.loaded < quality && (amount < EDGE || (!this.saveData && amount < EDGE + .5))) {
-        hydrateImages(item.card, quality === 2);
+        hydrateImages(item, quality === 2);
         item.loaded = quality;
       }
       if (amount >= EDGE) continue;
       next.add(item);
-      if (!this.visible.has(item)) item.card.style.visibility = 'visible';
+      if (!this.visible.has(item)) {
+        item.card.style.visibility = 'visible';
+        item.card.setAttribute('data-slide-visible', '');
+      }
       if (item.active !== front || item.card.dataset.active === undefined) this.mark(item, front);
       const pose = deckPose(distance, this.geometry), style = item.card.style;
       style.transform = deckTransform(pose, this.geometry, this.vertical);
       style.zIndex = String(front ? 4 : amount < 1.5 ? 3 : 2);
-      style.opacity = pose.opacity.toFixed(4);
+      const opacity = pose.opacity === 1 ? '1' : pose.opacity.toFixed(4);
+      if (style.opacity !== opacity) style.opacity = opacity;
       style.setProperty('--slide-focus', pose.focus.toFixed(3));
     }
     for (const item of this.visible) {
       if (next.has(item)) continue;
       item.card.style.visibility = 'hidden';
+      item.card.removeAttribute('data-slide-visible');
       if (item.active) this.mark(item, false);
     }
     this.visible = next;
@@ -183,13 +193,13 @@ export class Slider {
   }
   mark(item, active) {
     item.active = active;
-    const {card} = item;
+    const {card, primary} = item;
     card.dataset.active = String(active);
-    card.tabIndex = active ? 0 : -1;
+    primary.tabIndex = active ? 0 : -1;
     card.setAttribute('aria-hidden', String(!active));
     if (active) card.setAttribute('aria-current', 'true'); else card.removeAttribute('aria-current');
-    if (card.hasAttribute('aria-pressed')) card.setAttribute('aria-pressed', String(active));
-    for (const control of item.controls) control.inert = !active;
+    if (primary.hasAttribute('aria-pressed')) primary.setAttribute('aria-pressed', String(active));
+    for (const control of item.controls) { control.inert = !active; control.tabIndex = active ? 0 : -1; }
   }
   requestFrame() {
     if (this.raf || this.suspended) return;
@@ -234,7 +244,7 @@ export class Slider {
     setDeckMoving(this.element, false);
     this.onCommit?.(this.active);
     if (this.focusAfterSettle) {
-      this.items[this.current].card.focus({preventScroll:true});
+      this.items[this.current].primary.focus({preventScroll:true});
       this.focusAfterSettle = false;
     }
   }
@@ -270,7 +280,7 @@ export class Slider {
     const item = this.byNode.get(event.target.closest('[data-slider-card]'));
     if (!item) return;
     const centered = item.active && Math.abs(this.current - Math.round(this.current)) < .06;
-    if (centered && (event.target.closest('[data-domain-link],[data-slide-link]') || (!this.onOpen && item.card.matches('a[href]')))) return;
+    if (centered && (event.target.closest('[data-slide-control],[data-domain-link],[data-slide-link]') || (!this.onOpen && item.card.matches('a[href]')))) return;
     event.preventDefault();
     event.stopPropagation();
     if (centered) this.onOpen?.(item.index);
@@ -280,7 +290,7 @@ export class Slider {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.target.closest(fields)) return;
     const prev = this.vertical ? 'ArrowUp' : 'ArrowLeft', next = this.vertical ? 'ArrowDown' : 'ArrowRight';
     if (![prev, next, 'Home', 'End'].includes(event.key)) {
-      const item = this.byNode.get(event.target);
+      const item = this.byNode.get(event.target.closest('[data-slider-card]'));
       const spaceOnLinkButton = event.key === ' ' && event.target.matches('a[role=button]');
       if (item?.active && (spaceOnLinkButton || (!event.target.matches('a,button') && ['Enter', ' '].includes(event.key)))) {
         event.preventDefault();
@@ -413,7 +423,7 @@ export class Slider {
     const idle = time - p.time;
     const speed = clamp(p.speed * Math.exp(-Math.max(0, idle - 22) / 48), -.016, .016);
     this.current = this.limitDrag(p.start - travel / this.stride);
-    const drift = clamp(speed * 150, -1.75, 1.75);
+    const drift = clamp(speed * 125, -1.38, 1.38);
     let to = Math.round(this.current + drift);
     const progress = this.current - p.start;
     if (to === p.origin && (Math.abs(progress) > .26 || (Math.abs(travel) >= 16 && (Math.abs(speed) > .001 || !p.lock)))) {

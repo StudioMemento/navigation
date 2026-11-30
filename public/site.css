@@ -128,9 +128,18 @@ html[data-memento-native=projects] #catalogue,html[data-memento-native=projects]
 @media (max-width:767px) {.mm-segments button {font-size:14px;} .mm-segments svg {width:18px;height:18px;}}
 @media (forced-colors:active) {.mm-segments button[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-5px;}}
 
+/* The mask starts beyond the two opaque neighbours, inside the outer faces. */
+[data-mm-slider] {
+  --mm-mask-direction:to right;
+  --mm-rail-mask:linear-gradient(var(--mm-mask-direction),transparent,
+    rgb(0 0 0 / .50) calc(var(--mm-edge-fade) * .25),rgb(0 0 0 / .85) calc(var(--mm-edge-fade) * .62),
+    black var(--mm-edge-fade),black calc(100% - var(--mm-edge-fade)),
+    rgb(0 0 0 / .85) calc(100% - var(--mm-edge-fade) * .62),rgb(0 0 0 / .50) calc(100% - var(--mm-edge-fade) * .25),transparent);
+}
+[data-mm-slider="y"] {--mm-mask-direction:to bottom;}
 /* Keep the cross-axis available to the document when a finger starts on a rail. */
 [data-mm-slider="x"] {touch-action:pan-y;touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain;}
 #hub[data-mm-slider="y"] {touch-action:pan-x;touch-action:pan-x pinch-zoom;}
 [data-mm-slider="x"] :is(.carousel-stage,[data-slider-card],.mm-slide-face) {touch-action:pan-y;touch-action:pan-y pinch-zoom;}
 [data-mm-slider="y"] [data-slider-card] {touch-action:pan-x;touch-action:pan-x pinch-zoom;}
-[data-mm-slider].is-moving [data-slider-card]:not([aria-hidden=true]) {will-change:transform,opacity;}
+[data-mm-slider].is-moving [data-slide-visible] {will-change:transform,opacity;}

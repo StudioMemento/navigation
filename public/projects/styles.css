@@ -168,13 +168,14 @@ html[data-project-open] {overflow:hidden;overscroll-behavior:none;}
   white-space:normal;overflow:visible;
 }
 #selected-title .title-line {display:block;white-space:nowrap;}
-.project-gallery {width:100%;position:relative;}
+.project-gallery {width:100%;position:relative;--card-inset:clamp(12px,calc(var(--content-width)*.041),55px);}
 .gallery-carousel {
-  --slide-width:var(--content-width);--outer-fade:calc((100% - var(--slide-width)) * .37);
-  --fade:linear-gradient(90deg,transparent,#000 var(--outer-fade),#000 calc(100% - var(--outer-fade)),transparent);
+  --slide-fit:contain;--blur-start:72%;--blur-deep:86%;--blur-fine:.55px;--blur-soft:1.3px;
+  margin-bottom:calc(-1 * var(--carousel-bleed-bottom,5px));
+  --slide-width:var(--content-width);
   position:relative;width:100%;overflow:hidden;isolation:isolate;touch-action:pan-y pinch-zoom;
   padding-block:var(--carousel-bleed-top,5px) var(--carousel-bleed-bottom,5px);
-  -webkit-mask-image:var(--fade);mask-image:var(--fade);
+  -webkit-mask-image:var(--mm-rail-mask);mask-image:var(--mm-rail-mask);
 }
 .gallery-carousel .carousel-stage {width:var(--slide-width);margin-inline:auto;aspect-ratio:16/9;position:relative;isolation:isolate;}
 .gallery-slide {
@@ -192,10 +193,10 @@ html[data-project-open] {overflow:hidden;overscroll-behavior:none;}
 }
 .gallery-mat img {object-fit:cover;}
 .gallery-slide:focus-visible .mm-slide-face::before {background:var(--mm-amber);}
-.gallery-dots {width:max-content;max-width:var(--content-width);margin:0 auto;display:flex;align-items:center;overflow:auto;scrollbar-width:none;overscroll-behavior-x:contain;}
+.gallery-dots {width:max-content;max-width:var(--content-width);margin:max(0px,calc(var(--card-inset) - 22px)) auto 0;display:flex;align-items:center;overflow:auto;scrollbar-width:none;overscroll-behavior-x:contain;}
 .gallery-dots::-webkit-scrollbar {display:none;}
 .gallery-dots button {display:grid;place-items:center;flex:0 0 32px;height:44px;}
-.gallery-dots button::after {content:'';width:4px;height:4px;border-radius:50%;background:#787674;}
+.gallery-dots button::after {position:relative;top:min(0px,calc(var(--card-inset) - 22px));content:'';width:4px;height:4px;border-radius:50%;background:#787674;}
 .gallery-dots button[aria-pressed=true]::after {width:7px;height:7px;background:#f3f0ea;}
 .vision-section {position:relative;isolation:isolate;display:flex;min-height:clamp(230px,24vw,420px);background:#000;overflow:hidden;}
 .vision-image {

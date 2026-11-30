@@ -26,7 +26,7 @@ export function photo(src, { alt = '', role = 'stage', eager = false, lazy = fal
   const fallback = (role === 'thumb' ? variants.find(item => item.width >= 160) : variants.find(item => item.width >= 480))?.src || canonical;
   const set = variants.map(item => `${item.src} ${item.width}w`).join(', ');
   const prefix = lazy ? 'data-' : '';
-  return `<img${preview ? ` data-preview="${escapeHTML(preview)}"` : ''}${className ? ` class="${className}"` : ''} ${prefix}src="${escapeHTML(fallback)}"${set ? ` ${prefix}srcset="${escapeHTML(set)}" sizes="${sizes[role] || sizes.stage}"` : ''}${data ? ` width="${data.width}" height="${data.height}"` : ''} alt="${escapeHTML(alt)}" loading="${eager ? 'eager' : 'lazy'}"${eager && (role === 'stage' || role === 'flow') ? ' fetchpriority="high"' : ''} decoding="async" draggable="false">`;
+  return `<img${preview ? ` data-slider-art data-preview="${escapeHTML(preview)}"` : ''}${className ? ` class="${className}"` : ''} ${prefix}src="${escapeHTML(fallback)}"${set ? ` ${prefix}srcset="${escapeHTML(set)}" sizes="${sizes[role] || sizes.stage}"` : ''}${data ? ` width="${data.width}" height="${data.height}"` : ''} alt="${escapeHTML(alt)}" loading="${eager ? 'eager' : 'lazy'}"${eager && (role === 'stage' || role === 'flow') ? ' fetchpriority="high"' : ''} decoding="async" draggable="false">`;
 }
 
 /** Sets the sources of an existing <img> (the gallery keeps one element, so the engine follows its 'load'). */
