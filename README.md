@@ -1,4 +1,4 @@
-# Memento Navigation R45
+# Memento Navigation R46
 
 Sito statico di mementostudio.it con una home a scorrimento verticale e cinque sezioni. La navbar apre Studio, Services, Projects, Level Up e Start. Il logotipo riporta alla home sulla sezione di provenienza.
 
@@ -83,6 +83,10 @@ La card finale e i richiami su Servizi, Projects e Level Up usano lo stesso comp
 I link `#progetto/` aprono la scheda sopra il catalogo. Il logotipo, il dock e il blur seguono la scheda nella finestra di dialogo. I filtri dei domini condividono il selettore di Digitale e Fisico. I nomi rispettano le maiuscole dei progetti e delle varianti. Il titolo della scheda usa spaziatura uniforme e va a capo tra le parole.
 
 Sopra al player sono disponibili le icone per espandere e aprire la risorsa. Gli otto filmati di HyperKnife Epic, Sleek, Arctic e Chaos, Coricama Dark e Light, Graphite e HyperCity sono collegati al canale YouTube Memento in `public/projects/projects.json`. Il player carica il video alla prima attivazione.
+
+Nella R46 la scheda Antica Coltelleria apre entrambe le edizioni originali del menù con PDF.js locale. Il lettore permette di cambiare pagina, saltare a una pagina precisa, ingrandire e passare a schermo intero. Desk carica il modello con le mappe PBR incorporate. In Meccanica un selettore alterna l’albero dentato, la coppia conica e la corona epicicloidale. Il player supporta la rotazione 3D e lo zoom con WebGL 2. Sui dispositivi privi di WebGL presenta trenta viste ruotabili dello stesso modello.
+
+Il campo `source` delle immagini importate registra ZIP e percorso di provenienza per il riordino. Le risorse convertite si trovano in `public/projects/assets/import-r46/`. In `sources/projects/mech.zip` sono conservate le tre scene Maya e i corrispondenti FBX.
 
 La galleria del dettaglio usa card 16:9 allineate al player. Ogni fotografia si sposta fisicamente con la propria card. La foto in primo piano si vede per intero. Per i formati differenti, una versione a bassa risoluzione dello stesso scatto riempie il fondo con una sfocatura fissa. Le posizioni responsive, i dots e le frecce usano il motore condiviso. La scheda si conclude con VISION e due righe di testo. Gli URL precedenti con `#slideshow/` restano validi.
 

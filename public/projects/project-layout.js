@@ -20,12 +20,12 @@ export function galleryFor(project) {
   return modules.length >= 5 ? modules : unique([...modules, ...(project.overview || []), { type: 'image', src: project.cover, alt: project.title }]);
 }
 
-const KIND = { web: 'Sito web', video: 'Video', model: 'Modello 3D' };
-const START = { web: 'Avvia l’esperienza', video: 'Guarda il video', model: 'Esplora il modello' };
+const KIND = { web: 'Sito web', video: 'Video', model: 'Modello 3D', pdf: 'PDF' };
+const START = { web: 'Avvia l’esperienza', video: 'Guarda il video', model: 'Esplora il modello', pdf: 'Sfoglia il PDF' };
 
 /** Prefer the authored player and use the project artwork when no live media is supplied. */
-export function experienceFor(project) {
-  const x = project.experience;
+export function experienceFor(project, index = 0) {
+  const x = index > 0 ? project.alternateExperiences?.[index - 1] || project.experience : project.experience;
   if (x === false) return false;
   if (!x) {
     const poster = project.hero || project.cover;
@@ -58,19 +58,23 @@ function galleryMarkup(project, items) {
       <div class="carousel-stage">${slides}</div></div>${dots}</section>`;
 }
 
-function experienceMarkup(project) {
-  const x = experienceFor(project);
+export function experienceMarkup(project, index = 0) {
+  const x = experienceFor(project, index);
   if (x === false) return '';
   const ratio = x.ratio ? ` style="--exp-ratio:${x.ratio.toFixed(4)}"` : '';
+  const picker = project.alternateExperiences?.length ? `<label class="experience-picker"><span class="sr-only">Scegli il contenuto del player</span>
+      <select data-experience-choice>${[project.experience, ...project.alternateExperiences].map((item, i) =>
+        `<option value="${i}"${i === index ? ' selected' : ''}>${escapeHTML(item.title || projectName(project))}</option>`).join('')}</select>
+      ${icon('right')}</label>` : '';
   return `<section class="experience-section content-width" id="project-experience" aria-label="Player di ${escapeHTML(x.name)}">
-    <div class="experience-tools">
+    <div class="experience-tools">${picker}
       <button class="experience-tool" type="button" data-action="experience-expand" aria-label="Espandi ${escapeHTML(x.name)}" title="Espandi">${icon('expand')}</button>
       <a class="experience-tool" href="${escapeHTML(x.link)}" target="_blank" rel="noopener noreferrer" aria-label="Apri ${escapeHTML(x.name)} in una nuova scheda" title="Apri in una nuova scheda">${icon('link')}</a>
     </div>
     <dialog class="experience-dialog" role="group" aria-label="${escapeHTML(x.name)}"><div class="board experience-board cut-frame mm-tab" data-type="${x.type}"${ratio} aria-label="${escapeHTML(x.name)} — ${escapeHTML(x.kind)}" role="group">
       <div class="experience-poster">${photo(x.poster, { role:'poster', eager:true })}</div>
       <div class="experience-stage"></div>
-      <button class="experience-start" type="button" data-action="${x.type === 'image' ? 'experience-expand' : 'experience-start'}"><span class="experience-play">${icon(x.type === 'image' ? 'expand' : 'play')}</span><span class="experience-start-label">${escapeHTML(x.start)}</span></button>
+      <button class="experience-start" type="button" data-action="${x.type === 'image' ? 'experience-expand' : 'experience-start'}"><span class="experience-play">${icon(({image:'expand', pdf:'book', model:'cube'})[x.type] || 'play')}</span><span class="experience-start-label">${escapeHTML(x.start)}</span></button>
       <p class="experience-status" role="status" hidden></p>
       <button class="experience-exit" type="button" data-action="experience-collapse" hidden aria-label="Riduci">${icon('close')}</button>
     </div></dialog>

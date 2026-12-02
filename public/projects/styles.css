@@ -216,3 +216,34 @@ html[data-project-open] {overflow:hidden;overscroll-behavior:none;}
   .vision-body p {max-width:68%;text-shadow:0 1px 5px #000;}
 }
 @media(prefers-reduced-motion:reduce) {*,*::before,*::after {scroll-behavior:auto!important;}}
+
+.experience-picker {position:relative;display:flex;align-items:center;margin-right:auto;min-width:0;}
+.experience-picker select,.pdf-controls select {
+  appearance:none;border:1px solid #ffffff38;border-radius:4px;background:#151515;color:var(--ink);
+  font:inherit;font-size:.875rem;cursor:pointer;min-height:44px;
+}
+.experience-picker select {max-width:100%;padding:0 2.2rem 0 .8rem;text-overflow:ellipsis;}
+.experience-picker svg {position:absolute;right:.7rem;width:14px;height:14px;transform:rotate(90deg);pointer-events:none;}
+.experience-board:is([data-type=pdf],[data-type=model]) .experience-play svg {fill:none;stroke:currentColor;margin:0;}
+.experience-board[data-type=pdf] {max-height:76svh;}
+.experience-board[data-type=pdf]:fullscreen,.experience-dialog[open] .experience-board[data-type=pdf] {max-height:none;}
+memento-pdf.experience-media {display:grid;grid-template-rows:minmax(0,1fr) auto;background:#0a0a0a;}
+.pdf-scroll {min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;}
+.pdf-paper {width:max-content;min-width:100%;min-height:100%;display:grid;place-items:center;}
+.pdf-paper canvas {display:block;}
+.pdf-controls {display:flex;align-items:center;justify-content:center;gap:4px;min-height:48px;background:#111;border-top:1px solid #ffffff24;font-variant-numeric:tabular-nums;}
+.pdf-controls button {min-width:44px;min-height:44px;display:grid;place-content:center;font-size:.875rem;}
+.pdf-controls button:focus-visible,.pdf-controls select:focus-visible,.experience-picker select:focus-visible {outline:2px solid #ff7950;outline-offset:-3px;}
+.pdf-controls button[aria-pressed=true] {color:#ff7950;}
+.pdf-controls svg {width:18px;height:18px;stroke-width:1.6;}
+.pdf-page-field {display:flex;align-items:center;gap:5px;font-size:.875rem;white-space:nowrap;}
+.pdf-controls select {padding:0 .45rem;text-align:center;border-color:transparent;background:#202020;}
+.pdf-controls button:disabled {pointer-events:none;}
+
+memento-turntable.experience-media {display:grid;grid-template-rows:minmax(0,1fr) auto;background:#0a0a0a;}
+.turntable-stage {min-height:0;cursor:grab;touch-action:pan-y;}
+.turntable-stage:active {cursor:grabbing;}
+.turntable-stage img {object-fit:contain;pointer-events:none;}
+.turntable-controls {display:flex;align-items:center;justify-content:center;gap:12px;background:#111;border-top:1px solid #ffffff24;font-size:.875rem;}
+.turntable-controls button {width:44px;height:44px;display:grid;place-items:center;}
+.turntable-controls svg {width:18px;height:18px;stroke-width:1.6;}

@@ -7,13 +7,14 @@ export const wrapIndex = (index, length) => (index % length + length) % length;
 export const modulesFor = project => (project.modules || []).filter(module => module.items?.length);
 
 const MEDIA = ['image', 'video', 'model', 'embed'];
-const EXPERIENCE = ['web', 'video', 'model'];
+const EXPERIENCE = ['web', 'video', 'model', 'pdf'];
 const isUrl = value => typeof value === 'string' && /^(https:\/\/|assets\/)/.test(value);
 
 /**
  * Optional fields for the integration of each case study (see LEGGIMI):
  *   gallery     [{type:'image', src, thumb?, alt?}]       default: the images of the modules (then the overview)
- *   experience  {type:'web'|'video'|'model', url?, embed?, src?, poster?, title?, ratio?} | false
+ *   experience  {type:'web'|'video'|'model'|'pdf', url?, embed?, src?, poster?, title?, ratio?} | false
+ *   alternateExperiences  additional media accessible in the same player
  *   vision      {copy, title?} | false
  */
 export function validateProjects(projects) {
@@ -35,12 +36,16 @@ export function validateProjects(projects) {
     if (project.gallery !== undefined) {
       if (!Array.isArray(project.gallery) || project.gallery.some(item => item?.type !== 'image' || !isUrl(item.src))) throw new Error(`Invalid gallery: ${project.id}`);
     }
-    const x = project.experience;
-    if (x !== undefined && x !== null && x !== false) {
-      if (!EXPERIENCE.includes(x.type)) throw new Error(`Invalid experience type: ${project.id}`);
+    const alternatives = project.alternateExperiences ?? [];
+    if (!Array.isArray(alternatives) || (alternatives.length && !project.experience)) throw new Error(`Invalid player alternatives: ${project.id}`);
+    const experiences = project.experience ? [project.experience, ...alternatives] : [];
+    for (const x of experiences) {
+      if (!x || !EXPERIENCE.includes(x.type)) throw new Error(`Invalid experience type: ${project.id}`);
       if (x.type === 'web' && !isUrl(x.embed || x.url)) throw new Error(`An experience URL is required: ${project.id}`);
       if (x.type === 'video' && !isUrl(x.embed || x.src)) throw new Error(`A video embed or file is required: ${project.id}`);
       if (x.type === 'model' && !isUrl(x.src)) throw new Error(`A 3D model file is required: ${project.id}`);
+      if (x.type === 'pdf' && !isUrl(x.src)) throw new Error(`A PDF file is required: ${project.id}`);
+      if (x.turntable && (x.type !== 'model' || !isUrl(x.turntable.directory) || !Number.isInteger(x.turntable.frames) || x.turntable.frames < 2)) throw new Error(`Invalid model views: ${project.id}`);
       if (x.poster && !isUrl(x.poster)) throw new Error(`Invalid experience poster: ${project.id}`);
     }
     const v = project.vision;

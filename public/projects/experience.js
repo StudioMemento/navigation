@@ -6,6 +6,15 @@ const withParam = (url, key, value) => {
   try { const u = new URL(url); u.searchParams.set(key, value); return u.href; } catch { return url; }
 };
 let modelViewer = null;
+let webglAvailable;
+function supportsModelViewer() {
+  if (webglAvailable === undefined) {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    webglAvailable = Boolean(gl);
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+  return webglAvailable;
+}
 
 export class ExperiencePlayer {
   constructor({ announce = () => {}, onChange = () => {} } = {}) {
@@ -21,10 +30,10 @@ export class ExperiencePlayer {
   }
 
   /** Binds the section of the project now on screen (any previous media is dropped). */
-  attach(section, project) {
+  attach(section, project, index = 0) {
     this.detach();
     this.section = section; this.board = section?.querySelector('.experience-board:not(.is-placeholder)') || null;
-    this.data = this.board ? experienceFor(project) : null;
+    this.data = this.board ? experienceFor(project, index) : null;
     this.dialog = this.board?.closest('.experience-dialog');
     if (this.dialog) {
       this.dialog.oncancel = event => {event.preventDefault(); event.stopPropagation(); this.collapse();};
@@ -42,7 +51,7 @@ export class ExperiencePlayer {
 
   get live() { return !!this.media; }
 
-  async start() {
+  async start(useTurntable = false) {
     const board = this.board, x = this.data;
     if (!board || !x || this.media) return;
     const token = ++this.generation;
@@ -54,16 +63,58 @@ export class ExperiencePlayer {
       media.addEventListener('error', () => this.fail(token), {once:true});
       setPhoto(media, x.poster, {alt:x.name, role:'stage'});
       status.textContent = 'Caricamento dell’immagine…';
+    } else if (x.type === 'pdf') {
+      status.hidden = false; status.textContent = 'Caricamento del PDF…';
+      try { await import('./pdf-player.js'); }
+      catch { this.fail(token); return; }
+      if (token !== this.generation) return;
+      media = document.createElement('memento-pdf');
+      media.setAttribute('src', x.src);
+      media.setAttribute('aria-label', x.name);
+      media.tabIndex = 0;
+      media.addEventListener('load', () => this.ready(token), {once:true});
+      media.addEventListener('error', () => this.fail(token));
     } else if (x.type === 'model') {
       status.hidden = false; status.textContent = 'Caricamento del modello…';
-      try { if (!modelViewer) modelViewer = import('./vendor/model-viewer.min.js'); await modelViewer; }
-      catch { if (token === this.generation) this.fail(); return; }
-      if (token !== this.generation) return;
-      media = document.createElement('model-viewer');
-      Object.entries({ src: x.src, poster: x.poster, alt: x.name, 'camera-controls': '', 'touch-action': 'pan-y', 'auto-rotate': '', 'interaction-prompt': 'none', 'shadow-intensity': '0.6', exposure: '1' })
-        .forEach(([k, v]) => media.setAttribute(k, v));
-      media.addEventListener('load', () => this.ready(token), { once: true });
-      media.addEventListener('error', () => this.fail(token), { once: true });
+      if (useTurntable || !supportsModelViewer()) {
+        if (!x.turntable) {
+          board.classList.add('is-live');
+          this.fail(token, 'Per esplorare il modello serve WebGL 2. ');
+          return;
+        }
+        try {
+          const {createTurntable} = await import('./turntable.js');
+          if (token !== this.generation) return;
+          media = createTurntable(x);
+        } catch { this.fail(token); return; }
+        status.textContent = 'Caricamento della vista a 360°…';
+        media.addEventListener('error', () => this.fail(token));
+      } else {
+        const recover = () => {
+          if (token !== this.generation) return;
+          if (!x.turntable) {this.fail(token); return;}
+          this.media?.remove(); this.media = null;
+          board.classList.remove('is-ready');
+          this.start(true);
+        };
+        try {
+          if (!modelViewer) modelViewer = import('./vendor/model-viewer.min.js');
+          await modelViewer;
+          if (token !== this.generation) return;
+          media = document.createElement('model-viewer');
+          if (!(media instanceof customElements.get('model-viewer'))) {recover(); return;}
+        } catch {recover(); return;}
+        Object.entries({src:x.src, poster:x.poster, alt:x.name, 'camera-controls':'', 'touch-action':'pan-y',
+          'interaction-prompt':'none', 'shadow-intensity':'0.6', exposure:'1'})
+          .forEach(([key, value]) => media.setAttribute(key, value));
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          media.setAttribute('auto-rotate', '');
+          if (x.autoplay) media.setAttribute('autoplay', '');
+        }
+        if (x.cameraOrbit) media.setAttribute('camera-orbit', x.cameraOrbit);
+        media.addEventListener('error', recover, {once:true});
+      }
+      media.addEventListener('load', () => this.ready(token), {once:true});
     } else if (x.type === 'video' && !x.embed && x.src) {
       media = document.createElement('video');
       Object.assign(media, { src: x.src, poster: x.poster, controls: true, playsInline: true, autoplay: true, preload: 'metadata' });
@@ -73,6 +124,7 @@ export class ExperiencePlayer {
     } else {
       media = document.createElement('iframe');
       media.title = `${x.name} — ${x.kind}`;
+      media.allowFullscreen = true;
       media.referrerPolicy = 'strict-origin-when-cross-origin';
       media.allow = 'fullscreen; autoplay; encrypted-media; picture-in-picture; xr-spatial-tracking';
       if (x.type === 'web') media.setAttribute('sandbox', SANDBOX);
@@ -85,7 +137,7 @@ export class ExperiencePlayer {
     board.classList.add('is-live');
     stage.textContent = ''; stage.append(media); this.media = media;
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.fail(token), 20000);
+    if (x.type !== 'pdf' && x.type !== 'model') this.timer = setTimeout(() => this.fail(token), 20000);
     this.announce(`${x.name}: ${x.kind.toLowerCase()} avviato`);
     this.onChange(board);
     // keyboard users land inside the experience
@@ -104,15 +156,16 @@ export class ExperiencePlayer {
     }));
   }
 
-  fail(token = this.generation) {
+  fail(token = this.generation, message = 'Non si carica qui. ') {
     if (token !== this.generation || !this.board) return;
     clearTimeout(this.timer);
     const status = this.board.querySelector('.experience-status');
     status.hidden = false;
     status.innerHTML = '';
-    status.append('Non si carica qui. ');
+    status.append(message);
     const link = document.createElement('a');
-    link.href = this.data.link; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Apri in una nuova scheda';
+    link.href = this.data.link; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = this.data.type === 'model' ? 'Scarica il modello GLB' : 'Apri in una nuova scheda';
+    if (this.data.type === 'model') link.download = this.data.src.split('/').pop();
     status.append(link);
     this.board.setAttribute('aria-busy', 'false');
   }
