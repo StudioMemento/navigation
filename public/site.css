@@ -128,28 +128,38 @@ html[data-memento-native=projects] #catalogue,html[data-memento-native=projects]
 @media (max-width:767px) {.mm-segments button {font-size:14px;} .mm-segments svg {width:18px;height:18px;}}
 @media (forced-colors:active) {.mm-segments button[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-5px;}}
 
-/* Measure the fade on the face before projection. The inner quarter stays
-   opaque, the middle half dissolves and the outer quarter is transparent. */
-[data-mm-slider] [data-edge-fade] {
-  --mm-edge-mask:linear-gradient(var(--mm-outward,to right),black 25%,
-    rgb(0 0 0 / calc(1 - .15625 * var(--mm-edge-strength))) 37.5%,
-    rgb(0 0 0 / calc(1 - .5 * var(--mm-edge-strength))) 50%,
-    rgb(0 0 0 / calc(1 - .84375 * var(--mm-edge-strength))) 62.5%,
-    rgb(0 0 0 / calc(1 - var(--mm-edge-strength))) 75%);
-  -webkit-mask-image:var(--mm-edge-mask);mask-image:var(--mm-edge-mask);
+/* The central face and its outline fit inside the fixed viewport mask.
+   Home's arrows are siblings of the masked viewport. */
+[data-mm-slider] {
+  --mm-fan-inset:0px;--mm-fan-width:0px;
+  --mm-fade-low:calc(var(--mm-fan-inset) + var(--mm-fan-width) * .18);
+  --mm-fade-mid:calc(var(--mm-fan-inset) + var(--mm-fan-width) * .43);
+  --mm-fade-full:calc(var(--mm-fan-inset) + var(--mm-fan-width) * .80);
+  --mm-low-ink:rgb(0 0 0 / .14);--mm-mid-ink:rgb(0 0 0 / .65);
+  --mm-rail-mask:linear-gradient(var(--mm-fade-axis,to right),
+    transparent var(--mm-fan-inset),var(--mm-low-ink) var(--mm-fade-low),var(--mm-mid-ink) var(--mm-fade-mid),black var(--mm-fade-full),
+    black calc(100% - var(--mm-fade-full)),var(--mm-mid-ink) calc(100% - var(--mm-fade-mid)),var(--mm-low-ink) calc(100% - var(--mm-fade-low)),transparent calc(100% - var(--mm-fan-inset)));
 }
-[data-mm-slider=x] [data-depth-side=before] {--mm-outward:to left;}
-[data-mm-slider=y] [data-depth-side=before] {--mm-outward:to top;}
-[data-mm-slider=y] [data-depth-side=after] {--mm-outward:to bottom;}
+[data-mm-slider=y] {--mm-fade-axis:to bottom;}
+[data-mm-slider=x],[data-mm-slider=y] > #home-viewport {
+  -webkit-mask-image:var(--mm-rail-mask);mask-image:var(--mm-rail-mask);
+}
 @media (forced-colors:active) {
-  [data-mm-slider] [data-edge-fade] {-webkit-mask-image:none;mask-image:none;}
+  [data-mm-slider=x],[data-mm-slider=y] > #home-viewport {-webkit-mask-image:none;mask-image:none;}
 }
 @media (max-width:767px), (orientation:landscape) and (max-width:1023px) and (max-height:510px) {
-  [data-mm-slider="x"] {--mm-visible-cards:3;}
+  [data-mm-slider=x] {
+    --mm-visible-cards:3;
+    --mm-fade-low:calc(var(--mm-fan-inset) + var(--mm-fan-width) * .09);
+    --mm-fade-mid:calc(var(--mm-fan-inset) + var(--mm-fan-width) * .25);
+    --mm-fade-full:calc(var(--mm-fan-inset) + var(--mm-fan-width) * .54);
+    --mm-low-ink:rgb(0 0 0 / .62);--mm-mid-ink:rgb(0 0 0 / .93);
+    --mm-shadow-span:44%;--mm-shadow-gain:.74;
+  }
 }
 /* Keep the cross-axis available to the document when a finger starts on a rail. */
 [data-mm-slider="x"] {touch-action:pan-y;touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain;}
 #hub[data-mm-slider="y"] {touch-action:pan-x;touch-action:pan-x pinch-zoom;}
 [data-mm-slider="x"] :is(.carousel-stage,[data-slider-card],.mm-slide-face) {touch-action:pan-y;touch-action:pan-y pinch-zoom;}
 [data-mm-slider="y"] [data-slider-card] {touch-action:pan-x;touch-action:pan-x pinch-zoom;}
-[data-mm-slider].is-moving [data-slide-visible] {will-change:transform,opacity;}
+[data-mm-slider].is-moving [data-slide-visible] {will-change:transform;}

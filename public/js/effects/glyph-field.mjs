@@ -1,5 +1,6 @@
 import { CellField, PITCH, WORD, TONE, range, clamp, hash } from './glyph-cells.mjs';
 
+import { GlyphDistortion } from './glyph-distortion.mjs';
 import { MOVING } from './surface-targets.mjs';
 
 function marginOpacity(distance, margin) {
@@ -18,6 +19,8 @@ class Backdrop {
     this.field = field;
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
+    this.layer = layer;
+    this.distortion = null;
     this.baseCanvas = document.createElement('canvas');
     this.baseCanvas.className = 'mm-wall-base';
     layer.insertBefore(this.baseCanvas, canvas);
@@ -30,6 +33,8 @@ class Backdrop {
   }
   resize(field) {
     const {width, height, view, dpr, cols, count} = field;
+    this.distortion?.canvas.remove();
+    this.distortion = null;
     this.margin = width * (width < 768 ? .10 : width >= 1600 && width / view >= 2.1 ? .30 : width < 1280 ? .15 : .20);
     this.word = null;
     this.wordWave = null;
@@ -256,13 +261,24 @@ export function mountGlyphField(layer) {
   function stop() {
     clearTimeout(timer); cancelAnimationFrame(frame); timer = frame = previous = 0;
     pointer = motionSample = null;
+    backdrop?.distortion?.clear();
   }
   function rest() { stop(); layer.removeAttribute('data-live'); }
+  function nextTick() {
+    const interval = 1000 / (coarse.matches ? 18 : 30);
+    // A user-triggered tear runs on wall time. Embedded views can defer an
+    // idle animation frame long enough to skip the entire ripple.
+    if (backdrop.distortion?.active) {
+      timer = setTimeout(() => {timer = 0; tick(performance.now());}, interval);
+    } else {
+      timer = setTimeout(() => {timer = 0; frame = requestAnimationFrame(tick);}, interval - 8);
+    }
+  }
   function tick(now) {
     frame = 0;
     if (still()) {rest(); return;}
     if (halted() || !backdrop) return;
-    const dt = previous ? Math.min(.1, (now - previous) / 1000) : 0;
+    const dt = previous ? Math.max(0, Math.min(.1, (now - previous) / 1000)) : 0;
     previous = now;
     const started = performance.now();
     if (motionSample && now >= nextMotionAt) {
@@ -271,10 +287,11 @@ export function mountGlyphField(layer) {
     }
     motionSample = null;
     field.step(dt,saveData ? null : () => backdrop.before(dt));
+    backdrop.distortion?.paint(now);
     // Reserve time for scrolling and card transforms on a busy device.
     if (performance.now() - started > 11) nextMotionAt = now + 700;
-    if(saveData && !field.active.size && !field.scheduled.size){previous=0;return;}
-    timer = setTimeout(() => {timer = 0; frame = requestAnimationFrame(tick);}, 1000 / (coarse.matches ? 18 : 30) - 8);
+    if(saveData && !field.active.size && !field.scheduled.size && !backdrop.distortion?.active){previous=0;return;}
+    nextTick();
   }
   function start() { if (backdrop && !halted() && !frame && !timer) frame = requestAnimationFrame(tick); }
   function resize() {
@@ -316,6 +333,15 @@ export function mountGlyphField(layer) {
     if(options.input) {
       if(now-lastInput<60) return false;
       lastInput=now;
+      if (!options.moving) {
+        backdrop.distortion ??= new GlyphDistortion(backdrop.layer, field);
+        backdrop.distortion.press(x, y, now);
+        clearTimeout(timer);
+        cancelAnimationFrame(frame);
+        frame = 0;
+        nextTick();
+        return true;
+      }
     }
     else if(options.feed===undefined && now-lastInput<95)return false;
     emit('impulse', x, y, options);

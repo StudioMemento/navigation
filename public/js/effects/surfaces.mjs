@@ -105,19 +105,21 @@ export function mountSurfaces(field) {
     if (event.pointerType === 'touch' || (event.pointerType === 'pen' && touch.matches)) return;
     touchInput=false;
     const distance = pointer ? Math.hypot(x-pointer.x,y-pointer.y) : 0;
-    trail = {distance:Math.min(240,(trail?.distance || 0)+distance)};
+    if (distance) trail = {distance:Math.min(240,(trail?.distance || 0)+distance)};
     pointer = {x,y}; keyboard = null;
     schedule();
   }
   document.addEventListener('pointermove',move,{passive:true});
   document.addEventListener('pointerdown',event => {
-    if (event.isPrimary === false || event.button !== 0) return;
+    if (event.isPrimary === false) {
+      if (press && event.pointerType === 'touch') press.drag = true;
+      return;
+    }
+    if (event.button !== 0) return;
     keyboard = null;usingKeys=false;forgetContact();
     press = {id:event.pointerId,x:event.clientX,y:event.clientY,target:event.target,drag:false};
     touchInput=event.pointerType==='touch' || (event.pointerType==='pen' && touch.matches);
     if (touchInput) {
-      if (!reduced.matches && !forced.matches && !event.target.closest('.mm-scrollbar'))
-        field?.impulse(press.x,press.y,{input:true,power:.83,reach:Math.min(490,innerWidth*.94),speed:525,feed:true});
       pointer = null;
       schedule();
     } else move(event);
@@ -134,7 +136,7 @@ export function mountSurfaces(field) {
         contact={x,y};
         contactTimer=setTimeout(()=>{contact=null;schedule();},270);
       }
-      if (!finger) field?.impulse(x,y,{input:true,power:.96,reach:Math.min(790,innerWidth*.82),speed:610,feed:true});
+      field?.impulse(x,y,{input:true});
     }
     press = null;
     if (event.pointerType === 'mouse') move(event); else schedule();

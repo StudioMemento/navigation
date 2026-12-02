@@ -15,7 +15,7 @@ export function deckGeometry(size, room, compact = false) {
   const bend = compact ? Math.min(.9 * gutter, 1 - gutter) : .07 * gutter;
   const slope = compact ? gutter + bend : .645 * gutter;
   return {
-    size, gutter, slope, bend, compact, edge:compact ? 1.5 : EDGE, camera:CAMERA * size,
+    size, gutter, slope, bend, compact, edge:compact ? 2 : EDGE, camera:CAMERA * size,
     stride:size * clamp(.68 + .21 * Math.min(space, 1.3), .70, .90)
   };
 }
@@ -40,11 +40,8 @@ export function deckPose(distance, geometry) {
   return {
     sign, hinge:sign * outer * geometry.size, tilt:sign * angle * 180 / Math.PI,
     focus:1 - smooth(d),
-    // The outer face progressively acquires its local mask as it turns.
-    // The whole face fades only as it leaves the visible set.
-    edgeFade:geometry.compact ? smooth(2 * d - 1) : smooth(d - 1),
-    opacity:geometry.compact ? 1 - smooth((d - 1) * 2) : 1 - smooth(d - 2),
-    shadow:smooth(2 * d - 1) * (.95 - .27 * smooth(d - 1))
+    // At a half step both inner edges carry some contact shadow.
+    shadow:smooth(d) * (1 - .22 * smooth(d - 1))
   };
 }
 export function deckTransform(pose, geometry, vertical) {

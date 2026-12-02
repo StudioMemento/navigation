@@ -1,4 +1,4 @@
-import { available, boxDistance, faceOf, MOVING, outlinePoints, slideOf } from './surface-targets.mjs';
+import { acceptsLight, available, boxDistance, faceOf, MOVING, outlinePoints, slideOf } from './surface-targets.mjs';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const HINT_RANGE = 220;
@@ -157,7 +157,7 @@ export function edgeLight(cards) {
     if (point) {
       const choices = [];
       for (const card of primary && !hints ? [primary] : cards) {
-        if (card !== primary && !hints || !available(card) || card.closest(MOVING) || (scope && !scope.contains(card))) continue;
+        if (card !== primary && !hints || !acceptsLight(card) || (scope && !scope.contains(card))) continue;
         if (card !== primary && card.style.visibility === 'hidden') continue;
         const face = faceOf(card), box = face.getBoundingClientRect();
         if (!box.width || !box.height || box.bottom <= 0 || box.right <= 0 || box.top >= innerHeight || box.left >= innerWidth) continue;

@@ -59,7 +59,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
   cursor:grab;transform:translate(-50%,-50%);
 }
 .showcase-card:active {cursor:grabbing;}
-.showcase-card::before {opacity:calc(.22 + .78*var(--slide-focus,1));}
+.showcase-card::before {opacity:var(--slide-focus,1);}
 .card-art {
   position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;max-width:none;object-fit:contain;
   object-position:center;pointer-events:none;

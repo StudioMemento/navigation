@@ -139,6 +139,10 @@ export class Slider {
     const size = this.vertical ? height : width;
     this.geometry = deckGeometry(size, room, compact);
     this.stride = Math.max(40, this.geometry.stride);
+    // The fade follows the rail and its available room, even mid-swipe.
+    const flank = this.geometry.gutter * size;
+    this.element.style.setProperty('--mm-fan-width', flank + 'px');
+    this.element.style.setProperty('--mm-fan-inset', Math.max(0, (room - size) / 2 - flank) + 'px');
     // Keep the content under the finger through a change of orientation or browser chrome.
     const held = this.pointer;
     if (held?.lock === 'rail') held.along = this.coordinate(held.last) - (held.start - this.target) * this.stride;
@@ -175,14 +179,11 @@ export class Slider {
       const pose = deckPose(distance, this.geometry), style = item.card.style;
       style.transform = deckTransform(pose, this.geometry, this.vertical);
       style.zIndex = String(front ? 4 : amount < 1.5 ? 3 : 2);
-      const opacity = pose.opacity === 1 ? '1' : pose.opacity.toFixed(4);
-      if (style.opacity !== opacity) style.opacity = opacity;
       style.setProperty('--slide-focus', pose.focus.toFixed(3));
       const side = pose.sign < 0 ? 'before' : 'after';
       if (item.card.dataset.depthSide !== side) item.card.dataset.depthSide = side;
       style.setProperty('--mm-depth-alpha', pose.shadow.toFixed(3));
-      item.card.toggleAttribute('data-edge-fade', pose.edgeFade > 0);
-      if (pose.edgeFade > 0) style.setProperty('--mm-edge-strength', pose.edgeFade.toFixed(3));
+
     }
     for (const item of this.visible) {
       if (next.has(item)) continue;
@@ -486,6 +487,8 @@ export class Slider {
     this.element.classList.remove('is-dragging');
     setDeckMoving(this.element, false);
     delete this.element.dataset.mmSlider;
+    this.element.style.removeProperty('--mm-fan-width');
+    this.element.style.removeProperty('--mm-fan-inset');
   }
 }
 
