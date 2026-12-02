@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Esplora lo Studio Memento in 3D dall’esterno e dall’interno.">
+  <link rel="icon" href="data:,">
+  <title>Studio Memento</title>
+  <script type="module" crossorigin src="./assets/index-TcepTDhm.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DpFUH6Eq.css">
+</head>
+<body>
+  <main id="experience">
+    <div id="studio" role="group" aria-label="Studio Memento in 3D" aria-describedby="help" tabindex="0">
+      <canvas class="surface" aria-hidden="true"></canvas>
+      <img id="poster" class="outside" src="./assets/studio-X_zU8oey.webp" alt="" draggable="false" fetchpriority="high">
+    </div>
+    <p class="sr-only" id="help">Trascina per ruotare. Usa la rotella o allarga due dita per avvicinarti fino a 60 centimetri dagli arredi. Da tastiera usa le frecce e i tasti più e meno. Seleziona di nuovo la vista per ripristinarla.</p>
+    <div class="switch" role="group" aria-label="Vista dello studio">
+      <button type="button" data-view="outside" aria-controls="studio" aria-pressed="true">Esterno</button>
+      <button type="button" data-view="inside" aria-controls="studio" aria-pressed="false">Interno</button>
+    </div>
+    <output class="sr-only" id="status" aria-live="polite"></output>
+  </main>
+</body>
+</html>

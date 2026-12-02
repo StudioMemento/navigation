@@ -1,0 +1,77 @@
+{
+  "email": "info@mementostudio.it",
+  "phone": "+393285454661",
+  "phoneLabel": "328 545 4661",
+  "whatsapp": "393285454661",
+  "whatsappMessage": "Ciao Memento! Vorrei parlarvi di un progetto.",
+  "instagramUrl": "https://www.instagram.com/mementostudio.it/",
+  "fiverrUrl": "https://www.fiverr.com/studio_memento",
+  "privacyUrl": "",
+  "cookiePolicyUrl": "",
+  "legalUrl": "",
+  "hubUrl": "/#start",
+  "mapsUrl": "https://www.google.com/maps/place/Studio+Memento/@46.1728195,12.7091736,17z/data=!3m1!4b1!4m6!3m5!1s0x477983c7589f96e3:0xc01de6724c9b8d3d!8m2!3d46.1728195!4d12.7091736!16s%2Fg%2F11xlzkk8fv?entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D",
+  "addressLine": "Piazza Trento 12",
+  "addressCity": "33085 Maniago (PN)",
+  "questions": [
+    {
+      "id": "idea",
+      "image": "faq-idea",
+      "q": "Basta un’idea?",
+      "a": "Sì. Partiamo da quello che hai in mente."
+    },
+    {
+      "id": "existing",
+      "image": "faq-existing",
+      "q": "E se ho già qualcosa?",
+      "a": "Lo guardiamo insieme e capiamo come farlo crescere."
+    },
+    {
+      "id": "time",
+      "image": "faq-planning",
+      "q": "Costi e tempi?",
+      "a": "Li definiamo insieme, prima di iniziare."
+    },
+    {
+      "id": "commit",
+      "image": "faq-conversation",
+      "q": "Scriverci mi impegna?",
+      "a": "No. Il primo passo è conoscerci."
+    }
+  ],
+  "policies": {
+    "cookies": {
+      "title": "Cookie",
+      "paragraphs": [
+        "Memento non imposta cookie propri e non raccoglie dati per monitorare la tua navigazione.",
+        "La mappa di Maniago è composta da immagini ospitate su questo sito. Il link «Apri in Maps» apre Google Maps in una nuova scheda. Le demo esterne si collegano al relativo fornitore quando le selezioni o le avvii."
+      ],
+      "contact": "Richiedi la cookie policy completa",
+      "subject": "Richiesta cookie policy completa"
+    },
+    "privacy": {
+      "title": "Privacy",
+      "paragraphs": [
+        "Puoi esplorare il sito senza registrarti. Se ci contatti, riceviamo i recapiti e le informazioni che scegli di inviarci.",
+        "Email e telefono aprono le app del tuo dispositivo. Facebook, WhatsApp, Instagram e Fiverr aprono i rispettivi servizi."
+      ],
+      "contact": "Richiedi l’informativa privacy completa",
+      "subject": "Richiesta informativa privacy"
+    },
+    "studio": {
+      "title": "Note legali",
+      "paragraphs": []
+    }
+  },
+  "facebookUrl": "https://www.facebook.com/mementostudio.it/",
+  "vatRegistrations": [
+    {
+      "holder": "",
+      "number": ""
+    },
+    {
+      "holder": "",
+      "number": ""
+    }
+  ]
+}
