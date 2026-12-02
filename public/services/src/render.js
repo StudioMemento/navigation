@@ -72,7 +72,10 @@ export function detail(item) {
   const first=copyLines(result.copy,'answer-lines');
   const second=outputs.copy ? copyLines([...outputs.copy, outputs.scope],'answer-lines') :
     `<ul class="answer-list">${outputs.list.map(line=>`<li>${escape(line)}</li>`).join('')}</ul>`;
+  const startArt = start.image
+    ? `<span class="mm-ready-media service-start-media">${image(media(start.image), 'detail', {deferred:false,className:'mm-ready-art'})}</span>`
+    : undefined;
   return answerCard('Cosa facciamo?', result.image || item.cover,first,true)+
     answerCard('Cosa ottieni?', outputs.image || item.cover,second)+
-    readyCard({href:catalogue.config.startUrl,copy:start.copy,inDialog:true});
+    readyCard({href:catalogue.config.startUrl,copy:start.copy,inDialog:true,art:startArt});
 }

@@ -30,7 +30,7 @@ $('#vision-grid').innerHTML = visions.map(item => `
     </div></div>
   </article>`).join('');
 $('#steps-grid').innerHTML = steps.map(item => `
-  <li class="step-card cut-frame mm-tab"><img class="step-art" src="${item.asset}?v=39" srcset="${item.asset.replace('.webp','-768.webp')}?v=39 768w, ${item.asset}?v=39 1056w" sizes="(max-width:900px) 80vw, 23vw" alt="" width="1056" height="942" loading="lazy" decoding="async"><div class="step-copy"><h3 class="gradient-text mm-type">${escape(item.title.join(' '))}</h3><p>${escape(item.copy)}</p></div></li>`).join('');
+  <li class="step-card cut-frame mm-tab"><img class="step-art" src="${item.asset}?v=45" srcset="${item.asset.replace('.webp','-768.webp')}?v=45 768w, ${item.asset}?v=45 1056w" sizes="(max-width:900px) 80vw, 23vw" alt="" width="1056" height="942" loading="lazy" decoding="async"><div class="step-copy"><h3 class="gradient-text mm-type">${escape(item.title.join(' '))}</h3><p>${escape(item.copy)}</p></div></li>`).join('');
 
 function pagination(root, items, label, slider) {
   root.innerHTML = items.map((item,i) => `<button type="button" aria-label="${escape(label(item))}" aria-current="${i===0}" data-index="${i}"><span></span></button>`).join('');

@@ -7,15 +7,15 @@ export const PHONE = '(max-width:767px) and (min-resolution:2.5dppx) ';
 export const domainSizes = '(max-width:767px) 80vw, (max-width:1279px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 40vw, 60vw';
 export function domainSources(asset) {
   const stem = asset.slice(0, -5);
-  return `${stem}-640.webp?v=39 640w, ${stem}-1280.webp?v=39 1280w, ${asset}?v=39 2160w`;
+  return `${stem}-640.webp?v=45 640w, ${stem}-1280.webp?v=45 1280w, ${asset}?v=45 2160w`;
 }
 export function image(item, eager = false) {
   const domain = !!item.domain;
-  const src = item.asset + (domain ? '?v=39' : '');
+  const src = item.asset + (domain ? '?v=45' : '');
   const srcset = domain ? domainSources(item.asset) : `${item.asset.replace('.webp','-640.webp')} 640w, ${item.asset} 1536w`;
   const sizes = domain ? domainSizes : '(max-width:767px) min(48vw, 198px), (max-width:1279px) max(184px, 22.4vw), (min-width:1600px) and (min-aspect-ratio:21/10) 12.8vw, 19.2vw';
   const prefix = eager ? '' : 'data-';
-  const preview = item.asset.replace('.webp', '-640.webp') + (domain ? '?v=39' : '');
+  const preview = item.asset.replace('.webp', '-640.webp') + (domain ? '?v=45' : '');
   return `<img class="card-art" data-slider-art data-preview="${preview}" ${prefix}src="${src}" ${prefix}srcset="${srcset}" sizes="${sizes}" alt="${escape(item.alt || '')}" width="${domain ? 2160 : 1536}" height="${domain ? 800 : 1024}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" ${eager ? 'fetchpriority="high"' : ''} draggable="false">`;
 }
 

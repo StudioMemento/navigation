@@ -1,5 +1,15 @@
 // Landscape art for carousel covers and detail boards.
 export function media(name) {
+  if (name.startsWith('details/')) {
+    const widths = name.endsWith('/cosa-facciamo') ? [768, 1536, 1920] : [768, 1536];
+    const variant = width => `assets/${name}-${width}.webp`;
+    return {
+      src: variant(1536),
+      srcset: widths.map(width => `${variant(width)} ${width}w`).join(', '),
+      width: 1536,
+      height: 864,
+    };
+  }
   const board = name.includes('/');
   const widths = !board || name.endsWith('/hero') ? [320, 640, 1536] : [768, 1536];
   const variant = (width) =>

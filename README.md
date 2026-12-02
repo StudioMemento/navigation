@@ -1,4 +1,4 @@
-# Memento Navigation R44
+# Memento Navigation R45
 
 Sito statico di mementostudio.it con una home a scorrimento verticale e cinque sezioni. La navbar apre Studio, Services, Projects, Level Up e Start. Il logotipo riporta alla home sulla sezione di provenienza.
 
@@ -66,11 +66,15 @@ Il fondo è nero puro. Il campo fisso alterna zone dense e vuote su una griglia 
 
 Su touch la fascia centrale illumina i contorni delle card da entrambi i lati con un unico tratto sottile e accompagna anche i titoli. Il tap aggiunge un riflesso sul bordo della tab toccata. Il fondo gestisce fino a tre onde sovrapposte e distingue il tap da uno swipe.
 
+La Home usa cinque WebP quadrati e le rispettive GIF di quattro secondi. Il passaggio del mouse o il focus da tastiera carica la GIF della card. Su touch e con movimento ridotto il sito presenta il WebP a riposo.
+
 ## Dettagli dei servizi
 
 Gli slider dei bundle e delle categorie usano card 16:9 su tablet e desktop, quadrate fino a 767 px. Titolo e descrizione poggiano sulla sfumatura inferiore, con il chevron a destra.
 
 Il catalogo dispone quattro servizi per riga su desktop, tre su tablet e due su telefono. Le 44 miniature quadrate provengono da `public/services/assets/thumbnails/`. Il browser sceglie fra i file da 320, 640 e 1254 px in base alle dimensioni della griglia e dello schermo. Ogni servizio e bundle apre un dialogo sopra il catalogo. «Cosa facciamo?» presenta il servizio, «Cosa ottieni?» descrive le consegne e il risultato del bundle e «READY TO START ?» porta a Start. La X, Esc o un clic sullo sfondo e sui contenuti di lettura chiudono il dettaglio. I percorsi `#servizio/` e `#bundle/` mantengono link diretti e cronologia.
+
+Ogni servizio ha tre fotografie 16:9 dedicate in `public/services/assets/details/`, una per ogni pannello del dettaglio. Le varianti da 768 e 1536 px coprono tutti i pannelli. «Cosa facciamo?» include anche la versione da 1920 px.
 
 La card finale e i richiami su Servizi, Projects e Level Up usano lo stesso componente in `public/js/ready-card.mjs` e la GIF originale dello sparkle, 1200 × 600 px con un loop di quattro secondi. La preferenza di movimento ridotto seleziona il primo fotogramma statico.
 

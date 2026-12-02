@@ -142,7 +142,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/modello-3d/01-servizio-v28',
+          image: 'details/modello-3d/cosa-facciamo',
           title: ['Modello 3D'],
           copy: [
             'Ricostruiamo il tuo prodotto in 3D.',
@@ -153,7 +153,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/modello-3d/02-cosa-ottieni-v28',
+          image: 'details/modello-3d/cosa-ottieni',
           title: ['Il prodotto in 3D.'],
           list: [
             'Il modello con geometria e dettagli del prodotto.',
@@ -164,6 +164,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/modello-3d/ready-to-start',
           copy: [
             'Vuoi portare il tuo prodotto in digitale?',
             'Parliamone e definiamo il modello che ti serve.',
@@ -181,7 +182,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/render-animazione/01-servizio-v28',
+          image: 'details/render-animazione/cosa-facciamo',
           title: ['Render &', 'animazione 3D.'],
           copy: [
             'Creiamo immagini e animazioni del prodotto.',
@@ -192,7 +193,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/render-animazione/02-cosa-ottieni-v28',
+          image: 'details/render-animazione/cosa-ottieni',
           title: ['Render e animazioni.'],
           list: [
             'Le immagini o sequenze animate concordate.',
@@ -203,6 +204,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/render-animazione/ready-to-start',
           copy: [
             'Vuoi mostrare meglio il tuo prodotto?',
             'Valutiamo insieme immagini e animazioni.',
@@ -220,7 +222,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/realta-aumentata/01-servizio-v28',
+          image: 'details/realta-aumentata/cosa-facciamo',
           title: ['Realtà', 'aumentata.'],
           copy: [
             'Mostriamo il prodotto nello spazio del cliente.',
@@ -231,7 +233,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/realta-aumentata/02-cosa-ottieni-v28',
+          image: 'details/realta-aumentata/cosa-ottieni',
           title: ['Il prodotto in AR.'],
           list: [
             'Il modello ottimizzato per la visione in AR.',
@@ -242,6 +244,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/realta-aumentata/ready-to-start',
           copy: [
             'Vuoi far vedere come sta il tuo prodotto?',
             'Contattaci per valutare l’esperienza in AR.',
@@ -259,7 +262,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/configuratore/01-servizio-v28',
+          image: 'details/configuratore/cosa-facciamo',
           title: ['Configuratore', 'di prodotto.'],
           copy: [
             'Realizziamo un configuratore del tuo prodotto.',
@@ -270,7 +273,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/configuratore/02-cosa-ottieni-v28',
+          image: 'details/configuratore/cosa-ottieni',
           title: ['Le varianti da scegliere.'],
           list: [
             'Un’interfaccia per esplorare il prodotto.',
@@ -281,6 +284,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/configuratore/ready-to-start',
           copy: [
             'Il tuo prodotto ha più versioni possibili?',
             'Parliamone e valutiamo come farle scegliere.',
@@ -298,7 +302,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/showroom/01-servizio-v28',
+          image: 'details/showroom/cosa-facciamo',
           title: ['Showroom', 'interattivo.'],
           copy: [
             'Creiamo uno showroom digitale esplorabile.',
@@ -309,7 +313,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/showroom/02-cosa-ottieni-v28',
+          image: 'details/showroom/cosa-ottieni',
           title: ['Il tuo showroom online.'],
           list: [
             'Uno spazio digitale in cui muoversi.',
@@ -320,6 +324,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/showroom/ready-to-start',
           copy: [
             'Vuoi rendere esplorabile la tua offerta?',
             'Contattaci e valutiamo il tuo showroom.',
@@ -337,7 +342,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/esperienza-digitale/01-servizio-v28',
+          image: 'details/esperienza-digitale/cosa-facciamo',
           title: ['Esperienza', 'digitale.'],
           copy: [
             'Creiamo un percorso online per il tuo brand.',
@@ -348,7 +353,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/esperienza-digitale/02-cosa-ottieni-v28',
+          image: 'details/esperienza-digitale/cosa-ottieni',
           title: ['Un percorso interattivo.'],
           list: [
             'Il concept e il racconto dell’esperienza.',
@@ -359,6 +364,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/esperienza-digitale/ready-to-start',
           copy: [
             'Vuoi far esplorare il tuo brand in modo nuovo?',
             'Parliamone e definiamo il percorso adatto.',
@@ -376,7 +382,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/landing/01-servizio-v28',
+          image: 'details/landing/cosa-facciamo',
           title: ['Landing', 'page.'],
           copy: [
             'Realizziamo una pagina per la tua offerta.',
@@ -387,7 +393,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/landing/02-cosa-ottieni-v28',
+          image: 'details/landing/cosa-ottieni',
           title: ['La tua offerta online.'],
           list: [
             'Una pagina dedicata alla tua offerta.',
@@ -398,6 +404,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/landing/ready-to-start',
           copy: [
             'Hai un’offerta da presentare online?',
             'Parliamone e definiamo la pagina che serve.',
@@ -415,7 +422,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/sito/01-servizio-v27',
+          image: 'details/sito/cosa-facciamo',
           title: ['Sito', 'web.'],
           copy: [
             'Progettiamo e realizziamo il tuo sito web.',
@@ -426,7 +433,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/sito/02-cosa-ottieni-v27',
+          image: 'details/sito/cosa-ottieni',
           title: ['Il tuo sito, online.'],
           list: [
             'Pagine per presentare attività e servizi.',
@@ -437,6 +444,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/sito/ready-to-start',
           copy: [
             'Vuoi creare o rinnovare il tuo sito?',
             'Contattaci: valutiamo insieme il progetto.',
@@ -454,7 +462,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/catalogo/01-servizio-v28',
+          image: 'details/catalogo/cosa-facciamo',
           title: ['Catalogo', 'online.'],
           copy: [
             'Realizziamo il catalogo online dei tuoi prodotti.',
@@ -465,7 +473,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/catalogo/02-cosa-ottieni-v28',
+          image: 'details/catalogo/cosa-ottieni',
           title: ['Prodotti da esplorare.'],
           list: [
             'Il catalogo navigabile dei tuoi prodotti.',
@@ -476,6 +484,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/catalogo/ready-to-start',
           copy: [
             'Vuoi presentare meglio la tua offerta?',
             'Parliamone e organizziamo il catalogo.',
@@ -493,7 +502,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/ecommerce/01-servizio-v28',
+          image: 'details/ecommerce/cosa-facciamo',
           title: ['E-commerce', '& gestionale.'],
           copy: [
             'Realizziamo il tuo negozio online.',
@@ -504,7 +513,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/ecommerce/02-cosa-ottieni-v28',
+          image: 'details/ecommerce/cosa-ottieni',
           title: ['Il tuo negozio online.'],
           list: [
             'Catalogo e schede dei tuoi prodotti.',
@@ -515,6 +524,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/ecommerce/ready-to-start',
           copy: [
             'Vuoi iniziare o migliorare le vendite online?',
             'Valutiamo insieme negozio e strumenti.',
@@ -532,7 +542,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/vetrina/01-servizio-v28',
+          image: 'details/vetrina/cosa-facciamo',
           title: ['Vetrina', 'digitale.'],
           copy: [
             'Presentiamo la tua attività in una pagina.',
@@ -543,7 +553,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/vetrina/02-cosa-ottieni-v28',
+          image: 'details/vetrina/cosa-ottieni',
           title: ['La tua pagina vetrina.'],
           list: [
             'Una pagina che presenta la tua attività.',
@@ -554,6 +564,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/vetrina/ready-to-start',
           copy: [
             'Vuoi farti trovare con informazioni chiare?',
             'Parliamone e costruiamo la tua pagina.',
@@ -571,7 +582,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/menu-digitale/01-servizio-v28',
+          image: 'details/menu-digitale/cosa-facciamo',
           title: ['Menù', 'digitale.'],
           copy: [
             'Realizziamo il menù online del tuo locale.',
@@ -582,7 +593,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/menu-digitale/02-cosa-ottieni-v28',
+          image: 'details/menu-digitale/cosa-ottieni',
           title: ['Il menù a portata di QR.'],
           list: [
             'Il menù consultabile da smartphone.',
@@ -593,6 +604,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/menu-digitale/ready-to-start',
           copy: [
             'Vuoi rendere il tuo menù più accessibile?',
             'Parliamone e troviamo la struttura adatta.',
@@ -610,7 +622,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/video-aziendali/01-servizio-v28',
+          image: 'details/video-aziendali/cosa-facciamo',
           title: ['Video', 'aziendali.'],
           copy: [
             'Realizziamo video che raccontano la tua attività.',
@@ -621,7 +633,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/video-aziendali/02-cosa-ottieni-v28',
+          image: 'details/video-aziendali/cosa-ottieni',
           title: ['La tua attività in video.'],
           list: [
             'Il video completo, selezionato e montato.',
@@ -632,6 +644,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/video-aziendali/ready-to-start',
           copy: [
             'Vuoi raccontare meglio la tua attività?',
             'Valutiamo insieme scene, messaggio e formati.',
@@ -649,7 +662,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/video-esplicativi/01-servizio-v28',
+          image: 'details/video-esplicativi/cosa-facciamo',
           title: ['Video', 'esplicativi.'],
           copy: [
             'Spieghiamo prodotti e procedure con un video.',
@@ -660,7 +673,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/video-esplicativi/02-cosa-ottieni-v28',
+          image: 'details/video-esplicativi/cosa-ottieni',
           title: ['La spiegazione in video.'],
           list: [
             'Un video con i passaggi in ordine chiaro.',
@@ -671,6 +684,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/video-esplicativi/ready-to-start',
           copy: [
             'Hai un prodotto o una procedura da spiegare?',
             'Parliamone e scegliamo come mostrarli.',
@@ -688,7 +702,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/video-social/01-servizio-v28',
+          image: 'details/video-social/cosa-facciamo',
           title: ['Video social', '& reel.'],
           copy: [
             'Creiamo video brevi per i tuoi canali social.',
@@ -699,7 +713,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/video-social/02-cosa-ottieni-v28',
+          image: 'details/video-social/cosa-ottieni',
           title: ['Video pronti per i social.'],
           list: [
             'I video montati nei formati concordati.',
@@ -710,6 +724,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/video-social/ready-to-start',
           copy: [
             'Vuoi dare forma ai tuoi prossimi contenuti?',
             'Valutiamo insieme messaggi e canali social.',
@@ -727,7 +742,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/video-lancio/01-servizio-v28',
+          image: 'details/video-lancio/cosa-facciamo',
           title: ['Video', 'di lancio.'],
           copy: [
             'Presentiamo un prodotto o una collezione in video.',
@@ -738,7 +753,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/video-lancio/02-cosa-ottieni-v28',
+          image: 'details/video-lancio/cosa-ottieni',
           title: ['Il tuo lancio in video.'],
           list: [
             'Il video di lancio completo e montato.',
@@ -749,6 +764,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/video-lancio/ready-to-start',
           copy: [
             'Hai un prodotto o una collezione in arrivo?',
             'Valutiamo insieme come presentarli in video.',
@@ -766,7 +782,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/teaser/01-servizio-v28',
+          image: 'details/teaser/cosa-facciamo',
           title: ['Teaser.'],
           copy: [
             'Creiamo una breve anteprima del tuo progetto.',
@@ -777,7 +793,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/teaser/02-cosa-ottieni-v28',
+          image: 'details/teaser/cosa-ottieni',
           title: ['La tua prima anteprima.'],
           list: [
             'Un teaser breve, selezionato e montato.',
@@ -788,6 +804,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/teaser/ready-to-start',
           copy: [
             'Stai per annunciare qualcosa di nuovo?',
             'Valutiamo insieme come creare l’attesa.',
@@ -805,7 +822,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/motion/01-servizio-v28',
+          image: 'details/motion/cosa-facciamo',
           title: ['Motion', 'Graphics.'],
           copy: [
             'Animiamo testi, forme ed elementi grafici.',
@@ -816,7 +833,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/motion/02-cosa-ottieni-v28',
+          image: 'details/motion/cosa-ottieni',
           title: ['Le tue grafiche animate.'],
           list: [
             'Le sequenze animate previste dal progetto.',
@@ -827,6 +844,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/motion/ready-to-start',
           copy: [
             'Vuoi dare movimento alla tua comunicazione?',
             'Valutiamo insieme contenuti e applicazioni.',
@@ -844,7 +862,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/foto-prodotti/01-servizio-v28',
+          image: 'details/foto-prodotti/cosa-facciamo',
           title: ['Foto prodotti', 'e servizi.'],
           copy: [
             'Fotografiamo prodotti, materiali e dettagli.',
@@ -855,7 +873,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/foto-prodotti/02-cosa-ottieni-v28',
+          image: 'details/foto-prodotti/cosa-ottieni',
           title: ['Le tue foto di prodotto.'],
           list: [
             'Scatti selezionati e lavorati con cura.',
@@ -866,6 +884,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/foto-prodotti/ready-to-start',
           copy: [
             'Vuoi presentare meglio i tuoi prodotti?',
             'Parliamo delle immagini che ti servono.',
@@ -883,7 +902,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/foto-spazi/01-servizio-v28',
+          image: 'details/foto-spazi/cosa-facciamo',
           title: ['Foto di spazi', 'e ambienti.'],
           copy: [
             'Fotografiamo interni, esterni e dettagli.',
@@ -894,7 +913,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/foto-spazi/02-cosa-ottieni-v28',
+          image: 'details/foto-spazi/cosa-ottieni',
           title: ['I tuoi spazi, in foto.'],
           list: [
             'Fotografie selezionate e post-prodotte.',
@@ -905,6 +924,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/foto-spazi/ready-to-start',
           copy: [
             'Il tuo spazio merita immagini all’altezza?',
             'Valutiamo insieme come raccontarlo.',
@@ -922,7 +942,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/foto-emozionali/01-servizio-v28',
+          image: 'details/foto-emozionali/cosa-facciamo',
           title: ['Foto', 'emozionali.'],
           copy: [
             'Creiamo immagini attorno al tuo messaggio.',
@@ -933,7 +953,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/foto-emozionali/02-cosa-ottieni-v28',
+          image: 'details/foto-emozionali/cosa-ottieni',
           title: ['Immagini di campagna.'],
           list: [
             'Un concept visivo condiviso con il brand.',
@@ -944,6 +964,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/foto-emozionali/ready-to-start',
           copy: [
             'Quale sensazione deve lasciare il tuo brand?',
             'Parliamo delle immagini per comunicarla.',
@@ -961,7 +982,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/template-social/01-servizio-v28',
+          image: 'details/template-social/cosa-facciamo',
           title: ['Template', 'social.'],
           copy: [
             'Creiamo modelli grafici per post e storie.',
@@ -972,7 +993,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/template-social/02-cosa-ottieni-v28',
+          image: 'details/template-social/cosa-ottieni',
           title: ['Modelli da riutilizzare.'],
           list: [
             'Una serie di layout coordinati al brand.',
@@ -983,6 +1004,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/template-social/ready-to-start',
           copy: [
             'Vuoi rendere più coerenti i tuoi social?',
             'Contattaci e definiamo i modelli che ti servono.',
@@ -1000,7 +1022,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/grafiche-pubblicitarie/01-servizio-v28',
+          image: 'details/grafiche-pubblicitarie/cosa-facciamo',
           title: ['Grafiche', 'pubblicitarie.'],
           copy: [
             'Progettiamo il visual della tua campagna.',
@@ -1011,7 +1033,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/grafiche-pubblicitarie/02-cosa-ottieni-v28',
+          image: 'details/grafiche-pubblicitarie/cosa-ottieni',
           title: ['Il visual della campagna.'],
           list: [
             'Il visual che presenta la tua offerta.',
@@ -1022,6 +1044,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/grafiche-pubblicitarie/ready-to-start',
           copy: [
             'Hai un’offerta o un evento da comunicare?',
             'Parliamone e scegliamo i formati più adatti.',
@@ -1039,7 +1062,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/insegne/01-servizio-v28',
+          image: 'details/insegne/cosa-facciamo',
           title: ['Insegne e', 'vetrofanie.'],
           copy: [
             'Disegniamo insegne e grafiche per le vetrine.',
@@ -1050,7 +1073,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/insegne/02-cosa-ottieni-v28',
+          image: 'details/insegne/cosa-ottieni',
           title: ['Il progetto d’insegna.'],
           list: [
             'La proposta grafica sulle tue superfici.',
@@ -1061,6 +1084,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/insegne/ready-to-start',
           copy: [
             'La tua attività si riconosce dalla strada?',
             'Studiamo insieme insegna e vetrina.',
@@ -1078,7 +1102,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/espositori/01-servizio-v28',
+          image: 'details/espositori/cosa-facciamo',
           title: ['Espositori', 'e fiere.'],
           copy: [
             'Progettiamo grafiche per pannelli e fondali.',
@@ -1089,7 +1113,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/espositori/02-cosa-ottieni-v28',
+          image: 'details/espositori/cosa-ottieni',
           title: ['Le grafiche del tuo stand.'],
           list: [
             'Una grafica coerente per l’allestimento.',
@@ -1100,6 +1124,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/espositori/ready-to-start',
           copy: [
             'Stai preparando una fiera o un allestimento?',
             'Parliamo dei supporti e del messaggio da mostrare.',
@@ -1117,7 +1142,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/grafica-spazi/01-servizio-v28',
+          image: 'details/grafica-spazi/cosa-facciamo',
           title: ['Grafica', 'per gli spazi.'],
           copy: [
             'Progettiamo grafiche e segnaletica d’ambiente.',
@@ -1128,7 +1153,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/grafica-spazi/02-cosa-ottieni-v28',
+          image: 'details/grafica-spazi/cosa-ottieni',
           title: ['Identità negli spazi.'],
           list: [
             'Un concept grafico per i tuoi ambienti.',
@@ -1139,6 +1164,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/grafica-spazi/ready-to-start',
           copy: [
             'Vuoi rendere riconoscibili i tuoi ambienti?',
             'Valutiamo superfici, grafiche e percorsi.',
@@ -1156,7 +1182,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/branding/01-servizio-v28',
+          image: 'details/branding/cosa-facciamo',
           title: ['Branding &', 'restyling.'],
           copy: [
             'Progettiamo il marchio e la tua identità visiva.',
@@ -1167,7 +1193,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/branding/02-cosa-ottieni-v28',
+          image: 'details/branding/cosa-ottieni',
           title: ['La tua identità.'],
           list: [
             'Il marchio e le sue versioni concordate.',
@@ -1178,6 +1204,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/branding/ready-to-start',
           copy: [
             'Vuoi creare o rinnovare il tuo brand?',
             'Parliamone e valutiamo la direzione insieme.',
@@ -1195,7 +1222,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/guida-brand/01-servizio-v28',
+          image: 'details/guida-brand/cosa-facciamo',
           title: ['Guida', 'del brand.'],
           copy: [
             'Raccogliamo le regole visive del tuo brand.',
@@ -1206,7 +1233,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/guida-brand/02-cosa-ottieni-v28',
+          image: 'details/guida-brand/cosa-ottieni',
           title: ['Le regole del brand.'],
           list: [
             'Una guida digitale da consultare e condividere.',
@@ -1217,6 +1244,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/guida-brand/ready-to-start',
           copy: [
             'Il tuo brand viene applicato in modi diversi?',
             'Contattaci: valutiamo quali regole servono.',
@@ -1234,7 +1262,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/presentazione/01-servizio-v28',
+          image: 'details/presentazione/cosa-facciamo',
           title: ['Presentazione', 'aziendale.'],
           copy: [
             'Creiamo slide per attività, progetti e offerte.',
@@ -1245,7 +1273,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/presentazione/02-cosa-ottieni-v28',
+          image: 'details/presentazione/cosa-ottieni',
           title: ['Le tue slide coordinate.'],
           list: [
             'Una presentazione coerente con il brand.',
@@ -1256,6 +1284,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/presentazione/ready-to-start',
           copy: [
             'Devi presentare un’attività o un progetto?',
             'Parliamone e diamo ordine al tuo racconto.',
@@ -1273,7 +1302,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/menu-listini/01-servizio-v28',
+          image: 'details/menu-listini/cosa-facciamo',
           title: ['Menù', '& listini.'],
           copy: [
             'Impaginiamo piatti, prodotti, servizi e prezzi.',
@@ -1284,7 +1313,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/menu-listini/02-cosa-ottieni-v28',
+          image: 'details/menu-listini/cosa-ottieni',
           title: ['La tua offerta in ordine.'],
           list: [
             'Il progetto grafico del menù o listino.',
@@ -1295,6 +1324,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/menu-listini/ready-to-start',
           copy: [
             'Il tuo menù o listino va creato o rinnovato?',
             'Parliamone e rendiamo più chiara la tua offerta.',
@@ -1312,7 +1342,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/brochure/01-servizio-v28',
+          image: 'details/brochure/cosa-facciamo',
           title: ['Cataloghi', '& brochure.'],
           copy: [
             'Impaginiamo prodotti, servizi e collezioni.',
@@ -1323,7 +1353,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/brochure/02-cosa-ottieni-v28',
+          image: 'details/brochure/cosa-ottieni',
           title: ['La tua offerta da sfogliare.'],
           list: [
             'Un impaginato completo di testi e immagini.',
@@ -1334,6 +1364,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/brochure/ready-to-start',
           copy: [
             'Hai un’offerta da raccogliere in un catalogo?',
             'Contattaci e valutiamo formato e contenuti.',
@@ -1351,7 +1382,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/biglietti/01-servizio-v28',
+          image: 'details/biglietti/cosa-facciamo',
           title: ['Biglietti', 'da visita.'],
           copy: [
             'Progettiamo biglietti con nome, ruolo e contatti.',
@@ -1362,7 +1393,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/biglietti/02-cosa-ottieni-v28',
+          image: 'details/biglietti/cosa-ottieni',
           title: ['I tuoi contatti, pronti.'],
           list: [
             'Il layout del fronte e del retro.',
@@ -1373,6 +1404,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/biglietti/ready-to-start',
           copy: [
             'Vuoi creare o rinnovare i tuoi biglietti?',
             'Parliamone e scegliamo formato e finitura.',
@@ -1390,7 +1422,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/carta/01-servizio-v28',
+          image: 'details/carta/cosa-facciamo',
           title: ['Carta', 'intestata.'],
           copy: [
             'Progettiamo l’intestazione dei tuoi documenti.',
@@ -1401,7 +1433,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/carta/02-cosa-ottieni-v28',
+          image: 'details/carta/cosa-ottieni',
           title: ['Documenti coordinati.'],
           list: [
             'Il layout della carta intestata.',
@@ -1412,6 +1444,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/carta/ready-to-start',
           copy: [
             'I tuoi documenti riflettono la tua identità?',
             'Contattaci e valutiamo come coordinarli.',
@@ -1429,7 +1462,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/moduli/01-servizio-v28',
+          image: 'details/moduli/cosa-facciamo',
           title: ['Moduli', '& strumenti.'],
           copy: [
             'Disegniamo moduli per il lavoro quotidiano.',
@@ -1440,7 +1473,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/moduli/02-cosa-ottieni-v28',
+          image: 'details/moduli/cosa-ottieni',
           title: ['Moduli pronti all’uso.'],
           list: [
             'I moduli operativi impaginati.',
@@ -1451,6 +1484,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/moduli/ready-to-start',
           copy: [
             'I tuoi documenti sono difficili da compilare?',
             'Contattaci e valutiamo come organizzarli.',
@@ -1468,7 +1502,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/merchandising/01-servizio-v28',
+          image: 'details/merchandising/cosa-facciamo',
           title: ['Merchandising &', 'kit brand.'],
           copy: [
             'Portiamo il tuo brand su capi e accessori.',
@@ -1479,7 +1513,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/merchandising/02-cosa-ottieni-v28',
+          image: 'details/merchandising/cosa-ottieni',
           title: ['Il tuo kit coordinato.'],
           list: [
             'Le proposte grafiche sui supporti scelti.',
@@ -1490,6 +1524,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/merchandising/ready-to-start',
           copy: [
             'Vuoi coordinare capi e accessori del team?',
             'Contattaci: valutiamo il kit adatto.',
@@ -1507,7 +1542,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/tessere/01-servizio-v28',
+          image: 'details/tessere/cosa-facciamo',
           title: ['Gift card &', 'tessere NFC.'],
           copy: [
             'Disegniamo gift card e tessere coordinate.',
@@ -1518,7 +1553,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/tessere/02-cosa-ottieni-v28',
+          image: 'details/tessere/cosa-ottieni',
           title: ['Le tue card coordinate.'],
           list: [
             'La grafica di card e tessere su misura.',
@@ -1529,6 +1564,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/tessere/ready-to-start',
           copy: [
             'Ti servono gift card o tessere per i clienti?',
             'Parliamone e scegliamo come utilizzarle.',
@@ -1546,7 +1582,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/gadget/01-servizio-v28',
+          image: 'details/gadget/cosa-facciamo',
           title: ['Gadget &', 'regali aziendali.'],
           copy: [
             'Personalizziamo oggetti e regali aziendali.',
@@ -1557,7 +1593,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/gadget/02-cosa-ottieni-v28',
+          image: 'details/gadget/cosa-ottieni',
           title: ['Regali con il tuo brand.'],
           list: [
             'Una proposta di oggetti da personalizzare.',
@@ -1568,6 +1604,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/gadget/ready-to-start',
           copy: [
             'Vuoi un regalo riconoscibile e coerente?',
             'Contattaci: valutiamo oggetti e personalizzazione.',
@@ -1585,7 +1622,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/scatole/01-servizio-v28',
+          image: 'details/scatole/cosa-facciamo',
           title: ['Scatole &', 'confezioni.'],
           copy: [
             'Progettiamo la grafica delle tue confezioni.',
@@ -1596,7 +1633,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/scatole/02-cosa-ottieni-v28',
+          image: 'details/scatole/cosa-ottieni',
           title: ['Il tuo packaging.'],
           list: [
             'La grafica esterna e interna concordata.',
@@ -1607,6 +1644,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/scatole/ready-to-start',
           copy: [
             'Il tuo prodotto merita una confezione curata?',
             'Parliamone: valutiamo formato e grafica.',
@@ -1624,7 +1662,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/shopper/01-servizio-v28',
+          image: 'details/shopper/cosa-facciamo',
           title: ['Shopper &', 'sacchetti.'],
           copy: [
             'Disegniamo borse e sacchetti con il tuo brand.',
@@ -1635,7 +1673,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/shopper/02-cosa-ottieni-v28',
+          image: 'details/shopper/cosa-ottieni',
           title: ['La tua shopper.'],
           list: [
             'La proposta grafica coordinata al brand.',
@@ -1646,6 +1684,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/shopper/ready-to-start',
           copy: [
             'Vuoi curare anche la consegna dei prodotti?',
             'Parliamone: valutiamo shopper e sacchetti.',
@@ -1663,7 +1702,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/etichette/01-servizio-v28',
+          image: 'details/etichette/cosa-facciamo',
           title: ['Etichette &', 'cartellini.'],
           copy: [
             'Progettiamo etichette e cartellini coordinati.',
@@ -1674,7 +1713,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/etichette/02-cosa-ottieni-v28',
+          image: 'details/etichette/cosa-ottieni',
           title: ['Etichette coordinate.'],
           list: [
             'La grafica di etichette o cartellini.',
@@ -1685,6 +1724,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/etichette/ready-to-start',
           copy: [
             'Le informazioni sul prodotto sono poco chiare?',
             'Contattaci: valutiamo grafica e formati.',
@@ -1702,7 +1742,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/trailer/01-servizio-v28',
+          image: 'details/trailer/cosa-facciamo',
           title: ['Trailer.'],
           copy: [
             'Montiamo i momenti chiave del tuo progetto.',
@@ -1713,7 +1753,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/trailer/02-cosa-ottieni-v28',
+          image: 'details/trailer/cosa-ottieni',
           title: ['Il trailer del progetto.'],
           list: [
             'Il trailer completo, selezionato e montato.',
@@ -1724,6 +1764,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/trailer/ready-to-start',
           copy: [
             'Hai un progetto da presentare al pubblico?',
             'Valutiamo insieme come costruirne il trailer.',
@@ -1741,7 +1782,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/logo-animato/01-servizio-v28',
+          image: 'details/logo-animato/cosa-facciamo',
           title: ['Logo', 'animato.'],
           copy: ['Diamo movimento al tuo marchio.', 'Per aperture e chiusure video riconoscibili.'],
           titleUnits: 3.9318,
@@ -1749,7 +1790,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/logo-animato/02-cosa-ottieni-v28',
+          image: 'details/logo-animato/cosa-ottieni',
           title: ['Il tuo logo in movimento.'],
           list: [
             'L’animazione realizzata sul tuo marchio.',
@@ -1760,6 +1801,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/logo-animato/ready-to-start',
           copy: [
             'Vuoi rendere il tuo marchio riconoscibile in video?',
             'Valutiamo insieme il movimento più adatto.',
@@ -1777,7 +1819,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/foto-food/01-servizio-v28',
+          image: 'details/foto-food/cosa-facciamo',
           title: ['Fotografia', 'food.'],
           copy: [
             'Fotografiamo i tuoi piatti e le tue bevande.',
@@ -1788,7 +1830,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/foto-food/02-cosa-ottieni-v28',
+          image: 'details/foto-food/cosa-ottieni',
           title: ['Il tuo menù, in foto.'],
           list: [
             'Fotografie selezionate e post-prodotte.',
@@ -1799,6 +1841,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/foto-food/ready-to-start',
           copy: [
             'Vuoi far scegliere i tuoi piatti a colpo d’occhio?',
             'Valutiamo gli scatti adatti al tuo locale.',
@@ -1816,7 +1859,7 @@ export const catalogue = freeze({
         {
           key: 'result',
           label: 'Il servizio',
-          image: 'item-masters/app-dedicata/01-servizio-v28',
+          image: 'details/app-dedicata/cosa-facciamo',
           title: ['App', 'dedicata.'],
           copy: [
             'Sviluppiamo un’applicazione per la tua attività.',
@@ -1827,7 +1870,7 @@ export const catalogue = freeze({
         {
           key: 'outputs',
           label: 'Cosa ottieni',
-          image: 'item-masters/app-dedicata/02-cosa-ottieni-v28',
+          image: 'details/app-dedicata/cosa-ottieni',
           title: ['La tua app su misura.'],
           list: [
             'Il progetto dell’esperienza utente.',
@@ -1838,6 +1881,7 @@ export const catalogue = freeze({
         },
         {
           key: 'start',
+          image: 'details/app-dedicata/ready-to-start',
           copy: [
             'Hai un’attività da semplificare con un’app?',
             'Parliamone e definiamo cosa deve fare.',

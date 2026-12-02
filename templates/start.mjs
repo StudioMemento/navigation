@@ -10,7 +10,7 @@ function art(name, cls='', question='') {
   const [width, height] = faq ? [1584, 1056] : primary ? [1360, 664] : [664, location ? 664 : 592];
   const sizes = faq ? '(max-width:767px) 60vw, 38vw' : primary ? '(max-width:767px) 40vw, 32vw' : '(max-width:899px) 40vw, 16vw';
   const path = 'assets/matrix/'+name;
-  return `<img class="${cls}" ${question ? 'data-question="'+escape(question)+'"' : ''} src="${path}.webp?v=39" srcset="${path}-640.webp?v=39 640w, ${path}.webp?v=39 ${width}w" sizes="${sizes}" width="${width}" height="${height}" alt="" loading="lazy" decoding="async">`;
+  return `<img class="${cls}" ${question ? 'data-question="'+escape(question)+'"' : ''} src="${path}.webp?v=45" srcset="${path}-640.webp?v=45 640w, ${path}.webp?v=45 ${width}w" sizes="${sizes}" width="${width}" height="${height}" alt="" loading="lazy" decoding="async">`;
 }
 
 export function startPage(data) {
@@ -32,7 +32,7 @@ export function startPage(data) {
   }
   function mapImage(name) {
     const path = 'assets/matrix/maniago-' + name;
-    return `<img class="map-photo map-${name}" src="${path}.webp" srcset="${path}-640.webp 640w, ${path}.webp 1254w" sizes="(max-width:767px) 80vw, (max-width:899px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 30vw, 48vw" width="1254" height="1254" alt="" loading="lazy" decoding="async">`;
+    return `<img class="map-photo map-${name}" src="${path}.webp?v=45" srcset="${path}-640.webp?v=45 640w, ${path}.webp?v=45 1254w" sizes="(max-width:767px) 80vw, (max-width:899px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 30vw, 48vw" width="1254" height="1254" alt="" loading="lazy" decoding="async">`;
   }
   const studioDetails = `<p class="studio-name">Memento Design Studio</p>
     <address>${escape(data.addressLine)}<br>${escape(data.addressCity)}</address>
