@@ -1,4 +1,3 @@
-import { setPhoto } from './media.js';
 import { experienceFor } from './project-layout.js';
 
 const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-pointer-lock allow-downloads';
@@ -30,10 +29,10 @@ export class ExperiencePlayer {
   }
 
   /** Binds the section of the project now on screen (any previous media is dropped). */
-  attach(section, project, index = 0) {
+  attach(section, project) {
     this.detach();
-    this.section = section; this.board = section?.querySelector('.experience-board:not(.is-placeholder)') || null;
-    this.data = this.board ? experienceFor(project, index) : null;
+    this.section = section; this.board = section?.querySelector('.experience-board') || null;
+    this.data = this.board ? experienceFor(project) : null;
     this.dialog = this.board?.closest('.experience-dialog');
     if (this.dialog) {
       this.dialog.oncancel = event => {event.preventDefault(); event.stopPropagation(); this.collapse();};
@@ -42,14 +41,22 @@ export class ExperiencePlayer {
     }
   }
 
-  detach() {
+  stop() {
     if (this.expanded) this.collapse();
     clearTimeout(this.timer); this.generation++;
+    if (this.media?.tagName === 'VIDEO') this.media.pause();
     this.media?.remove(); this.media = null;
-    this.section = this.board = this.data = this.dialog = null;
+    if (this.board) {
+      this.board.classList.remove('is-live', 'is-ready');
+      this.board.removeAttribute('aria-busy');
+      this.board.querySelector('.experience-status').hidden = true;
+    }
   }
 
-  get live() { return !!this.media; }
+  detach() {
+    this.stop();
+    this.section = this.board = this.data = this.dialog = null;
+  }
 
   async start(useTurntable = false) {
     const board = this.board, x = this.data;
@@ -57,13 +64,7 @@ export class ExperiencePlayer {
     const token = ++this.generation;
     const stage = board.querySelector('.experience-stage'), status = board.querySelector('.experience-status');
     let media;
-    if (x.type === 'image') {
-      media = document.createElement('img');
-      media.addEventListener('load', () => this.ready(token), {once:true});
-      media.addEventListener('error', () => this.fail(token), {once:true});
-      setPhoto(media, x.poster, {alt:x.name, role:'stage'});
-      status.textContent = 'Caricamento dell’immagine…';
-    } else if (x.type === 'pdf') {
+    if (x.type === 'pdf') {
       status.hidden = false; status.textContent = 'Caricamento del PDF…';
       try { await import('./pdf-player.js'); }
       catch { this.fail(token); return; }

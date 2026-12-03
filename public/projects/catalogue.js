@@ -1,6 +1,9 @@
 /** The same data drives the catalogue, the archive at the end of a project, the selector and the project sections. */
 export const domains = { web:'Web', '3d':'3D', video:'Video', visual:'Visual', design:'Design', branding:'Branding' };
-export const aliases = { hyperknife:'hyperknife-epic', coricama:'coricama-dark' };
+export const aliases = {
+  hyperknife: 'hyperknife-epic', coricama: 'coricama-dark', meccanica: 'meccanica-albero-dentato',
+  'footwear-jordan': 'footwear-hyper', 'footwear-xtreme': 'footwear-x3reme'
+};
 export const projectName = project => [project.title, project.variant].filter(Boolean).join(' ');
 export const filterProjects = (projects, domain) => domain === 'all' ? projects : projects.filter(project => project.domains.includes(domain));
 export const wrapIndex = (index, length) => (index % length + length) % length;
@@ -14,7 +17,6 @@ const isUrl = value => typeof value === 'string' && /^(https:\/\/|assets\/)/.tes
  * Optional fields for the integration of each case study (see LEGGIMI):
  *   gallery     [{type:'image', src, thumb?, alt?}]       default: the images of the modules (then the overview)
  *   experience  {type:'web'|'video'|'model'|'pdf', url?, embed?, src?, poster?, title?, ratio?} | false
- *   alternateExperiences  additional media accessible in the same player
  *   vision      {copy, title?} | false
  */
 export function validateProjects(projects) {
@@ -36,11 +38,9 @@ export function validateProjects(projects) {
     if (project.gallery !== undefined) {
       if (!Array.isArray(project.gallery) || project.gallery.some(item => item?.type !== 'image' || !isUrl(item.src))) throw new Error(`Invalid gallery: ${project.id}`);
     }
-    const alternatives = project.alternateExperiences ?? [];
-    if (!Array.isArray(alternatives) || (alternatives.length && !project.experience)) throw new Error(`Invalid player alternatives: ${project.id}`);
-    const experiences = project.experience ? [project.experience, ...alternatives] : [];
-    for (const x of experiences) {
-      if (!x || !EXPERIENCE.includes(x.type)) throw new Error(`Invalid experience type: ${project.id}`);
+    const x = project.experience;
+    if (x) {
+      if (!EXPERIENCE.includes(x.type)) throw new Error(`Invalid experience type: ${project.id}`);
       if (x.type === 'web' && !isUrl(x.embed || x.url)) throw new Error(`An experience URL is required: ${project.id}`);
       if (x.type === 'video' && !isUrl(x.embed || x.src)) throw new Error(`A video embed or file is required: ${project.id}`);
       if (x.type === 'model' && !isUrl(x.src)) throw new Error(`A 3D model file is required: ${project.id}`);

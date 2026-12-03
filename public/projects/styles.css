@@ -205,8 +205,9 @@ html[data-project-open] {overflow:hidden;overscroll-behavior:none;}
 .vision-body {position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:24px;width:100%;padding:var(--board-padding);}
 .vision-body h3 {font-size:clamp(24px,3.3vw,54px);letter-spacing:.015em;line-height:1.12;font-weight:380;}
 .vision-body p {white-space:pre-line;color:#e7e4df;font-size:clamp(13px,1.15vw,19px);font-weight:400;letter-spacing:-.012em;line-height:1.4;}
-.experience-board[data-type=image] .experience-media {object-fit:contain;}
-.experience-board[data-type=image] .experience-play svg {fill:none;stroke:currentColor;margin:0;}
+.project-film {display:grid;gap:8px;margin-block:0;}
+.project-film figcaption {color:var(--ink);font-size:clamp(14px,1.15vw,19px);}
+.project-film video {display:block;width:100%;aspect-ratio:16/9;background:#000;object-fit:contain;}
 @media(max-width:767px) {
   .project-stack {gap:14px;}
   .gallery-dots button {flex-basis:28px;}
@@ -217,13 +218,10 @@ html[data-project-open] {overflow:hidden;overscroll-behavior:none;}
 }
 @media(prefers-reduced-motion:reduce) {*,*::before,*::after {scroll-behavior:auto!important;}}
 
-.experience-picker {position:relative;display:flex;align-items:center;margin-right:auto;min-width:0;}
-.experience-picker select,.pdf-controls select {
+.pdf-controls select {
   appearance:none;border:1px solid #ffffff38;border-radius:4px;background:#151515;color:var(--ink);
   font:inherit;font-size:.875rem;cursor:pointer;min-height:44px;
 }
-.experience-picker select {max-width:100%;padding:0 2.2rem 0 .8rem;text-overflow:ellipsis;}
-.experience-picker svg {position:absolute;right:.7rem;width:14px;height:14px;transform:rotate(90deg);pointer-events:none;}
 .experience-board:is([data-type=pdf],[data-type=model]) .experience-play svg {fill:none;stroke:currentColor;margin:0;}
 .experience-board[data-type=pdf] {max-height:76svh;}
 .experience-board[data-type=pdf]:fullscreen,.experience-dialog[open] .experience-board[data-type=pdf] {max-height:none;}
@@ -233,7 +231,7 @@ memento-pdf.experience-media {display:grid;grid-template-rows:minmax(0,1fr) auto
 .pdf-paper canvas {display:block;}
 .pdf-controls {display:flex;align-items:center;justify-content:center;gap:4px;min-height:48px;background:#111;border-top:1px solid #ffffff24;font-variant-numeric:tabular-nums;}
 .pdf-controls button {min-width:44px;min-height:44px;display:grid;place-content:center;font-size:.875rem;}
-.pdf-controls button:focus-visible,.pdf-controls select:focus-visible,.experience-picker select:focus-visible {outline:2px solid #ff7950;outline-offset:-3px;}
+.pdf-controls button:focus-visible,.pdf-controls select:focus-visible {outline:2px solid #ff7950;outline-offset:-3px;}
 .pdf-controls button[aria-pressed=true] {color:#ff7950;}
 .pdf-controls svg {width:18px;height:18px;stroke-width:1.6;}
 .pdf-page-field {display:flex;align-items:center;gap:5px;font-size:.875rem;white-space:nowrap;}

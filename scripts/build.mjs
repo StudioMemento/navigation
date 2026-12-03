@@ -7,7 +7,7 @@ import { catalogue } from '../public/services/src/content.js';
 import { cover, dots, categories, grid } from '../public/services/src/render.js';
 import { benefitMarkup, domainSources, domainSizes } from '../public/levelup/src/benefit-markup.js';
 import { setManifest } from '../public/projects/media.js';
-import { validateProjects } from '../public/projects/catalogue.js';
+import { aliases, validateProjects } from '../public/projects/catalogue.js';
 import { filtersMarkup, tileMarkup } from '../public/projects/catalogue-markup.js';
 
 import { facetTexture } from '../templates/facet-texture.mjs';
@@ -100,14 +100,14 @@ for(const slug of ['services','projects','levelup']) {
 }
 function historicDestination(path) {
   const [section,type,id]=path.split('/');
-  if(section==='projects')return '/projects/#progetto/'+id;
+  if(section==='projects')return '/projects/#progetto/'+(aliases[id] || id);
   if(type==='richiesta')return '/services/#levelup';
   return '/services/#'+type+'/'+id;
 }
 const oldPaths=[
   ...catalogue.services.map(item=>'services/servizio/'+item.id),
   ...catalogue.bundles.map(item=>'services/bundle/'+item.id),
-  'services/richiesta', ...projects.map(item=>'projects/progetto/'+item.id)
+  'services/richiesta', ...[...projects.map(item=>item.id), ...Object.keys(aliases)].map(id=>'projects/progetto/'+id)
 ];
 for(const path of oldPaths) {
   const dest=historicDestination(path);
@@ -122,4 +122,4 @@ await output('404.html',`<!doctype html><html lang="it" data-memento-native="404
   <main class="mm-missing" id="main"><h1 class="mm-sr">Pagina non trovata (errore 404)</h1><canvas class="mm-missing-code" aria-hidden="true"></canvas>
   <section class="mm-missing-card mm-tab" aria-labelledby="missing-title"><h2 class="mm-type" id="missing-title">Questa pagina non esiste.</h2>
   <p>Forse si è spostata, o il link non è più valido. Riparti da qui:</p><nav class="mm-missing-links" aria-label="Sezioni del sito">${exits}</nav></section></main></body></html>`);
-console.log(`Memento R46 · Home + 5 sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle, ${projects.length} progetti.`);
+console.log(`Memento R47 · Home + 5 sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle, ${projects.length} progetti.`);

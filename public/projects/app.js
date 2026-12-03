@@ -1,6 +1,6 @@
 import { filtersMarkup, tileMarkup } from './catalogue-markup.js';
 import { aliases, domains, projectName, filterProjects, validateProjects } from './catalogue.js';
-import { detailMarkup, experienceMarkup } from './project-layout.js';
+import { detailMarkup } from './project-layout.js';
 import { setManifest, hydrate } from './media.js';
 import { Slider, bindDots } from '/js/slider.mjs';
 import { fitProjectTitle } from './title-fit.js';
@@ -51,8 +51,14 @@ const titleObserver = new ResizeObserver(entries => {
 function clearProject() {
   titleObserver.disconnect(); headingWidth = 0;
   gallery?.destroy(); gallery = null;
+  pauseFilms();
   player.detach();
   images(stack, true);
+}
+function pauseFilms(except) {
+  for (const video of stack.querySelectorAll('.project-film video')) {
+    if (video !== except && !video.paused) video.pause();
+  }
 }
 function openProject(project) {
   if (active?.id === project.id && view.open) return;
@@ -157,19 +163,11 @@ filters.addEventListener('click', event => {
 });
 document.querySelector('#empty-state button').addEventListener('click', () => filters.querySelector('[data-domain="all"]').click());
 grid.addEventListener('click', e => {if (e.target.closest('[data-action="reload"]')) location.reload();});
-view.addEventListener('change', event => {
-  const selector = event.target.closest('[data-experience-choice]');
-  if (!selector || !active) return;
-  const section = selector.closest('.experience-section');
-  const index = Number(selector.value);
-  const resume = player.live;
-  player.detach();
-  section.outerHTML = experienceMarkup(active, index);
-  const next = stack.querySelector('.experience-section');
-  player.attach(next, active, index);
-  next.querySelector('[data-experience-choice]').focus({preventScroll:true});
-  if (resume) player.start();
-});
+view.addEventListener('play', event => {
+  if (!event.target.matches?.('.project-film video')) return;
+  player.stop();
+  pauseFilms(event.target);
+}, true);
 view.addEventListener('cancel', event => {
   if (event.target !== view) return;
   event.preventDefault();
@@ -190,10 +188,10 @@ view.addEventListener('click', event => {
   }
   if (el.closest('.mm-site-chrome')) return;
   const action = el.closest('[data-action]')?.dataset.action;
-  if (action === 'experience-start') {player.start();return;}
-  if (action === 'experience-expand') {player.expand();return;}
+  if (action === 'experience-start') {pauseFilms();player.start();return;}
+  if (action === 'experience-expand') {pauseFilms();player.expand();return;}
   if (action === 'experience-collapse') {player.collapse();return;}
-  if (el.closest('.project-gallery,.experience-picker,.experience-stage,.experience-status,.experience-dialog[open],.mm-scrollbar,a')) return;
+  if (el.closest('.project-gallery,.project-film,.experience-stage,.experience-status,.experience-dialog[open],.mm-scrollbar,a')) return;
   dismiss();
 });
 window.addEventListener('popstate', route);

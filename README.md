@@ -1,4 +1,4 @@
-# Memento Navigation R46
+# Memento Navigation R47
 
 Sito statico di mementostudio.it con una home a scorrimento verticale e cinque sezioni. La navbar apre Studio, Services, Projects, Level Up e Start. Il logotipo riporta alla home sulla sezione di provenienza.
 
@@ -82,13 +82,15 @@ La card finale e i richiami su Servizi, Projects e Level Up usano lo stesso comp
 
 I link `#progetto/` aprono la scheda sopra il catalogo. Il logotipo, il dock e il blur seguono la scheda nella finestra di dialogo. I filtri dei domini condividono il selettore di Digitale e Fisico. I nomi rispettano le maiuscole dei progetti e delle varianti. Il titolo della scheda usa spaziatura uniforme e va a capo tra le parole.
 
-Sopra al player sono disponibili le icone per espandere e aprire la risorsa. Gli otto filmati di HyperKnife Epic, Sleek, Arctic e Chaos, Coricama Dark e Light, Graphite e HyperCity sono collegati al canale YouTube Memento in `public/projects/projects.json`. Il player carica il video alla prima attivazione.
+Il player compare nelle schede con un sito, un filmato, un modello 3D o un PDF. Le icone sopra al player espandono il contenuto o aprono la risorsa in una nuova scheda. Gli otto film di HyperKnife Epic, Sleek, Arctic e Chaos, Coricama Dark e Light, Graphite e HyperCity sono incorporati da YouTube e si caricano alla prima attivazione. Le 45 clip fornite sono raccolte in sette sequenze MP4 in Full HD. Su Epic, Sleek e Arctic si può aprire il film YouTube oppure guardare la sequenza di render con i controlli video.
 
-Nella R46 la scheda Antica Coltelleria apre entrambe le edizioni originali del menù con PDF.js locale. Il lettore permette di cambiare pagina, saltare a una pagina precisa, ingrandire e passare a schermo intero. Desk carica il modello con le mappe PBR incorporate. In Meccanica un selettore alterna l’albero dentato, la coppia conica e la corona epicicloidale. Il player supporta la rotazione 3D e lo zoom con WebGL 2. Sui dispositivi privi di WebGL presenta trenta viste ruotabili dello stesso modello.
+Antica Coltelleria apre l’edizione web del menù con PDF.js locale. Il lettore permette di cambiare pagina, saltare a una pagina precisa, ingrandire e passare a schermo intero. Desk, Albero dentato, Coppia conica e Corona epicicloidale hanno ciascuno una scheda con il proprio modello 3D. Il player supporta la rotazione e lo zoom con WebGL 2. Sui dispositivi privi di WebGL presenta trenta viste ruotabili dello stesso modello.
 
-Il campo `source` delle immagini importate registra ZIP e percorso di provenienza per il riordino. Le risorse convertite si trovano in `public/projects/assets/import-r46/`. In `sources/projects/mech.zip` sono conservate le tre scene Maya e i corrispondenti FBX.
+I 22 capi Clothing e le 17 calzature Footwear hanno schede individuali con le sei viste e la Vision del rispettivo item. HyperWatch, HyperKnife Concept, Packaging Concept e Studi di forma raccolgono le quattro cartelle di concept.
 
-La galleria del dettaglio usa card 16:9 allineate al player. Ogni fotografia si sposta fisicamente con la propria card. La foto in primo piano si vede per intero. Per i formati differenti, una versione a bassa risoluzione dello stesso scatto riempie il fondo con una sfocatura fissa. Le posizioni responsive, i dots e le frecce usano il motore condiviso. La scheda si conclude con VISION e due righe di testo. Gli URL precedenti con `#slideshow/` restano validi.
+Il campo `source` registra ZIP e percorso delle immagini e dei testi Vision. Per le sequenze video `sourceClips` registra ogni clip e il suo intervallo in fotogrammi a 24 fps. Le risorse importate si trovano in `public/projects/assets/import-r46/` e `public/projects/assets/import-r47/`. In `sources/projects/mech.zip` sono conservate le tre scene Maya e i corrispondenti FBX.
+
+La galleria del dettaglio usa card 16:9. Ogni fotografia si sposta con la propria card e la foto in primo piano si vede per intero. Per i formati differenti, una versione a bassa risoluzione dello stesso scatto riempie il fondo con una sfocatura fissa. Posizioni responsive, dots e frecce usano il motore condiviso. Le schede con un testo Vision lo mostrano dopo la galleria. Gli URL precedenti con `#slideshow/` restano validi.
 
 ## Contatti e dati dello studio
 
