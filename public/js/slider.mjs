@@ -13,11 +13,6 @@ function inputTime(event) {
 }
 
 function hydrateImages(item, full) {
-  if (!item.loaded && item.blur) {
-    const art = item.card.querySelector('[data-slider-art]');
-    const source = art?.dataset.preview || art?.dataset.src || art?.currentSrc || art?.getAttribute('src');
-    if (source) item.blur.style.setProperty('--mm-blur-image', 'url(' + JSON.stringify(new URL(source, document.baseURI).href) + ')');
-  }
   for (const image of item.images) {
     image.loading = 'eager';
     if (!full && image.dataset.preview) {
@@ -86,8 +81,18 @@ export class Slider {
       const controls = [...card.querySelectorAll('[data-slide-control]')];
       for (const control of controls) { control.inert = true; control.tabIndex = -1; }
       const item = {card, primary, slot, index:slot % this.count, controls, loaded:0, active:false,
-        images:[...card.querySelectorAll('img')], blur:card.querySelector('.mm-slide-blur')};
+        images:[...card.querySelectorAll('img:not(.gallery-echo)')]};
       if (primary.hasAttribute('aria-pressed')) primary.setAttribute('aria-pressed', 'false');
+      const backdrop=card.querySelector('.mm-slide-blur');
+      const art=backdrop && card.querySelector('[data-slider-art]');
+      if (art) {
+        const sync=()=>{
+          const src=art.currentSrc || art.getAttribute('src') || art.dataset.preview;
+          if(src) backdrop.style.setProperty('--mm-blur-image','url('+JSON.stringify(new URL(src,document.baseURI).href)+')');
+        };
+        sync();
+        this.listen(art,'load',sync);
+      }
       this.byNode.set(card, item);
       return item;
     });
@@ -183,6 +188,7 @@ export class Slider {
       const side = pose.sign < 0 ? 'before' : 'after';
       if (item.card.dataset.depthSide !== side) item.card.dataset.depthSide = side;
       style.setProperty('--mm-depth-alpha', pose.shadow.toFixed(3));
+      style.setProperty('--mm-outer-shadow',clamp(amount-(this.geometry.compact ? .40 : 1.25),0,1).toFixed(3));
 
     }
     for (const item of this.visible) {

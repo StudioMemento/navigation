@@ -143,26 +143,11 @@ html[data-memento-native=services] dialog[open]::backdrop {background:rgba(3,4,5
   html[data-memento-native=services] dialog[open]::backdrop {background:rgba(3,4,5,.88);}
 }
 
-/* The actual glyphs carry the pigment and the light, including inside transformed slides. */
-@supports ((background-clip:text) or (-webkit-background-clip:text)) {
-  html[data-memento-native] .mm-type {
-    background:var(--mm-title-ink) 0 0/100% 100% no-repeat;
-    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
-    -webkit-box-decoration-break:slice;box-decoration-break:slice;pointer-events:auto;
-  }
-  .mm-type>span {-webkit-text-fill-color:inherit;}
-  html[data-memento-native] .mm-type[data-lit] {
-    --veil:calc(1 - var(--mm-warm));
-    --ink-cover:linear-gradient(to top,
-      rgb(111 107 102 / var(--veil)) 0%,rgb(140 135 129 / var(--veil)) 14%,rgb(185 180 173 / var(--veil)) 30%,
-      rgb(221 217 211 / var(--veil)) 46%,rgb(240 237 232 / var(--veil)) 62%,rgb(240 237 232 / var(--veil)) 100%);
-    --lens:radial-gradient(ellipse 1.8em 1.1em at var(--ink-x) var(--ink-y),#fff2d578,transparent);
-    background-image:var(--ink-cover),var(--lens),var(--mm-facets),var(--mm-title-lit);
-    background-size:100% 100%,100% 100%,var(--ink-tile) var(--ink-tile),100% 100%;
-    background-repeat:no-repeat,no-repeat,repeat,no-repeat;
-    filter:drop-shadow(0 0 .026em rgb(255 140 40 / calc(var(--mm-warm) * .19)));
-    transition:--mm-warm .14s ease-out;
-  }
+/* Text sits on the photographic treatment as a separate, solid ink layer. */
+html[data-memento-native] :is(.mm-type,.gradient-text),
+html[data-memento-native] .mm-type > span {
+  color:#f3f1ec; background:none; -webkit-text-fill-color:currentColor; -webkit-text-stroke:0;
+  filter:none; text-shadow:none;
 }
 
 /* Faces and their lights travel together through the fixed rail mask. */
@@ -173,7 +158,7 @@ html[data-memento-native=services] dialog[open]::backdrop {background:rgba(3,4,5
   --shadow-direction:to right;
   --contact:linear-gradient(var(--shadow-direction),#000,rgb(0 0 0 / .97) 7%,rgb(0 0 0 / .84) 22%,
     rgb(0 0 0 / .53) 43%,rgb(0 0 0 / .20) 65%,rgb(0 0 0 / .04) 85%,transparent);
-  background: #000 url('/navigation/satin-grain.png') repeat;
+  background: #000;
   -webkit-mask:var(--contact) var(--contact-origin,left) center / var(--mm-shadow-span,88%) 100% no-repeat;
   mask:var(--contact) var(--contact-origin,left) center / var(--mm-shadow-span,88%) 100% no-repeat;
   opacity:calc(var(--mm-depth-alpha,0) * var(--mm-shadow-gain,1));
@@ -186,26 +171,18 @@ html[data-memento-native=services] dialog[open]::backdrop {background:rgba(3,4,5
 }
 [data-mm-slider=y] [data-depth-side=before]>.mm-slide-face::after {--contact-origin:bottom;--shadow-direction:to top;}
 @media (forced-colors:active) {[data-depth-side]>.mm-slide-face::after {content:none;}}
-/* Two static, masked samples of the same photograph diffuse the lower band.
-   They travel with the opaque face. The player and the page behind it are never sampled. */
+/* Diffuse the same photographic source, separately from the lettering.
+   The mask is on a finished image layer so a perspective deck never samples its neighbours. */
 .mm-slide-blur {
   position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;
-  clip-path:inset(var(--blur-start,46%) 0 0);
-}
-.mm-slide-blur::before,.mm-slide-blur::after {
-  content:"";position:absolute;top:0;left:0;width:25%;height:25%;transform:scale(4);transform-origin:0 0;
-  background-image:var(--mm-blur-image,none);background-repeat:no-repeat;
-  background-size:var(--slide-fit,cover);background-position:var(--slide-position,center);
-  -webkit-mask-image:var(--blur-ramp);mask-image:var(--blur-ramp);
+  -webkit-mask-image:linear-gradient(transparent 27%,#0007 48%,#000 73%);
+  mask-image:linear-gradient(transparent 27%,#0007 48%,#000 73%);
 }
 .mm-slide-blur::before {
-  --blur-ramp:linear-gradient(transparent var(--blur-start,46%),black 82%);
-  filter:blur(var(--blur-fine,.9px));
+  content:'';position:absolute;inset:-1.5%;background:#101010 var(--mm-blur-image,none) var(--slide-position,center) / var(--slide-fit,cover) no-repeat;
+  filter:grayscale(1) blur(7px) brightness(.66);
 }
-.mm-slide-blur::after {
-  --blur-ramp:linear-gradient(transparent var(--blur-deep,66%),black 100%);
-  filter:blur(var(--blur-soft,2.5px));
-}
+[data-slider-card] .mm-slide-blur {opacity:var(--slide-focus,1);}
 @media (forced-colors:active) {.mm-slide-blur {display:none;}}
 .showcase-card[data-slide],.gallery-slide {pointer-events:none;}
 .showcase-card[data-slide]>.mm-slide-face,.gallery-slide>.mm-slide-face {pointer-events:auto;}
@@ -225,8 +202,8 @@ svg.mm-edge {
 /* Surfaces at rest are black and white on a desk; the one under the pointer shows its colour. On a phone the square
    of focus does the same with one gradient of saturation (.mm-focus). */
 @media (hover:hover) and (pointer:fine) {
-  html[data-memento-native]:not([data-memento-native=start]) .mm-tab :is(img,video,.mm-slide-blur) {filter:grayscale(1);transition:filter .45s ease-out;}
-  html[data-memento-native]:not([data-memento-native=start]) .mm-tab[data-mm-hover] :is(img,video,.mm-slide-blur) {filter:grayscale(0);}
+  html[data-memento-native]:not([data-memento-native=start]) .mm-tab :is(img,video) {filter:grayscale(1);transition:filter .45s ease-out;}
+  html[data-memento-native]:not([data-memento-native=start]) .mm-tab[data-mm-hover] :is(img,video) {filter:grayscale(0);}
 }
 /* The copy of a hovered surface takes a little of its warmth, as light, never as ink. */
 .mm-tab :is(p,li,dd,dt,address,small,time,.tile-domains):not(.mm-type,.mm-type *) {transition:text-shadow .4s ease-out;}
@@ -239,8 +216,8 @@ svg.mm-edge {
 }
 
 @media (hover:hover) and (pointer:fine) {
-  html[data-memento-native] [data-mm-slider] .mm-tab :is(img,.mm-slide-blur) {transition:filter .16s ease-out;}
-  html[data-memento-native]:not([data-memento-native=start]) [data-mm-slider] .mm-tab[data-active=true]:hover :is(img,.mm-slide-blur) {filter:grayscale(0);}
+  html[data-memento-native] [data-mm-slider] .mm-tab :is(img,video) {transition:filter .16s ease-out;}
+  html[data-memento-native]:not([data-memento-native=start]) [data-mm-slider] .mm-tab[data-active=true]:hover :is(img,video) {filter:grayscale(0);}
 }
 
 /* The document keeps native scrolling; the overlay exposes its position and accepts optional desktop input. */
@@ -277,9 +254,17 @@ html[data-memento-native] [data-slider-card]::after {opacity:1;}
 [data-slider-card]>.mm-slide-face {isolation:isolate;}
 [data-slider-card]>.mm-slide-face::after {box-shadow:inset 0 -1px 0 #171614;}
 @media (hover:hover) and (pointer:fine) {
-  html[data-memento-native]:not([data-memento-native=start]) [data-mm-slider]:is(:has([data-slider-card]:hover),:focus-within,.is-moving) [data-slider-card] :is(img[data-slider-art],.mm-slide-blur) {filter:grayscale(calc(1 - var(--slide-focus,0)));transition:filter .10s linear;}
+  html[data-memento-native]:not([data-memento-native=start]) [data-mm-slider]:is(:has([data-slider-card]:hover),:focus-within,.is-moving) [data-slider-card] :is(img[data-slider-art],video) {filter:grayscale(calc(1 - var(--slide-focus,0)));transition:filter .10s linear;}
 }
-html[data-memento-native] [data-slider-card] .mm-slide-blur::before {filter:grayscale(.88) brightness(.69) blur(var(--blur-fine,.9px));}
-html[data-memento-native] [data-slider-card] .mm-slide-blur::after {filter:grayscale(.96) brightness(.62) blur(var(--blur-soft,2px));}
 [data-slider-card] .mm-slide-face::after {background-blend-mode:normal;}
-@media(prefers-reduced-motion:reduce){.home-projection {display:none;}}
+
+[data-slider-card] > .mm-slide-face {box-shadow:0 12px 24px -8px #000b;}
+[data-depth-side] > .mm-slide-face::after {
+  --outer-direction:to right;
+  background:linear-gradient(var(--outer-direction),transparent 54%,rgb(0 0 0 / calc(.29 * var(--mm-outer-shadow,0))) 80%,rgb(0 0 0 / calc(.80 * var(--mm-outer-shadow,0))) 100%),
+    var(--contact);
+  -webkit-mask:none;mask:none;
+}
+[data-mm-slider=x] [data-depth-side=before] > .mm-slide-face::after {--outer-direction:to left;}
+[data-mm-slider=y] [data-depth-side] > .mm-slide-face::after {--outer-direction:to bottom;-webkit-mask:none;mask:none;}
+[data-mm-slider=y] [data-depth-side=before] > .mm-slide-face::after {--outer-direction:to top;}

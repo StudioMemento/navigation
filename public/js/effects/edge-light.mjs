@@ -2,7 +2,7 @@ import { acceptsLight, available, boxDistance, faceOf, MOVING, outlinePoints, sl
 
 const SVG = 'http://www.w3.org/2000/svg';
 const HINT_RANGE = 220;
-const HALO = [[3,.07],[1.8,.16]];
+const HALO = [[17,.022],[10,.045],[6,.085],[3,.19]];
 let sequence = 0;
 
 function svg(tag, attrs = {}) {
@@ -45,17 +45,18 @@ function makeEdge(card, band) {
       gradient.append(svg('stop',{offset,'stop-color':'#ffae61','stop-opacity':opacity}));
     }
     defs.append(gradient);
+    for (const [width,opacity] of HALO) base.append(stroke(width,opacity));
     base.append(stroke(1.4,1));
   } else {
     const clip = svg('clipPath',{id:id+'-outside',clipPathUnits:'userSpaceOnUse'});
     exterior = svg('path',{'clip-rule':'evenodd'});
     clip.append(exterior);defs.append(clip);
     const glow = svg('g',{'clip-path':'url(#'+clip.id+')'});
-    for (const [width,opacity] of (onSlide ? [] : HALO)) glow.append(stroke(width,opacity));
+    for (const [width,opacity] of HALO) glow.append(stroke(width,opacity));
     base.append(glow,stroke(onSlide ? 1 : 1.35,onSlide ? .62 : 1));
   }
   const pulse = svg('g',{opacity:0,stroke:'url(#'+flashGradient.id+')'});
-  if (!band && !onSlide) pulse.append(stroke(6,.14));
+  if (!band) pulse.append(stroke(6,.14));
   pulse.append(stroke(onSlide ? 1 : band ? 1.8 : 2.15,onSlide ? .55 : .9));
   root.append(defs,base,pulse);
   const face=faceOf(card);

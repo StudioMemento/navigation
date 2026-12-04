@@ -6,7 +6,7 @@ export const homeFiscal = data.professionisti.filter(p => p.partitaIVA).map(p =>
 export function legalFooter() {
   const policies = Object.entries(data.informative);
   const links = policies.map(([id,p]) => `<button type="button" data-legal="${escape(id)}" aria-haspopup="dialog" aria-controls="legal-dialog">${escape(p.title)}</button>`).join('');
-  const people = data.professionisti.map(person => `<span>P. IVA ${holder(person)}</span>`).join('');
+  const people = data.professionisti.map(person => `<span class="legal-person">P. IVA ${holder(person)}</span>`).join('');
   const sections = policies.map(([id,p]) => `<section data-policy-panel="${escape(id)}" hidden><h2 tabindex="-1">${escape(p.title)}</h2>${p.paragraphs.map(line => `<p>${escape(line)}</p>`).join('')}${id==='studio'?data.professionisti.filter(v=>v.partitaIVA).map(v=>`<p>${holder(v)}</p>`).join(''):''}${p.subject?`<a href="mailto:${escape(data.email)}?subject=${encodeURIComponent(p.subject)}">${escape(p.contact)}</a>`:''}</section>`).join('');
-  return `<footer class="legal-foot" aria-label="Informazioni legali"><div class="legal-row" tabindex="0">${links}${people}</div></footer><dialog id="legal-dialog" aria-label="Informazioni legali"><button type="button" aria-label="Chiudi" data-legal-close>×</button>${sections}</dialog><script type="module" src="/js/legal.mjs"></script>`;
+  return `<footer class="legal-foot" aria-label="Informazioni legali"><div class="legal-row" role="group" aria-label="Informative e dati fiscali" tabindex="0">${links}${people}</div></footer><dialog id="legal-dialog" aria-label="Informazioni legali"><button type="button" aria-label="Chiudi" data-legal-close>×</button>${sections}</dialog><script type="module" src="/js/legal.mjs"></script>`;
 }

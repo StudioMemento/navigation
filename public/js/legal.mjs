@@ -15,3 +15,12 @@ dialog.addEventListener('click', event => {
   if (event.target === dialog && (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom)) dialog.close();
 });
 dialog.addEventListener('close', () => opener?.focus({preventScroll:true}));
+
+const rail=document.querySelector('.legal-row');
+rail?.addEventListener('keydown',event=>{
+  if(event.target!==rail)return;
+  if(event.key==='End' || event.key==='Home') {
+    event.preventDefault();
+    rail.scrollLeft=event.key==='End' ? rail.scrollWidth : 0;
+  }
+});

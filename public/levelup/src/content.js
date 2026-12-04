@@ -13,9 +13,9 @@ export const benefits = [
 export const serviceUrl = item => `${SERVICES_URL}#${item.id}`;
 
 export const visions = [
-  { id: 'product', title: ['Il tuo prodotto, protagonista.'], copy: 'Il suo valore, nei materiali e nei dettagli.', alt: 'Cuffie premium con materiali e dettagli di prodotto', before: 'assets/r48/product-before.webp', after: 'assets/r48/product-after.webp' },
-  { id: 'brand', title: ['La tua identità, ovunque.'], copy: 'Un solo stile, dal packaging allo schermo.', alt: 'Packaging per caffetteria e pagina mobile con la stessa composizione grafica', before: 'assets/r48/brand-before.webp', after: 'assets/r48/brand-after.webp' },
-  { id: 'collection', title: ['La tua collezione, da scoprire.'], copy: 'Esplora i prodotti prima di averli davanti.', alt: 'Poltrona, lampada e catalogo digitale della collezione', before: 'assets/r48/collection-before.webp', after: 'assets/r48/collection-after.webp' },
+  { id: 'product', states: ['Modello di base','Finiture applicate'], title: ['Il tuo prodotto, protagonista.'], copy: 'Il suo valore, nei materiali e nei dettagli.', alt: 'Cuffie premium con materiali e dettagli di prodotto', before: 'assets/r48/product-before.webp', after: 'assets/r48/product-after.webp' },
+  { id: 'brand', states: ['Supporti neutri','Identità applicata'], title: ['La tua identità, ovunque.'], copy: 'Un solo stile, dal packaging allo schermo.', alt: 'Packaging per caffetteria e pagina mobile con la stessa composizione grafica', before: 'assets/r48/brand-before.webp', after: 'assets/r48/brand-after.webp' },
+  { id: 'collection', states: ['Materiali neutri','Collezione allestita'], title: ['La tua collezione, da scoprire.'], copy: 'Esplora i prodotti prima di averli davanti.', alt: 'Poltrona, lampada e catalogo digitale della collezione', before: 'assets/r48/collection-before.webp', after: 'assets/r48/collection-after.webp' },
 ];
 
 export const steps = [

@@ -1,5 +1,4 @@
 import { edgeLight } from './edge-light.mjs';
-import { typeLight } from './type-light.mjs';
 import { glyphSurfaces } from './glyph-surfaces.mjs';
 import { acceptsLight, faceOf, surfaceIndex } from './surface-targets.mjs';
 
@@ -7,8 +6,8 @@ export function mountSurfaces(field) {
   const forced = matchMedia('(forced-colors:active)');
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
   const touch = matchMedia('(hover:none) and (pointer:coarse)');
-  const {cards,titles} = surfaceIndex(changed);
-  const edges = edgeLight(cards), ink = typeLight(titles);
+  const {cards} = surfaceIndex(changed);
+  const edges = edgeLight(cards);
   const glyphs = field && glyphSurfaces(field,{cards,feed:edges.feed});
   let frame = 0, pointer = null, keyboard = null, press = null, trail = null;
   let hovered = new Set(), central = new Set(), lastScroll=scrollY, pulseAt=scrollY;
@@ -22,7 +21,7 @@ export function mountSurfaces(field) {
   }
   function clear() {
     hover(new Set());
-    edges.clear(); ink.clear(); glyphs?.release();
+    edges.clear(); glyphs?.release();
   }
   function phoneFocus(scope) {
     const view=window===window.top ? window.visualViewport : null;
@@ -40,7 +39,7 @@ export function mountSurfaces(field) {
     }
     hover(new Set(matches.map(m=>m.card)));
     edges.band(matches);
-    ink.target(point,{scope,band:half,contact:press && !press.drag ? press : contact});
+
     const y=scrollY;
     if(!scope && !reduced.matches && y!==lastScroll && Math.abs(y-pulseAt)>=Math.max(72,half*.65) && performance.now()-lastScrollFlash>160) {
       const entering=matches.filter(m=>middle.has(m.card) && !central.has(m.card));
@@ -63,11 +62,11 @@ export function mountSurfaces(field) {
     if (touchInput && !keyboard) {phoneFocus(scope);return;}
     const target = keyboard || (pointer && document.elementFromPoint(pointer.x,pointer.y));
     if (!target || press?.drag || target.closest('.mm-header,.mm-dock,.mm-scrollbar') || (scope && !scope.contains(target))) {
-      hover(new Set()); edges.target(null); ink.target(null); trail = null;
+      hover(new Set()); edges.target(null); trail = null;
       return;
     }
     if (target.closest('[data-mm-slider].is-moving')) {
-      hover(new Set()); edges.target(null); ink.target(null); trail = null;
+      hover(new Set()); edges.target(null); trail = null;
       return;
     }
     const card = target.closest('.mm-tab');
@@ -80,7 +79,7 @@ export function mountSurfaces(field) {
     }
     edges.target(point,{primary,hints:!keyboard,scope});
     const focus = keyboard && (target.closest('.mm-type') || target.querySelector('.mm-type') || primary?.querySelector('.mm-type'));
-    ink.target(keyboard ? null : pointer,{focus,scope});
+
     if (glyphs && pointer && !keyboard && !scope && !reduced.matches && trail) {
       glyphs.move(primary,pointer.x,pointer.y,trail.distance);
     }
@@ -90,7 +89,7 @@ export function mountSurfaces(field) {
     if (!frame && !document.hidden && !forced.matches) frame = requestAnimationFrame(paint);
   }
   function changed() {
-    ink.invalidate();
+
     schedule();
   }
   function reset() {
