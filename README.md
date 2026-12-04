@@ -1,6 +1,6 @@
-# Memento Design Studio · R48
+# Memento Design Studio · R50
 
-Sito statico completo per mementostudio.it. La Home, Servizi, Portfolio, LevelUp, Start e lo Studio3D condividono la navigazione. Il pacchetto contiene i sorgenti del sito, le pagine già generate e gli originali tecnici conservati dalla R47.
+Sito statico completo per mementostudio.it. La R50 riparte dalla R48 e aggiorna la pagina Servizi, compresi il suo footer e i suoi dialoghi. Il pacchetto contiene i sorgenti, le pagine generate e gli originali tecnici.
 
 ## Avvio e deploy
 
@@ -10,7 +10,7 @@ Sito statico completo per mementostudio.it. La Home, Servizi, Portfolio, LevelUp
 
 ## Prima della pubblicazione
 
-- Completa i due record in `templates/dati-legali.json` con intestazione e partita IVA. Lo stesso file raccoglie i testi approvati per Cookie, Privacy e Note legali. I dati da verificare per ciascun titolare e fornitore sono in [DATI_LEGALI.md](DATI_LEGALI.md).
+- I dati fiscali e le informative di Servizi sono in `templates/services-legal.mjs`. La Home e le altre pagine usano ancora la configurazione R48 in `templates/dati-legali.json`. Gli adempimenti per il sito pubblico sono in [DATI_LEGALI.md](DATI_LEGALI.md).
 - Otto cinematiche hanno il collegamento esterno già presente nella R47. Per HyperKnife Aurora, HyperKnife Cloudy, HyperKnife Studio e Motion Logo aggiungi il campo `filmLink` con l’URL definitivo nella rispettiva scheda di `public/projects/projects.json`. Le quattro schede presentano già i materiali disponibili.
 - Le composizioni dei sei bundle provengono dagli ID dei servizi collegati nel catalogo. Aggiorna questi riferimenti quando cambia l’offerta commerciale.
 

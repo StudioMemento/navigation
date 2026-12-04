@@ -20,6 +20,7 @@
       fetchpriority="high"
     />
     <link rel="stylesheet" href="styles.css" />
+    <noscript><style>.services-ending .legal-row {display:none}</style></noscript>
     <link rel="modulepreload" href="src/content.js" />
     <link rel="modulepreload" href="src/media.js" />
     <link rel="modulepreload" href="src/render.js" />
@@ -56,14 +57,26 @@
               data-carousel-for="bundle-boards"
             ></div>
           </section>
-          <section class="catalogue page-width" id="catalogo" aria-labelledby="catalogue-heading">
-            <div class="catalogue-heading">
-              <h2 class="mm-type" id="catalogue-heading">Servizi di design.</h2>
-            </div>
+          <section class="catalogue page-width" id="catalogo" aria-label="Catalogo dei servizi">
             <div id="catalogue-groups"></div>
           </section>
           <div id="category-sections"></div>
-          <!--services-cta-->
+          <div class="services-ending">
+            <section id="finale" class="mm-ready-section" aria-label="Contatti">
+              <a class="mm-ready mm-tab" id="start-link" href="<!--services-start-url-->">
+                <div class="mm-ready-face">
+                  <span class="mm-ready-media" aria-hidden="true">
+                    <img class="mm-ready-art" src="/ready-to-start/atelier.webp"
+                      srcset="/ready-to-start/atelier-672.webp 672w, /ready-to-start/atelier-1344.webp 1344w, /ready-to-start/atelier.webp 1680w"
+                      sizes="(max-width:767px) 80vw, (max-width:1279px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 40vw, 60vw"
+                      width="1680" height="720" alt="" loading="lazy" decoding="async">
+                  </span>
+                  <span class="services-ready-label mm-type">Ready to start?</span>
+                </div>
+              </a>
+            </section>
+            <!--services-legal-footer-->
+          </div>
           <div class="sr-only" id="catalog-status" aria-live="polite" aria-atomic="true"></div>
         </main>
       </div>
@@ -127,7 +140,7 @@
         <button type="submit" class="primary-link">
           Prepara email <img class="chevron" src="assets/icons/caret-right.svg" alt="" />
         </button>
-        <p class="form-help">La richiesta si apre nella tua app email. L’invio lo confermi tu.</p>
+        <p class="form-help">La richiesta si apre nella tua app email.<br>L’invio lo confermi tu.<br><button type="button" class="form-privacy" data-legal="privacy" aria-haspopup="dialog" aria-controls="legal-dialog">Leggi l’informativa privacy</button></p>
       </form>
       <div id="lead-result" hidden aria-live="polite">
         <h3 class="mm-type">La tua richiesta è pronta.</h3>
@@ -144,6 +157,7 @@
         <button class="text-button" id="edit-request">Modifica richiesta</button>
       </div>
     </dialog>
+    <!--services-legal-dialog-->
     <noscript
       ><p class="no-script">
         Attiva JavaScript per esplorare il catalogo. Puoi contattarci a

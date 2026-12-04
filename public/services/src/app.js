@@ -1,4 +1,4 @@
-import { measureInk, fitOnResize } from '../../js/fit-ink.mjs';
+import { fitInk, measureInk, fitOnResize } from '../../js/fit-ink.mjs';
 import { catalogue } from './content.js';
 import { getItem, cover, categories, grid, dots } from './render.js';
 import { Slider, bindDots } from '/js/slider.mjs';
@@ -106,7 +106,7 @@ function sizeLabels() {
   for(const label of document.querySelectorAll('.service-title')) {
     const css=getComputedStyle(label);
     const available=label.parentElement.getBoundingClientRect().width-1;
-    const tile=label.closest('.service-card').getBoundingClientRect().width;
+    const tile=label.closest('.service-grid').querySelector('.service-card').getBoundingClientRect().width;
     if(available<=0)continue;
     let tracking=-.015;
     const widthAt=size=>measureInk(label.textContent,size,css.fontWeight,css.fontFamily,size*tracking)?.advance || 1;
@@ -128,7 +128,12 @@ function sizeLabels() {
     label.style.setProperty('--name-scale',scale.toFixed(4));
   }
 }
-fitOnResize([$('.catalogue-heading')],()=>{fitCaptions(document);sizeLabels();});
+if (!$('#catalogue-groups').firstElementChild) $('#catalogue-groups').innerHTML = grid('digital').html + grid('physical').html;
+fitOnResize([$('#catalogo')], (_, width) => {
+  for (const heading of document.querySelectorAll('.catalogue-divider')) fitInk(heading, width);
+  fitCaptions(document);
+  sizeLabels();
+});
 desktopGrid.addEventListener('change',sizeLabels);
 fitOnResize(document.querySelectorAll('.category-heading'),header=>{
   const parts=header.querySelector('.spread-title').children;
@@ -138,7 +143,5 @@ fitOnResize(document.querySelectorAll('.category-heading'),header=>{
     if(m)child.style[first?'marginInlineStart':'marginInlineEnd']=((first?m.left:m.right-m.advance)+.5).toFixed(2)+'px';
   }
 });
-if (!$('#catalogue-groups').firstElementChild) $('#catalogue-groups').innerHTML = grid('digital').html + grid('physical').html;
-sizeLabels();
 $('#start-link').href = catalogue.config.startUrl;
 dialogs.route();

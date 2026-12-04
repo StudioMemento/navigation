@@ -5,6 +5,28 @@ export function createDialogs(bundleCarousel) {
   const $ = selector => document.querySelector(selector);
   const detail = $('#service-detail'), stack = detail.querySelector('.detail-stack');
   const lead = $('#lead-dialog');
+  const legal = $('#legal-dialog');
+  let legalOpener;
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('button[data-legal]');
+    if (!trigger || legal.open) return;
+    const id = trigger.dataset.legal;
+    const title = document.getElementById('legal-title-' + id);
+    if (!title) return;
+    legalOpener = trigger;
+    for (const panel of legal.querySelectorAll('[data-policy-panel]')) panel.hidden = panel.dataset.policyPanel !== id;
+    legal.setAttribute('aria-labelledby', title.id);
+    legal.showModal();
+    legal.scrollTop = 0;
+    title.focus({preventScroll:true});
+  });
+  legal.querySelector('[data-legal-close]').addEventListener('click', () => legal.close());
+  legal.addEventListener('click', event => {
+    if (event.target !== legal) return;
+    const box = legal.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) legal.close();
+  });
+  legal.addEventListener('close', () => legalOpener?.focus({preventScroll:true}));
   const root = document.documentElement, pageTitle = document.title;
   const byId = new Map([...catalogue.services,...catalogue.bundles].map(item=>[item.id,item]));
   const aliases = {stampa:'design',grafica:'design',fotografia:'visual',rd:'design'};

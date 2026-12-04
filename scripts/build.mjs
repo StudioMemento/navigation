@@ -1,4 +1,5 @@
 import { legalFooter, homeFiscal } from '../templates/legal.mjs';
+import { servicesLegal } from '../templates/services-legal.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { navigation, scrollCue, glyphField, glyphAtlas } from '../templates/navigation.mjs';
 import { PAGES } from '../templates/home-config.mjs';
@@ -20,7 +21,7 @@ async function output(file,html) {
   const target=new URL('public/'+file,root);
   await mkdir(new URL('./',target),{recursive:true});
   if (['services/index.html','start/index.html','levelup/index.html'].includes(file)) html=html.replace('<head>','<head><base href="/'+file.split('/')[0]+'/">');
-  if (['start/index.html','services/index.html','portfolio.html','levelup/index.html','404.html'].includes(file)) html=html.replace('</body>',legalFooter()+'</body>');
+  if (['start/index.html','portfolio.html','levelup/index.html','404.html'].includes(file)) html=html.replace('</body>',legalFooter()+'</body>');
   if (file==='index.html' && homeFiscal) html=html.replace('</main>','</main><small class="home-fiscal">'+homeFiscal+'</small>');
   await writeFile(target,html.trim()+'\n');
 }
@@ -71,7 +72,8 @@ const studioBody = studioEntry.match(/<main\b[\s\S]*?<\/main>/)[0];
 const studioStyle = studioEntry.match(/rel="stylesheet"[^>]*href="([^"]+)"/)[1];
 const studioScript = studioEntry.match(/type="module"[^>]*src="([^"]+)"/)[1];
 await output('studio/index.html',frame('studio',studioBody,studioStyle,studioScript));
-await output('start/index.html',frame('start',startPage(await readJSON('templates/start.json')),'./styles.css','./start.js'));
+const contact = await readJSON('templates/start.json');
+await output('start/index.html',frame('start',startPage(contact),'./styles.css','./start.js'));
 const cta = (section,id,href) => `<section class="mm-ready-section" id="${section}">${readyCard({id,href})}</section>`;
 function populate(html,id,content) {
   const slot = new RegExp('(<(?:div|nav)\\b[^>]*\\bid="'+id+'"[^>]*>)(\\s*</(?:div|nav)>)');
@@ -102,7 +104,11 @@ for(const slug of ['services','projects','levelup']) {
   let html=(await read('templates/'+slug+'.html')).replace('<!--global-head-->',sharedHead(slug)).replace('<!--navigation-->',navigation(slug==='projects'?'portfolio':slug))
     .replace(`data-memento-native="${slug}">`,`data-memento-native="${slug}"${introOf(slug)}>`);
   if(slug==='services'){
-    html=html.replace('<!--detail-scroll-cue-->',scrollCue('Scorri il dettaglio','service-detail')).replace('<!--services-cta-->',cta('finale','start-link',catalogue.config.startUrl));
+    const legal = servicesLegal(contact);
+    html=html.replace('<!--detail-scroll-cue-->',scrollCue('Scorri il dettaglio','service-detail'))
+      .replace('<!--services-start-url-->',escape(catalogue.config.startUrl))
+      .replace('<!--services-legal-footer-->',legal.footer)
+      .replace('<!--services-legal-dialog-->',legal.dialog);
     for(const [id,body] of Object.entries({
       'bundle-boards':'<div class="carousel-stage">'+catalogue.bundles.map(cover).join('')+'</div>',
       'bundle-controls':dots(catalogue.bundles.map(item=>item.title)),
@@ -145,4 +151,4 @@ await output('404.html',`<!doctype html><html lang="it" data-memento-native="404
   <main class="mm-missing" id="main"><h1 class="mm-sr">Pagina non trovata (errore 404)</h1><canvas class="mm-missing-code" aria-hidden="true"></canvas>
   <section class="mm-missing-card mm-tab" aria-labelledby="missing-title"><h2 class="mm-type" id="missing-title">Questa pagina non esiste.</h2>
   <p>Forse si è spostata, o il link non è più valido. Riparti da qui:</p><nav class="mm-missing-links" aria-label="Sezioni del sito">${exits}</nav></section></main></body></html>`);
-console.log(`Memento R48 · Home + 5 sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle, ${projects.length} progetti.`);
+console.log(`Memento R50 · Home + 5 sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle, ${projects.length} progetti.`);

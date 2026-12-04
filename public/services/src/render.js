@@ -10,8 +10,10 @@ export const escape = (value) =>
   );
 export const icon = (name = 'caret-right') =>
   `<img class="chevron" src="assets/icons/${name}.svg" alt="" aria-hidden="true">`;
+const cardChevron = '<svg class="category-chevron" viewBox="0 0 14 24" fill="none" aria-hidden="true"><path d="m1 1 11 11L1 23" stroke="currentColor" stroke-width="1.4"/></svg>';
 const sizes = {
-  grid: '(max-width: 767px) 39vw, (max-width: 1023px) 23vw, (max-width: 1279px) 17vw, (min-width:1600px) and (min-aspect-ratio:21/10) 10vw, 15vw',
+  grid: '(max-width:767px) 39vw, (max-width:1023px) 35vw, (max-width:1279px) 17vw, (min-width:1600px) and (min-aspect-ratio:21/10) 10vw, 15vw',
+  wide: '(max-width:767px) 80vw, (max-width:1023px) 70vw, (max-width:1279px) 35vw, (min-width:1600px) and (min-aspect-ratio:21/10) 20vw, 30vw',
   slide:
     '(max-width:767px) 80vw, (max-width:1279px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 40vw, 60vw',
   detail:
@@ -35,10 +37,9 @@ export function cover(item, index) {
     className: bundle ? 'bundle-visual' : 'slide-visual',
   });
   const titleTag = bundle ? 'h2' : 'span';
-  const arrow = '<svg class="category-chevron" viewBox="0 0 14 24" fill="none" aria-hidden="true"><path d="m1 1 11 11L1 23" stroke="currentColor" stroke-width="1.4"/></svg>';
   const included = bundle ? `<ul class="bundle-includes" aria-label="Servizi inclusi">${item.slides[1].components.map(({id}) => `<li>${escape(getItem(id).title)}</li>`).join('')}</ul>` : '';
   const content = `${included}<div class="slide-caption"><${titleTag} class="slide-title mm-type">${escape(item.title)}</${titleTag}>
-    ${copyLines(item.slides[0].copy,'slide-description')}</div>${arrow}`;
+    ${copyLines(item.slides[0].copy,'slide-description')}</div>${cardChevron}`;
   return `<a ${bundle ? `id="percorso-${item.id}"` : ''} href="#${bundle ? 'bundle' : 'servizio'}/${item.id}" draggable="false" class="carousel-card showcase-card mm-tab${bundle ? ' bundle-board' : ''}" data-slide="${index}" data-item="${item.id}" aria-label="Scopri ${bundle ? 'il bundle ' : ''}${escape(item.title)}" tabindex="${index === 0 ? 0 : -1}"><div class="mm-slide-face">${photo}<span class="mm-slide-blur" aria-hidden="true"></span>${content}</div></a>`;
 }
 export function categories() {
@@ -49,14 +50,22 @@ export function categories() {
     )
     .join('');
 }
+function serviceTile(item, wide = false) {
+  const photo = wide ? media(item.cover) : serviceThumbnail(item.thumbnail || item.id);
+  return `<a href="#servizio/${item.id}" class="service-card mm-tab${wide ? ' service-card-wide' : ''}" data-service="${item.id}" aria-label="Scopri ${escape(item.title)}">
+    ${image(photo, wide ? 'wide' : 'grid', { deferred: false, className: 'service-visual' })}
+    <span class="service-copy"><span class="service-title mm-type">${escape(item.title)}</span></span>
+    <span class="service-action" aria-hidden="true"></span></a>`;
+}
 export function grid(medium) {
   const matching = catalogue.categories
     .flatMap((s) => s.services)
     .map(getItem)
-    .filter((item) => item.medium === medium).concat(getItem('custom-' + medium));
+    .filter((item) => item.medium === medium);
   const label = medium === 'digital' ? 'Servizi digitali' : 'Servizi fisici';
-  const html = `<section class="catalogue-group" aria-labelledby="group-${medium}"><h3 id="group-${medium}" class="catalogue-divider mm-type">${label}</h3><div class="catalogue-page"><div class="service-grid">${matching.map((item) => `<a href="#servizio/${item.id}" class="service-card mm-tab" data-service="${item.id}" aria-label="Scopri ${escape(item.title)}">${image(serviceThumbnail(item.thumbnail || item.id), 'grid', { deferred: false, className: 'service-visual' })}<span class="service-copy"><span class="service-title mm-type">${escape(item.title)}</span></span><span class="service-action" aria-hidden="true"></span></a>`).join('')}</div></div></section>`;
-  return { html, announcement: `${label}: ${matching.length} servizi` };
+  const tiles = matching.map(item => serviceTile(item)).join('') + serviceTile(getItem('custom-' + medium), true);
+  const html = `<section class="catalogue-group" aria-labelledby="group-${medium}"><h2 id="group-${medium}" class="catalogue-divider mm-type">${label}</h2><div class="catalogue-page"><div class="service-grid">${tiles}</div></div></section>`;
+  return { html, announcement: `${label}: ${matching.length + 1} servizi` };
 }
 function answerCard(question, art, content, first=false) {
   return `<section class="answer-frame mm-tab"><div class="answer-face">
@@ -72,9 +81,13 @@ export function detail(item) {
   const first=copyLines(result.copy,'answer-lines');
   const second=outputs.copy ? copyLines([...outputs.copy, outputs.scope],'answer-lines') :
     `<ul class="answer-list">${outputs.list.map(line=>`<li>${escape(line)}</li>`).join('')}</ul>`;
-  const href = catalogue.config.startUrl + '?servizio=' + encodeURIComponent(item.title);
-  const cta = answerCard('Ready to start?', start.image || item.cover, copyLines(start.copy,'answer-lines'));
+  const href = escape(catalogue.config.startUrl + '?servizio=' + encodeURIComponent(item.title));
+  const cta = `<a class="answer-frame answer-start mm-tab" href="${href}"><div class="answer-face">
+    ${image(media(start.image || item.cover), 'detail', {deferred:false,className:'answer-photo'})}
+    <div class="answer-copy">${copyLines(start.copy,'answer-lines')}</div>
+    <div class="detail-start-action"><h2 class="detail-question mm-type">Ready to start?</h2>${cardChevron}</div>
+  </div></a>`;
   return answerCard('Cosa facciamo?', result.image || item.cover, first, true)
     + answerCard('Cosa ottieni?', outputs.image || item.cover, second)
-    + cta.replace('<section ', '<a href="' + href + '" ').replace('</section>', '<span class="service-lead-arrow" aria-hidden="true">›</span></a>');
+    + cta;
 }
