@@ -29,17 +29,15 @@ html[data-memento-native=home],html[data-memento-native=home] body {height:100%;
 }
 #previous {top:var(--previous-y,16%);}
 #next {top:var(--next-y,84%);}
-.home-arrow svg {width:clamp(32px,3.8vw,54px);height:auto;display:block;stroke:currentColor;stroke-width:3;stroke-linecap:square;stroke-linejoin:miter;fill:none;}
+.home-arrow svg {width:clamp(48px,5.4vw,76px);height:auto;display:block;stroke:currentColor;stroke-width:3.9;stroke-linecap:square;stroke-linejoin:miter;fill:none;}
 .home-arrow:is(:hover,:focus-visible) {color:var(--accent);}
 @media (max-height:420px) {
-  .home-arrow svg {width:30px;height:auto;}
+  .home-arrow svg {width:42px;height:auto;}
 }
 #home-viewport {position:absolute;inset:0;}
-.home-card h2 {z-index:6;}
-
-.home-card[data-slide-visible]::before {
-  content:'';position:absolute;z-index:-1;pointer-events:none;left:2%;right:2%;height:13%;top:97%;
-  background:radial-gradient(ellipse at center top,#000c 0%,#0007 38%,transparent 73%);
-  opacity:var(--mm-outer-shadow,0);
+.home-card .home-projection {position:absolute;inset:0;pointer-events:none;background-image:url('/navigation/glyph-field.svg');background-size:230px auto;mix-blend-mode:screen;opacity:0;filter:sepia(1) saturate(3);mask-image:linear-gradient(115deg,transparent 16%,#000 38%,transparent 65%);mask-size:250% 100%;}
+@keyframes home-scan {from{mask-position:125% 0;}to{mask-position:-35% 0;}}
+@media(prefers-reduced-motion:no-preference) {
+  #hub:is(.is-moving,:has(.home-card:hover),:focus-within) .home-projection {animation:home-scan 4s linear infinite;opacity:calc(var(--slide-focus,0)*.62);}
 }
-.home-card[data-depth-side=before]::before {top:auto;bottom:97%;transform:rotate(180deg);}
+.home-card h2 {z-index:6;text-shadow:0 1px 5px #17141180;}

@@ -1,5 +1,5 @@
 import {domains, projectName} from './catalogue.js';
-import {escapeHTML, photo, imageData} from './media.js';
+import {escapeHTML, photo} from './media.js';
 const paths = {
   arrow:'m8 2 10 10L8 22',
   all:'M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z',
@@ -10,19 +10,17 @@ const paths = {
 export const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 
 export function filtersMarkup() {
-  return Object.entries(domains).map(([id,label]) => `<button class="discipline-filter" type="button" data-action="filter" data-domain="${id}" aria-controls="project-grid" aria-pressed="false" aria-label="Filtra per ${label}">${icon(id)}<span>${label}</span></button>`).join('');
+  return `<button type="button" data-action="filter" data-domain="all" aria-label="Tutte le categorie" title="Tutte le categorie" aria-pressed="true" class="filter-all mm-tab">Tutti</button>` +
+    ['esperienze','cinematiche','3d','grafica','clothing','sketch'].map(id => [id,domains[id]]).map(([id, label]) => `<button class="mm-tab" type="button" data-action="filter" data-domain="${id}" aria-controls="project-grid" aria-pressed="false"><span>${label}</span></button>`).join('');
 }
 
 export function tileMarkup(project, eager) {
   const role = project.layout === 'wide' ? 'wide' : 'tile';
-  const image = photo(project.cover,{role,eager});
-  const variants = project.squareCover && imageData(project.squareCover)?.variants;
-  const art = variants ? `<picture><source media="(max-width:767px)" sizes="40vw" srcset="${variants.map(v=>v.src+' '+v.width+'w').join(', ')}">${image}</picture>` : image;
-  return `<a class="project-tile ${project.layout || 'square'} mm-tab" aria-haspopup="dialog" aria-controls="project-view" href="#progetto/${project.id}" data-action="open-project" data-id="${project.id}" id="tile-${project.id}" aria-label="Apri ${escapeHTML(projectName(project))}, ${project.domains.map(id=>domains[id]).join(', ')}">
-    <span class="tile-frame"><span class="tile-visual">${art}</span></span>
+  return `<a class="project-tile ${project.layout || 'square'} mm-tab" aria-haspopup="dialog" aria-controls="project-view" href="#progetto/${project.id}" data-action="open-project" data-id="${project.id}" id="tile-${project.id}" aria-label="Apri progetto ${escapeHTML(projectName(project))}">
+    <span class="tile-frame"><span class="tile-visual">${photo(project.cover, { role, eager, lazy: !eager })}</span></span>
     <span class="tile-meta">
-      <span class="tile-domains">${project.domains.map(id=>`<span>${domains[id]}</span>`).join('')}</span>
-      <span class="tile-caption"><span class="tile-name mm-type">${escapeHTML(projectName(project))}</span>${['esperienze','cinematiche'].includes(project.category)?`<small>${escapeHTML(project.format)}</small>`:''}</span>
+      <span class="tile-domains">${escapeHTML(domains[project.category])} <small>${escapeHTML(project.format)}</small></span>
+      <span class="tile-name mm-type">${escapeHTML(projectName(project))}</span>
       <span class="tile-arrow">${icon('arrow')}</span>
     </span></a>`;
 }

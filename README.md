@@ -1,4 +1,4 @@
-# Memento Design Studio · R49
+# Memento Design Studio · R48
 
 Sito statico completo per mementostudio.it. La Home, Servizi, Portfolio, LevelUp, Start e lo Studio3D condividono la navigazione. Il pacchetto contiene i sorgenti del sito, le pagine già generate e gli originali tecnici conservati dalla R47.
 
@@ -18,8 +18,8 @@ Sito statico completo per mementostudio.it. La Home, Servizi, Portfolio, LevelUp
 
 | Area | Dove intervenire |
 | --- | --- |
-| Navigazione e caroselli | `templates/home-config.mjs`, `public/js/slider.mjs`, `public/js/effects/deck-pose.mjs` e `public/visuals.css`. Le cinque scene e Ready to Start usano loop di quattro secondi. Il poster resta disponibile quando il movimento è ridotto. |
-| Servizi | `public/services/src/content.js` raccoglie i 44 servizi e le due richieste su misura fuori griglia, le consegne, gli inviti al contatto e le inclusioni dei 6 bundle. |
+| Navigazione e caroselli | `templates/home-config.mjs`, `public/js/slider.mjs`, `public/js/effects/deck-pose.mjs` e `public/visuals.css`. In Home il loop di luce usa direttamente la foto WebP ad alta risoluzione. |
+| Servizi | `public/services/src/content.js` raccoglie le 46 voci, le consegne, gli inviti al contatto e le inclusioni dei 6 bundle. |
 | Portfolio | `public/projects/projects.json` raccoglie i 72 lavori. `public/projects/images.json` contiene dimensioni e varianti. La build genera un indice leggero e un file per ciascun progetto in `public/projects/dati/`. |
 | LevelUp e Start | Le immagini responsive sono nelle rispettive directory `assets/r48/`. I confronti di LevelUp usano due immagini registrate, in rapporto 21:9. I recapiti di Start sono in `templates/start.json`. |
 | Studio3D | La build V7 e le licenze sono in `public/studio/app/`. I controlli di locomozione sono in `public/studio/joystick.mjs`. In vista interna usa la levetta per spostarti e trascina la stanza per guardarti intorno. |

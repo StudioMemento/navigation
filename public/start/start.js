@@ -14,15 +14,12 @@ if (params.get('from') === 'levelup' && idea) {
   const contact = document.getElementById('mm-email-studio');
   contact.href += '?body=' + encodeURIComponent(idea);
 }
-const service = (params.get('servizio') || '').trim().slice(0,100);
-if (service) {
-  document.getElementById('mm-email-studio').href = 'mailto:info@mementostudio.it?subject='+encodeURIComponent('Informazioni · '+service);
-  const contact=document.querySelector('a[href^="https://wa.me/"]');
-  const url=new URL(contact.href);
-  url.searchParams.set('text','Ciao Memento! Vorrei informazioni su '+service+'.');
-  contact.href=url.href;
-}
+const service = params.get('servizio');
+if (service) document.getElementById('mm-email-studio').href = 'mailto:info@mementostudio.it?subject=' + encodeURIComponent('Informazioni · ' + service.slice(0,100));
 for (const question of document.querySelectorAll('.faq-item')) {
+  question.querySelector('summary').addEventListener('click',event=>{
+    if(question.open) event.preventDefault();
+  });
   question.addEventListener('toggle',()=>{
     if(!question.open)return;
     for(const item of document.querySelectorAll('.faq-item')) if(item!==question)item.open=false;

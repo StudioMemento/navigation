@@ -164,7 +164,8 @@ export const catalogue = freeze({
             "Modello 3D"
           ],
           "copy": [
-            "Ricostruiamo il tuo prodotto in 3D per render, animazioni e viste interattive."
+            "Ogni nuova vista del prodotto richiede di ripartire da zero?",
+            "Una base tridimensionale coerente alimenta render, animazioni e viste interattive."
           ],
           "titleUnits": 5.4
         },
@@ -186,7 +187,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/modello-3d/ready-to-start",
           "copy": [
-            "Inviaci una foto del prodotto e le sue misure."
+            "Inviaci una foto del prodotto e le sue misure.",
+            "Indicaci dove userai il modello per scegliere il livello di dettaglio."
           ]
         }
       ]
@@ -207,7 +209,8 @@ export const catalogue = freeze({
             "animazione 3D."
           ],
           "copy": [
-            "Mostriamo forma, materiali e funzionamento del prodotto, anche prima del prototipo."
+            "Devi presentare un prodotto prima di poterlo fotografare?",
+            "Mostra proporzioni e finiture, e usa il movimento per spiegarne il funzionamento."
           ],
           "titleUnits": 6.9214
         },
@@ -229,7 +232,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/render-animazione/ready-to-start",
           "copy": [
-            "Mostraci il prodotto e il dettaglio che fa la differenza."
+            "Mostraci il prodotto e il dettaglio che fa la differenza.",
+            "Partiamo da quello per scegliere inquadrature e movimento."
           ]
         }
       ]
@@ -250,7 +254,8 @@ export const catalogue = freeze({
             "aumentata."
           ],
           "copy": [
-            "Facciamo vedere il prodotto in scala nello spazio del cliente, dal telefono."
+            "Il cliente si chiede come starebbe il prodotto a casa sua.",
+            "Sui dispositivi compatibili può osservarlo nel proprio spazio."
           ],
           "titleUnits": 5.0707
         },
@@ -272,7 +277,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/realta-aumentata/ready-to-start",
           "copy": [
-            "Mandaci le misure e una foto dell’oggetto."
+            "Mandaci le misure e una foto dell’oggetto.",
+            "Dicci in quale ambiente i clienti devono poterlo provare."
           ]
         }
       ]
@@ -293,7 +299,8 @@ export const catalogue = freeze({
             "di prodotto."
           ],
           "copy": [
-            "Facciamo combinare colori, materiali e accessori direttamente sul prodotto."
+            "I campioni separati rendono difficile immaginare il risultato.",
+            "Mostra materiali e colori direttamente sul prodotto prima della richiesta."
           ],
           "titleUnits": 6.2146
         },
@@ -315,7 +322,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/configuratore/ready-to-start",
           "copy": [
-            "Elenca le varianti che i clienti possono combinare."
+            "Elenca le varianti che i clienti possono combinare.",
+            "Disegniamo il percorso di scelta a partire dalle opzioni reali."
           ]
         }
       ]
@@ -336,7 +344,8 @@ export const catalogue = freeze({
             "interattivo."
           ],
           "copy": [
-            "Costruiamo uno spazio online dove esplorare e confrontare la tua collezione."
+            "I clienti lontani vedono solo articoli isolati.",
+            "Fai esplorare la collezione nel suo ambiente, anche prima della visita."
           ],
           "titleUnits": 5.0261
         },
@@ -358,7 +367,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/showroom/ready-to-start",
           "copy": [
-            "Scegli i primi prodotti da esporre."
+            "Scegli i primi prodotti da esporre.",
+            "Raccontaci come li presenti dal vivo per impostare la visita online."
           ]
         }
       ]
@@ -379,7 +389,8 @@ export const catalogue = freeze({
             "digitale."
           ],
           "copy": [
-            "Trasformiamo un dettaglio del prodotto in un’esperienza da esplorare."
+            "Una foto fatica a spiegare cosa distingue il tuo prodotto.",
+            "Fai esplorare al cliente proprio il dettaglio su cui si gioca la scelta."
           ],
           "titleUnits": 5.026
         },
@@ -401,7 +412,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/esperienza-digitale/ready-to-start",
           "copy": [
-            "Mostraci il dettaglio che vuoi far esplorare."
+            "Quale dettaglio si perde quando racconti il tuo prodotto?",
+            "Mandaci un esempio per decidere che cosa far esplorare."
           ]
         }
       ]
@@ -422,7 +434,8 @@ export const catalogue = freeze({
             "page."
           ],
           "copy": [
-            "Portiamo chi arriva dalla campagna a una sola azione, dalla richiesta alla prenotazione."
+            "Stai portando persone da un annuncio a un’offerta precisa?",
+            "Dai loro una pagina con le risposte essenziali e una sola azione da compiere."
           ],
           "titleUnits": 3.712
         },
@@ -444,7 +457,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/landing/ready-to-start",
           "copy": [
-            "Che cosa deve fare chi arriva dalla tua campagna?"
+            "Che cosa deve fare chi arriva dalla tua campagna?",
+            "Condividi l’offerta e il canale da cui arriveranno i visitatori."
           ]
         }
       ]
@@ -465,7 +479,8 @@ export const catalogue = freeze({
             "web."
           ],
           "copy": [
-            "Organizziamo servizi, lavori e contatti perché chi visita il sito sappia cosa chiederti."
+            "Chi ti cerca deve capire subito se fai al caso suo.",
+            "Metti in primo piano i lavori giusti e il contatto per chiederti un preventivo."
           ],
           "titleUnits": 2.3781
         },
@@ -487,7 +502,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/sito/ready-to-start",
           "copy": [
-            "Inviaci il sito attuale o le domande dei tuoi clienti."
+            "Mandaci il sito attuale o le tre domande più frequenti dei clienti.",
+            "Partiamo dalle risposte che devono trovare per contattarti."
           ]
         }
       ]
@@ -508,7 +524,8 @@ export const catalogue = freeze({
             "online."
           ],
           "copy": [
-            "Riuniamo prodotti, varianti e schede in un catalogo facile da consultare."
+            "A ogni richiesta invii un nuovo allegato?",
+            "Condividi un link con categorie e schede che aiutano a trovare la variante giusta."
           ],
           "titleUnits": 4.1232
         },
@@ -530,7 +547,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/catalogo/ready-to-start",
           "copy": [
-            "Mandaci una famiglia di prodotti e una scheda campione."
+            "Mandaci una famiglia di prodotti e una scheda campione.",
+            "Vediamo come aiutare il cliente a trovare la variante giusta."
           ]
         }
       ]
@@ -551,7 +569,8 @@ export const catalogue = freeze({
             "& gestionale."
           ],
           "copy": [
-            "Colleghiamo prodotti, ordini e gestione interna in un unico percorso di acquisto."
+            "Gli ordini si disperdono tra messaggi e fogli di calcolo?",
+            "Raccogli catalogo e ordini nello stesso flusso, dalla scelta al pagamento."
           ],
           "titleUnits": 5.9264
         },
@@ -573,7 +592,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/ecommerce/ready-to-start",
           "copy": [
-            "Seguici nel percorso di un ordine, dal carrello alla consegna."
+            "Seguici nel percorso di un ordine, dal carrello alla consegna.",
+            "Indicaci dove intervieni a mano e quale gestionale utilizzi."
           ]
         }
       ]
@@ -594,7 +614,8 @@ export const catalogue = freeze({
             "digitale."
           ],
           "copy": [
-            "Mettiamo in primo piano offerta, orari e indicazioni per raggiungerti."
+            "Ti chiedono sempre indirizzo, orari e contatti?",
+            "Raccogli le risposte in una pagina facile da aprire dal telefono."
           ],
           "titleUnits": 3.5163
         },
@@ -616,7 +637,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/vetrina/ready-to-start",
           "copy": [
-            "Inviaci indirizzo, orari e il tuo contatto preferito."
+            "Inviaci indirizzo, orari e il tuo contatto preferito.",
+            "Costruiamo la pagina intorno a ciò che serve per raggiungerti."
           ]
         }
       ]
@@ -637,7 +659,8 @@ export const catalogue = freeze({
             "digitale."
           ],
           "copy": [
-            "Portiamo piatti, prezzi e variazioni in un menù leggibile dal telefono."
+            "La carta cambia e in sala restano copie vecchie?",
+            "Con un QR il cliente apre dal telefono il menù aggiornato."
           ],
           "titleUnits": 3.5163
         },
@@ -659,7 +682,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/menu-digitale/ready-to-start",
           "copy": [
-            "Inviaci il menù di oggi e indicaci cosa cambia più spesso."
+            "Inviaci il menù di oggi e indicaci cosa cambia più spesso.",
+            "Definiamo come aggiornarlo e come aprirlo dal tavolo."
           ]
         }
       ]
@@ -680,7 +704,8 @@ export const catalogue = freeze({
             "aziendali."
           ],
           "copy": [
-            "Raccontiamo chi lavora in azienda e come nasce il tuo prodotto."
+            "Le parole raccontano solo una parte del tuo lavoro.",
+            "Fai vedere luoghi e lavorazioni a chi sta valutando un primo incontro."
           ],
           "titleUnits": 4.2445
         },
@@ -702,7 +727,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/video-aziendali/ready-to-start",
           "copy": [
-            "Quale parte dell’azienda vorresti mostrare a un nuovo cliente?"
+            "Quale parte dell’azienda vorresti mostrare a un nuovo cliente?",
+            "Indicaci spazi, persone disponibili e canale di uscita."
           ]
         }
       ]
@@ -723,7 +749,8 @@ export const catalogue = freeze({
             "esplicativi."
           ],
           "copy": [
-            "Mostriamo un passaggio alla volta come usare il tuo prodotto."
+            "Il team risponde spesso alla stessa domanda sul funzionamento?",
+            "Mostra i passaggi in ordine, in un video da consultare quando serve."
           ],
           "titleUnits": 4.6613
         },
@@ -745,7 +772,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/video-esplicativi/ready-to-start",
           "copy": [
-            "Mostraci il passaggio su cui i clienti chiedono aiuto."
+            "Mostraci il passaggio su cui i clienti chiedono aiuto.",
+            "Diventerà il punto di partenza della sequenza."
           ]
         }
       ]
@@ -766,7 +794,8 @@ export const catalogue = freeze({
             "& reel."
           ],
           "copy": [
-            "Montiamo reel brevi attorno al prodotto e al canale in cui li pubblicherai."
+            "Un contenuto pensato per il desktop perde leggibilità nel feed.",
+            "Inquadratura e ritmo portano il messaggio subito sullo schermo del telefono."
           ],
           "titleUnits": 5.4352
         },
@@ -788,7 +817,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/video-social/ready-to-start",
           "copy": [
-            "Quale prodotto vuoi far conoscere nel prossimo reel?"
+            "Quale prodotto vuoi far conoscere nel prossimo reel?",
+            "Mandaci i materiali che hai e il canale di pubblicazione."
           ]
         }
       ]
@@ -809,7 +839,8 @@ export const catalogue = freeze({
             "di lancio."
           ],
           "copy": [
-            "Presentiamo il prodotto e la novità che vuoi far ricordare al lancio."
+            "Al debutto di un prodotto il pubblico ancora non sa perché sceglierlo.",
+            "Porta in apertura il dettaglio che lo distingue e mostralo in uso."
           ],
           "titleUnits": 3.985
         },
@@ -831,7 +862,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/video-lancio/ready-to-start",
           "copy": [
-            "Dicci quando esce il prodotto e che cosa introduce."
+            "Dicci quando esce il prodotto e che cosa introduce.",
+            "Scegliamo il momento che deve restare in mente dopo il video."
           ]
         }
       ]
@@ -851,7 +883,8 @@ export const catalogue = freeze({
             "Teaser."
           ],
           "copy": [
-            "Sveliamo un dettaglio per anticipare l’uscita del progetto."
+            "Vuoi annunciare un’uscita prima di svelarla per intero?",
+            "Un dettaglio riconoscibile dà al pubblico un motivo per tornare."
           ],
           "titleUnits": 3.4946
         },
@@ -873,7 +906,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/teaser/ready-to-start",
           "copy": [
-            "Che cosa vuoi svelare adesso e cosa deve aspettare?"
+            "Che cosa vuoi svelare adesso e cosa deve aspettare?",
+            "Inviaci la data dell’annuncio e un dettaglio del progetto."
           ]
         }
       ]
@@ -894,7 +928,8 @@ export const catalogue = freeze({
             "Graphics."
           ],
           "copy": [
-            "Animiamo testo e grafica per rendere leggibile il tuo messaggio."
+            "Un messaggio complesso affolla la schermata.",
+            "Fai apparire le informazioni nella sequenza in cui vanno capite."
           ],
           "titleUnits": 4.3522
         },
@@ -916,7 +951,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/motion/ready-to-start",
           "copy": [
-            "Mandaci la grafica e il messaggio da mettere in movimento."
+            "Mandaci la grafica e il messaggio da mettere in movimento.",
+            "Indicaci dove apparirà e quanto tempo avrà per farsi capire."
           ]
         }
       ]
@@ -937,7 +973,8 @@ export const catalogue = freeze({
             "e servizi."
           ],
           "copy": [
-            "Fotografiamo forma, finiture e dettagli che guidano la scelta."
+            "Materiali e finiture sono difficili da giudicare a distanza.",
+            "Mostra dettagli confrontabili a chi sfoglia la scheda prodotto."
           ],
           "titleUnits": 5.722
         },
@@ -959,7 +996,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/foto-prodotti/ready-to-start",
           "copy": [
-            "Scegli un prodotto e il dettaglio che i clienti chiedono di vedere."
+            "Scegli un prodotto e il dettaglio che i clienti chiedono di vedere.",
+            "Dicci dove userai le foto per impostare tagli e luce."
           ]
         }
       ]
@@ -980,7 +1018,8 @@ export const catalogue = freeze({
             "e ambienti."
           ],
           "copy": [
-            "Fotografiamo gli ambienti seguendo il percorso di chi entra."
+            "Dalle foto attuali è difficile immaginare la visita.",
+            "Racconta volumi, luce e punti di vista che il cliente troverà sul posto."
           ],
           "titleUnits": 5.6494
         },
@@ -1002,7 +1041,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/foto-spazi/ready-to-start",
           "copy": [
-            "Inviaci due foto degli ambienti e gli orari di accesso."
+            "Inviaci due foto degli ambienti e gli orari di accesso.",
+            "Decidiamo quali viste aiutano il visitatore a immaginarsi sul posto."
           ]
         }
       ]
@@ -1023,7 +1063,8 @@ export const catalogue = freeze({
             "emozionali."
           ],
           "copy": [
-            "Costruiamo una scena che lega il prodotto a un gesto o a un’atmosfera."
+            "Il prodotto è chiaro, ma manca il contesto in cui desiderarlo.",
+            "Costruisci una scena che faccia immaginare il momento d’uso."
           ],
           "titleUnits": 5.1163
         },
@@ -1045,7 +1086,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/foto-emozionali/ready-to-start",
           "copy": [
-            "Quale sensazione vuoi associare al prodotto?"
+            "Quale sensazione vuoi associare al prodotto?",
+            "Condividi un riferimento e il contesto della campagna."
           ]
         }
       ]
@@ -1066,7 +1108,8 @@ export const catalogue = freeze({
             "social."
           ],
           "copy": [
-            "Prepariamo formati riutilizzabili per chi pubblica i tuoi contenuti."
+            "Ogni post richiede una nuova impaginazione?",
+            "Aggiorna testo e immagini dentro modelli riconoscibili, adatti al tuo team."
           ],
           "titleUnits": 4.3279
         },
@@ -1088,7 +1131,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/template-social/ready-to-start",
           "copy": [
-            "Mandaci tre post che il team pubblica spesso."
+            "Mandaci tre post che il team pubblica spesso.",
+            "Partiamo da quelli per costruire i primi modelli riutilizzabili."
           ]
         }
       ]
@@ -1109,7 +1153,8 @@ export const catalogue = freeze({
             "pubblicitarie."
           ],
           "copy": [
-            "Adattiamo offerta e invito all’azione ai formati della campagna."
+            "Un annuncio pieno di informazioni nasconde l’offerta.",
+            "Dai priorità a messaggio e invito, anche quando il formato si riduce."
           ],
           "titleUnits": 5.6742
         },
@@ -1131,7 +1176,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/grafiche-pubblicitarie/ready-to-start",
           "copy": [
-            "Inviaci l’offerta, la scadenza e i formati disponibili."
+            "Inviaci l’offerta, la scadenza e i formati disponibili.",
+            "Mettiamo in evidenza il motivo per cui conviene fermarsi."
           ]
         }
       ]
@@ -1152,7 +1198,8 @@ export const catalogue = freeze({
             "vetrofanie."
           ],
           "copy": [
-            "Progettiamo insegne e vetrofanie leggibili dal punto di arrivo dei clienti."
+            "Chi passa fatica a capire dove sei o cosa offri.",
+            "Rendi riconoscibili ingresso e attività dalla strada."
           ],
           "titleUnits": 4.8122
         },
@@ -1174,7 +1221,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/insegne/ready-to-start",
           "copy": [
-            "Fotografa la facciata dal punto in cui arriva il cliente."
+            "Fotografa la facciata dal punto in cui arriva il cliente.",
+            "Con misure e vincoli del fornitore possiamo valutare la leggibilità."
           ]
         }
       ]
@@ -1195,7 +1243,8 @@ export const catalogue = freeze({
             "e fiere."
           ],
           "copy": [
-            "Organizziamo prodotti e messaggi nello spazio del tuo stand."
+            "In uno stand il visitatore decide mentre passa.",
+            "Rendi leggibili da lontano chi sei, cosa mostri e dove fermarsi."
           ],
           "titleUnits": 4.4303
         },
@@ -1217,7 +1266,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/espositori/ready-to-start",
           "copy": [
-            "Inviaci la pianta dello stand e le misure degli espositori."
+            "Inviaci la pianta dello stand e le misure degli espositori.",
+            "Indicaci che cosa deve vedersi anche dal corridoio."
           ]
         }
       ]
@@ -1238,7 +1288,8 @@ export const catalogue = freeze({
             "per gli spazi."
           ],
           "copy": [
-            "Disegniamo segnaletica e grafiche per orientare chi visita i tuoi spazi."
+            "In uno spazio nuovo il visitatore deve chiedere dove andare.",
+            "Usa segni e indicazioni coerenti per accompagnarlo fino alla destinazione."
           ],
           "titleUnits": 5.5727
         },
@@ -1260,7 +1311,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/grafica-spazi/ready-to-start",
           "copy": [
-            "Da dove entra il visitatore e dove deve arrivare?"
+            "Da dove entra il visitatore e dove deve arrivare?",
+            "Mandaci una pianta o alcune foto dei punti di passaggio."
           ]
         }
       ]
@@ -1281,7 +1333,8 @@ export const catalogue = freeze({
             "restyling."
           ],
           "copy": [
-            "Creiamo o aggiorniamo marchio, colori e caratteri della tua attività."
+            "La tua attività è cambiata, ma l’immagine racconta ancora quella di prima.",
+            "Riallinea marchio e linguaggio visivo a ciò che offri oggi."
           ],
           "titleUnits": 4.9569
         },
@@ -1303,7 +1356,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/branding/ready-to-start",
           "copy": [
-            "Mandaci il marchio attuale e due esempi di come lo usi."
+            "Mandaci il marchio attuale e due esempi di come lo usi.",
+            "Indicaci che cosa i clienti riconoscono già e che cosa vuoi cambiare."
           ]
         }
       ]
@@ -1324,7 +1378,8 @@ export const catalogue = freeze({
             "del brand."
           ],
           "copy": [
-            "Raccogliamo le regole per applicare il marchio su stampa e schermo."
+            "Fornitori diversi interpretano il marchio ognuno a modo suo?",
+            "Condividi regole ed esempi che rendono coerenti i prossimi materiali."
           ],
           "titleUnits": 4.5339
         },
@@ -1346,7 +1401,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/guida-brand/ready-to-start",
           "copy": [
-            "Inviaci il logo e due materiali preparati da persone diverse."
+            "Inviaci il logo e due materiali preparati da persone diverse.",
+            "Cerchiamo le scelte che il team deve poter ripetere da solo."
           ]
         }
       ]
@@ -1367,7 +1423,8 @@ export const catalogue = freeze({
             "aziendale."
           ],
           "copy": [
-            "Diamo ordine a dati e argomenti per la tua prossima presentazione."
+            "Una riunione si perde se tutte le slide dicono troppo.",
+            "Ordina proposta, esempi e prossimo passo in un racconto facile da seguire."
           ],
           "titleUnits": 6.4157
         },
@@ -1389,7 +1446,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/presentazione/ready-to-start",
           "copy": [
-            "A chi presenterai l’azienda e che decisione vuoi facilitare?"
+            "A chi presenterai l’azienda e che decisione vuoi facilitare?",
+            "Mandaci le slide o le note che usi oggi."
           ]
         }
       ]
@@ -1410,7 +1468,8 @@ export const catalogue = freeze({
             "& listini."
           ],
           "copy": [
-            "Impaginiamo proposte e prezzi per facilitare la scelta al banco o al tavolo."
+            "Prezzi e varianti si confondono sulla pagina?",
+            "Una gerarchia chiara aiuta a trovare e ordinare ciò che interessa."
           ],
           "titleUnits": 3.3614
         },
@@ -1432,7 +1491,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/menu-listini/ready-to-start",
           "copy": [
-            "Inviaci il listino aggiornato e il formato che usi in sala."
+            "Inviaci il listino aggiornato e il formato che usi in sala.",
+            "Segnala le voci che i clienti faticano a trovare."
           ]
         }
       ]
@@ -1453,7 +1513,8 @@ export const catalogue = freeze({
             "& brochure."
           ],
           "copy": [
-            "Diamo a prodotti e servizi un ordine chiaro da sfogliare."
+            "Una gamma ampia è difficile da raccontare in un incontro.",
+            "Dai a chi decide un impaginato da sfogliare, confrontare e portare con sé."
           ],
           "titleUnits": 5.254
         },
@@ -1475,7 +1536,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/brochure/ready-to-start",
           "copy": [
-            "Mandaci indice, testi disponibili e numero di referenze."
+            "Mandaci indice, testi disponibili e numero di referenze.",
+            "Vediamo come distribuire lo spazio tra confronto e approfondimento."
           ]
         }
       ]
@@ -1496,7 +1558,8 @@ export const catalogue = freeze({
             "da visita."
           ],
           "copy": [
-            "Progettiamo un biglietto che renda immediato ritrovare il tuo contatto."
+            "Dopo un incontro il tuo recapito si perde tra tanti altri.",
+            "Lascia un riferimento leggibile che riporti subito a te."
           ],
           "titleUnits": 3.9611
         },
@@ -1518,7 +1581,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/biglietti/ready-to-start",
           "copy": [
-            "Quale recapito deve trovare subito chi riceve il biglietto?"
+            "Quale recapito deve trovare subito chi riceve il biglietto?",
+            "Inviaci logo, nominativi e specifiche della tipografia."
           ]
         }
       ]
@@ -1539,7 +1603,8 @@ export const catalogue = freeze({
             "intestata."
           ],
           "copy": [
-            "Adattiamo intestazione e recapiti ai documenti che invii ogni giorno."
+            "Preventivi e comunicazioni sembrano provenire da realtà diverse?",
+            "Dai ai documenti una struttura coerente e recapiti facili da trovare."
           ],
           "titleUnits": 4.1023
         },
@@ -1561,7 +1626,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/carta/ready-to-start",
           "copy": [
-            "Mandaci un esempio del documento che invii più spesso."
+            "Mandaci un esempio del documento che invii più spesso.",
+            "Indica se lo stampi o lo condividi soprattutto in digitale."
           ]
         }
       ]
@@ -1582,7 +1648,8 @@ export const catalogue = freeze({
             "& strumenti."
           ],
           "copy": [
-            "Organizziamo i campi seguendo l’ordine in cui il modulo viene compilato."
+            "Campi poco chiari producono richieste incomplete.",
+            "Guida la compilazione nell’ordine in cui il team usa le informazioni."
           ],
           "titleUnits": 5.3387
         },
@@ -1604,7 +1671,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/moduli/ready-to-start",
           "copy": [
-            "Inviaci una copia vuota del modulo in uso."
+            "Inviaci una copia vuota del modulo in uso.",
+            "Segnala i campi che generano errori o richieste di chiarimento."
           ]
         }
       ]
@@ -1625,7 +1693,8 @@ export const catalogue = freeze({
             "kit brand."
           ],
           "copy": [
-            "Coordiniamo oggetti, confezione e marchio per il tuo kit."
+            "Capi e accessori scelti separatamente sembrano scollegati.",
+            "Coordina ciò che indossa il team e ciò che consegni durante gli eventi."
           ],
           "titleUnits": 7.5038
         },
@@ -1647,7 +1716,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/merchandising/ready-to-start",
           "copy": [
-            "Chi riceverà il kit e in quale occasione?"
+            "Chi riceverà il kit e in quale occasione?",
+            "Inviaci il logo e l’elenco dei supporti che hai in mente."
           ]
         }
       ]
@@ -1668,7 +1738,8 @@ export const catalogue = freeze({
             "tessere NFC."
           ],
           "copy": [
-            "Progettiamo carte regalo e tessere NFC attorno al loro utilizzo."
+            "Vuoi rendere un regalo o un contatto facile da usare anche dopo la visita?",
+            "Progetta la tessera intorno all’azione prevista, dal riscatto al collegamento NFC."
           ],
           "titleUnits": 5.847
         },
@@ -1690,7 +1761,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/tessere/ready-to-start",
           "copy": [
-            "Dicci che cosa deve aprirsi al tocco della tessera."
+            "Dicci che cosa deve aprirsi al tocco della tessera.",
+            "Mandaci il link di destinazione e le specifiche del supporto scelto."
           ]
         }
       ]
@@ -1711,7 +1783,8 @@ export const catalogue = freeze({
             "regali aziendali."
           ],
           "copy": [
-            "Scegliamo oggetto e personalizzazione per l’occasione che hai in mente."
+            "Un regalo generico si dimentica in un cassetto.",
+            "Scegli un oggetto pertinente al destinatario e integra il marchio nel suo uso."
           ],
           "titleUnits": 6.7943
         },
@@ -1733,7 +1806,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/gadget/ready-to-start",
           "copy": [
-            "Per quale occasione e per quante persone ti serve il regalo?"
+            "Per quale occasione e per quante persone ti serve il regalo?",
+            "Con uso previsto e quantità possiamo valutare oggetto e grafica."
           ]
         }
       ]
@@ -1754,7 +1828,8 @@ export const catalogue = freeze({
             "confezioni."
           ],
           "copy": [
-            "Disegniamo la confezione sulle misure del prodotto e sulla fustella."
+            "Sullo scaffale le varianti si somigliano troppo.",
+            "Distingui la gamma sulla confezione e fai riconoscere subito il marchio."
           ],
           "titleUnits": 4.962
         },
@@ -1776,7 +1851,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/scatole/ready-to-start",
           "copy": [
-            "Hai la fustella del produttore o un campione da misurare?"
+            "Hai la fustella del produttore o un campione da misurare?",
+            "Mandacelo insieme a una foto del prodotto da confezionare."
           ]
         }
       ]
@@ -1797,7 +1873,8 @@ export const catalogue = freeze({
             "sacchetti."
           ],
           "copy": [
-            "Progettiamo borse e sacchetti per formato, peso e identità del prodotto."
+            "Il prodotto esce dal negozio e il tuo marchio scompare.",
+            "Porta l’identità sul formato che il cliente avrà davvero in mano."
           ],
           "titleUnits": 4.7869
         },
@@ -1819,7 +1896,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/shopper/ready-to-start",
           "copy": [
-            "Che cosa deve contenere la shopper?"
+            "Che cosa deve contenere la shopper?",
+            "Inviaci misure, materiale e vincoli di stampa del fornitore."
           ]
         }
       ]
@@ -1840,7 +1918,8 @@ export const catalogue = freeze({
             "cartellini."
           ],
           "copy": [
-            "Rendiamo riconoscibili le varianti e leggibili le informazioni in poco spazio."
+            "Al momento della scelta mancano informazioni sul prodotto.",
+            "Disponi variante, dettagli e marchio dove si leggono senza cercarli."
           ],
           "titleUnits": 4.8
         },
@@ -1862,7 +1941,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/etichette/ready-to-start",
           "copy": [
-            "Mandaci la referenza più complessa e la misura utile."
+            "Mandaci la referenza più complessa e la misura utile.",
+            "Indica quali testi o codici cambiano tra le varianti."
           ]
         }
       ]
@@ -1882,7 +1962,8 @@ export const catalogue = freeze({
             "Trailer."
           ],
           "copy": [
-            "Selezioniamo le scene che introducono la storia e la sua uscita."
+            "Hai molto materiale e poco tempo per far scegliere se approfondire.",
+            "Una sequenza dei momenti decisivi fa capire tono e contenuto del progetto."
           ],
           "titleUnits": 3.1701
         },
@@ -1904,7 +1985,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/trailer/ready-to-start",
           "copy": [
-            "Condividi i materiali disponibili e la data di uscita."
+            "Condividi i materiali disponibili e la data di uscita.",
+            "Scegliamo cosa anticipare per dare un motivo per continuare."
           ]
         }
       ]
@@ -1925,7 +2007,8 @@ export const catalogue = freeze({
             "animato."
           ],
           "copy": [
-            "Diamo movimento al tuo marchio per aperture, sigle e chiusure."
+            "I tuoi video hanno aperture e chiusure sempre diverse?",
+            "Firma ogni uscita con un movimento riconoscibile del tuo marchio."
           ],
           "titleUnits": 3.9318
         },
@@ -1947,7 +2030,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/logo-animato/ready-to-start",
           "copy": [
-            "Mandaci il marchio vettoriale e il punto in cui deve apparire."
+            "Mandaci il marchio vettoriale e il punto in cui deve apparire.",
+            "Durata e movimento dipendono dall’uso, da una sigla a una chiusura."
           ]
         }
       ]
@@ -1968,7 +2052,8 @@ export const catalogue = freeze({
             "food."
           ],
           "copy": [
-            "Fotografiamo i piatti per menù, sito e comunicazione del locale."
+            "Il nome di un piatto da solo racconta poco.",
+            "Metti a fuoco crosta, consistenza e porzione per aiutare a scegliere dal menù."
           ],
           "titleUnits": 4.6223
         },
@@ -1990,7 +2075,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/foto-food/ready-to-start",
           "copy": [
-            "Quale piatto deve convincere il cliente ad aprire il menù?"
+            "Quale piatto deve convincere il cliente ad aprire il menù?",
+            "Mandaci la carta e le fasce orarie disponibili in cucina."
           ]
         }
       ]
@@ -2011,7 +2097,8 @@ export const catalogue = freeze({
             "dedicata."
           ],
           "copy": [
-            "Trasformiamo un passaggio ripetitivo del team in un flusso su misura."
+            "Il tuo team ripete ogni giorno la stessa sequenza di operazioni?",
+            "Riunisci i passaggi in uno strumento costruito sul lavoro di chi lo usa."
           ],
           "titleUnits": 4.1877
         },
@@ -2033,7 +2120,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/app-dedicata/ready-to-start",
           "copy": [
-            "Descrivi il passaggio che vuoi semplificare."
+            "Descrivi l’ultima volta in cui il tuo team ha perso tempo su un passaggio.",
+            "Indicaci chi lo esegue e da quale dispositivo."
           ]
         }
       ]
@@ -2053,7 +2141,8 @@ export const catalogue = freeze({
             "Soluzione digitale su misura"
           ],
           "copy": [
-            "Definiamo con te uno strumento digitale per un’esigenza fuori catalogo."
+            "Il tuo flusso di lavoro non entra in un servizio a catalogo?",
+            "Partiamo dal passaggio che ti rallenta e definiamo uno strumento adatto a chi lo userà."
           ],
           "titleUnits": 5.026
         },
@@ -2075,7 +2164,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/custom-digital/ready-to-start",
           "copy": [
-            "Raccontaci il passaggio che oggi svolgi a mano."
+            "Raccontaci il passaggio che oggi svolgi a mano.",
+            "Basta un esempio del risultato che vorresti ottenere."
           ]
         }
       ]
@@ -2095,7 +2185,8 @@ export const catalogue = freeze({
             "Supporto fisico su misura"
           ],
           "copy": [
-            "Progettiamo un supporto fisico attorno a spazio, materiali e utilizzo."
+            "Hai uno spazio, un formato o un materiale particolare?",
+            "Studiamo come far leggere il messaggio sul supporto che userà il tuo cliente."
           ],
           "titleUnits": 4.8122
         },
@@ -2117,7 +2208,8 @@ export const catalogue = freeze({
           "key": "start",
           "image": "details/custom-physical/ready-to-start",
           "copy": [
-            "Hai una superficie, un materiale o un formato particolare?"
+            "Hai una superficie, un materiale o un formato particolare?",
+            "Mandaci foto e misure per valutare il supporto e la preparazione grafica."
           ]
         }
       ]
@@ -2145,7 +2237,8 @@ export const catalogue = freeze({
           "titleUnits": 2.8239,
           "image": "bundles-v29/b-online/hero",
           "copy": [
-            "Un’identità riconoscibile, dal marchio al sito."
+            "Chi ti cerca online ritrova la stessa attività che conosce dal vivo?",
+            "Dal marchio al sito, rendi riconoscibile l’offerta e facile il contatto."
           ],
           "includes": [
             "branding",
@@ -2178,7 +2271,8 @@ export const catalogue = freeze({
         {
           "key": "start",
           "copy": [
-            "Inviaci il marchio e il link del sito attuale."
+            "Mandaci il marchio e il link che condividi oggi.",
+            "Partiamo dal percorso che fa chi sente parlare di te per la prima volta."
           ]
         }
       ]
@@ -2206,7 +2300,8 @@ export const catalogue = freeze({
           "titleUnits": 3.9354,
           "image": "bundles-v29/b-lancio/hero",
           "copy": [
-            "Foto, video e landing per presentare il nuovo prodotto."
+            "Un prodotto nuovo deve farsi capire al primo sguardo.",
+            "Mostra cosa cambia per chi lo usa e accompagnalo alla scoperta."
           ],
           "includes": [
             "foto-emozionali",
@@ -2249,7 +2344,8 @@ export const catalogue = freeze({
         {
           "key": "start",
           "copy": [
-            "Indicaci prodotto, pubblico e data di lancio."
+            "Qual è la novità e quando arriverà sul mercato?",
+            "Condividi una foto e la data, così allineiamo pagina e campagna."
           ]
         }
       ]
@@ -2275,7 +2371,8 @@ export const catalogue = freeze({
           "titleUnits": 4.8315,
           "image": "bundles-v29/b-identita/hero",
           "copy": [
-            "Un marchio e le regole per usarlo su ogni supporto."
+            "Sito, materiali e profili sembrano parlare per aziende diverse?",
+            "Dai al team uno stile riconoscibile da applicare ogni giorno."
           ],
           "includes": [
             "branding",
@@ -2308,7 +2405,8 @@ export const catalogue = freeze({
         {
           "key": "start",
           "copy": [
-            "Mandaci il marchio e due esempi di utilizzo."
+            "Inviaci due materiali che oggi sembrano di brand diversi.",
+            "Individuiamo le regole che aiuteranno il team a renderli coerenti."
           ]
         }
       ]
@@ -2335,7 +2433,8 @@ export const catalogue = freeze({
           "titleUnits": 4.2699,
           "image": "bundles-v29/b-apertura/hero",
           "copy": [
-            "Un’unica identità tra insegna, ingresso e sito."
+            "Apri una sede o cambi immagine?",
+            "Fai riconoscere il nuovo spazio a chi arriva dalla strada o dal web."
           ],
           "includes": [
             "branding",
@@ -2373,7 +2472,8 @@ export const catalogue = freeze({
         {
           "key": "start",
           "copy": [
-            "Condividi le foto del locale e la data di apertura."
+            "Inviaci la data di apertura e una foto della sede.",
+            "Organizziamo cosa deve trovare chi passa davanti e chi ti cerca online."
           ]
         }
       ]
@@ -2400,7 +2500,8 @@ export const catalogue = freeze({
           "titleUnits": 6.1482,
           "image": "bundles-v29/b-campagna/hero",
           "copy": [
-            "Dall’annuncio alla landing, una sola offerta in primo piano."
+            "Un’offerta perde forza se cambia messaggio da un canale all’altro.",
+            "Porta lo stesso invito dal primo annuncio al punto di contatto."
           ],
           "includes": [
             "foto-emozionali",
@@ -2438,7 +2539,8 @@ export const catalogue = freeze({
         {
           "key": "start",
           "copy": [
-            "Indicaci offerta, scadenza e azione desiderata."
+            "A chi è rivolta l’offerta e quando termina?",
+            "Condividi i canali previsti per coordinare annunci e pagina di arrivo."
           ]
         }
       ]
@@ -2464,7 +2566,8 @@ export const catalogue = freeze({
           "titleUnits": 5.4575,
           "image": "bundles-v29/b-social/hero",
           "copy": [
-            "Template e reel per dare continuità ai tuoi canali."
+            "Ogni pubblicazione riparte da un foglio bianco?",
+            "Dai continuità ai contenuti e rendi riconoscibile chi li firma."
           ],
           "includes": [
             "template-social",
@@ -2497,7 +2600,8 @@ export const catalogue = freeze({
         {
           "key": "start",
           "copy": [
-            "Inviaci il profilo e il tuo calendario editoriale."
+            "Mandaci il profilo e indicaci chi pubblica i contenuti.",
+            "Partiamo dal ritmo che il tuo team può sostenere."
           ]
         }
       ]

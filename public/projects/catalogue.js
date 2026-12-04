@@ -1,12 +1,11 @@
 /** The same data drives the catalogue, the archive at the end of a project, the selector and the project sections. */
-export const domains = { web:'WEB', '3d':'3D', video:'VIDEO', visual:'VISUAL', design:'DESIGN', branding:'BRANDING' };
-const families = new Set(['esperienze','cinematiche','3d','grafica','clothing','sketch']);
+export const domains = { esperienze:'Esperienze', cinematiche:'Cinematiche', '3d':'3D', grafica:'Grafica', clothing:'Clothing', sketch:'Sketch' };
 export const aliases = {
   hyperknife: 'hyperknife-epic', coricama: 'coricama-dark', meccanica: 'meccanica-albero-dentato',
   'footwear-jordan': 'footwear-hyper', 'footwear-xtreme': 'footwear-x3reme'
 };
 export const projectName = project => [project.title, project.variant].filter(Boolean).join(' ');
-export const filterProjects = (projects, domain) => domain === 'all' ? projects : projects.filter(project => project.domains.includes(domain));
+export const filterProjects = (projects, domain) => domain === 'all' ? projects : projects.filter(project => project.category === domain);
 export const wrapIndex = (index, length) => (index % length + length) % length;
 export const modulesFor = project => (project.modules || []).filter(module => module.items?.length);
 
@@ -26,7 +25,7 @@ export function validateProjects(projects) {
   for (const project of projects) {
     if (!/^[a-z0-9-]+$/.test(project.id) || ids.has(project.id)) throw new Error('Invalid or duplicate project ID');
     ids.add(project.id);
-    if (!project.title || !project.cover || !families.has(project.category) || !project.domains?.length || project.domains.some(id => !Object.hasOwn(domains,id))) throw new Error(`Invalid project: ${project.id}`);
+    if (!project.title || !project.cover || !Object.hasOwn(domains, project.category)) throw new Error(`Invalid project: ${project.id}`);
     const moduleIds = new Set(['overview']);
     for (const module of modulesFor(project)) {
       if (!/^[a-z0-9-]+$/.test(module.id) || moduleIds.has(module.id)) throw new Error(`Invalid module: ${project.id}/${module.id}`);

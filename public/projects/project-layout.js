@@ -35,12 +35,6 @@ export function experienceFor(project) {
 function galleryMarkup(project, items) {
   if (!items.length) return '';
   const name = escapeHTML(projectName(project));
-  const groups = modulesFor(project);
-  const names = {cinematics:'Fotogrammi',sketch:'Bozzetti',development:'Sviluppo'};
-  const bySource=new Map();
-  if (groups.length>1) for (const group of groups) {
-    for(const media of group.items) if (!bySource.has(media.src)) bySource.set(media.src,names[group.id] || group.title);
-  }
   const slides = items.map((item, index) => {
     const data = imageData(item.src);
     const preview = data?.variants?.[0]?.src || item.src;
@@ -48,15 +42,16 @@ function galleryMarkup(project, items) {
     const ratio = data ? data.width / data.height : 16/9;
     const narrow = ratio < 16/9;
     const echoes = Math.abs(ratio - 16/9) < .005 ? '' : ['first','last'].map(side =>
-      `<span class="echo-frame echo-${side}" aria-hidden="true"><img class="gallery-echo" alt=""></span>`).join('');
+      `<img class="gallery-echo echo-${side}" data-src="${escapeHTML(preview)}" alt="" aria-hidden="true" loading="lazy">`).join('');
     const w = Math.min(1,ratio/(16/9))*100, h = Math.min(1,(16/9)/ratio)*100;
-    return `<button type="button" class="gallery-slide mm-tab" aria-label="Immagine ${index+1} di ${items.length}" data-photo="${index}" data-group="${escapeHTML(bySource.get(item.src) || '')}">
+    return `<button type="button" class="gallery-slide mm-tab" aria-label="Immagine ${index+1} di ${items.length}" data-photo="${index}">
       <span class="mm-slide-face cut-frame"><span class="gallery-fit" data-reflect="${narrow?'x':'y'}" style="width:${w}%;height:${h}%">${echoes}${full}</span></span></button>`;
   }).join('');
-  const controls = items.length > 1 ? `<div class="gallery-controls" role="group" aria-label="Navigazione immagini"><button type="button" data-step="-1" aria-label="Immagine precedente">${icon('left')}</button><span class="gallery-group"></span><span class="gallery-position" aria-live="polite" aria-atomic="true"></span><button type="button" data-step="1" aria-label="Immagine successiva">${icon('right')}</button></div>` : '';
+  const dots = items.length > 1 ? '<div class="gallery-dots" role="group" aria-label="Scegli un’immagine">' +
+    Array.from({length:Math.min(7,items.length)}, (_, i) => `<button type="button" data-dot="${i}" aria-pressed="${i===0}" aria-label="Immagine ${i+1} di ${items.length}"></button>`).join('') + '</div>' : '';
   return `<section id="project-gallery" class="project-gallery" aria-label="Immagini di ${name}">
     <div class="gallery-carousel" role="region" aria-roledescription="carosello" aria-label="Immagini del progetto">
-      <div class="carousel-stage">${slides}</div></div>${controls}</section>`;
+      <div class="carousel-stage">${slides}</div></div>${dots}</section>`;
 }
 
 function experienceMarkup(project) {
@@ -88,8 +83,8 @@ function filmMarkup(project) {
 function visionMarkup(project, items) {
   if (!project.vision?.copy) return '';
   const image = project.vision.image || items.at(-1)?.src || project.cover;
-  return `<section class="vision-section content-width cut-frame mm-tab" id="project-vision" data-project="${escapeHTML(project.id)}" aria-labelledby="vision-heading">
-    ${photo(image, {role:'poster', className:'vision-image', eager:true})}
+  return `<section class="vision-section content-width cut-frame mm-tab" id="project-vision" aria-labelledby="vision-heading">
+    ${photo(image, {role:'poster', className:'vision-image', lazy:true})}
     <div class="vision-body"><h3 id="vision-heading" class="gradient-text mm-type">VISION</h3>
     <p>${escapeHTML(project.vision.copy)}</p></div></section>`;
 }

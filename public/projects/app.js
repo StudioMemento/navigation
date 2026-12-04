@@ -1,4 +1,3 @@
-import {fitInk,fitOnResize} from '../js/fit-ink.mjs';
 import { filtersMarkup, tileMarkup } from './catalogue-markup.js';
 import { aliases, domains, projectName, filterProjects, validateProjects } from './catalogue.js';
 import { detailMarkup } from './project-layout.js';
@@ -70,34 +69,35 @@ function openProject(project) {
   view.querySelector('.project-close').focus({preventScroll:true});
   titleObserver.observe(stack.querySelector('.project-heading'));
   checkTitle();
-  const strip = stack.querySelector('.gallery-carousel');
+  const strip = stack.querySelector('.gallery-carousel'), dots = stack.querySelector('.gallery-dots');
   if (strip) {
-    const slides = [...strip.querySelectorAll('.gallery-slide')];
-    const controls = stack.querySelector('.gallery-controls');
-    const sync = index => {
-      galleryPositions.set(project.id,index);
-      if (controls) {
-        const label=controls.querySelector('.gallery-group');
-        label.textContent=slides[index].dataset.group;
-        label.hidden=!label.textContent;
-        controls.querySelector('.gallery-position').textContent = (index+1)+' / '+slides.length;
-      }
-    };
-    // Echoes follow the exact decoded source, including upgrades after resizing.
-    strip.addEventListener('load',event=>{
-      const primary = event.target;
-      if (!primary.matches?.('.gallery-photo') || !primary.currentSrc) return;
-      for (const echo of primary.closest('.gallery-fit').querySelectorAll('.gallery-echo')) {
-        if (echo.src !== primary.currentSrc) echo.src = primary.currentSrc;
-      }
-    },true);
     const selected = galleryPositions.get(project.id) || 0;
+    const count = strip.querySelectorAll('.gallery-slide').length;
+    const controls = dots ? [...dots.children] : [];
+    function sync(index) {
+      galleryPositions.set(project.id,index);
+      const first = Math.max(0, Math.min(index - Math.floor(controls.length / 2), count - controls.length));
+      const hadFocus = dots?.contains(document.activeElement);
+      for (const [slot,button] of controls.entries()) {
+        const target = first + slot;
+        button.dataset.dot = target;
+        button.tabIndex = target === index ? 0 : -1;
+        button.setAttribute('aria-pressed',String(target === index));
+        button.setAttribute('aria-label',`Immagine ${target+1} di ${count}`);
+        button.toggleAttribute('data-more',(slot===0 && first>0) || (slot===controls.length-1 && target<count-1));
+        if (hadFocus && target === index) button.focus({preventScroll:true});
+      }
+    }
     gallery = new Slider(strip,{active:selected,onSettle:sync,onOpen:()=>gallery.step(1)});
-    controls?.addEventListener('click',event=>{
-      const button = event.target.closest('button[data-step]');
-      if (button) gallery.step(Number(button.dataset.step));
+    dots?.addEventListener('click',event => {
+      const button = event.target.closest('[data-dot]');
+      if (button) gallery.select(Number(button.dataset.dot));
     });
-    controls?.addEventListener('keydown',event=>gallery.key(event));
+    dots?.addEventListener('keydown',event => {
+      const index = galleryPositions.get(project.id) ?? 0;
+      const to = {Home:0,End:count-1,ArrowRight:(index+1)%count,ArrowLeft:(index-1+count)%count}[event.key];
+      if (to !== undefined) {event.preventDefault();gallery.select(to);}
+    });
     sync(selected);
   }
   player.attach(stack.querySelector('.experience-section'), project);
@@ -182,7 +182,6 @@ grid.addEventListener('click', event => {
   history.pushState({mementoProjectEntry:true, mementoCatalogue:saved}, '', link.hash);
   route();
 });
-fitOnResize([document.querySelector('.catalogue-heading')],(header,width)=>fitInk(header.querySelector('h1'),width));
 const rail = filters.parentElement;
 const prev = rail.querySelector('.rail-prev'), next = rail.querySelector('.rail-next');
 function syncRail() {
@@ -196,25 +195,15 @@ for (const [button,sign] of [[prev,-1],[next,1]]) {
   button.addEventListener('click',()=>filters.scrollBy({left:sign*filters.clientWidth*.68,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
 }
 filters.addEventListener('scroll',syncRail,{passive:true});
-filters.addEventListener('focusin',event=>{
-  const button=event.target.closest('button');
-  if (!button || filters.scrollWidth<=filters.clientWidth) return;
-  const item=button.getBoundingClientRect(),rail=filters.getBoundingClientRect();
-  if (item.right>rail.right) filters.scrollLeft+=item.right-rail.right;
-  if (item.left<rail.left) filters.scrollLeft-=rail.left-item.left;
-});
 new ResizeObserver(syncRail).observe(filters);
 document.fonts.ready.then(syncRail);
 filters.addEventListener('click', event => {
   const button = event.target.closest('[data-domain]');
   if (!button) return;
-  updateCatalogue(domain === button.dataset.domain ? 'all' : button.dataset.domain);
+  updateCatalogue(button.dataset.domain);
   history.replaceState({...history.state, mementoCatalogue:{domain,y:window.scrollY}}, '');
 });
-document.querySelector('#empty-state button').addEventListener('click', () => {
-  updateCatalogue('all');
-  history.replaceState({...history.state,mementoCatalogue:{domain,y:window.scrollY}},'');
-});
+document.querySelector('#empty-state button').addEventListener('click', () => filters.querySelector('[data-domain="all"]').click());
 grid.addEventListener('click', e => {if (e.target.closest('[data-action="reload"]')) location.reload();});
 view.addEventListener('cancel', event => {
   if (event.target !== view) return;

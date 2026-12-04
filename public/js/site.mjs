@@ -1,4 +1,3 @@
-import {mountCardMotion} from './card-motion.mjs';
 import { fitInk } from './fit-ink.mjs';
 import { mountGlyphField } from './effects/glyph-field.mjs';
 import { mountSurfaces } from './effects/surfaces.mjs';
@@ -34,8 +33,6 @@ const layer=document.querySelector('.mm-glyph-field');
 // The page margins and interactive surfaces share one field of glyphs.
 export const field=layer ? mountGlyphField(layer) : null;
 mountSurfaces(field);
-if (document.readyState==='complete') mountCardMotion();
-else window.addEventListener('load',mountCardMotion,{once:true});
 if (root.getAttribute('data-mm-intro')==='') playIntro(field);
 const nativeBackdrop=CSS.supports('backdrop-filter','blur(1px)') || CSS.supports('-webkit-backdrop-filter','blur(1px)');
 let foreground=null,lastDialog=null;

@@ -21,12 +21,12 @@ $('#portfolio .carousel-stage').innerHTML = experiences.map((item, i) => {
 $('#vision-grid').innerHTML = visions.map(item => `
   <article class="vision-card cut-frame vision-${item.id} mm-tab" aria-labelledby="vision-${item.id}-title">
     <div class="vision-copy"><h3 class="gradient-text mm-type" id="vision-${item.id}-title">${lines(item.title)}</h3><p>${escape(item.copy)}</p></div>
-    <div class="vision-art"><div class="comparison" id="comparison-${item.id}" data-before="${escape(item.states[0])}" data-after="${escape(item.states[1])}">
+    <div class="vision-art"><div class="comparison" id="comparison-${item.id}">
       <img src="${item.after}" srcset="${item.after.replace('.webp','-672.webp')} 672w, ${item.after.replace('.webp','-1344.webp')} 1344w, ${item.after} 1680w" sizes="(max-width:767px) 80vw, (max-width:1279px) 70vw, 60vw" alt="${escape(item.alt)}" width="1680" height="720" loading="lazy" decoding="async" draggable="false">
       <div class="comparison-before"><img src="${item.before}" srcset="${item.before.replace('.webp','-672.webp')} 672w, ${item.before.replace('.webp','-1344.webp')} 1344w, ${item.before} 1680w" sizes="(max-width:767px) 80vw, (max-width:1279px) 70vw, 60vw" alt="Lo stesso soggetto come modello di base" width="1680" height="720" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="comparison-labels" aria-hidden="true"><span>${escape(item.states[0])}</span><span>${escape(item.states[1])}</span></div><div class="comparison-divider" aria-hidden="true"><span><img src="assets/icons/caret-left.svg" alt=""><img src="assets/icons/caret-right.svg" alt=""></span></div>
+      <div class="comparison-divider" aria-hidden="true"><span><img src="assets/icons/caret-left.svg" alt=""><img src="assets/icons/caret-right.svg" alt=""></span></div>
       <label class="sr-only" for="range-${item.id}">Confronta ${escape(item.title.join(' '))} Trascina per cambiare materiali e finiture.</label>
-      <input id="range-${item.id}" type="range" min="0" max="100" value="50" aria-valuetext="50% ${escape(item.states[0])}, 50% ${escape(item.states[1])}">
+      <input id="range-${item.id}" type="range" min="0" max="100" value="50" aria-valuetext="50% modello di base, 50% materiali e finiture">
     </div></div>
   </article>`).join('');
 $('#steps-grid').innerHTML = steps.map(item => `
@@ -130,7 +130,7 @@ for(const comparison of document.querySelectorAll('.comparison')) {
   const update=()=>{
     const value=Number(range.value);
     comparison.style.setProperty('--reveal',value / 100);
-    range.setAttribute('aria-valuetext',`${value}% ${comparison.dataset.before}, ${100-value}% ${comparison.dataset.after}`);
+    range.setAttribute('aria-valuetext',`${value}% modello di base, ${100-value}% materiali e finiture`);
   };
   range.addEventListener('input',update); new ResizeObserver(update).observe(comparison); update();
 }

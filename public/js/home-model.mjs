@@ -20,7 +20,7 @@ export function layout(w,h,insets={}){
  // Centre each chevron in the exposed part of the fan, clipped to the wordmark and dock.
 
  const firstTop=(h-height)/2,firstBottom=(h+height)/2;
- const previousY=Math.max(logoBottom+arrowHeight/2,firstTop-arrowHeight*.76);
- const nextY=Math.min(dockTop-arrowHeight/2,firstBottom+arrowHeight*.76);
+ const previousY=Math.max(logoBottom+arrowHeight/2,firstTop-arrowHeight*.48);
+ const nextY=Math.min(dockTop-arrowHeight/2,firstBottom+arrowHeight*.48);
  return {width,height,padding:width*(small?.045:.06),cut:Math.max(10,Math.min(18,width*.017)),previousY,nextY,arrowHeight};
 }
