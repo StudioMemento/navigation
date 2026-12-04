@@ -20,8 +20,8 @@ export function createDialogs(bundleCarousel) {
     legal.scrollTop = 0;
     title.focus({preventScroll:true});
   });
-  legal.querySelector('[data-legal-close]').addEventListener('click', () => legal.close());
   legal.addEventListener('click', event => {
+    if (event.target.closest('[data-legal-close]')) { legal.close(); return; }
     if (event.target !== legal) return;
     const box = legal.getBoundingClientRect();
     if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) legal.close();

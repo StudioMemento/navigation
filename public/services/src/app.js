@@ -1,4 +1,4 @@
-import { fitInk, measureInk, fitOnResize } from '../../js/fit-ink.mjs';
+import { measureInk, fitOnResize } from '../../js/fit-ink.mjs';
 import { catalogue } from './content.js';
 import { getItem, cover, categories, grid, dots } from './render.js';
 import { Slider, bindDots } from '/js/slider.mjs';
@@ -56,49 +56,25 @@ for (const type of ['focusin','pointerdown','click','keydown']) {
   categoryList.addEventListener(type, event => activateCategory(event.target.closest('.category-section')), {capture:true, passive:true});
 }
 
-// The file contains the authored line breaks. Fit them using Inter at its
-// actual reading size: its optical spacing changes between captions and titles.
-function fitCaptions(scope) {
-  const small = matchMedia('(max-width:767px)').matches;
-  const labels = Array.from(scope.querySelectorAll('.slide-title,.slide-description,.answer-lines,.answer-list,#service-detail .mm-ready-copy'));
-  for (const label of labels) {
-    label.style.removeProperty('--fitted-size');
-    label.style.removeProperty('--copy-scale');
-    label.removeAttribute('data-condensed-copy');
-  }
-  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-  for (const label of labels) {
-    const title = label.matches('.slide-title');
-    if (!title && !small) continue;
-    const parent = label.parentElement, bounds = getComputedStyle(parent);
-    const available = parent.clientWidth - parseFloat(bounds.paddingLeft) - parseFloat(bounds.paddingRight) - 2;
+// Keep each product name on one line. Descriptions wrap at their normal reading size.
+function fitSlideTitles() {
+  for (const title of document.querySelectorAll('.slide-title')) {
+    title.style.removeProperty('--fitted-size');
+    const available = title.parentElement.clientWidth - 2;
     if (available < 2) continue;
-    const css = getComputedStyle(label), nominal = parseFloat(css.fontSize);
-    const tracking = (parseFloat(css.letterSpacing) || 0) / nominal;
-    const lines = Array.from(label.children.length ? label.children : [label],line=>line.textContent);
-    const indent = label.matches('.answer-list') ? .83 : 0;
-    const widthAt = size => Math.max(...lines.map(line =>
-      measureInk(line,size,css.fontWeight,css.fontFamily,tracking*size,'geometricPrecision')?.advance || 0)) + indent*size;
+    const style = getComputedStyle(title);
+    const nominal = parseFloat(style.fontSize);
+    const tracking = (parseFloat(style.letterSpacing) || 0) / nominal;
+    const widthAt = size => measureInk(title.textContent, size, style.fontWeight, style.fontFamily, tracking * size, 'geometricPrecision')?.advance || 0;
     if (widthAt(nominal) <= available) continue;
-    let low = Math.min(nominal,(title ? 1 : .7)*rem), high = nominal;
-    for (let i=0;i<7;i++) {
-      const mid = (low+high)/2;
-      if (widthAt(mid)>available) high=mid; else low=mid;
+    let low = Math.min(nominal, parseFloat(getComputedStyle(document.documentElement).fontSize)), high = nominal;
+    for (let i = 0; i < 7; i++) {
+      const middle = (low + high) / 2;
+      if (widthAt(middle) > available) high = middle; else low = middle;
     }
-    label.style.setProperty('--fitted-size',low.toFixed(3)+'px');
-    const scale = available/widthAt(low);
-    // On small phones, keep the reading size for the longest authored lines.
-    // At larger accessibility text sizes leave native wrapping in control.
-    if (!title && scale<1 && scale>=.82 && rem<=17) {
-      label.setAttribute('data-condensed-copy','');
-      label.style.setProperty('--copy-scale',scale.toFixed(5));
-    }
+    title.style.setProperty('--fitted-size', low.toFixed(3) + 'px');
   }
 }
-document.addEventListener('memento:view-change',()=> {
-  const dialog=document.querySelector('#service-detail[open]');
-  if(dialog) fitCaptions(dialog);
-});
 
 const desktopGrid=matchMedia('(min-width:1024px)');
 function sizeLabels() {
@@ -129,9 +105,8 @@ function sizeLabels() {
   }
 }
 if (!$('#catalogue-groups').firstElementChild) $('#catalogue-groups').innerHTML = grid('digital').html + grid('physical').html;
-fitOnResize([$('#catalogo')], (_, width) => {
-  for (const heading of document.querySelectorAll('.catalogue-divider')) fitInk(heading, width);
-  fitCaptions(document);
+fitOnResize([$('#catalogo')], () => {
+  fitSlideTitles();
   sizeLabels();
 });
 desktopGrid.addEventListener('change',sizeLabels);

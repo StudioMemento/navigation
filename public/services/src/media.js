@@ -5,6 +5,7 @@ export function media(name) {
     const variant = width => `assets/${name}-${width}.webp`;
     return {
       src: variant(1536),
+      preview: variant(widths[0]),
       srcset: widths.map(width => `${variant(width)} ${width}w`).join(', '),
       width: 1536,
       height: 864,

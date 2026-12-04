@@ -1,6 +1,6 @@
-# Memento Design Studio · R50
+# Memento Design Studio · R51
 
-Sito statico completo per mementostudio.it. La R50 riparte dalla R48 e aggiorna la pagina Servizi, compresi il suo footer e i suoi dialoghi. Il pacchetto contiene i sorgenti, le pagine generate e gli originali tecnici.
+Sito statico completo per mementostudio.it. La R51 riparte dalla R50. La revisione riguarda la pagina Servizi, dai caroselli e dalle schede del catalogo al footer e alle informative. Il pacchetto contiene i sorgenti, le pagine generate e gli originali tecnici.
 
 ## Avvio e deploy
 

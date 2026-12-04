@@ -37,16 +37,21 @@ export function cover(item, index) {
     className: bundle ? 'bundle-visual' : 'slide-visual',
   });
   const titleTag = bundle ? 'h2' : 'span';
-  const included = bundle ? `<ul class="bundle-includes" aria-label="Servizi inclusi">${item.slides[1].components.map(({id}) => `<li>${escape(getItem(id).title)}</li>`).join('')}</ul>` : '';
+  const included = bundle ? `<div class="bundle-summary"><span class="bundle-label">BUNDLE</span>
+    <ul class="bundle-includes" aria-label="Servizi compresi">${item.slides[1].components.map(({id}) => `<li>${escape(getItem(id).title)}</li>`).join('')}</ul></div>` : '';
   const content = `${included}<div class="slide-caption"><${titleTag} class="slide-title mm-type">${escape(item.title)}</${titleTag}>
     ${copyLines(item.slides[0].copy,'slide-description')}</div>${cardChevron}`;
-  return `<a ${bundle ? `id="percorso-${item.id}"` : ''} href="#${bundle ? 'bundle' : 'servizio'}/${item.id}" draggable="false" class="carousel-card showcase-card mm-tab${bundle ? ' bundle-board' : ''}" data-slide="${index}" data-item="${item.id}" aria-label="Scopri ${bundle ? 'il bundle ' : ''}${escape(item.title)}" tabindex="${index === 0 ? 0 : -1}"><div class="mm-slide-face">${photo}<span class="mm-slide-blur" aria-hidden="true"></span>${content}</div></a>`;
+  return `<a ${bundle ? `id="percorso-${item.id}"` : ''} href="#${bundle ? 'bundle' : 'servizio'}/${item.id}" draggable="false" class="carousel-card showcase-card mm-tab${bundle ? ' bundle-board' : ''}" data-slide="${index}" data-item="${item.id}" aria-label="Scopri ${bundle ? 'il bundle ' : ''}${escape(item.title)}" tabindex="${index === 0 ? 0 : -1}"><div class="mm-slide-face">${photo}<span class="mm-slide-blur" aria-hidden="true"><span class="contact-blur"></span></span>${content}</div></a>`;
+}
+function spreadHeading(id, label) {
+  const letters = Array.from(label, letter => `<span aria-hidden="true">${letter === ' ' ? '&nbsp;' : escape(letter)}</span>`).join('');
+  return `<div class="category-heading"><h2 id="${id}" class="spread-title mm-type" aria-label="${escape(label)}">${letters}</h2></div>`;
 }
 export function categories() {
   return catalogue.categories
     .map(
       (section) =>
-        `<section id="${section.id}" class="category-section" style="--title-units:${section.titleUnits}" aria-labelledby="heading-${section.id}"><div class="category-heading"><h2 id="heading-${section.id}" class="spread-title mm-type" aria-label="${section.label}">${[...section.label].map((letter) => `<span aria-hidden="true">${letter === ' ' ? '&nbsp;' : escape(letter)}</span>`).join('')}</h2></div><div class="carousel service-carousel" id="carousel-${section.id}" role="region" aria-roledescription="carosello" aria-label="Servizi ${section.label}"><div class="carousel-stage">${section.featured.map((id, i) => cover(getItem(id), i)).join('')}</div></div><div class="carousel-controls" id="controls-${section.id}" role="group" aria-label="Servizi ${section.label}">${dots(section.featured.map((id) => getItem(id).title))}</div></section>`,
+        `<section id="${section.id}" class="category-section" style="--title-units:${section.titleUnits}" aria-labelledby="heading-${section.id}">${spreadHeading('heading-' + section.id, section.label)}<div class="carousel service-carousel" id="carousel-${section.id}" role="region" aria-roledescription="carosello" aria-label="Servizi ${section.label}"><div class="carousel-stage">${section.featured.map((id, i) => cover(getItem(id), i)).join('')}</div></div><div class="carousel-controls" id="controls-${section.id}" role="group" aria-label="Servizi ${section.label}">${dots(section.featured.map((id) => getItem(id).title))}</div></section>`,
     )
     .join('');
 }
@@ -64,7 +69,8 @@ export function grid(medium) {
     .filter((item) => item.medium === medium);
   const label = medium === 'digital' ? 'Servizi digitali' : 'Servizi fisici';
   const tiles = matching.map(item => serviceTile(item)).join('') + serviceTile(getItem('custom-' + medium), true);
-  const html = `<section class="catalogue-group" aria-labelledby="group-${medium}"><h2 id="group-${medium}" class="catalogue-divider mm-type">${label}</h2><div class="catalogue-page"><div class="service-grid">${tiles}</div></div></section>`;
+  const titleUnits = medium === 'digital' ? 10 : 8.5;
+  const html = `<section class="catalogue-group" style="--title-units:${titleUnits}" aria-labelledby="group-${medium}">${spreadHeading('group-' + medium, label.toUpperCase())}<div class="catalogue-page"><div class="service-grid">${tiles}</div></div></section>`;
   return { html, announcement: `${label}: ${matching.length + 1} servizi` };
 }
 function answerCard(question, art, content, first=false) {
@@ -85,7 +91,7 @@ export function detail(item) {
   const cta = `<a class="answer-frame answer-start mm-tab" href="${href}"><div class="answer-face">
     ${image(media(start.image || item.cover), 'detail', {deferred:false,className:'answer-photo'})}
     <div class="answer-copy">${copyLines(start.copy,'answer-lines')}</div>
-    <div class="detail-start-action"><h2 class="detail-question mm-type">Ready to start?</h2>${cardChevron}</div>
+    <div class="detail-start-action"><h2 class="detail-question mm-type">READY TO START?</h2>${cardChevron}</div>
   </div></a>`;
   return answerCard('Cosa facciamo?', result.image || item.cover, first, true)
     + answerCard('Cosa ottieni?', outputs.image || item.cover, second)
