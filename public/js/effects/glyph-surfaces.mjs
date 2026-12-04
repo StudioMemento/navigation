@@ -9,6 +9,7 @@ import { acceptsLight, outlineOf } from './surface-targets.mjs';
 const GAIN = {rim:.7, panel:.42, photo:.1};
 const RIM = PITCH * 1.6;
 const TRAIL = {radius:110, every:7, burst:6, wave:150, gap:.4, reach:260, power:.35};
+const HOME_TRAIL = {...TRAIL, radius:40, reach:80};
 
 const smoothstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function position(value) {
@@ -95,6 +96,7 @@ function eligible(tab) {
 }
 
 export function glyphSurfaces(field, {cards, feed}) {
+  const trail = document.documentElement.dataset.mementoNative === 'home' ? HOME_TRAIL : TRAIL;
   const cells = field.cells, layer = document.createElement('div'), canvas = document.createElement('canvas');
   layer.className = 'mm-glyph-surface';
   layer.setAttribute('aria-hidden', 'true');
@@ -211,7 +213,7 @@ export function glyphSurfaces(field, {cards, feed}) {
     current = tab; travel = 0; waveTravel = 0;
     if (!ids?.length) return;
     const index = members.get(tab).index;
-    for (let n = 0; n < TRAIL.burst; n++) {
+    for (let n = 0; n < trail.burst; n++) {
       const a = range(0, 6.283), r = 28 * Math.sqrt(Math.random()), id = cells.cellAt(x + r * Math.cos(a), y + r * Math.sin(a));
       if (id >= 0 && owner[id] === index) cells.ignite(id, range(.6, .95), {life:'trail', warm:true, feed:true});
     }
@@ -232,15 +234,15 @@ export function glyphSurfaces(field, {cards, feed}) {
     if (!ids?.length) return;
     travel += Math.min(distance, 200);
     waveTravel += Math.min(distance, 200);
-    while (travel > TRAIL.every) {
-      travel -= TRAIL.every;
-      const a = range(0, 6.283), r = TRAIL.radius * Math.sqrt(Math.random());
+    while (travel > trail.every) {
+      travel -= trail.every;
+      const a = range(0, 6.283), r = trail.radius * Math.sqrt(Math.random());
       const id = cells.cellAt(x + r * Math.cos(a), y + r * Math.sin(a));
-      if (id >= 0 && owner[id] === index && Math.random() < 1 - (r / TRAIL.radius) ** 2) cells.ignite(id, range(.45, .9), {life:'trail', warm:true, feed:true});
+      if (id >= 0 && owner[id] === index && Math.random() < 1 - (r / trail.radius) ** 2) cells.ignite(id, range(.45, .9), {life:'trail', warm:true, feed:true});
     }
-    if (waveTravel >= TRAIL.wave && cells.time - lastWave >= TRAIL.gap) {
+    if (waveTravel >= trail.wave && cells.time - lastWave >= trail.gap) {
       waveTravel = 0; lastWave = cells.time;
-      cells.impulse(x, y, {cells:ids, power:TRAIL.power, reach:TRAIL.reach, feed:true});
+      cells.impulse(x, y, {cells:ids, power:trail.power, reach:trail.reach, feed:true});
     }
     field.wake();
   }
@@ -248,5 +250,5 @@ export function glyphSurfaces(field, {cards, feed}) {
   function realign() { show(); mapVisible(); }
   field.on('impulse', (x, y, options) => { if (!options.quiet && !options.cells) realign(); });
   field.on('ready', () => {forget(); wipe(); setTimeout(prepare, 1200);});
-  return {move,release};
+  return {move,release,realign};
 }

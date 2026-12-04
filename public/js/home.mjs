@@ -1,4 +1,5 @@
-import { layout, titleSize } from './home-model.mjs';
+import { layout } from './home-model.mjs';
+import { measureInk } from './fit-ink.mjs';
 import { Slider } from './slider.mjs';
 
 const hub = document.querySelector('#hub');
@@ -23,8 +24,20 @@ function sizeHome() {
     '--card-pad':frame.padding, '--cut':frame.cut, '--previous-y':frame.previousY,
     '--next-y':frame.nextY, '--arrow-h':frame.arrowHeight};
   for (const [name, value] of Object.entries(sizes)) hub.style.setProperty(name, value + 'px');
-  for (const card of hub.querySelectorAll('.home-card')) {
-    card.style.setProperty('--title-size', titleSize(frame, Number(card.dataset.titleEm)) + 'px');
+  const type = getComputedStyle(cards[0].querySelector('h2'));
+  const tracking = parseFloat(type.letterSpacing) / parseFloat(type.fontSize) || 0;
+  const available = frame.width - 2 * frame.padding - 2;
+  for (const card of cards) {
+    const title = card.querySelector('h2');
+    let size = frame.height * .32;
+    // Measure again at the fitted size to account for Inter's optical sizing.
+    for (let pass = 0; pass < 2; pass++) {
+      const ink = measureInk(title.textContent, size, type.fontWeight, type.fontFamily, tracking * size);
+      const width = ink ? Math.max(ink.width, ink.advance) : size * 5.25;
+      if (width <= available) break;
+      size *= available / width;
+    }
+    title.style.fontSize = size.toFixed(3) + 'px';
     card.querySelector('img').sizes = Math.ceil(frame.width) + 'px';
   }
 }
@@ -36,7 +49,7 @@ function markSection(index) {
 }
 const initial = Math.max(0, hashIndex());
 const slider = new Slider(hub, {
-  cards:'.home-card', axis:'y', active:initial, fit:sizeHome,
+  cards:'.home-card', axis:'y', threeVisible:true, active:initial, fit:sizeHome,
   onSettle:markSection,
   onCommit(index) {
     const card = cards[index];
@@ -44,6 +57,7 @@ const slider = new Slider(hub, {
     history.replaceState(history.state, '', '#' + card.dataset.page);
   }
 });
+document.fonts?.ready.then(() => slider.scheduleMeasure());
 markSection(initial);
 previous.hidden = next.hidden = false;
 previous.addEventListener('click', () => slider.step(-1));

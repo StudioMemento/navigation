@@ -53,9 +53,9 @@ function frame(slug,body,css,js,head='') {
 function homeCard(page,i) {
   const base='/assets/scenes/'+(page.slug==='portfolio'?'projects':page.slug), small=base+'-rest-640.webp', full=base+'-rest.webp';
   const srcset=small+' 640w, '+full+' 1254w';
-  return `<a class="home-card mm-tab" href="/${page.slug}${page.slug==='portfolio'?'':'/'}" draggable="false" aria-label="Apri ${page.label}" data-page="${page.slug}" data-title-em="${page.titleEm}"${i?' hidden':''}>
+  return `<a class="home-card mm-tab" href="/${page.slug}${page.slug==='portfolio'?'':'/'}" draggable="false" aria-label="Apri ${page.label}" data-page="${page.slug}"${i?' hidden':''}>
   <span class="mm-slide-face"><img data-slider-art data-preview="${small}" data-src="${full}" data-srcset="${srcset}" ${i?'':`src="${full}" srcset="${srcset}" sizes="(max-width:767px) 80vw, 60vw" fetchpriority="high"`} alt="${escape(page.alt)}" width="1254" height="1254" decoding="async" draggable="false">
-  <span class="home-projection" aria-hidden="true"></span><span class="mm-slide-blur" aria-hidden="true"></span></span><h2 class="mm-type" aria-hidden="true">${[...page.title].map(c=>`<span>${c}</span>`).join('')}</h2></a>`;
+  <span class="home-projection" aria-hidden="true"></span><span class="mm-slide-blur" aria-hidden="true"><span class="home-contact"></span></span></span><h2 class="mm-type" aria-hidden="true">${escape(page.title)}</h2></a>`;
 }
 function arrow(id,label,path) {
   return `<button type="button" class="home-arrow" data-no-swipe id="${id}" aria-label="${label}" hidden><svg viewBox="0 0 60 32" aria-hidden="true"><path d="${path}"/></svg></button>`;
@@ -151,4 +151,5 @@ await output('404.html',`<!doctype html><html lang="it" data-memento-native="404
   <main class="mm-missing" id="main"><h1 class="mm-sr">Pagina non trovata (errore 404)</h1><canvas class="mm-missing-code" aria-hidden="true"></canvas>
   <section class="mm-missing-card mm-tab" aria-labelledby="missing-title"><h2 class="mm-type" id="missing-title">Questa pagina non esiste.</h2>
   <p>Forse si è spostata, o il link non è più valido. Riparti da qui:</p><nav class="mm-missing-links" aria-label="Sezioni del sito">${exits}</nav></section></main></body></html>`);
-console.log(`Memento R51 · Home + 5 sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle, ${projects.length} progetti.`);
+const revision = (await readJSON('package.json')).version.split('.')[0];
+console.log(`Memento R${revision} · Home + ${PAGES.length} sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle, ${projects.length} progetti.`);

@@ -18,9 +18,10 @@ html[data-memento-native=home],html[data-memento-native=home] body {height:100%;
   clip-path:polygon(evenodd,var(--cut,15px) 0,100% 0,100% calc(100% - var(--cut,15px)),calc(100% - var(--cut,15px)) 100%,0 100%,0 var(--cut,15px),var(--cut,15px) 0,calc(var(--cut,15px) + .4142px) 1px,1px calc(var(--cut,15px) + .4142px),1px calc(100% - 1px),calc(100% - var(--cut,15px) - .4142px) calc(100% - 1px),calc(100% - 1px) calc(100% - var(--cut,15px) - .4142px),calc(100% - 1px) 1px,calc(var(--cut,15px) + .4142px) 1px);
 }
 .home-card h2 {
-  position:absolute;z-index:1;bottom:var(--card-pad,6%);left:var(--card-pad,6%);right:var(--card-pad,6%);margin:0;display:flex;
-  align-items:baseline;justify-content:space-between;color:#f5f2ea;font-size:var(--title-size,7vw);font-weight:280;line-height:.95;
-  pointer-events:none;opacity:var(--slide-focus,1);
+  position:absolute;z-index:6;bottom:var(--card-pad,6%);left:var(--card-pad,6%);margin:0;
+  width:max-content;max-width:calc(100% - 2 * var(--card-pad,6%));white-space:nowrap;
+  font-size:min(calc(var(--card-h,50vh) * .32),calc(var(--card-w,80vw) * .17));
+  -webkit-font-smoothing:antialiased;opacity:var(--slide-focus,1);
 }
 .home-arrow {
   position:absolute;z-index:12;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:clamp(64px,9vw,100px);
@@ -34,10 +35,47 @@ html[data-memento-native=home],html[data-memento-native=home] body {height:100%;
 @media (max-height:420px) {
   .home-arrow svg {width:42px;height:auto;}
 }
-#home-viewport {position:absolute;inset:0;}
+#home-viewport {
+  position:absolute;inset:0 max(0px,calc((100% - var(--card-w,100%)) / 2 - 4px));
+  --wing:var(--mm-fan-width,0px);--tip:var(--mm-fan-inset,0px);
+  --clear:calc(var(--tip) + var(--wing) * .17);
+  --solid:calc(var(--tip) + var(--wing) * .79);
+  --rail-mask:linear-gradient(to bottom,transparent var(--clear),#000 var(--solid),#000 calc(100% - var(--solid)),transparent calc(100% - var(--clear)));
+  -webkit-mask-image:var(--rail-mask);mask-image:var(--rail-mask);
+}
+/* Contact stays on the recessed face. The active photograph and title have no overlay at rest. */
+.home-card[data-depth-side] {--seam-direction:to bottom;--bleed:clamp(7px,1vw,15px);}
+.home-card[data-depth-side=before] {--seam-direction:to top;}
+.home-card[data-depth-side]::after {
+  --rim-mask:linear-gradient(var(--seam-direction),rgb(0 0 0 / calc(1 - var(--mm-depth-alpha,0))),#000 38%);
+  -webkit-mask-image:var(--rim-mask);mask-image:var(--rim-mask);
+}
+#hub [data-depth-side]>.mm-slide-face::after {
+  inset:calc(-1 * var(--bleed)) calc(-1 * var(--bleed)) auto;height:calc(52% + var(--bleed));
+  background:linear-gradient(var(--seam-direction),#000 0% 6%,rgb(0 0 0 / .95) 14%,rgb(0 0 0 / .78) 28%,
+    rgb(0 0 0 / .50) 45%,rgb(0 0 0 / .23) 64%,rgb(0 0 0 / .07) 80%,transparent);
+  filter:blur(clamp(2px,.42vw,7px));-webkit-mask:none;mask:none;box-shadow:none;
+  opacity:var(--mm-depth-alpha,0);
+}
+#hub [data-depth-side=before]>.mm-slide-face::after {top:auto;bottom:calc(-1 * var(--bleed));}
+.home-card .mm-slide-blur {clip-path:none;}
+.home-contact {
+  position:absolute;inset:0;opacity:var(--mm-depth-alpha,0);
+  background:var(--mm-blur-image,none) var(--slide-position,center) / cover no-repeat;
+  filter:blur(clamp(3px,.6vw,9px));
+  --contact-mask:linear-gradient(var(--seam-direction),#000 0% 7%,rgb(0 0 0 / .8) 19%,rgb(0 0 0 / .28) 34%,transparent 50%);
+  -webkit-mask-image:var(--contact-mask);mask-image:var(--contact-mask);
+}
+.home-card .mm-slide-blur::before,.home-card .mm-slide-blur::after {z-index:1;}
+#hub:not(.is-moving) [data-active=true] .home-contact {display:none;}
 .home-card .home-projection {position:absolute;inset:0;pointer-events:none;background-image:url('/navigation/glyph-field.svg');background-size:230px auto;mix-blend-mode:screen;opacity:0;filter:sepia(1) saturate(3);mask-image:linear-gradient(115deg,transparent 16%,#000 38%,transparent 65%);mask-size:250% 100%;}
 @keyframes home-scan {from{mask-position:125% 0;}to{mask-position:-35% 0;}}
 @media(prefers-reduced-motion:no-preference) {
-  #hub:is(.is-moving,:has(.home-card:hover),:focus-within) .home-projection {animation:home-scan 4s linear infinite;opacity:calc(var(--slide-focus,0)*.62);}
+  #hub:not(.is-moving) .home-card[data-active=true]:focus-visible .home-projection {animation:home-scan 4s linear infinite;opacity:.62;}
 }
-.home-card h2 {z-index:6;text-shadow:0 1px 5px #17141180;}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  #hub:not(.is-moving) .home-card[data-active=true]:hover .home-projection {animation:home-scan 4s linear infinite;opacity:.62;}
+}
+@media(hover:hover) and (pointer:fine) {
+  #hub .home-card[data-active=true]:focus-visible :is(img,.mm-slide-blur) {filter:grayscale(0);}
+}

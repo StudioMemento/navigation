@@ -245,7 +245,7 @@ memento-turntable.experience-media {display:grid;grid-template-rows:minmax(0,1fr
 .turntable-controls button {width:44px;height:44px;display:grid;place-items:center;}
 .turntable-controls svg {width:18px;height:18px;stroke-width:1.6;}
 .catalogue-heading {display:block;position:static;}
-#catalogue-title {font-size:19.38cqw;font-weight:360;letter-spacing:-.052em;line-height:1.04;margin:0 0 .22em;}
+#catalogue-title {font-size:19.38cqw;margin:0 0 .22em;}
 .catalogue-frame {container-type:inline-size;}
 .filters-slot {position:sticky;top:var(--memento-safe-top,55px);z-index:15;width:100%;margin:0 0 clamp(16px,2.4vw,36px);background:#080808ee;border:0;padding:5px 0;}
 .filters-slot .filters {justify-content:space-between;gap:7px;scroll-padding-inline:6px;max-width:100%;}

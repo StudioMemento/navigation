@@ -1,6 +1,6 @@
-# Memento Design Studio · R51
+# Memento Design Studio · R52
 
-Sito statico completo per mementostudio.it. La R51 riparte dalla R50. La revisione riguarda la pagina Servizi, dai caroselli e dalle schede del catalogo al footer e alle informative. Il pacchetto contiene i sorgenti, le pagine generate e gli originali tecnici.
+Sito statico completo per mementostudio.it. La R52 riparte dalla R51. La Home mostra tre tab con sfumatura verticale e titoli coordinati al Portfolio. Lo sfondo resta animato durante lo scorrimento. Click, tap e completamento della parola MEMENTO generano un’onda fino all’angolo più lontano del viewport. Il pacchetto contiene i sorgenti, le pagine generate e gli originali tecnici.
 
 ## Avvio e deploy
 

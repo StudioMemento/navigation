@@ -40,12 +40,13 @@ function hydrateImages(item, full) {
 export class Slider {
   constructor(element, {
     cards = ':scope > .carousel-stage > *', axis = 'x', active = 0, loop = true,
-    fit, onSelect, onSettle, onCommit, onOpen
+    threeVisible = false, fit, onSelect, onSettle, onCommit, onOpen
   } = {}) {
     this.element = element;
     this.cards = [...element.querySelectorAll(cards)];
     this.count = this.cards.length;
     this.vertical = axis === 'y';
+    this.threeVisible = threeVisible;
     this.loop = loop && this.count > 1;
     this.fit = fit;
     Object.assign(this, {onSelect, onSettle, onCommit, onOpen});
@@ -64,7 +65,7 @@ export class Slider {
     const nodes = [...this.cards];
     // Preserve real pagination and URLs. Extra DOM slots exist only for a collection
     // of 2–5 items, when one face must enter before its opposite copy leaves.
-    while (this.loop && nodes.length < 2 * EDGE) {
+    while (this.loop && nodes.length < (threeVisible ? 3 : 2 * EDGE)) {
       for (const original of this.cards) {
         const copy = original.cloneNode(true);
         copy.removeAttribute('id');
@@ -133,7 +134,7 @@ export class Slider {
     const width = box.boxSizing === 'border-box' ? parseFloat(box.width) || first.offsetWidth : first.offsetWidth;
     const height = box.boxSizing === 'border-box' ? parseFloat(box.height) || first.offsetHeight : first.offsetHeight;
     const room = this.vertical ? this.element.clientHeight : this.element.clientWidth;
-    const compact = box.getPropertyValue('--mm-visible-cards').trim() === '3';
+    const compact = this.threeVisible || box.getPropertyValue('--mm-visible-cards').trim() === '3';
     if (!width || !height || !room || (width === this.width && height === this.height && room === this.room && compact === this.geometry?.compact)) return;
     Object.assign(this, {width, height, room});
     const size = this.vertical ? height : width;
@@ -169,7 +170,7 @@ export class Slider {
         hydrateImages(item, quality === 2);
         item.loaded = quality;
       }
-      if (amount >= edge) continue;
+      if (amount >= edge || (this.threeVisible && Math.abs(slot - nearest) > 1)) continue;
       next.add(item);
       if (!this.visible.has(item)) {
         item.card.style.visibility = 'visible';
@@ -177,6 +178,11 @@ export class Slider {
       }
       if (item.active !== front || item.card.dataset.active === undefined) this.mark(item, front);
       const pose = deckPose(distance, this.geometry), style = item.card.style;
+      // The outside face is transparent at the instant its slot changes sides.
+      if (this.threeVisible) {
+        const t = clamp((1.5 - amount) * 2, 0, 1);
+        style.opacity = String(t * t * (3 - 2 * t));
+      }
       style.transform = deckTransform(pose, this.geometry, this.vertical);
       style.zIndex = String(front ? 4 : amount < 1.5 ? 3 : 2);
       style.setProperty('--slide-focus', pose.focus.toFixed(3));

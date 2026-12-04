@@ -20,7 +20,8 @@ function measure(title, box) {
       }
     }
   }
-  return {words,em,reach:Math.min(MAX_REACH,64+em*.85),width:box.width,height:box.height,text:title.textContent};
+  const reach = title.closest('.home-card') ? Math.min(42, Math.max(19, em * .36)) : Math.min(MAX_REACH,64+em*.85);
+  return {words,em,reach,width:box.width,height:box.height,text:title.textContent};
 }
 
 export function typeLight(titles) {

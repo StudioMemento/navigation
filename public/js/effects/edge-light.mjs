@@ -1,7 +1,6 @@
 import { acceptsLight, available, boxDistance, faceOf, MOVING, outlinePoints, slideOf } from './surface-targets.mjs';
 
 const SVG = 'http://www.w3.org/2000/svg';
-const HINT_RANGE = 220;
 const HALO = [[3,.07],[1.8,.16]];
 let sequence = 0;
 
@@ -102,6 +101,7 @@ function align(edge, box) {
 }
 
 export function edgeLight(cards) {
+  const hintRange = document.documentElement.dataset.mementoNative === 'home' ? 64 : 220;
   const live = new Map();
   function drop(edge) {
     clearTimeout(edge.timer);
@@ -163,14 +163,14 @@ export function edgeLight(cards) {
         const face = faceOf(card), box = face.getBoundingClientRect();
         if (!box.width || !box.height || box.bottom <= 0 || box.right <= 0 || box.top >= innerHeight || box.left >= innerWidth) continue;
         const distance = boxDistance(box,point);
-        if (card !== primary && distance >= HINT_RANGE) continue;
+        if (card !== primary && distance >= hintRange) continue;
         if (getComputedStyle(face).visibility === 'hidden') continue;
         choices.push({card,box,distance});
       }
       choices.sort((a,b) => Number(b.card===primary)-Number(a.card===primary) || a.distance-b.distance);
       for (const {card,box,distance} of choices.slice(0,3)) {
         next.add(card);
-        paint(card,point,box,card === primary ? 1 : .32*(1-distance/HINT_RANGE)**2);
+        paint(card,point,box,card === primary ? 1 : .32*(1-distance/hintRange)**2);
       }
     }
     finishTargets(next);

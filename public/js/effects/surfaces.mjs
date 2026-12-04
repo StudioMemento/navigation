@@ -159,6 +159,7 @@ export function mountSurfaces(field) {
   });
   document.addEventListener('memento:deck-motion',event => {
     if (event.detail.moving) {edges.stopMotion(event.target);glyphs?.release();trail = null;}
+    else if (field && field.cells.time < field.cells.viewportUntil) glyphs?.realign();
     changed();
   });
   document.addEventListener('scroll',event => {

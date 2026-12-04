@@ -68,6 +68,8 @@ export class CellField {
     this.scheduled = new Map();
     this.nextBucket = 0;
     this.inputWave = 0;
+    this.viewportWave = 0;
+    this.viewportUntil = 0;
     this.waveUntil = 0;
     this.onIgnite = null;
   }
@@ -94,6 +96,8 @@ export class CellField {
     this.active.clear();
     this.scheduled.clear();
     this.inputWave = 0;
+    this.viewportWave = 0;
+    this.viewportUntil = 0;
     this.waveUntil = 0;
     this.nextBucket = Math.floor(this.time * 30);
     // A device-sized sprite sheet: four tones of the five letters. Partial repaints never rasterize an SVG again.
@@ -168,6 +172,22 @@ export class CellField {
     }
     return true;
   }
+  // Sample the window itself so portrait, ultrawide and corner-origin waves
+  // have even coverage. These events share the distortion ring's clock and speed.
+  viewportFront(x, y, {reach, speed, delay}) {
+    const options = {life:'wave', warm:true, surface:true, feed:false, floor:.82, viewportWave:++this.viewportWave};
+    const spacing = Math.max(32, Math.sqrt(this.width * this.view / 480));
+    const across = Math.ceil(this.width / spacing), down = Math.ceil(this.view / spacing);
+    this.viewportUntil = Math.max(this.viewportUntil, this.time + delay + reach / speed + 1.1);
+    this.waveUntil = Math.max(this.waveUntil, this.viewportUntil);
+    for (let row = 0; row < down; row++) {
+      for (let col = 0; col < across; col++) {
+        const id = this.cellAt((col + range(.14,.86)) * this.width / across, (row + range(.14,.86)) * this.view / down);
+        const distance = Math.hypot(this.x(id) - x, this.y(id) - y);
+        this.schedule(id, delay + distance / speed, range(.42,.75) * (1 - .24 * clamp(distance / Math.max(1,reach))), options);
+      }
+    }
+  }
   impulse(x, y, {power=1, quiet=false, cells=null, reach=Infinity, input=false, moving=false, warm=true, surface=true, feed=true, speed=WAVE.speed} = {}) {
     if (!this.cols) return false;
     const far = Math.max(1,Math.min(reach,WAVE.reach,Math.hypot(Math.max(x,this.width-x),Math.max(y,this.view-y))));
@@ -209,8 +229,9 @@ export class CellField {
       const events = this.scheduled.get(this.nextBucket);
       if (!events) continue;
       for (const event of events) {
-        if (!event.options.wave || event.options.wave > this.inputWave - 3)
-          this.ignite(event.id, event.strength, event.options);
+        const {wave, viewportWave} = event.options;
+        if (wave && wave <= this.inputWave - 3 || viewportWave && viewportWave <= this.viewportWave - 3) continue;
+        this.ignite(event.id, event.strength, event.options);
       }
       this.scheduled.delete(this.nextBucket);
     }

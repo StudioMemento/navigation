@@ -1,6 +1,7 @@
 import { PITCH, TONE } from './glyph-cells.mjs';
 
 const TEAR_MS = 144;
+const RING_OVERRUN = 54;
 const TEAR_ROWS = [
   {row:-2, width:.47, shift:.56}, {row:-1, width:.84, shift:-.72},
   {row:0, width:1, shift:1}, {row:1, width:.65, shift:-.86}
@@ -48,14 +49,20 @@ export class GlyphDistortion {
 
   get active() { return this.pulses.length > 0; }
 
-  press(x, y, now) {
-    const reach = Math.min(720, this.field.width * .92);
+  press(x, y, now, {viewport = false, tear = true} = {}) {
+    const {width, view} = this.field;
+    const reach = viewport ? Math.hypot(Math.max(x, width - x), Math.max(y, view - y)) : Math.min(720, width * .92);
+    // Let the entire band leave the far corner before clearing it.
+    const speed = Math.max(540, Math.hypot(width, view) / 1.55);
+    const duration = viewport ? (reach + RING_OVERRUN) / speed * 1000 : 520 + reach * .8;
+    const lead = tear ? TEAR_MS : 0;
     if (this.pulses.length === 3) this.pulses.shift();
-    this.pulses.push({x, y, start:now, reach, duration:520 + reach * .8});
+    this.pulses.push({x, y, start:now, reach, duration, speed, lead, viewport, previousRadius:0});
     this.paint(now);
+    return {reach, speed, delay:lead / 1000};
   }
 
-  strip(row, centre, halfWidth, shift, light) {
+  strip(row, centre, halfWidth, shift, light, viewport = false) {
     const {cols, rows, base, slot} = this.field;
     if (row < 0 || row >= rows) return;
     const left = Math.max(0, Math.floor((centre - halfWidth) / PITCH));
@@ -64,27 +71,56 @@ export class GlyphDistortion {
     // Paint back toward the source so a translated letter survives the next erase.
     for (let i = left; i <= right; i++) {
       const col = shift > 0 ? right - (i - left) : i;
-      const letter = base[row * cols + col];
+      let letter = base[row * cols + col], ink = light;
+      // Wake a few dormant cells so the front is legible even in a sparse corner.
+      if (letter < 0 && viewport && (col + 3 * row) % 7 === 0) {
+        letter = (row + 2 * col) % 5;
+        ink *= .62;
+      }
       const weight = 1 - (((col + .5) * PITCH - centre) / halfWidth) ** 2;
       if (letter < 0 || weight <= 0) continue;
       const x = col * PITCH;
-      ctx.globalAlpha = Math.min(1, light * weight * 2);
+      ctx.globalAlpha = Math.min(1, ink * weight * 2);
       ctx.fillRect(x, top, PITCH, PITCH);
-      ctx.globalAlpha = light * weight;
+      ctx.globalAlpha = ink * weight;
       ctx.drawImage(this.letters, letter * slot, 0, slot, slot,
         x + Math.round(shift * weight), top, PITCH, PITCH);
     }
+  }
+
+  viewportRing(pulse, elapsed) {
+    const end = pulse.reach + RING_OVERRUN;
+    const radius = Math.min(end, elapsed * pulse.speed / 1000);
+    const t = radius / end, strength = 1 - .22 * t;
+    const first = Math.max(0, Math.floor((pulse.y - radius) / PITCH));
+    const last = Math.min(this.field.rows - 1, Math.floor((pulse.y + radius) / PITCH));
+    for (let row = first; row <= last; row++) {
+      const dy = (row + .5) * PITCH - pulse.y;
+      if (Math.abs(dy) > radius) continue;
+      // Cover the distance since the last paint, including the final frame on a slow device.
+      const outer = Math.sqrt(Math.max(0, radius * radius - dy * dy));
+      const inner = Math.sqrt(Math.max(0, pulse.previousRadius * pulse.previousRadius - dy * dy));
+      const bend = Math.sin(row * .42 + t * 5);
+      const dx = (outer + inner) * .5 + Math.min(5, outer * .04) * bend;
+      const band = 19 + 10 * t + (outer - inner) * .5;
+      const light = (.50 + .11 * bend) * strength, offset = (7 + 3 * bend) * strength;
+      this.strip(row, pulse.x - dx, band, -offset, light, true);
+      this.strip(row, pulse.x + dx, band, offset, light, true);
+    }
+    pulse.previousRadius = radius;
   }
 
   paint(now) {
     if (!this.active) return;
     const {width, height, rows} = this.field;
     this.ctx.clearRect(0, 0, width, height);
-    this.pulses = this.pulses.filter(p => now - p.start < TEAR_MS + p.duration);
+    this.pulses = this.pulses.filter(p => p.viewport
+      ? p.previousRadius < p.reach + RING_OVERRUN
+      : now - p.start < p.lead + p.duration);
     for (const pulse of this.pulses) {
       const age = now - pulse.start;
-      if (age < TEAR_MS) {
-        const phase = age / TEAR_MS, kick = phase < .4 ? 1 : phase < .72 ? -.62 : .30;
+      if (age < pulse.lead) {
+        const phase = age / pulse.lead, kick = phase < .4 ? 1 : phase < .72 ? -.62 : .30;
         const span = Math.min(132, width * .20);
         this.ctx.globalAlpha = .19 * (1 - phase);
         this.ctx.drawImage(this.scanline, pulse.x - span + 12 * kick, Math.round(pulse.y), span * 2, 1);
@@ -96,7 +132,11 @@ export class GlyphDistortion {
         }
         continue;
       }
-      const t = (age - TEAR_MS) / pulse.duration;
+      if (pulse.viewport) {
+        this.viewportRing(pulse, age - pulse.lead);
+        continue;
+      }
+      const t = (age - pulse.lead) / pulse.duration;
       const radius = 10 + pulse.reach * t * (1.32 - .32 * t);
       const rise = radius * .66, strength = (1 - t) ** 1.25;
       const first = Math.max(0, Math.floor((pulse.y - rise) / PITCH));
