@@ -7,7 +7,8 @@ import { PAGES } from '../templates/home-config.mjs';
 import { readyCard } from '../public/js/ready-card.mjs';
 import { startPage } from '../templates/start.mjs';
 import { catalogue } from '../public/services/src/content.js';
-import { cover, dots, categories, grid } from '../public/services/src/render.js';
+import { boards, dots, categories, grid } from '../public/services/src/render.js';
+import { sharpChevronPath } from '../public/js/interface-icons.mjs';
 import { benefitMarkup, domainSources, domainSizes } from '../public/levelup/src/benefit-markup.js';
 
 import { facetTexture } from '../templates/facet-texture.mjs';
@@ -39,7 +40,7 @@ function sharedHead(slug) {
   <meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${url}">
   <meta property="og:image" content="${escape(slug==='home' ? site.origin+'/assets/home-r57/studio.webp' : site.sharingImage)}"><meta name="twitter:card" content="summary_large_image">
   ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">
-  ${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script>`;
+  ${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css${slug === 'services' ? '?r=59' : ''}"><script type="module" src="/js/site.mjs"></script>`;
 }
 function frame(slug,body,css,js,head='') {
   const page=meta(slug);
@@ -81,7 +82,7 @@ await output('navigation/home-glyph-field.svg',glyphField(.80));
 await output('navigation/home-glyph-atlas.svg',glyphAtlas(.80));
 await output('navigation/type-facets.svg',facetTexture());
 await output('index.html',frame('home',`<main id="hub" aria-label="Esplora Memento" aria-roledescription="carosello" tabindex="-1"><h1 class="mm-sr">${escape(site.home.heading)}</h1>
-${homeTypeDefs()}<div id="home-viewport"><div id="scene">${PAGES.map(homeCard).join('\n')}</div></div>${arrow('previous','Sezione precedente','M0 32 32 0 64 32 54 26.5 32 6.5 10 26.5Z')}${arrow('next','Sezione successiva','M0 0 32 32 64 0 54 5.5 32 25.5 10 5.5Z')}
+${homeTypeDefs()}<div id="home-viewport"><div id="scene">${PAGES.map(homeCard).join('\n')}</div></div>${arrow('previous','Sezione precedente',sharpChevronPath)}${arrow('next','Sezione successiva','M0 0 32 32 64 0 54 5.5 32 25.5 10 5.5Z')}
 <p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p></main>`,'/home.css','/js/home.mjs'));
 // The supplied V7 build resolves its models, workers and WASM relative to its hashed JS modules.
 const studioEntry = (await read('templates/studio.html')).replaceAll('./assets/', '/studio/app/assets/');
@@ -107,7 +108,7 @@ for(const slug of ['services','projects','levelup']) {
       .replace('<!--services-legal-footer-->',legal.footer)
       .replace('<!--services-legal-dialog-->',legal.dialog);
     for(const [id,body] of Object.entries({
-      'bundle-boards':'<div class="carousel-stage">'+catalogue.bundles.map(cover).join('')+'</div>',
+      'bundle-boards':boards(catalogue.bundles,'bundle-boards'),
       'bundle-controls':dots(catalogue.bundles.map(item=>item.title)),
       'category-sections':categories(), 'catalogue-groups':grid('digital').html+grid('physical').html
     }))html=populate(html,id,body);

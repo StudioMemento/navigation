@@ -1,5 +1,5 @@
 import { catalogue } from './content.js';
-import { detail as renderDetail } from './render.js';
+import { detail as renderDetail } from './render.js?r=59';
 
 export function createDialogs(bundleCarousel) {
   const $ = selector => document.querySelector(selector);

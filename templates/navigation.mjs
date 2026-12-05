@@ -1,3 +1,4 @@
+import {depthField} from '../public/js/effects/depth-geometry.mjs';
 import { readFile } from 'node:fs/promises';
 import { PAGES } from './home-config.mjs';
 import { iconTile } from './nav-icons.mjs';
@@ -13,6 +14,18 @@ const mark = letters.map(letter => {
   const [, ,w,h]=box.split(' ').map(Number);
   return `<svg class="mm-glyph" viewBox="${box}" style="--glyph-aspect:${(w/h).toFixed(7)}" aria-hidden="true" focusable="false">${shape}</svg>`;
 }).join('');
+
+// A still for reduced motion and first paint, cut from the same two projected walls.
+export function staticDepth(w,h,gutter) {
+  const {cells}=depthField(w,h,gutter),alphabet=[...glyphs.keys()];
+  const round=n=>+n.toFixed(3);
+  const uses=cells.map(c=>{
+    const x=c.x-(c.side?w-2*gutter:0);
+    const matrix=[c.gw,c.skew,0,c.gh,x,c.y].map(round).join(' ');
+    return `<use href="#letter-${alphabet[c.slot]}" x="-.4" y="-.4" width=".8" height=".8" transform="matrix(${matrix})" opacity="${round(c.ink)}"/>`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${2*gutter} ${h}" preserveAspectRatio="none"><defs>${symbols.map(m=>m[0]).join('')}</defs><g fill="#b4b4b4">${uses.join('')}</g></svg>`;
+}
 
 export function scrollCue(label, target='') {
   return `<div class="mm-scrollbar" role="scrollbar" tabindex="0" aria-label="${label}"${target?' aria-controls="'+target+'"':''} aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span class="mm-scrollbar-thumb" aria-hidden="true"></span></div>`;

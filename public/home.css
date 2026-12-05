@@ -98,20 +98,6 @@ html[data-memento-native=home] .mm-brand:focus-visible .mm-glyph {color:#ffd4b5;
 @media (hover:hover) and (pointer:fine) {.home-arrow:hover .home-arrow-light {opacity:1;}}
 @media (max-height:420px) {.home-arrow svg {width:42px;}}
 
-/* Keep the last complete row and column in view, including reduced motion. */
-html[data-memento-native=home] .mm-glyph-field::before {
-  right:var(--home-grid-right,0px);bottom:var(--home-grid-bottom,0px);
-  background-image:url('/navigation/home-glyph-field.svg');
-}
-.home-wave-canvas {position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;}
-.home-field-word {
-  position:absolute;display:flex;gap:1px;transform:translate(-50%,-50%);opacity:0;transition:opacity .5s ease-out;
-}
-.home-field-word[data-vertical] {flex-direction:column;}
-.home-field-word.is-decoding {opacity:.68;}
-.home-field-letter {width:9px;height:9px;background:url('/navigation/r57-letters.png') 0 0 / 500% 100%;}
-.home-field-word.is-decoding:not(.is-resolved) .home-field-letter {animation:home-decode .24s steps(4) 2;animation-delay:var(--decode-delay,0s);}
-@keyframes home-decode {from{background-position-x:0%;}to{background-position-x:100%;}}
 /* The side photographs and both glyph canvases carry their own edge diffusion. Fixed edge veils keep the rail quiet without live backdrop passes. */
 html[data-memento-native=home] .mm-focus,html[data-memento-native=home] .mm-blur i {display:none;}
 html[data-memento-native=home] .mm-blur {background:url('/navigation/r57-viewport-veil.png') center / 128px 100% repeat-x;}

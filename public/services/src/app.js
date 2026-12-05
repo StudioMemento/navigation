@@ -1,40 +1,35 @@
 import { measureInk, fitOnResize } from '../../js/fit-ink.mjs';
 import { catalogue } from './content.js';
-import { getItem, cover, categories, grid, dots } from './render.js';
+import { getItem, boards, categories, grid, dots } from './render.js?r=59';
 import { Slider, bindDots } from '/js/slider.mjs';
-import { createDialogs } from './dialogs.js';
+import { createDialogs } from './dialogs.js?r=59';
 
 const $ = (selector) => document.querySelector(selector);
 const announce = (text) => {
   $('#catalog-status').textContent = text;
 };
-const bundles = catalogue.bundles;
-if (!$('#bundle-boards').firstElementChild) $('#bundle-boards').innerHTML = `<div class="carousel-stage">${bundles.map(cover).join('')}</div>`;
-if (!$('#bundle-controls').firstElementChild) $('#bundle-controls').innerHTML = dots(bundles.map((item) => item.title));
-$('#bundle-controls').setAttribute('role', 'group');
-$('#bundle-controls').setAttribute('aria-label', 'Scegli un bundle');
-const bundleCarousel = new Slider($('#bundle-boards'), {
-  onOpen: (index) => dialogs.open(bundles[index]),
-  onSettle: (index) => {
-    updateBundle(index);
-    announce(bundles[index].title);
-  },
-});
-const updateBundle = bindDots($('#bundle-controls'), bundleCarousel);
-const dialogs = createDialogs(bundleCarousel);
-
-if (!$('#category-sections').firstElementChild) $('#category-sections').innerHTML = categories();
-function mountCategory(section) {
-  const items = section.featured.map(getItem);
-  const carousel = new Slider($(`#carousel-${section.id}`), {
+function mountSlider(element, controls, items) {
+  if (!element.firstElementChild) element.innerHTML = boards(items, element.id);
+  if (!controls.firstElementChild) controls.innerHTML = dots(items.map(item => item.title));
+  const carousel = new Slider(element, {
+    threeVisible: true,
     onOpen: (index) => dialogs.open(items[index]),
     onSettle: (index) => {
       update(index);
       announce(items[index].title);
     },
   });
-  const update = bindDots($(`#controls-${section.id}`), carousel);
+  const update = bindDots(controls, carousel);
+  for (const button of element.querySelectorAll('button[data-step]')) {
+    button.hidden = items.length < 2;
+    button.addEventListener('click', () => carousel.step(Number(button.dataset.step)));
+  }
+  return carousel;
 }
+
+const bundleCarousel = mountSlider($('#bundle-boards'), $('#bundle-controls'), catalogue.bundles);
+const dialogs = createDialogs(bundleCarousel);
+if (!$('#category-sections').firstElementChild) $('#category-sections').innerHTML = categories();
 const categoryList = $('#category-sections');
 const pendingCategories = new Map(catalogue.categories.map(section => [section.id, section]));
 function activateCategory(element) {
@@ -42,7 +37,7 @@ function activateCategory(element) {
   if (!section) return;
   pendingCategories.delete(section.id);
   nearCategory?.unobserve(element);
-  mountCategory(section);
+  mountSlider($(`#carousel-${section.id}`), $(`#controls-${section.id}`), section.featured.map(getItem));
 }
 const nearCategory = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
   for (const entry of entries) if (entry.isIntersecting) activateCategory(entry.target);
@@ -110,6 +105,10 @@ fitOnResize([$('#catalogo')], () => {
   sizeLabels();
 });
 desktopGrid.addEventListener('change',sizeLabels);
+const legalStrip = $('.legal-strip');
+fitOnResize([legalStrip, legalStrip.firstElementChild], () => {
+  legalStrip.tabIndex = legalStrip.scrollWidth > legalStrip.clientWidth ? 0 : -1;
+});
 fitOnResize(document.querySelectorAll('.category-heading'),header=>{
   const parts=header.querySelector('.spread-title').children;
   for(const [child,first] of [[parts[0],true],[parts[parts.length-1],false]]) {

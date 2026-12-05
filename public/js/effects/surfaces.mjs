@@ -136,7 +136,6 @@ export function mountSurfaces(field) {
         contact={x,y};
         contactTimer=setTimeout(()=>{contact=null;schedule();},270);
       }
-      field?.impulse(x,y,{input:true});
     }
     press = null;
     if (event.pointerType === 'mouse') move(event); else schedule();

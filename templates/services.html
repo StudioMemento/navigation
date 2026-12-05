@@ -19,19 +19,17 @@
       as="image"
       fetchpriority="high"
     />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?r=59" />
     <noscript><style>
       .services-ending .legal-row {display:none}
-      .services-ending .legal-foot {grid-template-columns:repeat(2,minmax(0,1fr))}
-      .services-ending .professional-box {grid-column:auto;flex-wrap:wrap}
     </style></noscript>
     <link rel="modulepreload" href="src/content.js" />
     <link rel="modulepreload" href="src/media.js" />
-    <link rel="modulepreload" href="src/render.js" />
+    <link rel="modulepreload" href="src/render.js?r=59" />
     <link rel="modulepreload" href="/js/slider.mjs" />
-    <link rel="modulepreload" href="src/dialogs.js" />
+    <link rel="modulepreload" href="src/dialogs.js?r=59" />
     
-    <script type="module" src="src/app.js"></script>
+    <script type="module" src="src/app.js?r=59"></script>
   <!--global-head-->
 </head>
   <body>
@@ -58,6 +56,8 @@
             <div
               id="bundle-controls"
               class="carousel-controls"
+              role="group"
+              aria-label="Scegli un bundle"
               data-carousel-for="bundle-boards"
             ></div>
           </section>

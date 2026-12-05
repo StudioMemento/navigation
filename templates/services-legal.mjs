@@ -79,7 +79,7 @@ export function servicesLegal(contact) {
   ];
   const links = panels.map(({id,title}) => `<button class="legal-box" type="button" data-legal="${id}" aria-haspopup="dialog" aria-controls="legal-dialog">${title}</button>`).join('');
   const people = professionals.map(person => `<div class="legal-box professional-box">${identity(person)}</div>`).join('');
-  const footer = `<footer class="legal-foot" aria-label="Informazioni legali"><div class="legal-row">${links}</div><div class="professional-boxes">${people}</div></footer>`;
+  const footer = `<footer class="legal-foot" aria-label="Informazioni legali"><div class="legal-strip" role="group" aria-label="Informative e partite IVA" tabindex="0"><div class="legal-track"><div class="legal-row">${links}</div><div class="professional-boxes">${people}</div></div></div></footer>`;
   const close = `<button type="button" aria-label="Chiudi" data-legal-close><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 3 14 14m0-14L3 17" fill="none" stroke="currentColor" stroke-width="1.25"/></svg></button>`;
   const sections = panels.map(({id,title,blocks}) => `<section data-policy-panel="${id}" hidden>
     <header class="legal-heading"><h2 id="legal-title-${id}" tabindex="-1">${title}</h2>${close}</header>
