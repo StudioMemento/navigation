@@ -1,54 +1,71 @@
 import {hash, noise} from './glyph-layout.mjs';
 
-export const clamp01 = n => Math.max(0, Math.min(1, n));
-export const smooth = n => {const t=clamp01(n);return t*t*(3-2*t);};
+export const clamp01 = value => Math.max(0, Math.min(1, value));
+export const smooth = value => {
+  const t = clamp01(value);
+  return t * t * (3 - 2 * t);
+};
 
-// A column is a step away from the screen along a fixed, receding plane.
-// Parallel rows from both walls converge at the same, immovable vanishing point.
-export function depthField(w,h,gutter) {
-  const half=w/2, horizon=h*.5;
-  const pitchX=w<600 ? Math.max(7.7,Math.min(10,w*.021)) : Math.max(11,Math.min(17,w*.0107));
-  const pitchY=Math.max(12,pitchX*1.14);
-  const range=Math.max(1,half-pitchX*.62), depth=range/pitchX;
-  const cells=[], bands=[[],[]];
-  if(w<2 || h<2 || gutter<5) return {cells,bands,range,half,horizon};
-  for(let side=0;side<2;side++) {
-    const sign=side===0?1:-1,seed=side*307+17;
-    for(let col=0;;col++) {
-      const s=1/(1+col/depth);
-      if(half-range*s>gutter+pitchX) break;
-      const rowLimit=Math.ceil(h/(2*s*pitchY))+2;
-      for(let row=-rowLimit;row<=rowLimit;row++) {
-        const patch=noise(col/8,row/11,seed)*.72+noise(col/3.5,row/4.7,seed+7)*.28;
-        if(hash(col+seed,row+97)>.055+.59*smooth((patch-.09)/.80)) continue;
-        const grit=hash(col+11,row+seed);
-        const u=(col+(hash(col+seed,row)-.5)*.24)*pitchX;
-        const v=(row+(hash(col-11,row+seed)-.5)*.26)*pitchY;
-        const scale=1/(1+u/range), inward=half-range*scale;
-        const t=inward/gutter;
-        if(t<=0 || t>=1) continue;
-        const x=side?w-inward:inward, y=horizon+v*scale;
-        const fog=(1-smooth((t-.18)/.82))**1.18;
-        const optical=(.94+.15*grit)*(1-.24*smooth(t));
-        // The row direction and the foreshortening stay fixed during all inputs.
-        const gw=pitchX*.87*scale*scale*optical, gh=pitchY*.85*scale*optical;
-        const slope=Math.max(-.53,Math.min(.53,-sign*v/range*.52));
-        const skew=gw*slope, vertical=(gh+Math.abs(skew))*.5;
-        if(inward+gw*.5>gutter || x-gw*.5<.6 || x+gw*.5>w-.6 || y-vertical<.6 || y+vertical>h-.6) continue;
-        const topFade=.68+.32*smooth(Math.min(y,h-y)/Math.max(35,h*.12));
-        const gain=fog*topFade*(.74+.26*grit);
-        const ink=(.055+.112*patch+.033*grit)*gain;
-        if(ink<.0026) continue;
-        const cell={x,y,side,u,v,t,gw,gh,skew,ink,gain,grit,
-          slot:Math.floor(hash(col+seed+27,row-31)*5),row:grit>topFade || (t>.65 && grit>.7)?2:0};
-        cells.push(cell);bands[side].push(cell);
+// Matching CSS span for the first paint. The inner end is already transparent.
+export function wallExtent(width, gutter) {
+  return Math.min(width * .44, gutter + Math.max(44, Math.min(144, width * .085)));
+}
+
+// Painted back to front. All three strata on either side share a fixed horizon.
+const planes = [
+  {pitch:.74, weight:.60, occupancy:.34, reach:1, softness:2, offset:.67},
+  {pitch:1.04, weight:.94, occupancy:.52, reach:.84, softness:0, offset:.38},
+  {pitch:1.62, weight:1.33, occupancy:.42, reach:.59, softness:0, offset:.58},
+];
+
+export function depthField(w, h, gutter) {
+  const half=w/2, horizon=h*.5, range=Math.max(1,half);
+  const extent=wallExtent(w,gutter), cells=[], bands=[[],[]];
+  const layout={cells,bands,range,half,horizon,extent};
+  if(w<2 || h<2 || gutter<5) return layout;
+  const pitch=w<600 ? Math.max(7.7,Math.min(10,w*.021)) : Math.max(11,Math.min(17,w*.0107));
+  for(const [layer,plane] of planes.entries()) {
+    const px=pitch*plane.pitch, py=Math.max(8,px*1.17);
+    const reach=gutter+(extent-gutter)*plane.reach;
+    for(let side=0;side<2;side++) {
+      const sign=side===0?1:-1, seed=17+side*307+layer*431;
+      for(let col=0;;col++) {
+        const column=(col+plane.offset)*px, s=1/(1+column/range);
+        if(half-range*s>reach+px) break;
+        const rowLimit=Math.ceil(h/(2*s*py))+2;
+        // Foreshortening already packs more cells into each pixel in the distance.
+        const occupancy=s*s;
+        for(let row=-rowLimit;row<=rowLimit;row++) {
+          const grit=hash(col+11,row+seed);
+          const cloud=.71*noise(col/7.8,row/11,seed)+.29*noise(col/3.3,row/4.5,seed+7);
+          if(hash(col+seed,row+97)>(.035+plane.occupancy*smooth((cloud-.08)/.81))*occupancy) continue;
+          const u=column+(hash(col+seed,row)-.5)*px*.34;
+          const v=(row+(layer-.8)*.21+(hash(col-11,row+seed)-.5)*.37)*py;
+          const scale=1/(1+u/range), inward=half-range*scale;
+          if(inward<=0 || inward>=reach) continue;
+          const x=side?w-inward:inward, y=horizon+v*scale;
+          const t=inward/reach;
+          // Fog begins well outside the content rail and crosses it without a seam.
+          const fog=(1-smooth((t-.18)/.82))**.89;
+          const texture=(.90+.19*grit)*(1-.18*smooth(t));
+          const gw=px*.90*scale*scale*texture, gh=py*.86*scale*texture;
+          const skew=gw*Math.max(-.57,Math.min(.57,-sign*v/range*(.45+.08*layer)));
+          const vertical=(gh+Math.abs(skew))*.5;
+          if(inward+gw*.5>reach || x-gw*.5<.6 || x+gw*.5>w-.6 || y-vertical<.6 || y+vertical>h-.6) continue;
+          const top=.69+.31*smooth(Math.min(y,h-y)/Math.max(34,h*.12));
+          const gain=fog*top*(.74+.26*grit)*(.74+.13*layer);
+          const ink=(.066+.122*cloud+.030*grit)*fog*top*plane.weight;
+          if(ink<.0026) continue;
+          const c={x,y,side,layer,u,v,t,gw,gh,skew,ink,gain,grit,
+            slot:Math.floor(hash(col+seed+27,row-31)*5),row:plane.softness};
+          cells.push(c);bands[side].push(c);
+        }
       }
     }
   }
-  return {cells,bands,range,half,horizon};
+  return layout;
 }
 
-// Inverse projection, used to place the tap on each wall in plane coordinates.
 export function planePoint(layout,inward,y) {
   const scale=(layout.half-inward)/layout.range;
   return {u:layout.range*(1/scale-1),v:(y-layout.horizon)/scale};

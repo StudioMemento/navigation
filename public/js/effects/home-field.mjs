@@ -12,15 +12,15 @@ export function mountGlyphField(layer) {
   const word=document.createElement('span');word.className='home-field-word';layer.append(word);
   [0,1,0,1,2,3,4].forEach((letter,i)=>{
     const el=document.createElement('span');el.className='home-field-letter';
-    el.style.backgroundPositionX=letter*25+'%';el.style.setProperty('--decode-delay',i*.085+'s');word.append(el);
+    el.style.setProperty('--letter-stop',letter*25+'%');el.style.setProperty('--decode-delay',i*.085+'s');word.append(el);
   });
   let worker=null,engine=null,ready=false,loading=false,queue=[];
   let swellTimer=0,wordTimer=0,resolveTimer=0,finishTimer=0,lastSide=Math.random()<.5?0:1;
   let pointer=null,pointerFrame=0,sample=null,press=null,lastTap=null,carry=null;
-  let dim;
+  let dim,dwell=null,dwellTimer=0,nextDecode=0;
   function measure(){
     const w=layer.clientWidth,h=layer.clientHeight;
-    const gutter=parseFloat(getComputedStyle(layer,'::before').width)||w*.1;
+    const gutter=parseFloat(getComputedStyle(layer).paddingLeft)||w*.1;
     return {w,h,gutter:Math.max(1,Math.min(w*.45,gutter)),
       dpr:Math.max(1,Math.min(devicePixelRatio||1,1.5,Math.sqrt(2300000/Math.max(1,w*h))))};
   }
@@ -77,20 +77,37 @@ export function mountGlyphField(layer) {
       if(Math.random()<.72)lastSide=1-lastSide;
       const inward=dim.gutter*between(.16,.54);
       wave(lastSide?dim.w-inward:inward,dim.h*between(.15,.85));
-      scheduleSwell(between(8500,14000));
+      scheduleSwell(between(6500,10200));
     },ms);
+  }
+  function decode(x,y,input=false){
+    const now=performance.now();
+    if(!motion() || now<nextDecode)return;
+    nextDecode=now+(input?4200:3400);
+    const side=Number(x>dim.w/2),vertical=dim.gutter<115;
+    const inward=side?dim.w-x:x;
+    const edge=vertical?10:43;
+    const depth=Math.max(edge,Math.min(dim.gutter*.80,Math.min(inward,dim.gutter*.64)));
+    x=side?dim.w-depth:depth;y=Math.max(63,Math.min(dim.h-63,y));
+    const slope=(side?1:-1)*(y-dim.h*.5)/Math.max(1,dim.w*.5-depth);
+    word.style.setProperty('--word-angle',vertical?'0rad':Math.atan(slope)*.63+'rad');
+    word.style.left=x+'px';word.style.top=y+'px';
+    word.toggleAttribute('data-vertical',vertical);word.toggleAttribute('data-warm',input);
+    word.classList.add('is-decoding');
+    resolveTimer=setTimeout(()=>{if(!input)wave(x,y);},1190);
+    finishTimer=setTimeout(()=>word.classList.remove('is-decoding'),2660);
   }
   function showWord(){
     if(!motion())return;
-    const x0=dim.gutter*.35,side=Math.random()<.5?0:1,x=side?dim.w-x0:x0,y=dim.h*between(.21,.76);
-    const vertical=dim.gutter<122;
-    const slope=(side?1:-1)*(y-dim.h*.5)/Math.max(1,dim.w*.5-x0);
-    word.style.setProperty('--word-angle',vertical?'0rad':Math.atan(slope)*.63+'rad');
-    word.style.left=x+'px';word.style.top=y+'px';word.toggleAttribute('data-vertical',vertical);
-    word.classList.add('is-decoding');
-    resolveTimer=setTimeout(()=>{word.classList.add('is-resolved');wave(x,y);},1030);
-    finishTimer=setTimeout(()=>word.classList.remove('is-decoding','is-resolved'),2900);
-    wordTimer=setTimeout(showWord,between(20800,33500));
+    const inward=dim.gutter*between(.34,.7);
+    decode(Math.random()<.5?inward:dim.w-inward,dim.h*between(.22,.76));
+    wordTimer=setTimeout(showWord,between(13600,21500));
+  }
+  function clearDwell(){clearTimeout(dwellTimer);dwellTimer=0;dwell=null;}
+  function followDwell(x,y){
+    if(dwell && Math.hypot(x-dwell.x,y-dwell.y)<22)return;
+    clearDwell();dwell={x,y};
+    dwellTimer=setTimeout(()=>decode(x,y,true),540);
   }
   function resumeTap(){
     if(!ready || !carry || !motion())return;
@@ -107,6 +124,7 @@ export function mountGlyphField(layer) {
     }
   }catch{ /* Native links also work when storage is disabled. */ }
   function leave(){
+    clearDwell();
     if(!pointer && !pointerFrame)return;
     pointer=null;cancelAnimationFrame(pointerFrame);pointerFrame=0;send('hover',null);
   }
@@ -120,7 +138,8 @@ export function mountGlyphField(layer) {
     sample={x:e.clientX,y:e.clientY};
     if(!moved)return;
     // Hover far inside the protected reading column has no visible work to do.
-    if(Math.min(e.clientX,dim.w-e.clientX)>dim.gutter+132){leave();return;}
+    if(Math.min(e.clientX,dim.w-e.clientX)>dim.gutter+Math.min(144,Math.max(44,dim.w*.085))+110){leave();return;}
+    if(Math.min(e.clientX,dim.w-e.clientX)<dim.gutter+18)followDwell(e.clientX,e.clientY);else clearDwell();
     pointer={x:e.clientX,y:e.clientY};
     if(!pointerFrame)pointerFrame=requestAnimationFrame(()=>{pointerFrame=0;if(pointer && motion())send('hover',pointer);});
   },{passive:true});
@@ -132,6 +151,7 @@ export function mountGlyphField(layer) {
     if(press?.id!==e.pointerId)return;
     if(!press.drag && Math.hypot(e.clientX-press.x,e.clientY-press.y)<=8){
       const pulse=wave(e.clientX,e.clientY,true);
+      if(pulse)decode(e.clientX,e.clientY,true);
       if(pulse)lastTap={x:e.clientX/dim.w,y:e.clientY/dim.h,at:Date.now(),p:pulse.p,q:pulse.q};
     }
     press=null;if(e.pointerType!=='mouse')leave();
@@ -146,14 +166,14 @@ export function mountGlyphField(layer) {
   document.addEventListener('pointerout',e=>{if(!e.relatedTarget)leave();});
   function stop(){
     for(const timer of [swellTimer,wordTimer,resolveTimer,finishTimer])clearTimeout(timer);
-    press=sample=null;leave();send('reset');word.classList.remove('is-decoding','is-resolved');
+    press=sample=null;nextDecode=0;leave();send('reset');word.classList.remove('is-decoding');
   }
   function sync(){
     stop();send('visibility',!motion());layer.toggleAttribute('data-live',ready && motion());
     if(!motion())return;
     dim=measure();send('size',dim);
     if(!ready && !loading){loading=true;load().catch(()=>layer.removeAttribute('data-live'));}
-    scheduleSwell(between(2500,4700));wordTimer=setTimeout(showWord,between(12300,17700));resumeTap();
+    scheduleSwell(between(2500,4700));wordTimer=setTimeout(showWord,between(5200,7400));resumeTap();
   }
   dim=measure();
   reduced.addEventListener('change',sync);contrast.addEventListener('change',sync);

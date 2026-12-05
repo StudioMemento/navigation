@@ -1,8 +1,8 @@
 import { measureInk, fitOnResize } from '../../js/fit-ink.mjs';
 import { catalogue } from './content.js';
-import { getItem, boards, categories, grid, dots } from './render.js?r=59';
+import { getItem, boards, categories, grid, dots } from './render.js?r=60';
 import { Slider, bindDots } from '/js/slider.mjs';
-import { createDialogs } from './dialogs.js?r=59';
+import { createDialogs } from './dialogs.js?r=60';
 
 const $ = (selector) => document.querySelector(selector);
 const announce = (text) => {
@@ -105,10 +105,6 @@ fitOnResize([$('#catalogo')], () => {
   sizeLabels();
 });
 desktopGrid.addEventListener('change',sizeLabels);
-const legalStrip = $('.legal-strip');
-fitOnResize([legalStrip, legalStrip.firstElementChild], () => {
-  legalStrip.tabIndex = legalStrip.scrollWidth > legalStrip.clientWidth ? 0 : -1;
-});
 fitOnResize(document.querySelectorAll('.category-heading'),header=>{
   const parts=header.querySelector('.spread-title').children;
   for(const [child,first] of [[parts[0],true],[parts[parts.length-1],false]]) {

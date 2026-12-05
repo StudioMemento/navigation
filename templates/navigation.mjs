@@ -17,14 +17,14 @@ const mark = letters.map(letter => {
 
 // A still for reduced motion and first paint, cut from the same two projected walls.
 export function staticDepth(w,h,gutter) {
-  const {cells}=depthField(w,h,gutter),alphabet=[...glyphs.keys()];
+  const {cells,extent}=depthField(w,h,gutter),alphabet=[...glyphs.keys()];
   const round=n=>+n.toFixed(3);
   const uses=cells.map(c=>{
-    const x=c.x-(c.side?w-2*gutter:0);
+    const x=c.x-(c.side?w-2*extent:0);
     const matrix=[c.gw,c.skew,0,c.gh,x,c.y].map(round).join(' ');
     return `<use href="#letter-${alphabet[c.slot]}" x="-.4" y="-.4" width=".8" height=".8" transform="matrix(${matrix})" opacity="${round(c.ink)}"/>`;
   });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${2*gutter} ${h}" preserveAspectRatio="none"><defs>${symbols.map(m=>m[0]).join('')}</defs><g fill="#b4b4b4">${uses.join('')}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${2*extent} ${h}" preserveAspectRatio="none"><defs>${symbols.map(m=>m[0]).join('')}</defs><g fill="#b4b4b4">${uses.join('')}</g></svg>`;
 }
 
 export function scrollCue(label, target='') {

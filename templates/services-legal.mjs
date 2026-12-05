@@ -1,9 +1,6 @@
 import { escape } from '../public/services/src/render.js';
 
-const professionals = [
-  { name: 'Gianluigi Rizzo', vat: '01955100936' },
-  { name: 'Bahar Nuruddin', vat: '01966770933' },
-];
+import { professionals, identity, footerBoxes } from './legal.mjs';
 
 function block(title, ...paragraphs) {
   return `<section class="legal-block"><h3>${title}</h3>${paragraphs.map(text => `<p>${text}</p>`).join('')}</section>`;
@@ -14,7 +11,6 @@ export function servicesLegal(contact) {
   const phone = `<a href="tel:${escape(contact.phone)}">${escape(contact.phoneLabel)}</a>`;
   const address = escape(contact.addressLine + ', ' + contact.addressCity);
   const names = professionals.map(person => escape(person.name)).join(' e ');
-  const identity = ({name,vat}) => `<strong>${escape(name)}</strong> <span class="vat">P. IVA ${escape(vat)}</span>`;
   const panels = [
     { id: 'cookies', title: 'Cookie', blocks: [
       block(
@@ -77,9 +73,7 @@ export function servicesLegal(contact) {
       ),
     ] },
   ];
-  const links = panels.map(({id,title}) => `<button class="legal-box" type="button" data-legal="${id}" aria-haspopup="dialog" aria-controls="legal-dialog">${title}</button>`).join('');
-  const people = professionals.map(person => `<div class="legal-box professional-box">${identity(person)}</div>`).join('');
-  const footer = `<footer class="legal-foot" aria-label="Informazioni legali"><div class="legal-strip" role="group" aria-label="Informative e partite IVA" tabindex="0"><div class="legal-track"><div class="legal-row">${links}</div><div class="professional-boxes">${people}</div></div></div></footer>`;
+  const footer = footerBoxes(panels);
   const close = `<button type="button" aria-label="Chiudi" data-legal-close><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 3 14 14m0-14L3 17" fill="none" stroke="currentColor" stroke-width="1.25"/></svg></button>`;
   const sections = panels.map(({id,title,blocks}) => `<section data-policy-panel="${id}" hidden>
     <header class="legal-heading"><h2 id="legal-title-${id}" tabindex="-1">${title}</h2>${close}</header>

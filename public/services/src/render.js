@@ -1,6 +1,6 @@
 import { catalogue } from './content.js';
 import { media, serviceThumbnail } from './media.js';
-import { sharpChevronPath } from '../../js/interface-icons.mjs?r=59';
+import { sharpChevron, readyChevron } from '../../js/interface-icons.mjs';
 
 const items = new Map([...catalogue.services, ...catalogue.bundles].map((item) => [item.id, item]));
 export const getItem = (id) => items.get(id);
@@ -11,15 +11,6 @@ export const escape = (value) =>
   );
 export const icon = (name = 'caret-right') =>
   `<img class="chevron" src="assets/icons/${name}.svg" alt="" aria-hidden="true">`;
-function sharpChevron(direction, className) {
-  const orientations = {
-    left: ['0 0 32 64', 'translate(0 64) rotate(-90)'],
-    right: ['0 0 32 64', 'translate(32 0) rotate(90)'],
-    diagonal: ['0 0 45.255 45.255', 'translate(45.255 0) rotate(45) translate(-32 0)'],
-  };
-  const [viewBox, transform] = orientations[direction];
-  return `<svg class="${className}" viewBox="${viewBox}" fill="currentColor" aria-hidden="true" focusable="false"><path transform="${transform}" d="${sharpChevronPath}"/></svg>`;
-}
 const cardChevron = sharpChevron('diagonal', 'open-chevron');
 const sizes = {
   grid: '(max-width:767px) 39vw, (max-width:1023px) 35vw, (max-width:1279px) 17vw, (min-width:1600px) and (min-aspect-ratio:21/10) 10vw, 15vw',
@@ -94,9 +85,17 @@ export function grid(medium) {
   const html = `<section class="catalogue-group" style="--title-units:${titleUnits}" aria-labelledby="group-${medium}">${spreadHeading('group-' + medium, label.toUpperCase())}<div class="catalogue-page"><div class="service-grid">${tiles}</div></div></section>`;
   return { html, announcement: `${label}: ${matching.length + 1} servizi` };
 }
+function detailArt(art, first=false) {
+  const photo = media(art);
+  const wide = `assets/detail-wide-r60/${art}`;
+  const landscape = '(min-aspect-ratio:4/3)';
+  const source = `<source media="${landscape}" srcset="${wide}-768.webp 768w, ${wide}-1536.webp 1536w" sizes="${sizes.detail}" width="1536" height="512">`;
+  return `<picture class="answer-media">${source}${image(photo, 'detail', {deferred:false, eager:first, className:'answer-photo'})}</picture>`
+    + `<picture class="answer-media" aria-hidden="true"><source media="${landscape}" srcset="${wide}-diffuse.webp" width="432" height="144"><img class="answer-diffusion" src="assets/detail-diffusion-r60/${art}.webp" width="${photo.width}" height="${photo.height}" alt="" decoding="async" draggable="false"></picture>`;
+}
 function answerCard(question, art, content, first=false) {
   return `<section class="answer-frame mm-tab"><div class="answer-face">
-    ${image(media(art), 'detail', {deferred:false,eager:first,className:'answer-photo'})}
+    ${detailArt(art,first)}
     <header class="detail-heading">${first ? '<button class="detail-close" type="button" data-close-detail aria-label="Chiudi dettaglio" autofocus><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m1 1 18 18m0-18L1 19"/></svg></button>' : ''}
       <h2 class="detail-question mm-type">${question}</h2></header>
     <div class="answer-copy">${content}</div>
@@ -110,9 +109,10 @@ export function detail(item) {
     `<ul class="answer-list">${outputs.list.map(line=>`<li>${escape(line)}</li>`).join('')}</ul>`;
   const href = escape(catalogue.config.startUrl + '?servizio=' + encodeURIComponent(item.title));
   const cta = `<a class="answer-frame answer-start mm-tab" href="${href}"><div class="answer-face">
-    ${image(media(start.image || item.cover), 'detail', {deferred:false,className:'answer-photo'})}
+    ${detailArt(start.image || item.cover)}
+    ${readyChevron('detail-start')}
     <div class="answer-copy">${copyLines(start.copy,'answer-lines')}</div>
-    <div class="detail-start-action"><h2 class="detail-question mm-type">READY TO START?</h2><svg class="category-chevron" viewBox="0 0 14 24" fill="none" aria-hidden="true"><path d="m1 1 11 11L1 23" stroke="currentColor" stroke-width="1.4"/></svg></div>
+    <div class="detail-start-action"><h2 class="detail-question mm-type">READY TO START?</h2></div>
   </div></a>`;
   return answerCard('Cosa facciamo?', result.image || item.cover, first, true)
     + answerCard('Cosa ottieni?', outputs.image || item.cover, second)

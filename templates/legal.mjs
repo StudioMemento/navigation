@@ -3,10 +3,21 @@ const data = JSON.parse(await readFile(new URL('./dati-legali.json', import.meta
 const escape = text => String(text ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const holder = person => [person.intestazione || person.nome, person.partitaIVA].filter(Boolean).map(escape).join(' · ');
 export const homeFiscal = data.professionisti.filter(p => p.partitaIVA).map(p => 'P. IVA ' + holder(p)).join('　·　');
+
+export const professionals = [
+  {name:'Gianluigi Rizzo', vat:'01955100936'},
+  {name:'Bahar Nuruddin', vat:'01966770933'},
+];
+export const identity = person => `<strong>${escape(person.name)}</strong> <span class="vat">P. IVA ${escape(person.vat)}</span>`;
+
+export function footerBoxes(panels) {
+  const links = panels.map(({id,title}) => `<button class="legal-box" type="button" data-legal="${escape(id)}" aria-haspopup="dialog" aria-controls="legal-dialog">${escape(title)}</button>`).join('');
+  const people = professionals.map(person => `<div class="legal-box professional-box">${identity(person)}</div>`).join('');
+  return `<footer class="legal-foot" aria-label="Informazioni legali"><div class="legal-row" role="group" aria-label="Informative">${links}</div><div class="professional-boxes">${people}</div></footer>`;
+}
 export function legalFooter() {
   const policies = Object.entries(data.informative);
-  const links = policies.map(([id,p]) => `<button type="button" data-legal="${escape(id)}" aria-haspopup="dialog" aria-controls="legal-dialog">${escape(p.title)}</button>`).join('');
-  const people = data.professionisti.map(person => `<span>P. IVA ${holder(person)}</span>`).join('');
-  const sections = policies.map(([id,p]) => `<section data-policy-panel="${escape(id)}" hidden><h2 tabindex="-1">${escape(p.title)}</h2>${p.paragraphs.map(line => `<p>${escape(line)}</p>`).join('')}${id==='studio'?data.professionisti.filter(v=>v.partitaIVA).map(v=>`<p>${holder(v)}</p>`).join(''):''}${p.subject?`<a href="mailto:${escape(data.email)}?subject=${encodeURIComponent(p.subject)}">${escape(p.contact)}</a>`:''}</section>`).join('');
-  return `<footer class="legal-foot" aria-label="Informazioni legali"><div class="legal-row" tabindex="0">${links}${people}</div></footer><dialog id="legal-dialog" aria-label="Informazioni legali"><button type="button" aria-label="Chiudi" data-legal-close>×</button>${sections}</dialog><script type="module" src="/js/legal.mjs"></script>`;
+  const footer = footerBoxes(policies.map(([id,p])=>({id,title:p.title})));
+  const sections = policies.map(([id,p]) => `<section data-policy-panel="${escape(id)}" hidden><h2 tabindex="-1">${escape(p.title)}</h2>${p.paragraphs.map(line => `<p>${escape(line)}</p>`).join('')}${id==='studio'?professionals.filter(v=>v.vat).map(v=>`<p>${identity(v)}</p>`).join(''):''}${p.subject?`<a href="mailto:${escape(data.email)}?subject=${encodeURIComponent(p.subject)}">${escape(p.contact)}</a>`:''}</section>`).join('');
+  return `${footer}<dialog id="legal-dialog" aria-label="Informazioni legali"><button type="button" aria-label="Chiudi" data-legal-close>×</button>${sections}</dialog><script type="module" src="/js/legal.mjs"></script>`;
 }

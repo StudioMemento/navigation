@@ -20,19 +20,20 @@ html[data-memento-native] {
 @media (max-width:767px) { html[data-memento-native] {--mm-rail:80vw;--mm-nav-plate:38px;} }
 html[data-memento-native] body { isolation:isolate; position:relative; min-height:100vh; }
 
-/* Both perspective planes stay fixed behind the site's content rail. The stills
-   share their geometry with the live background and include the fade to charcoal. */
+/* Three registered strata on each fixed wall. The exposure tapers through the
+   edge of the content rail. Static and live versions share the same projection. */
 .mm-glyph-field {
-  --gutter:calc((100% - var(--content-width)) / 2);--depth-still:url('/navigation/depth-desktop.webp');
-  position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+  --gutter:calc((100% - var(--content-width)) / 2);
+  --wall-extent:min(44vw,calc(var(--gutter) + clamp(44px,8.5vw,144px)));
+  --depth-still:url('/navigation/depth-desktop.webp?r=60');
+  position:fixed;inset:0;box-sizing:border-box;padding-left:var(--gutter);z-index:-1;pointer-events:none;overflow:hidden;
 }
-/* Keep the vanishing point anchored when the mobile browser chrome opens or closes. */
 @media (pointer:coarse) {.mm-glyph-field {bottom:auto;height:100vh;height:100svh;}}
-@media (max-width:1279px) {.mm-glyph-field {--depth-still:url('/navigation/depth-tablet.webp');}}
-@media (max-width:767px) {.mm-glyph-field {--depth-still:url('/navigation/depth-phone.webp');}}
-@media (min-width:1600px) and (min-aspect-ratio:21/10) {.mm-glyph-field {--depth-still:url('/navigation/depth-wide.webp');}}
+@media (max-width:1279px) {.mm-glyph-field {--depth-still:url('/navigation/depth-tablet.webp?r=60');}}
+@media (max-width:767px) {.mm-glyph-field {--depth-still:url('/navigation/depth-phone.webp?r=60');}}
+@media (min-width:1600px) and (min-aspect-ratio:21/10) {.mm-glyph-field {--depth-still:url('/navigation/depth-wide.webp?r=60');}}
 .mm-glyph-field::before,.mm-glyph-field::after {
-  content:"";position:absolute;top:0;bottom:0;width:var(--gutter);pointer-events:none;
+  content:"";position:absolute;top:0;bottom:0;width:var(--wall-extent);pointer-events:none;
   background:var(--depth-still) left center / 200% 100% no-repeat;
 }
 .mm-glyph-field::before {left:0;}
@@ -41,14 +42,27 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 .mm-glyph-field canvas {position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;}
 .mm-glyph-field:not([data-live]) canvas {visibility:hidden;}
 .home-field-word {
+  --letter-size:clamp(7px,.73vw,11px);--word-ink:#dadada;
   position:absolute;display:flex;gap:1px;opacity:0;pointer-events:none;
-  transform:translate(-50%,-50%) rotate(var(--word-angle,0rad));transition:opacity .66s ease-in-out;
+  transform:translate(-50%,-50%) rotate(var(--word-angle,0rad));transition:opacity .55s ease-in-out;
 }
 .home-field-word[data-vertical] {flex-direction:column;}
-.home-field-word.is-decoding {opacity:.20;}
-.home-field-letter {width:8px;height:8px;background:url('/navigation/r57-letters.png') 0 0 / 500% 100%;}
-.home-field-word.is-decoding:not(.is-resolved) .home-field-letter {animation:mm-side-decode .24s steps(4) 2;animation-delay:var(--decode-delay,0s);}
-@keyframes mm-side-decode {from{background-position-x:0%;}to{background-position-x:100%;}}
+.home-field-word.is-decoding {opacity:.36;}
+.home-field-word[data-warm] {--word-ink:#ff7950;}
+.home-field-word.is-decoding[data-warm] {opacity:.65;}
+.home-field-letter {
+  flex:none;width:var(--letter-size);height:var(--letter-size);background-color:var(--word-ink);
+  -webkit-mask:url('/navigation/r57-letters.png') var(--letter-stop) 0 / 500% 100% no-repeat;
+  mask:url('/navigation/r57-letters.png') var(--letter-stop) 0 / 500% 100% no-repeat;
+}
+.home-field-word.is-decoding .home-field-letter {animation:mm-side-decode .68s steps(1,end) var(--decode-delay) backwards;}
+@keyframes mm-side-decode {
+  0%,32% {-webkit-mask-position:75% 0;mask-position:75% 0;}
+  16%,77% {-webkit-mask-position:25% 0;mask-position:25% 0;}
+  49% {-webkit-mask-position:100% 0;mask-position:100% 0;}
+  65% {-webkit-mask-position:0 0;mask-position:0 0;}
+  88% {-webkit-mask-position:50% 0;mask-position:50% 0;}
+}
 @media (prefers-reduced-motion:reduce) {.mm-glyph-field canvas,.home-field-word {display:none;}}
 
 /* The logotype and the dock share one rail, centred. */

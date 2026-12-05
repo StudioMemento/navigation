@@ -7,3 +7,18 @@ const icons = {
   close:'M6 6l12 12M18 6 6 18', play:'m9 6 10 6-10 6Z', cube:'m12 2.5 8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4Zm0 9.6 8.5-4.7M12 12.1 3.5 7.4M12 12.1v9.4',
 };
 export const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+
+export function sharpChevron(direction, className, gradientId = '') {
+  const orientations = {
+    left: ['0 0 32 64', 'translate(0 64) rotate(-90)'],
+    right: ['0 0 32 64', 'translate(32 0) rotate(90)'],
+    diagonal: ['0 0 45.255 45.255', 'translate(45.255 0) rotate(45) translate(-32 0)'],
+  };
+  const [viewBox, transform] = orientations[direction];
+  const paint = gradientId ? `<defs><linearGradient id="${gradientId}" x1="0" y1="1" x2="1" y2="0" gradientUnits="objectBoundingBox"><stop class="chevron-shadow"/><stop offset=".58" class="chevron-mid"/><stop offset="1" class="chevron-tip"/></linearGradient></defs>` : '';
+  return `<svg class="${className}" viewBox="${viewBox}" fill="currentColor" aria-hidden="true" focusable="false">${paint}<path${gradientId ? ` fill="url(#${gradientId})"` : ''} transform="${transform}" d="${sharpChevronPath}"/></svg>`;
+}
+
+export function readyChevron(id) {
+  return sharpChevron('diagonal', 'mm-ready-corner', 'chevron-' + id);
+}

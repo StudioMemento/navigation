@@ -8,7 +8,7 @@ import { readyCard } from '../public/js/ready-card.mjs';
 import { startPage } from '../templates/start.mjs';
 import { catalogue } from '../public/services/src/content.js';
 import { boards, dots, categories, grid } from '../public/services/src/render.js';
-import { sharpChevronPath } from '../public/js/interface-icons.mjs';
+import { sharpChevronPath, readyChevron } from '../public/js/interface-icons.mjs';
 import { benefitMarkup, domainSources, domainSizes } from '../public/levelup/src/benefit-markup.js';
 
 import { facetTexture } from '../templates/facet-texture.mjs';
@@ -40,7 +40,7 @@ function sharedHead(slug) {
   <meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${url}">
   <meta property="og:image" content="${escape(slug==='home' ? site.origin+'/assets/home-r57/studio.webp' : site.sharingImage)}"><meta name="twitter:card" content="summary_large_image">
   ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">
-  ${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css${slug === 'services' ? '?r=59' : ''}"><script type="module" src="/js/site.mjs"></script>`;
+  ${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css${slug === 'services' ? '?r=60' : ''}"><script type="module" src="/js/site.mjs"></script>`;
 }
 function frame(slug,body,css,js,head='') {
   const page=meta(slug);
@@ -104,6 +104,7 @@ for(const slug of ['services','projects','levelup']) {
   if(slug==='services'){
     const legal = servicesLegal(contact);
     html=html.replace('<!--detail-scroll-cue-->',scrollCue('Scorri il dettaglio','service-detail'))
+      .replace('<!--services-ready-arrow-->',readyChevron('services-start'))
       .replace('<!--services-start-url-->',escape(catalogue.config.startUrl))
       .replace('<!--services-legal-footer-->',legal.footer)
       .replace('<!--services-legal-dialog-->',legal.dialog);

@@ -1,6 +1,8 @@
-# Memento Design Studio · R59_servizi
+# Memento Design Studio · R60
 
-Il fondo condiviso del sito usa due pareti fisse di glifi Memento. Le file convergono verso il centro del viewport e la luce sfuma nei margini, fino al carbone della colonna dei contenuti. Le onde automatiche interessano una sola piccola zona in grigio. Un click o un tap invia una piega ambra e un’eco più tenue sulla parete opposta. Lo swipe continua a controllare lo slider. Le quattro WebP statiche per il movimento ridotto derivano dalla stessa geometria. Puoi riesportarle con `node scripts/render-depth-stills.mjs` avendo installato Inkscape e ImageMagick 7.
+Il fondo dispone i glifi Memento su tre piani fissi per lato. Le pareti entrano nel margine interno e sfumano nel carbone. Piccole onde grigie attraversano un gruppo di glifi per volta. Il puntatore e il tap accendono la luce ambra e possono far decodificare la firma. I fondi statici per il movimento ridotto si rigenerano con `node scripts/render-depth-stills.mjs` (Inkscape e ImageMagick 7).
+
+I dettagli dei servizi mostrano la fotografia a colori a tutta tab. `python3 scripts/render-detail-diffusion.py` rigenera con Pillow le inquadrature panoramiche e le versioni leggere per la sfocatura progressiva sotto il testo. I file già esportati sono inclusi nella build.
 
 ## Avvio e deploy
 
@@ -10,7 +12,7 @@ Il fondo condiviso del sito usa due pareti fisse di glifi Memento. Le file conve
 
 ## Prima della pubblicazione
 
-- I dati fiscali e le informative di Servizi sono in `templates/services-legal.mjs`. La Home e le altre pagine usano ancora la configurazione R48 in `templates/dati-legali.json`. Gli adempimenti per il sito pubblico sono in [DATI_LEGALI.md](DATI_LEGALI.md).
+- I dati fiscali dei footer sono in `templates/legal.mjs`. La configurazione della Home resta in `templates/dati-legali.json`. Le informative specifiche di Servizi sono in `templates/services-legal.mjs`. Gli adempimenti per il sito pubblico sono in [DATI_LEGALI.md](DATI_LEGALI.md).
 - Le composizioni dei sei bundle provengono dagli ID dei servizi collegati nel catalogo. Aggiorna questi riferimenti quando cambia l’offerta commerciale.
 
 ## Contenuti e componenti
