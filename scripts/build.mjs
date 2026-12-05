@@ -2,6 +2,7 @@ import { legalFooter, homeFiscal } from '../templates/legal.mjs';
 import { servicesLegal } from '../templates/services-legal.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { navigation, scrollCue, glyphField, glyphAtlas } from '../templates/navigation.mjs';
+import { homeTitle, homeTypeDefs } from '../templates/home-type.mjs';
 import { PAGES } from '../templates/home-config.mjs';
 import { readyCard } from '../public/js/ready-card.mjs';
 import { startPage } from '../templates/start.mjs';
@@ -48,18 +49,19 @@ function frame(slug,body,css,js,head='') {
   ${head}<link rel="stylesheet" href="${css}">${sharedHead(slug)}<script type="module" src="${js}"></script></head><body>${navigation(slug)}${body}</body></html>`;
 }
 function homeCard(page,i) {
-  const base='/assets/home-r54/'+page.slug, small=base+'-768.webp', full=base+'.webp';
+  const base='/assets/home-r55/'+page.slug, small=base+'-768.webp', full=base+'.webp';
   const srcset=small+' 768w, '+full+' 1760w';
-  const letters=Array.from(page.title,letter=>'<span>'+escape(letter)+'</span>').join('');
   return `<a class="home-card mm-tab" href="/${page.slug}${page.slug==='portfolio'?'':'/'}" draggable="false" aria-label="Apri ${page.label}" data-page="${page.slug}"${i?' hidden':''}>
-  <span class="home-rim-light" aria-hidden="true"></span>
+  <span class="home-edging" aria-hidden="true"><span class="home-rim"></span></span>
   <span class="mm-slide-face" style="--glyph-wide:url('${base}-light.webp');--glyph-portrait:url('${base}-portrait-light.webp');--art-portrait:url('${base}-portrait.webp')">
     <picture><source media="(max-aspect-ratio:25/27)" data-srcset="${base}-portrait.webp"${i?'':` srcset="${base}-portrait.webp"`}>
     <img data-slider-art data-preview="${small}" data-src="${full}" data-srcset="${srcset}" ${i?'':`src="${full}" srcset="${srcset}" sizes="(max-width:767px) 80vw, 60vw" fetchpriority="high"`} alt="${escape(page.alt)}" width="1760" height="880" decoding="async" draggable="false"></picture>
-    <span class="home-projection" aria-hidden="true"></span><span class="mm-slide-blur" aria-hidden="true"><span class="home-contact"></span></span></span><h2 class="mm-type" aria-hidden="true">${letters}</h2></a>`;
+    <span class="home-projection" aria-hidden="true"></span><span class="mm-slide-blur" aria-hidden="true"></span><span class="home-contact" aria-hidden="true"></span></span>${homeTitle(page)}</a>`;
 }
 function arrow(id,label,path) {
-  return `<button type="button" class="home-arrow" data-no-swipe id="${id}" aria-label="${label}" hidden><svg viewBox="0 0 64 32" aria-hidden="true" focusable="false"><path d="${path}"/></svg></button>`;
+  return `<button type="button" class="home-arrow" data-no-swipe id="${id}" aria-label="${label}" hidden><svg viewBox="0 0 64 32" aria-hidden="true" focusable="false"><defs>
+    <linearGradient id="metal-${id}" gradientUnits="userSpaceOnUse" x1="2" y1="25" x2="58" y2="4"><stop stop-color="#b95335"/><stop offset=".22" stop-color="#ff8b57"/><stop offset=".42" stop-color="#fff0d3"/><stop offset=".51" stop-color="#ffbe87"/><stop offset=".76" stop-color="#e56d46"/><stop offset="1" stop-color="#ffc294"/></linearGradient></defs>
+    <path d="${path}" fill="currentColor"/><path class="home-arrow-light" d="${path}" fill="url(#metal-${id})"/></svg></button>`;
 }
 await output('navigation/glyph-field.svg',glyphField());
 await output('navigation/glyph-atlas.svg',glyphAtlas());
@@ -67,7 +69,7 @@ await output('navigation/home-glyph-field.svg',glyphField(.80));
 await output('navigation/home-glyph-atlas.svg',glyphAtlas(.80));
 await output('navigation/type-facets.svg',facetTexture());
 await output('index.html',frame('home',`<main id="hub" aria-label="Esplora Memento" aria-roledescription="carosello" tabindex="-1"><h1 class="mm-sr">${escape(site.home.heading)}</h1>
-<div id="home-viewport"><div id="scene">${PAGES.map(homeCard).join('\n')}</div></div>${arrow('previous','Sezione precedente','M0 32 32 0 64 32 54 26.5 32 6.5 10 26.5Z')}${arrow('next','Sezione successiva','M0 0 32 32 64 0 54 5.5 32 25.5 10 5.5Z')}
+${homeTypeDefs()}<div id="home-viewport"><div id="scene">${PAGES.map(homeCard).join('\n')}</div></div>${arrow('previous','Sezione precedente','M0 32 32 0 64 32 54 26.5 32 6.5 10 26.5Z')}${arrow('next','Sezione successiva','M0 0 32 32 64 0 54 5.5 32 25.5 10 5.5Z')}
 <p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p></main>`,'/home.css','/js/home.mjs'));
 // The supplied V7 build resolves its models, workers and WASM relative to its hashed JS modules.
 const studioEntry = (await read('templates/studio.html')).replaceAll('./assets/', '/studio/app/assets/');

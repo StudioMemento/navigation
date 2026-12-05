@@ -1,4 +1,4 @@
-# Memento Design Studio · R54
+# Memento Design Studio · R55
 
 La Home usa cinque composizioni in ossidiana e ambra, con un’inquadratura dedicata ai dispositivi verticali. Il fondo comune è carbone `#090909`. Il Portfolio è predisposto per la prossima selezione.
 
@@ -17,8 +17,8 @@ La Home usa cinque composizioni in ossidiana e ambra, con un’inquadratura dedi
 
 | Area | Dove intervenire |
 | --- | --- |
-| Navigazione e caroselli | `templates/home-config.mjs`, `public/js/slider.mjs`, `public/js/effects/deck-pose.mjs` e `public/visuals.css`. I gesti del trackpad della Home sono in `public/js/home-wheel.mjs`, l’hover in `public/js/effects/glyph-field.mjs` e le onde al tocco in `public/js/effects/home-glyph-motion.mjs`. |
-| Icone Home | I cinque master in `sources/home/` condividono il set fotografico e usano i tracciati M, E, N, T e O. Le WebP orizzontali e verticali sono già in `public/assets/home-r54/`. Per riesportarle dopo una modifica ai master, esegui `node scripts/render-home.mjs` con Inkscape e ImageMagick 7. |
+| Navigazione e caroselli | `templates/home-config.mjs`, `public/js/slider.mjs`, `public/js/effects/deck-pose.mjs` e `public/visuals.css`. I gesti del trackpad della Home sono in `public/js/home-wheel.mjs`, l’hover arancione e le onde ambientali e al tocco in `public/js/effects/home-glyph-motion.mjs`. I tracciati Inter dei titoli sono in `templates/home-type.mjs`. |
+| Icone Home | I cinque master in `sources/home/` condividono il set fotografico e usano i tracciati M, E, N, T e O. Le WebP orizzontali e verticali sono già in `public/assets/home-r55/`. Per riesportarle dopo una modifica ai master, esegui `node scripts/render-home.mjs` con Inkscape e ImageMagick 7. |
 | Servizi | `public/services/src/content.js` raccoglie le 46 voci, le consegne, gli inviti al contatto e le inclusioni dei 6 bundle. |
 | Portfolio | La pagina temporanea è in `templates/projects.html` e lo stile in `public/portfolio.css`. Le schede e i media verranno reintegrati nella fase dedicata. |
 | LevelUp e Start | Le immagini responsive sono nelle rispettive directory `assets/r48/`. I confronti di LevelUp usano due immagini registrate, in rapporto 21:9. I recapiti di Start sono in `templates/start.json`. |
