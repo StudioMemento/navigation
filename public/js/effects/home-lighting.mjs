@@ -1,0 +1,150 @@
+// The outline and the slider use the same local coordinates. Project the six
+// bevel vertices with the rail's camera; pointer input never measures a moving DOM node.
+const limit = (value, low, high) => Math.min(high, Math.max(low, value));
+const matrix = (tx, ty, length, breadth, x, y) =>
+  'matrix('+[tx*length, ty*length, -ty*breadth, tx*breadth, x, y].map(v=>v.toFixed(2)).join(' ')+')';
+
+function closestEdge(points, x, y) {
+  let nearest = null, best = Infinity;
+  for (let i=0; i<points.length; i++) {
+    const a=points[i], b=points[(i+1)%points.length];
+    const dx=b.sx-a.sx, dy=b.sy-a.sy;
+    const t=limit(((x-a.sx)*dx+(y-a.sy)*dy)/(dx*dx+dy*dy || 1),0,1);
+    const ex=x-a.sx-t*dx, ey=y-a.sy-t*dy, squared=ex*ex+ey*ey;
+    if (squared>=best) continue;
+    best=squared;
+    const u=(t/b.w)/((1-t)/a.w+t/b.w);
+    const lx=b.x-a.x, ly=b.y-a.y, length=Math.hypot(lx,ly);
+    nearest={x:a.x+lx*u, y:a.y+ly*u, tx:lx/length, ty:ly/length, gap:Math.sqrt(best)};
+  }
+  return nearest;
+}
+
+export function homeLighting(hub,cards) {
+  const entries = new Map(cards.map(card=>[card,{
+    card, front:card.querySelector('.home-front'), side:card.querySelector('.home-side-art'),
+    wing:card.querySelector('.home-wing-rim'), glint:card.querySelector('.home-glint'), path:card.querySelector('[data-edge-path]'),
+    main:card.querySelector('[data-light=rim]'), echo:card.querySelector('[data-light=echo]'),
+    points:[], level:0, lastAim:null
+  }]));
+  const forced=matchMedia('(forced-colors:active)');
+  let frame, cx, cy, titleSize=0, pointer=null, keyboard=null, pending=0, touchTimer=0, lastMovingPaint=0;
+  let cardPoseVersion=0, paintedPose=-1, finger=null;
+  function resize(next, width, height) {
+    if(frame && frame.width===next.width && frame.height===next.height && cx===width/2 && cy===height/2)return;
+    frame=next;cx=width/2;cy=height/2;
+    titleSize=parseFloat(hub.style.getPropertyValue('--home-type-size')) || 80;
+    const {width:w,height:h,cut:c}=frame;
+    const vertices=[[c,0],[w,0],[w,h-c],[w-c,h],[0,h],[0,c]];
+    const path='M'+vertices.map(([x,y])=>x+' '+y).join('L')+'Z';
+    for (const e of entries.values()) {
+      e.points=vertices.map(([x,y])=>({x,y}));
+      for(const svg of [e.wing,e.glint])svg.setAttribute('viewBox','0 0 '+w+' '+h);
+      e.path.setAttribute('d',path);
+      e.lastAim=null;
+    }
+  }
+  function pose(card, p, geometry) {
+    const e=entries.get(card);
+    if (!e || !frame) return;
+    e.pose=p;e.camera=geometry.camera;
+    e.front.style.opacity=p.focus.toFixed(3);
+    e.side.style.opacity=p.shadow.toFixed(3);
+    cardPoseVersion++;
+    if (pointer || keyboard) request();
+  }
+  function project(e) {
+    const {width,height}=frame, p=e.pose;
+    const angle=p.tilt*Math.PI/180, cos=Math.cos(angle), sin=Math.sin(angle);
+    for(const a of e.points) {
+      const along=a.y-(1+p.sign)*height/2;
+      a.w=1-along*sin/e.camera;
+      a.sx=cx+(a.x-width/2)/a.w;
+      a.sy=cy+p.hinge+cos*along/a.w;
+    }
+  }
+  function paint(now) {
+    pending=0;
+    const moving=hub.classList.contains('is-moving');
+    // Keep input live while the deck moves. The glint can follow at 20 Hz;
+    // the deck's transform keeps its own display-rate animation.
+    if(moving && now-lastMovingPaint<48 && paintedPose!==cardPoseVersion){request();return;}
+    if(moving)lastMovingPaint=now;
+    const reach=limit(frame ? frame.width*.27 : 150,112,220);
+    for (const e of entries.values()) {
+      const {card}=e;
+      let aim, level=0, engaged=false, textLit=false;
+      if(e.pose && card.hasAttribute('data-slide-visible') && !forced.matches && (pointer || keyboard===card)) {
+        if(paintedPose!==cardPoseVersion || !e.lastAim)project(e);
+        const point=keyboard===card ? {x:cx,y:cy+frame.height*.5-2} : pointer;
+        if(point) {
+          aim=closestEdge(e.points,point.x,point.y);
+          // A Gaussian shoulder stays visible outside the face without drawing a hard range.
+          level=Math.exp(-2.7*(aim.gap/reach)**2);
+          const isFront=card.dataset.active==='true';
+          if(!isFront){
+            const ay=aim.y/frame.height;
+            const fromHinge=card.dataset.depthSide==='before'?1-ay:ay;
+            const local=limit(fromHinge/.28,0,1)*limit((1-fromHinge)/.30,0,1);
+            level*=1-e.pose.shadow*(1-local);
+          }
+          const ymin=Math.min(...e.points.map(v=>v.sy)), ymax=Math.max(...e.points.map(v=>v.sy));
+          const xmin=Math.min(...e.points.map(v=>v.sx)), xmax=Math.max(...e.points.map(v=>v.sx));
+          engaged=isFront && (keyboard===card || (point.x>=xmin && point.x<=xmax && point.y>=ymin && point.y<=ymax));
+          const scale=(ymax-ymin)/frame.height;
+          const inset=Math.min(frame.padding,frame.height*.05)+titleSize*.018;
+          const top=ymax-(inset+titleSize*.92)*scale;
+          const guard=limit(titleSize*.25,16,34);
+          textLit=isFront && (keyboard===card || (point.x>=xmin+frame.padding-guard && point.x<=xmax-frame.padding+guard &&
+            point.y>=top-guard && point.y<=ymax-inset*scale+guard));
+        }
+      }
+      card.toggleAttribute('data-home-engaged',engaged);
+      e.front.toggleAttribute('data-type-lit',textLit);
+      if(level<.016)level=0;
+      if(Math.abs(level-e.level)>.006 || (level===0 && e.level)) {
+        e.glint.style.opacity=level.toFixed(3);
+        e.level=level;
+      }
+      if(!level || !aim)continue;
+      if(e.lastAim && Math.hypot(aim.x-e.lastAim.x,aim.y-e.lastAim.y)<.8 && aim.tx===e.lastAim.tx && aim.ty===e.lastAim.ty)continue;
+      e.lastAim=aim;
+      const {x,y,tx,ty}=aim;
+      const spread=limit(frame.width*.28,105,235);
+      const offset=spread*(.38+.10*Math.sin(x*.025+y*.013));
+      e.main.setAttribute('gradientTransform',matrix(tx,ty,spread,spread*.62,x,y));
+      e.echo.setAttribute('gradientTransform',matrix(tx,ty,spread*.36,spread*.25,x+tx*offset,y+ty*offset));
+    }
+    paintedPose=cardPoseVersion;
+  }
+  function request(){if(!pending)pending=requestAnimationFrame(paint);}
+  function aimAt(event) {
+    if(event.isPrimary===false)return;
+    if(event.pointerType==='touch'){
+      if(finger && Math.hypot(event.clientX-finger.x,event.clientY-finger.y)>8){finger=pointer=null;request();}
+      return;
+    }
+    keyboard=null;
+    pointer=event.target.closest?.('.mm-dock,.mm-header') ? null : {x:event.clientX,y:event.clientY};
+    request();
+  }
+  function clear(){finger=pointer=keyboard=null;clearTimeout(touchTimer);request();}
+  document.addEventListener('pointermove',aimAt,{passive:true});
+  document.addEventListener('pointerdown',e=>{
+    if(e.isPrimary===false)return;
+    clearTimeout(touchTimer);
+    if(e.pointerType==='touch'){keyboard=null;finger=pointer={x:e.clientX,y:e.clientY};request();}
+    else aimAt(e);
+  },{passive:true});
+  document.addEventListener('pointerup',e=>{if(e.pointerType==='touch'){finger=null;touchTimer=setTimeout(clear,320);}},{passive:true});
+  document.addEventListener('pointerout',e=>{if(!e.relatedTarget)clear();});
+  document.addEventListener('pointercancel',clear);
+  document.addEventListener('keydown',e=>{if(e.key==='Tab' || e.key.startsWith('Arrow')){pointer=null;request();}},true);
+  document.addEventListener('focusin',e=>{keyboard=e.target.matches('.home-card:focus-visible')?e.target:null;request();});
+  document.addEventListener('focusout',()=>{keyboard=null;request();});
+  document.addEventListener('memento:deck-motion',request);
+  window.addEventListener('blur',clear);
+  window.addEventListener('pagehide',clear);
+  forced.addEventListener('change',clear);
+  return {resize,pose};
+}

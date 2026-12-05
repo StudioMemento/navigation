@@ -44,7 +44,7 @@ function hydrateImages(item, full) {
 export class Slider {
   constructor(element, {
     cards = ':scope > .carousel-stage > *', axis = 'x', active = 0, loop = true,
-    threeVisible = false, wheel = true, fit, onSelect, onSettle, onCommit, onOpen
+    threeVisible = false, wheel = true, fit, paintCard, onSelect, onSettle, onCommit, onOpen
   } = {}) {
     this.element = element;
     this.cards = [...element.querySelectorAll(cards)];
@@ -53,7 +53,7 @@ export class Slider {
     this.threeVisible = threeVisible;
     this.loop = loop && this.count > 1;
     this.fit = fit;
-    Object.assign(this, {onSelect, onSettle, onCommit, onOpen});
+    Object.assign(this, {paintCard, onSelect, onSettle, onCommit, onOpen});
     this.active = this.count ? wrap(active, this.count) : 0;
     this.current = this.target = this.active;
     this.velocity = this.raf = this.wheelTimer = 0;
@@ -189,10 +189,13 @@ export class Slider {
       }
       style.transform = deckTransform(pose, this.geometry, this.vertical);
       style.zIndex = String(front ? 4 : amount < 1.5 ? 3 : 2);
-      style.setProperty('--slide-focus', pose.focus.toFixed(3));
       const side = pose.sign < 0 ? 'before' : 'after';
       if (item.card.dataset.depthSide !== side) item.card.dataset.depthSide = side;
-      style.setProperty('--mm-depth-alpha', pose.shadow.toFixed(3));
+      if (this.paintCard) this.paintCard(item.card, pose, this.geometry);
+      else {
+        style.setProperty('--slide-focus', pose.focus.toFixed(3));
+        style.setProperty('--mm-depth-alpha', pose.shadow.toFixed(3));
+      }
 
     }
     for (const item of this.visible) {

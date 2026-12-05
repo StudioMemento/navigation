@@ -1,6 +1,6 @@
-# Memento Design Studio · R54
+# Memento Design Studio · R57
 
-La Home usa cinque composizioni in ossidiana e ambra, con un’inquadratura dedicata ai dispositivi verticali. Il fondo comune è carbone `#090909`. Il Portfolio è predisposto per la prossima selezione.
+Revisione della Home integrata direttamente sul progetto R54. Le cinque scene fotografiche incorporano l’icona e i glifi Memento nella materia. La tab centrale riprende colore durante il movimento e ha un riflesso lento a riposo. Il fondo alterna onde grigie, cambi di glifo e il decoding di MEMENTO. Hover e tap accendono i glifi in ambra.
 
 ## Avvio e deploy
 
@@ -17,8 +17,8 @@ La Home usa cinque composizioni in ossidiana e ambra, con un’inquadratura dedi
 
 | Area | Dove intervenire |
 | --- | --- |
-| Navigazione e caroselli | `templates/home-config.mjs`, `public/js/slider.mjs`, `public/js/effects/deck-pose.mjs` e `public/visuals.css`. I gesti del trackpad della Home sono in `public/js/home-wheel.mjs`, l’hover in `public/js/effects/glyph-field.mjs` e le onde al tocco in `public/js/effects/home-glyph-motion.mjs`. |
-| Icone Home | I cinque master in `sources/home/` condividono il set fotografico e usano i tracciati M, E, N, T e O. Le WebP orizzontali e verticali sono già in `public/assets/home-r54/`. Per riesportarle dopo una modifica ai master, esegui `node scripts/render-home.mjs` con Inkscape e ImageMagick 7. |
+| Navigazione e caroselli | `templates/home-config.mjs`, `public/js/slider.mjs`, `public/js/effects/deck-pose.mjs` e `public/visuals.css`. La rotella e il trackpad della Home sono in `public/js/home-wheel.mjs`, onde e hover in `public/js/effects/home-field.mjs` e `home-wave-engine.mjs`. La geometria della griglia è condivisa in `glyph-layout.mjs`. |
+| Immagini Home | I dieci master orizzontali e verticali sono in `sources/home-r57/`. Le WebP pronte sono in `public/assets/home-r57/`. Per riesportarle usa `python scripts/render-home.py` con Pillow e NumPy. Le immagini delle tab laterali includono la doppia penombra, il dither e il fade carbone. Le luci sono registrate sulla rispettiva foto. |
 | Servizi | `public/services/src/content.js` raccoglie le 46 voci, le consegne, gli inviti al contatto e le inclusioni dei 6 bundle. |
 | Portfolio | La pagina temporanea è in `templates/projects.html` e lo stile in `public/portfolio.css`. Le schede e i media verranno reintegrati nella fase dedicata. |
 | LevelUp e Start | Le immagini responsive sono nelle rispettive directory `assets/r48/`. I confronti di LevelUp usano due immagini registrate, in rapporto 21:9. I recapiti di Start sono in `templates/start.json`. |

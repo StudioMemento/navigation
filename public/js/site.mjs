@@ -1,6 +1,4 @@
 import { fitInk } from './fit-ink.mjs';
-import { mountGlyphField } from './effects/glyph-field.mjs';
-import { mountSurfaces } from './effects/surfaces.mjs';
 import { playIntro } from './effects/surface-intro.mjs';
 
 const root=document.documentElement;
@@ -31,8 +29,34 @@ document.addEventListener('memento:view-change',watchReady);
 document.fonts?.ready.then(()=>{for(const action of readyWidths.keys())readyWidths.set(action,0);watchReady();});
 const layer=document.querySelector('.mm-glyph-field');
 // The page margins and interactive surfaces share one field of glyphs.
-export const field=layer ? mountGlyphField(layer) : null;
-mountSurfaces(field);
+const home = root.dataset.mementoNative === 'home';
+const effects = home ? await import('./effects/home-field.mjs') : await import('./effects/glyph-field.mjs');
+export const field = layer ? effects.mountGlyphField(layer) : null;
+if (!home) {
+  const {mountSurfaces} = await import('./effects/surfaces.mjs');
+  mountSurfaces(field);
+  // Native links can change document before the pointer wave has time to appear.
+  // On that destination only, let R54's own renderer take over the tap.
+  try {
+    const saved = sessionStorage.getItem('memento-home-wave');
+    if (saved) {
+      sessionStorage.removeItem('memento-home-wave');
+      const tap = JSON.parse(saved);
+      const age = Date.now()-tap.at;
+      if (tap.path === location.pathname.replace(/\/$/,'') && age >= 0 && age < 4500 &&
+          Number.isFinite(tap.x) && Number.isFinite(tap.y) && tap.x>=0 && tap.x<=1 && tap.y>=0 && tap.y<=1 &&
+          performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+        let pending = true;
+        const resume = () => {
+          if (!pending || !field?.ready) return;
+          pending = false;
+          field.impulse(tap.x*innerWidth,tap.y*innerHeight,{warm:true,power:.72,reach:Math.hypot(innerWidth,innerHeight),speed:480,feed:false});
+        };
+        if (field?.ready) resume(); else field?.on('ready',resume);
+      }
+    }
+  } catch { /* Optional when the browser restricts storage. */ }
+}
 if (root.getAttribute('data-mm-intro')==='') playIntro(field);
 const nativeBackdrop=CSS.supports('backdrop-filter','blur(1px)') || CSS.supports('-webkit-backdrop-filter','blur(1px)');
 let foreground=null,lastDialog=null;
