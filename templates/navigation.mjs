@@ -36,16 +36,18 @@ export function navigation(slug) {
 }
 
 // The wall at rest: the tile of glyph-tile.mjs, in grey. The live field lights the same letters.
-export function glyphField() {
-  const uses=tile.chars.map(({col,row,char,opacity})=>`<use href="#letter-${char}" x="${(col+1/6)*TILE_PITCH}" y="${(row+1/6)*TILE_PITCH}" width="${TILE_PITCH*2/3}" height="${TILE_PITCH*2/3}" opacity="${opacity.toFixed(3)}"/>`);
+export function glyphField(fill=2/3) {
+  const inset=(1-fill)*TILE_PITCH/2, size=TILE_PITCH*fill;
+  const uses=tile.chars.map(({col,row,char,opacity})=>`<use href="#letter-${char}" x="${col*TILE_PITCH+inset}" y="${row*TILE_PITCH+inset}" width="${size}" height="${size}" opacity="${opacity.toFixed(3)}"/>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${TILE_COLS*TILE_PITCH}" height="${TILE_ROWS*TILE_PITCH}" viewBox="0 0 ${TILE_COLS*TILE_PITCH} ${TILE_ROWS*TILE_PITCH}"><defs>${symbols.map(m=>m[0]).join('')}</defs><g fill="#b9b2a8">${uses.join('')}</g></svg>`;
 }
 
 // Five reusable vectors in four inks, rasterized once by the field at device resolution:
 // two warm rows for what the pointer touches, two greys for the wall on its own.
-export function glyphAtlas() {
+export function glyphAtlas(coverage=2/3) {
+  const size=12*coverage, inset=(12-size)/2;
   const rows = ['#ff7950', '#ffa074', '#9c958c', '#ebe6de'].map((fill, row) => {
-    const shapes = [...glyphs.keys()].map((key, index) => `<use href="#letter-${key}" x="${index*12+2}" y="${row*12+2}" width="8" height="8"/>`);
+    const shapes = [...glyphs.keys()].map((key, index) => `<use href="#letter-${key}" x="${index*12+inset}" y="${row*12+inset}" width="${size}" height="${size}"/>`);
     return `<g fill="${fill}">${shapes.join('')}</g>`;
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="384" viewBox="0 0 60 48"><defs>${symbols.map(match=>match[0]).join('')}</defs>${rows.join('')}</svg>`;

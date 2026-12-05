@@ -1,6 +1,7 @@
-# Memento Design Studio · R52
+# Memento Design Studio · R53
 
-Sito statico completo per mementostudio.it. La R52 riparte dalla R51. La Home mostra tre tab con sfumatura verticale e titoli coordinati al Portfolio. Lo sfondo resta animato durante lo scorrimento. Click, tap e completamento della parola MEMENTO generano un’onda fino all’angolo più lontano del viewport. Il pacchetto contiene i sorgenti, le pagine generate e gli originali tecnici.
+Sito statico completo per mementostudio.it. La R53 aggiorna la Home della R52. Le cinque tab usano composizioni in ossidiana e ambra. I frammenti riprendono i tracciati del logotipo e i titoli HTML condividono la stessa dimensione per viewport. Il fondo #090909 usa onde lente di glifi e porta la luce del click o del tap attraverso la scena.
+
 
 ## Avvio e deploy
 
@@ -18,7 +19,8 @@ Sito statico completo per mementostudio.it. La R52 riparte dalla R51. La Home mo
 
 | Area | Dove intervenire |
 | --- | --- |
-| Navigazione e caroselli | `templates/home-config.mjs`, `public/js/slider.mjs`, `public/js/effects/deck-pose.mjs` e `public/visuals.css`. In Home il loop di luce usa direttamente la foto WebP ad alta risoluzione. |
+| Navigazione e caroselli | `templates/home-config.mjs`, `public/js/slider.mjs`, `public/js/effects/deck-pose.mjs` e `public/visuals.css`. I gesti del trackpad della Home sono in `public/js/home-wheel.mjs`, le onde in `public/js/effects/home-glyph-motion.mjs`. |
+| Icone Home | Le immagini WebP e i livelli di luce sono in `public/assets/home-r53/`. I cinque master SVG modificabili in `sources/home-r53/` incorporano la base fotografica e i frammenti vettoriali M, E, N, T e O. Lo sfondo usa gli stessi tracciati in `templates/glyphs.svg`. |
 | Servizi | `public/services/src/content.js` raccoglie le 46 voci, le consegne, gli inviti al contatto e le inclusioni dei 6 bundle. |
 | Portfolio | `public/projects/projects.json` raccoglie i 72 lavori. `public/projects/images.json` contiene dimensioni e varianti. La build genera un indice leggero e un file per ciascun progetto in `public/projects/dati/`. |
 | LevelUp e Start | Le immagini responsive sono nelle rispettive directory `assets/r48/`. I confronti di LevelUp usano due immagini registrate, in rapporto 21:9. I recapiti di Start sono in `templates/start.json`. |

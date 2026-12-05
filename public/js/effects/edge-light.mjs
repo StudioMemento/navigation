@@ -26,6 +26,7 @@ function nearest(points, x, y) {
 // On a stationary clipped panel a sibling provides room for the outside halo.
 function makeEdge(card, band) {
   const onSlide = !!card.closest('[data-mm-slider]');
+  const home = card.classList.contains('home-card');
   const id = 'mm-edge-' + ++sequence;
   const root = svg('svg', {class:'mm-edge','aria-hidden':'true',focusable:'false',preserveAspectRatio:'none'});
   const defs = svg('defs'), shape = svg('path',{id});
@@ -37,21 +38,22 @@ function makeEdge(card, band) {
   const flashGradient = svg('radialGradient',{id:id+'-flash',href:'#'+id+'-spot',gradientUnits:'userSpaceOnUse'});
   defs.append(shape,radial,flashGradient);
   const base = svg('g',{class:'mm-edge-base',stroke:'url(#'+gradient.id+')'});
-  const stroke = (width,opacity) => svg('use',{href:'#'+id,fill:'none','stroke-linejoin':'round','stroke-width':width,opacity});
+  const stroke = (width,opacity) => svg('use',{href:'#'+id,fill:'none','stroke-linejoin':home?'miter':'round','stroke-width':width,opacity});
   let exterior = null;
   if (band) {
     for (const [offset,opacity] of [[0,0],[.16,.12],[.35,.63],[.5,1],[.65,.63],[.84,.12],[1,0]]) {
       gradient.append(svg('stop',{offset,'stop-color':'#ffae61','stop-opacity':opacity}));
     }
     defs.append(gradient);
-    base.append(stroke(1.4,1));
+    if (home) base.append(stroke(4,.13));
+    base.append(stroke(home ? 2 : 1.4,1));
   } else {
     const clip = svg('clipPath',{id:id+'-outside',clipPathUnits:'userSpaceOnUse'});
     exterior = svg('path',{'clip-rule':'evenodd'});
     clip.append(exterior);defs.append(clip);
     const glow = svg('g',{'clip-path':'url(#'+clip.id+')'});
-    for (const [width,opacity] of (onSlide ? [] : HALO)) glow.append(stroke(width,opacity));
-    base.append(glow,stroke(onSlide ? 1 : 1.35,onSlide ? .62 : 1));
+    for (const [width,opacity] of (home ? [[5,.08],[3,.22]] : onSlide ? [] : HALO)) glow.append(stroke(width,opacity));
+    base.append(glow,stroke(home ? 2 : onSlide ? 1 : 1.35,home ? .94 : onSlide ? .62 : 1));
   }
   const pulse = svg('g',{opacity:0,stroke:'url(#'+flashGradient.id+')'});
   if (!band && !onSlide) pulse.append(stroke(6,.14));

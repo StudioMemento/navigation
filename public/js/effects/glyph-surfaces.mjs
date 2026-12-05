@@ -9,7 +9,6 @@ import { acceptsLight, outlineOf } from './surface-targets.mjs';
 const GAIN = {rim:.7, panel:.42, photo:.1};
 const RIM = PITCH * 1.6;
 const TRAIL = {radius:110, every:7, burst:6, wave:150, gap:.4, reach:260, power:.35};
-const HOME_TRAIL = {...TRAIL, radius:40, reach:80};
 
 const smoothstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function position(value) {
@@ -96,7 +95,7 @@ function eligible(tab) {
 }
 
 export function glyphSurfaces(field, {cards, feed}) {
-  const trail = document.documentElement.dataset.mementoNative === 'home' ? HOME_TRAIL : TRAIL;
+  const home = document.documentElement.dataset.mementoNative === 'home', trail = TRAIL;
   const cells = field.cells, layer = document.createElement('div'), canvas = document.createElement('canvas');
   layer.className = 'mm-glyph-surface';
   layer.setAttribute('aria-hidden', 'true');
@@ -223,6 +222,10 @@ export function glyphSurfaces(field, {cards, feed}) {
     if (!field.ready || field.blocked) return;
     if (!tab) {current = null;return;}
     show();
+    if (home) {
+      if (tab !== current && eligible(tab)) {map(tab);current=tab;}
+      return;
+    }
     if (tab !== current) {
       current = null;
       if (!eligible(tab)) return;

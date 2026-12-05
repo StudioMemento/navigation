@@ -40,7 +40,7 @@ function hydrateImages(item, full) {
 export class Slider {
   constructor(element, {
     cards = ':scope > .carousel-stage > *', axis = 'x', active = 0, loop = true,
-    threeVisible = false, fit, onSelect, onSettle, onCommit, onOpen
+    threeVisible = false, wheel = true, fit, onSelect, onSettle, onCommit, onOpen
   } = {}) {
     this.element = element;
     this.cards = [...element.querySelectorAll(cards)];
@@ -102,7 +102,7 @@ export class Slider {
     this.listen(window, 'resize', () => this.scheduleMeasure(), {passive:true});
     this.listen(element, 'dragstart', event => event.preventDefault());
     this.installInput();
-    this.listen(element, 'wheel', event => this.wheel(event), {passive:false});
+    if (wheel) this.listen(element, 'wheel', event => this.wheel(event), {passive:false});
     this.listen(element, 'click', event => this.click(event), {capture:true});
     this.listen(element, 'keydown', event => this.key(event));
     this.listen(window, 'blur', () => this.cancelInput());
@@ -333,7 +333,9 @@ export class Slider {
 
   installInput() {
     const root = this.element;
+    const touchEvents = 'ontouchstart' in window;
     this.listen(root, 'pointerdown', event => {
+      if (event.pointerType === 'touch' && touchEvents) return;
       if (event.isPrimary === false) { this.cancelInput(); return; }
       if (event.button !== 0 || this.pointer) return;
       this.begin(event, event.pointerId, 'pointer', event.target, inputTime(event));
@@ -354,17 +356,11 @@ export class Slider {
       if (event.target === root && this.owns('pointer', event.pointerId)) this.end(this.pointer.last, true);
     });
 
-    // A real TouchEvent stream takes ownership of the contact on iPadOS. Safari
-    // keeps its original touch target even while the projected faces cross. Mouse,
-    // pen and pointer-only devices use the same gesture functions above.
+    // Keep the original touch target while the projected faces cross on iOS.
     this.listen(root, 'touchstart', event => {
       if (event.touches.length !== 1) { this.cancelInput(); return; }
       const touch = event.changedTouches[0];
-      if (this.pointer?.source === 'pointer') {
-        this.pointer.source = 'touch';
-        this.pointer.id = touch.identifier;
-        if (!this.pointer.lock) this.pointer.time = inputTime(event);
-      } else if (!this.pointer) {
+      if (!this.pointer) {
         this.begin(touch, touch.identifier, 'touch', event.target, inputTime(event));
       }
     }, {passive:true});
@@ -413,7 +409,8 @@ export class Slider {
     p.speed += (clamp(speed, -.025, .025) - p.speed) * (1 - Math.exp(-dt / 34));
     p.last = {clientX:point.clientX, clientY:point.clientY};
     p.time = time;
-    this.target = this.limitDrag(p.start - travel / this.stride);
+    const position = p.start - travel / this.stride;
+    this.target = this.limitDrag(this.vertical ? clamp(position, p.origin - 1, p.origin + 1) : position);
     this.motion = 'drag';
     if (first) {
       setDeckMoving(this.element, true);
@@ -446,10 +443,18 @@ export class Slider {
     }
     const idle = time - p.time;
     const speed = clamp(p.speed * Math.exp(-Math.max(0, idle - 22) / 48), -.016, .016);
-    this.current = this.limitDrag(p.start - travel / this.stride);
+    const position = p.start - travel / this.stride;
+    this.current = this.limitDrag(this.vertical ? clamp(position, p.origin - 1, p.origin + 1) : position);
     const drift = clamp(speed * 125, -1.38, 1.38);
     let to = Math.round(this.current + drift);
     const progress = this.current - p.start;
+    if (this.vertical) {
+      const deliberate = Math.abs(travel) >= clamp(this.stride * .16, 23, 48);
+      const flick = Math.abs(travel) >= 15 && (Math.abs(speed) > .001 || !p.lock);
+      const choice = deliberate || flick ? p.origin - Math.sign(travel) : p.origin;
+      this.settle(choice, speed);
+      return;
+    }
     if (to === p.origin && (Math.abs(progress) > .26 || (Math.abs(travel) >= 16 && (Math.abs(speed) > .001 || !p.lock)))) {
       to += Math.sign(Math.abs(speed) > .001 ? speed : progress);
     }

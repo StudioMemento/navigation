@@ -1,6 +1,7 @@
 import { layout } from './home-model.mjs';
 import { measureInk } from './fit-ink.mjs';
 import { Slider } from './slider.mjs';
+import { bindHomeWheel } from './home-wheel.mjs';
 
 const hub = document.querySelector('#hub');
 const cards = [...hub.querySelectorAll('.home-card')];
@@ -8,7 +9,42 @@ const dock = [...document.querySelectorAll('.mm-dock a')];
 const previous = document.querySelector('#previous');
 const next = document.querySelector('#next');
 const status = document.querySelector('#home-status');
+const titles = cards.map(card => card.querySelector('h2'));
 
+const characterSamples = new Map();
+for (const title of titles) for (const span of title.children) characterSamples.set(span.textContent, span);
+let lastFit = '';
+
+function fitTitles(frame) {
+  const type = getComputedStyle(titles[0]);
+  const key = [frame.width,frame.height,frame.padding,type.fontWeight,document.fonts?.check('360 100px Inter')].join('/');
+  if (key === lastFit) return;
+  lastFit = key;
+  const available = frame.width - 2 * frame.padding;
+  let size = Math.min(frame.height * .32, available * .20);
+  // DOM advances include the actual variable font axis chosen by the browser.
+  // Canvas supplies only the edge of the painted ink inside the first/last span.
+  for (let pass = 0; pass < 3; pass++) {
+    hub.style.setProperty('--home-type-size',size.toFixed(3)+'px');
+    const metrics = new Map();
+    for (const [letter, span] of characterSamples) {
+      const advance = parseFloat(getComputedStyle(span).width);
+      const ink = measureInk(letter,size,type.fontWeight,type.fontFamily);
+      metrics.set(letter,{advance,left:ink?.left ?? 0,right:ink ? ink.right-advance : 0});
+    }
+    let widest = 0;
+    for (const title of titles) {
+      const letters = Array.from(title.textContent,letter => metrics.get(letter));
+      const first = letters[0].left, last = letters.at(-1).right;
+      const inkWidth = letters.reduce((sum,letter) => sum + letter.advance,first + last);
+      widest = Math.max(widest,inkWidth + (letters.length-1) * size * .014);
+      title.style.setProperty('--first-bearing',first.toFixed(3)+'px');
+      title.style.setProperty('--last-bearing',last.toFixed(3)+'px');
+    }
+    if (widest <= available || pass === 2) break;
+    size *= (available-.75)/widest;
+  }
+}
 function hashIndex() {
   const slug = location.hash.slice(1).toLowerCase();
   return cards.findIndex(card => card.dataset.page === (slug === 'memento' ? 'studio' : slug === 'projects' ? 'portfolio' : slug));
@@ -24,21 +60,9 @@ function sizeHome() {
     '--card-pad':frame.padding, '--cut':frame.cut, '--previous-y':frame.previousY,
     '--next-y':frame.nextY, '--arrow-h':frame.arrowHeight};
   for (const [name, value] of Object.entries(sizes)) hub.style.setProperty(name, value + 'px');
-  const type = getComputedStyle(cards[0].querySelector('h2'));
-  const tracking = parseFloat(type.letterSpacing) / parseFloat(type.fontSize) || 0;
-  const available = frame.width - 2 * frame.padding - 2;
+  fitTitles(frame);
   for (const card of cards) {
-    const title = card.querySelector('h2');
-    let size = frame.height * .32;
-    // Measure again at the fitted size to account for Inter's optical sizing.
-    for (let pass = 0; pass < 2; pass++) {
-      const ink = measureInk(title.textContent, size, type.fontWeight, type.fontFamily, tracking * size);
-      const width = ink ? Math.max(ink.width, ink.advance) : size * 5.25;
-      if (width <= available) break;
-      size *= available / width;
-    }
-    title.style.fontSize = size.toFixed(3) + 'px';
-    card.querySelector('img').sizes = Math.ceil(frame.width) + 'px';
+    card.querySelector('img').sizes = Math.ceil(Math.max(frame.width, frame.height * 2)) + 'px';
   }
 }
 function markSection(index) {
@@ -49,7 +73,7 @@ function markSection(index) {
 }
 const initial = Math.max(0, hashIndex());
 const slider = new Slider(hub, {
-  cards:'.home-card', axis:'y', threeVisible:true, active:initial, fit:sizeHome,
+  cards:'.home-card', axis:'y', threeVisible:true, wheel:false, active:initial, fit:sizeHome,
   onSettle:markSection,
   onCommit(index) {
     const card = cards[index];
@@ -57,6 +81,7 @@ const slider = new Slider(hub, {
     history.replaceState(history.state, '', '#' + card.dataset.page);
   }
 });
+bindHomeWheel(slider);
 document.fonts?.ready.then(() => slider.scheduleMeasure());
 markSection(initial);
 previous.hidden = next.hidden = false;

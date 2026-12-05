@@ -17,6 +17,7 @@ const LIFE = {
   trail:{rise:.06, steps:[4, 6], tempo:[.11, .15], fall:.55},
   wave:{rise:.14, steps:[1, 2], tempo:[.13, .17], fall:[.6, .9]},
   swell:{rise:.38, steps:0, tempo:.55, fall:.72},
+  homeFold:{rise:.64, steps:0, tempo:1.55, fall:[.88,1.3]},
   word:{rise:.05, steps:[8, 10], tempo:[.07, .09], fall:.35}
 };
 // A front torn by slow noise: sparse cells reached at their own moment. Calm: slower, sparser, one at a time.
@@ -121,7 +122,7 @@ export class CellField {
     if (ground) {
       // The lit glyph covers the letter of the wall beneath it.
       ctx.globalAlpha = Math.min(1, ground);
-      ctx.fillStyle = '#000';
+      ctx.fillStyle = this.ground || '#000';
       ctx.fillRect(x, y, PITCH, PITCH);
     }
     ctx.globalAlpha = clamp(alpha);
@@ -139,8 +140,8 @@ export class CellField {
   ignite(id, strength, options = {}) {
     if (id < 0 || id >= this.count) return;
     const existing = this.active.get(id);
-    const swell = options.life === 'swell';
-    if (swell && existing && existing.life !== 'swell') return;
+    const swell = options.life === 'swell' || options.life === 'homeFold';
+    if (swell && existing && existing.life !== options.life && !options.viewportWave) return;
     if (existing?.pinned && this.time < existing.until && options.letter === undefined) return;
     const pinned = options.letter !== undefined, life = LIFE[options.life] || LIFE.ambient;
     const warm = !!options.warm, hot = pinned || !!options.hot, quiet = !!options.quiet;
@@ -171,22 +172,6 @@ export class CellField {
       if (id >= 0) this.schedule(id, travel * samples[i + 2], strength * samples[i + 3], options);
     }
     return true;
-  }
-  // Sample the window itself so portrait, ultrawide and corner-origin waves
-  // have even coverage. These events share the distortion ring's clock and speed.
-  viewportFront(x, y, {reach, speed, delay}) {
-    const options = {life:'wave', warm:true, surface:true, feed:false, floor:.82, viewportWave:++this.viewportWave};
-    const spacing = Math.max(32, Math.sqrt(this.width * this.view / 480));
-    const across = Math.ceil(this.width / spacing), down = Math.ceil(this.view / spacing);
-    this.viewportUntil = Math.max(this.viewportUntil, this.time + delay + reach / speed + 1.1);
-    this.waveUntil = Math.max(this.waveUntil, this.viewportUntil);
-    for (let row = 0; row < down; row++) {
-      for (let col = 0; col < across; col++) {
-        const id = this.cellAt((col + range(.14,.86)) * this.width / across, (row + range(.14,.86)) * this.view / down);
-        const distance = Math.hypot(this.x(id) - x, this.y(id) - y);
-        this.schedule(id, delay + distance / speed, range(.42,.75) * (1 - .24 * clamp(distance / Math.max(1,reach))), options);
-      }
-    }
   }
   impulse(x, y, {power=1, quiet=false, cells=null, reach=Infinity, input=false, moving=false, warm=true, surface=true, feed=true, speed=WAVE.speed} = {}) {
     if (!this.cols) return false;
@@ -247,7 +232,7 @@ export class CellField {
           // Decoded: the glyph settles on the letter of the wall beneath it, with a short flash.
           cell.resolved = true;
           cell.until = this.time;
-          if (cell.target >= 0) {cell.letter = cell.target; cell.flash = cell.life === 'swell' ? 0 : 1;}
+          if (cell.target >= 0) {cell.letter = cell.target; cell.flash = cell.life === 'swell' || cell.life === 'homeFold' ? 0 : 1;}
         }
       }
       const age = this.time - cell.start, after = Math.max(0, this.time - cell.until);
