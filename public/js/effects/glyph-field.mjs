@@ -1,7 +1,7 @@
 import { CellField, PITCH, WORD, TONE, range, clamp, hash, noise } from './glyph-cells.mjs';
 
 import { GlyphDistortion } from './glyph-distortion.mjs';
-import { HomeGlyphMotion } from './home-glyph-motion.mjs';
+import { homeFold } from './home-glyph-motion.mjs';
 
 function marginOpacity(distance, margin) {
   const start = margin * .4, end = Math.max(margin + 20, margin * 1.3);
@@ -75,15 +75,6 @@ class Backdrop {
       this.ink[id] = (.035 + .13 * field.density[id]) * (.15 + .85 * this.mask[id % cols]) * (.52 + .48 * hash(id, 5));
       field.stamp(this.baseCtx, id, field.base[id], this.ink[id], TONE.grey);
     }
-    if (this.home || this.carry || this.homeMotion) {
-      this.homeMotion ??= new HomeGlyphMotion(field,this.layer);
-      this.homeMotion.resize();
-      if (this.carry) {
-        const {x,y,at,phases} = this.carry;
-        this.homeMotion.wave({x:x*width,y:y*view},(Date.now()-at)/1000,phases);
-        this.carry = null;
-      }
-    }
     this.shownLetter = new Int8Array(count).fill(-1);
     this.shownAlpha = new Float32Array(count);
   }
@@ -104,7 +95,6 @@ class Backdrop {
         }
         this.turning.set(id, {start:f.time, previous:f.base[id]});
         f.base[id] = (f.base[id] + 1 + Math.floor(4 * hash(id, tick))) % 5;
-        this.homeMotion?.drawLetter(id);
         this.nextLetter[id] = f.time + this.period[id] * (.8 + .4 * hash(tick, id));
       }
     }
@@ -263,23 +253,20 @@ class Backdrop {
         field.schedule(id, at + .9 + .38*Math.sin(u*9+phase), luminosity * .43, options);
     }
   }
-  updateSwell() {
-    const field=this.field;
+  // Runs before the shared cells advance.
+  before(dt) {
+    const field = this.field;
+    this.driftLetters();
+    this.paintWord();
     if (field.time >= this.nextSwell) {
       if (this.home) {
-        this.homeMotion.wave();
-        this.nextSwell = field.time + range(5.4,8.2);
+        homeFold(field);
+        this.nextSwell = field.time + range(9,14);
       } else {
         this.swell();
         this.nextSwell = field.time + range(2.6,4.1);
       }
     }
-  }
-  before(dt) {
-    const field=this.field;
-    this.driftLetters();
-    this.paintWord();
-    this.updateSwell();
     for (let n = (this.rate || AMBIENT.rate[0]) * dt; n > 0; n--) if (Math.random() < n) this.glitch();
     if (field.time >= this.wordAt) {this.decrypt(); this.wordAt = field.time + range(16, 30) + 3;}
   }
@@ -295,27 +282,7 @@ export function mountGlyphField(layer) {
   let backdrop = null, timer = 0, frame = 0, resizing = 0, previous = 0, sizeKey = '';
   let pointer = null, motionSample = null, nextMotionAt = 0;
   const pending=[];
-  let lastInput=-Infinity, lateFrames=0, lastPress=null, carry=null;
-  // A native link can replace the document before the first frame of a tap.
-  // Consume a short-lived cue only in the particular destination of that tap.
-  const cueKey='memento-home-wave';
-  if (!home) {
-    try {
-      const saved=sessionStorage.getItem(cueKey);
-      const item=saved && JSON.parse(saved);
-      if (saved) sessionStorage.removeItem(cueKey);
-      if (item?.url===location.href && Date.now()-item.at<6500 &&
-          [item.x,item.y,item.at,...(item.phases || [])].every(Number.isFinite) &&
-          item.phases?.length===2 &&
-          performance.getEntriesByType('navigation')[0]?.type==='navigate') carry=item;
-    } catch { /* The visual is optional when storage is disabled. */ }
-  } else document.addEventListener('click', event => {
-    const link=event.target.closest?.('a[href]');
-    if (!link || event.defaultPrevented || !event.detail || event.button!==0 ||
-        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target || link.hasAttribute('download') ||
-        link.origin!==location.origin || link.pathname===location.pathname || !lastPress || Date.now()-lastPress.at>700) return;
-    try {sessionStorage.setItem(cueKey,JSON.stringify({...lastPress,url:link.href}));} catch { /* Keep native navigation. */ }
-  });
+  let lastInput=-Infinity, lateFrames=0;
   const listeners = {ready:new Set(), impulse:new Set()};
   const emit = (name, ...args) => { for (const listener of listeners[name]) listener(...args); };
   const still = () => motion.matches || forced.matches;
@@ -324,17 +291,15 @@ export function mountGlyphField(layer) {
   function stop() {
     clearTimeout(timer); cancelAnimationFrame(frame); timer = frame = previous = 0;
     pointer = motionSample = null;
-    backdrop?.homeMotion?.leave();
     backdrop?.distortion?.clear();
   }
   function rest() { stop(); layer.removeAttribute('data-live'); }
   function nextTick() {
-    const interval = 1000 / (home && saveData ? 16 : coarse.matches ? (home ? 24 : 18) : 30);
+    const interval = 1000 / (coarse.matches ? 18 : 30);
     // Keep Home's canvas on a capped, independent clock while the slider
     // owns the compositor frames. The visibility and motion policies still stop it.
     if (home || backdrop.distortion?.active) {
-      const wait=home && previous ? Math.max(4,interval-(performance.now()-previous)) : interval;
-      timer = setTimeout(() => {timer = 0; tick(performance.now());}, wait);
+      timer = setTimeout(() => {timer = 0; tick(performance.now());}, interval);
     } else {
       timer = setTimeout(() => {timer = 0; frame = requestAnimationFrame(tick);}, interval - 8);
     }
@@ -355,21 +320,11 @@ export function mountGlyphField(layer) {
       backdrop.trail(motionSample,dt);
       motionSample = null;
     }
-    field.step(dt, () => {
-      if (!saveData) backdrop.before(dt);
-      else if (home) backdrop.updateSwell();
-    });
-    if (backdrop.homeMotion) {
-      backdrop.homeMotion.paint();
-      if (!home && !backdrop.homeMotion.active) {
-        backdrop.homeMotion.wall.remove();
-        backdrop.homeMotion=null;
-      }
-    }
-    backdrop.distortion?.paint(now);
+    field.step(dt,saveData ? null : () => backdrop.before(dt));
+    backdrop.distortion?.paint(home ? field.time * 1000 : now);
     // Reserve time for scrolling and card transforms on a busy device.
     if (performance.now() - started > 11) nextMotionAt = now + 60;
-    if(saveData && !home && !field.active.size && !field.scheduled.size && !backdrop.distortion?.active && !backdrop.homeMotion?.active){previous=0;return;}
+    if(saveData && !field.active.size && !field.scheduled.size && !backdrop.distortion?.active){previous=0;return;}
     nextTick();
   }
   function start() { if (backdrop && !halted() && !frame && !timer) frame = requestAnimationFrame(tick); }
@@ -390,8 +345,6 @@ export function mountGlyphField(layer) {
         if (home) viewportWave(x, y, false);
         else field.impulse(x, y, {quiet:true, warm:false, power:.35, reach:700});
       });
-      backdrop.carry=carry;
-      carry=null;
       field.renderers.unshift(backdrop);
     }
     if (sizeKey !== key || !layer.hasAttribute('data-live')) {
@@ -408,9 +361,7 @@ export function mountGlyphField(layer) {
   function changePolicy() { if (still()) rest(); else resize(); }
   function viewportWave(x, y, fromTouch) {
     emit('impulse', x, y, {input:fromTouch, surface:true, feed:false});
-    const phases=[range(0,Math.PI*2),range(0,Math.PI*2)];
-    backdrop.homeMotion.wave({x,y},0,phases);
-    if (fromTouch) lastPress={x:x/field.width,y:y/field.view,at:Date.now(),phases};
+    homeFold(field,{x,y},fromTouch);
   }
   function impulse(x, y, options = {}) {
     if (halted()) return false;
@@ -419,15 +370,15 @@ export function mountGlyphField(layer) {
       return false;
     }
     if (home && options.intro) {
-      backdrop.homeMotion.wave();
-      backdrop.nextSwell = field.time + range(5.4,8.2);
+      homeFold(field);
+      backdrop.nextSwell = field.time + range(9,14);
       start();
       return true;
     }
     const now=performance.now();
     // A tap inside the 3D Studio can also report a model-edge reflection during the same input.
     if(options.input) {
-      if(!home && now-lastInput < 60) return false;
+      if(now-lastInput < (home ? 150 : 60)) return false;
       lastInput=now;
       if (!options.moving) {
         if (home) viewportWave(x, y, true);
@@ -467,14 +418,8 @@ export function mountGlyphField(layer) {
   window.addEventListener('pagehide', stop);
   window.addEventListener('pageshow', requestResize);
   document.addEventListener('pointermove', event => {
-    if (!backdrop || (!home && saveData) || halted() || event.isPrimary === false) return;
+    if (!backdrop || saveData || halted() || event.isPrimary === false) return;
     const x=event.clientX, y=event.clientY;
-    if (home) {
-      if (event.pointerType==='touch' || event.target?.closest?.('.mm-dock,.mm-header')) backdrop.homeMotion.leave();
-      else backdrop.homeMotion.hover(x,y);
-      start();
-      return;
-    }
     const dx = pointer?.id === event.pointerId ? x - pointer.x : 0;
     const dy = pointer?.id === event.pointerId ? y - pointer.y : 0;
     const distance = Math.hypot(dx,dy);
@@ -487,7 +432,6 @@ export function mountGlyphField(layer) {
   }, {passive:true});
   const endPointer = () => {
     pointer = motionSample = null;
-    backdrop?.homeMotion?.leave();
     if (backdrop) backdrop.travel = backdrop.waveTravel = 0;
   };
   document.addEventListener('pointercancel',endPointer,{passive:true});

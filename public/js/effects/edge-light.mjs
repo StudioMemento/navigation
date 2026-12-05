@@ -1,4 +1,4 @@
-import { acceptsLight, available, boxDistance, faceOf, MOVING, outlinePoints, projectedOutline, slideOf } from './surface-targets.mjs';
+import { acceptsLight, available, boxDistance, faceOf, MOVING, outlinePoints, slideOf } from './surface-targets.mjs';
 
 const SVG = 'http://www.w3.org/2000/svg';
 let sequence = 0;
@@ -29,9 +29,7 @@ function makeEdge(card, band) {
   const root = svg('svg', {class:'mm-edge','aria-hidden':'true',focusable:'false',preserveAspectRatio:'none'});
   const defs = svg('defs'), shape = svg('path',{id});
   const radial = svg('radialGradient',{id:id+'-spot',gradientUnits:'userSpaceOnUse'});
-  const stops=home ? [[0,'#fff0d8',1],[.12,'#ffc397',1],[.26,'#ff9463',.95],[.42,'#ff7950',.38],[.54,'#ff9b69',.55],[.76,'#ff7950',.17],[1,'#ff7950',0]]
-    : [[0,'#ffcc9f',1],[.22,'#ffae79',.94],[.56,'#ff8b5a',.54],[.82,'#ff7950',.15],[1,'#ff7950',0]];
-  for (const [offset,color,opacity] of stops) {
+  for (const [offset,color,opacity] of [[0,'#ffcc9f',1],[.22,'#ffae79',.94],[.56,'#ff8b5a',.54],[.82,'#ff7950',.15],[1,'#ff7950',0]]) {
     radial.append(svg('stop',{offset,'stop-color':color,'stop-opacity':opacity}));
   }
   const gradient = band ? svg('linearGradient',{id:id+'-band',gradientUnits:'userSpaceOnUse',x1:0,x2:0}) : radial;
@@ -50,22 +48,14 @@ function makeEdge(card, band) {
   const exterior = svg('path',{'clip-rule':'evenodd'});
   clip.append(exterior);
   const blur = svg('filter',{id:id+'-diffusion',filterUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'});
-  blur.append(svg('feGaussianBlur',{stdDeviation:home ? 3.6 : 2.5}));
+  blur.append(svg('feGaussianBlur',{stdDeviation:home ? 3.2 : 2.5}));
   defs.append(clip,blur);
 
   // Clip after convolution, so the lit bevel spills only onto the surrounding ground.
   const clipped = svg('g',{'clip-path':'url(#'+clip.id+')'});
-  const halo = stroke(home ? 9 : 4,home ? .95 : .74);
+  const halo = stroke(home ? 5 : 4,.74);
   halo.setAttribute('filter','url(#'+blur.id+')');
-  base.append(halo,stroke(home ? 2.8 : 1.65,.96));
-  let echo=null;
-  if (home && !band) {
-    echo=svg('radialGradient',{id:id+'-glint',href:'#'+id+'-spot',gradientUnits:'userSpaceOnUse'});
-    defs.append(echo);
-    const glint=stroke(3.2,.92);
-    glint.setAttribute('stroke','url(#'+echo.id+')');
-    base.append(glint);
-  }
+  base.append(halo,stroke(home ? 2 : 1.65,.91));
   const pulse = svg('g',{opacity:0,stroke:'url(#'+flashGradient.id+')'});
   pulse.append(stroke(2.2,.78));
   clipped.append(base,pulse);
@@ -73,7 +63,7 @@ function makeEdge(card, band) {
   const face=faceOf(card);
   let holder = null;
   if (slideOf(card) === card || (face!==card && getComputedStyle(card).clipPath==='none')) {
-    (home ? card.querySelector('.home-edging') || card : card).append(root);
+    card.append(root);
   } else {
     holder = document.createElement('span');
     holder.className = 'mm-static-edge';
@@ -81,7 +71,7 @@ function makeEdge(card, band) {
     holder.append(root);
     card.parentElement.append(holder);
   }
-  return {card,face,root,base,band,holder,shape,exterior,blur,gradient,echo,flashGradient,pulse,animation:null,lastPulse:0,until:0,key:'',timer:0};
+  return {card,face,root,base,band,holder,shape,exterior,blur,gradient,flashGradient,pulse,animation:null,lastPulse:0,until:0,key:'',timer:0};
 }
 
 function align(edge, box) {
@@ -111,16 +101,14 @@ function align(edge, box) {
     }
     root.setAttribute('viewBox','0 0 '+width+' '+height);
     const radius=Math.min(350,Math.max(110,Math.min(width,height)*.84));
-    if (!edge.band) edge.gradient.setAttribute('r',edge.echo ? Math.max(69,Math.min(169,height*.42)) : radius);
-    edge.echo?.setAttribute('r',Math.max(14,Math.min(34,height*.10)));
+    if (!edge.band) edge.gradient.setAttribute('r',radius);
     edge.flashGradient.setAttribute('r',Math.min(radius,190));
   }
   return true;
 }
 
 export function edgeLight(cards) {
-  const home = document.documentElement.dataset.mementoNative === 'home';
-  const hintRange = 220;
+  const hintRange = document.documentElement.dataset.mementoNative === 'home' ? 64 : 220;
   const live = new Map();
   function drop(edge) {
     clearTimeout(edge.timer);
@@ -172,38 +160,9 @@ export function edgeLight(cards) {
     }
     finishTargets(next);
   }
-  function homeTarget(point, next) {
-    const reach=Math.max(24,Math.min(42,innerHeight*.05));
-    for (const card of cards) {
-      if (!card.hasAttribute('data-slide-visible')) continue;
-      const face=faceOf(card), box=face.getBoundingClientRect();
-      if (boxDistance(box,point)>reach) continue;
-      const hull=projectedOutline(card,face);
-      let nearest=null;
-      for (let i=0;i<hull.length;i++) {
-        const a=hull[i], b=hull[(i+1)%hull.length], dx=b.x-a.x, dy=b.y-a.y;
-        const t=Math.max(0,Math.min(1,((point.x-a.x)*dx+(point.y-a.y)*dy)/(dx*dx+dy*dy || 1)));
-        const gap=Math.hypot(point.x-a.x-t*dx,point.y-a.y-t*dy);
-        if (gap>=reach || (nearest && nearest.gap<=gap)) continue;
-        const u=(t/b.w)/((1-t)/a.w+t/b.w), length=Math.hypot(b.lx-a.lx,b.ly-a.ly) || 1;
-        nearest={x:a.lx+(b.lx-a.lx)*u,y:a.ly+(b.ly-a.ly)*u,gap,
-          tx:(b.lx-a.lx)/length,ty:(b.ly-a.ly)/length,along:u*length,length};
-      }
-      if (!nearest) continue;
-      const edge=getEdge(card,box);
-      if (!edge) continue;
-      const {x,y,gap,tx,ty,along,length}=nearest, t=1-gap/reach;
-      edge.gradient.setAttribute('cx',x);edge.gradient.setAttribute('cy',y);
-      const offset=Math.min(length,Math.max(0,along+47+11*Math.sin(along/37)))-along;
-      edge.echo.setAttribute('cx',x+tx*offset);edge.echo.setAttribute('cy',y+ty*offset);
-      edge.base.style.opacity=(t*t*(3-2*t)).toFixed(3);
-      next.add(card);
-    }
-  }
   function target(point, {primary=null,scope=null,hints=true} = {}) {
     const next = new Set();
-    if (point && home) {homeTarget(point,next);}
-    else if (point) {
+    if (point) {
       const choices = [];
       for (const card of primary && !hints ? [primary] : cards) {
         if (card !== primary && !hints || !acceptsLight(card) || (scope && !scope.contains(card))) continue;
