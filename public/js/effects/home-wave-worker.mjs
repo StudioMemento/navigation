@@ -1,4 +1,4 @@
-import {waveEngine} from './home-wave-engine.mjs';
+import {waveEngine} from './home-wave-engine.mjs?r=61';
 
 let engine;
 self.onmessage=({data})=>{

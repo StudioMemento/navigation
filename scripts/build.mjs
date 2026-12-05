@@ -1,26 +1,28 @@
-import { legalFooter, homeFiscal } from '../templates/legal.mjs';
+import { sharedLegal, homeFiscal } from '../templates/legal.mjs';
 import { servicesLegal } from '../templates/services-legal.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { navigation, scrollCue, glyphField, glyphAtlas } from '../templates/navigation.mjs';
 import { homeTitle, homeTypeDefs } from '../templates/home-type.mjs';
 import { PAGES } from '../templates/home-config.mjs';
-import { readyCard } from '../public/js/ready-card.mjs';
+import { readyCard, contactEnding } from '../public/js/ready-card.mjs';
 import { startPage } from '../templates/start.mjs';
 import { catalogue } from '../public/services/src/content.js';
 import { boards, dots, categories, grid } from '../public/services/src/render.js';
-import { sharpChevronPath, readyChevron } from '../public/js/interface-icons.mjs';
-import { benefitMarkup, domainSources, domainSizes } from '../public/levelup/src/benefit-markup.js';
+import { sharpChevronPath } from '../public/js/interface-icons.mjs';
+import { benefitMarkup, domainSources, domainSizes, stepMarkup } from '../public/levelup/src/benefit-markup.js';
+import { visionMarkup } from '../public/levelup/src/vision-markup.js';
 
 import { facetTexture } from '../templates/facet-texture.mjs';
 
 const root=new URL('../',import.meta.url);
 const read=file=>readFile(new URL(file,root),'utf8');
 const readJSON=async file=>JSON.parse(await read(file));
+const generalLegal = sharedLegal();
 async function output(file,html) {
   const target=new URL('public/'+file,root);
   await mkdir(new URL('./',target),{recursive:true});
   if (['services/index.html','start/index.html','levelup/index.html'].includes(file)) html=html.replace('<head>','<head><base href="/'+file.split('/')[0]+'/">');
-  if (['start/index.html','portfolio.html','levelup/index.html','404.html'].includes(file)) html=html.replace('</body>',legalFooter()+'</body>');
+  if (['start/index.html','portfolio.html','404.html'].includes(file)) html=html.replace('</body>',generalLegal.footer+generalLegal.dialog+'</body>');
   if (file==='index.html' && homeFiscal) html=html.replace('</main>','</main><small class="home-fiscal">'+homeFiscal+'</small>');
   await writeFile(target,html.trim()+'\n');
 }
@@ -40,7 +42,7 @@ function sharedHead(slug) {
   <meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${url}">
   <meta property="og:image" content="${escape(slug==='home' ? site.origin+'/assets/home-r57/studio.webp' : site.sharingImage)}"><meta name="twitter:card" content="summary_large_image">
   ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">
-  ${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css${slug === 'services' ? '?r=60' : ''}"><script type="module" src="/js/site.mjs"></script>`;
+  ${documentInput}<link rel="stylesheet" href="/site.css?r=61"><link rel="stylesheet" href="/visuals.css?r=61"><script type="module" src="/js/site.mjs?r=61"></script>`;
 }
 function frame(slug,body,css,js,head='') {
   const page=meta(slug);
@@ -83,7 +85,7 @@ await output('navigation/home-glyph-atlas.svg',glyphAtlas(.80));
 await output('navigation/type-facets.svg',facetTexture());
 await output('index.html',frame('home',`<main id="hub" aria-label="Esplora Memento" aria-roledescription="carosello" tabindex="-1"><h1 class="mm-sr">${escape(site.home.heading)}</h1>
 ${homeTypeDefs()}<div id="home-viewport"><div id="scene">${PAGES.map(homeCard).join('\n')}</div></div>${arrow('previous','Sezione precedente',sharpChevronPath)}${arrow('next','Sezione successiva','M0 0 32 32 64 0 54 5.5 32 25.5 10 5.5Z')}
-<p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p></main>`,'/home.css','/js/home.mjs'));
+<p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p></main>`,'/home.css','/js/home.mjs?r=61'));
 // The supplied V7 build resolves its models, workers and WASM relative to its hashed JS modules.
 const studioEntry = (await read('templates/studio.html')).replaceAll('./assets/', '/studio/app/assets/');
 const studioBody = studioEntry.match(/<main\b[\s\S]*?<\/main>/)[0];
@@ -104,9 +106,7 @@ for(const slug of ['services','projects','levelup']) {
   if(slug==='services'){
     const legal = servicesLegal(contact);
     html=html.replace('<!--detail-scroll-cue-->',scrollCue('Scorri il dettaglio','service-detail'))
-      .replace('<!--services-ready-arrow-->',readyChevron('services-start'))
-      .replace('<!--services-start-url-->',escape(catalogue.config.startUrl))
-      .replace('<!--services-legal-footer-->',legal.footer)
+      .replace('<!--services-ending-->',contactEnding({section:'finale',id:'start-link',href:catalogue.config.startUrl,footer:legal.footer}))
       .replace('<!--services-legal-dialog-->',legal.dialog);
     for(const [id,body] of Object.entries({
       'bundle-boards':boards(catalogue.bundles,'bundle-boards'),
@@ -120,7 +120,10 @@ for(const slug of ['services','projects','levelup']) {
   if(slug==='levelup'){
     html=html.replace('<!--domain-sources-->',domainSources('assets/r48/web.webp')).replace('<!--domain-sizes-->',domainSizes)
       .replace('<div class="carousel-stage"></div>','<div class="carousel-stage">'+benefitMarkup()+'</div>')
-      .replace('<!--levelup-cta-->',cta('contatto','contact-link','/start/?from=levelup'));
+      .replace('<!--levelup-visions-->',visionMarkup())
+      .replace('<!--levelup-steps-->',stepMarkup())
+      .replace('<!--levelup-cta-->',contactEnding({section:'contatto',id:'contact-link',href:'/start/?from=levelup',footer:generalLegal.footer}))
+      .replace('</body>',generalLegal.dialog+'</body>');
   }
   await output(slug==='projects'?'portfolio.html':slug+'/index.html',html);
 }
@@ -136,14 +139,14 @@ const oldPaths=[
 ];
 for(const path of oldPaths) {
   const dest=historicDestination(path);
-  await output(path+'/index.html',`<!doctype html><html lang="it" data-memento-native="redirect"><head><meta charset="utf-8"><meta name="theme-color" content="#090909"><link rel="stylesheet" href="/site.css"><title>Memento</title>${favicon}<link rel="canonical" href="${site.origin+dest}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${dest}">${documentInput}<script src="/js/redirect.js" data-destination="${dest}"></script></head><body><a href="${dest}">Apri la pagina</a></body></html>`);
+  await output(path+'/index.html',`<!doctype html><html lang="it" data-memento-native="redirect"><head><meta charset="utf-8"><meta name="theme-color" content="#090909"><link rel="stylesheet" href="/site.css?r=61"><title>Memento</title>${favicon}<link rel="canonical" href="${site.origin+dest}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${dest}">${documentInput}<script src="/js/redirect.js" data-destination="${dest}"></script></head><body><a href="${dest}">Apri la pagina</a></body></html>`);
 }
 await output('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['home',...PAGES.map(p=>p.slug)].map(s=>'<url><loc>'+canonical(s)+'</loc></url>').join('')+'</urlset>');
 await output('robots.txt','User-agent: *\nAllow: /\nSitemap: '+site.origin+'/sitemap.xml');
 // The 404: the number written by the wall of glyphs, and a card with the way back to every section.
 const exits=[{slug:'',label:'Home'},...PAGES].map(page=>`<a href="/${page.slug?page.slug+(page.slug==='portfolio'?'':'/'):''}">${escape(page.label)}</a>`).join('');
 await output('404.html',`<!doctype html><html lang="it" data-memento-native="404"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#090909"><meta name="robots" content="noindex"><title>Pagina non trovata — Memento</title>
-  ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script><script type="module" src="/js/missing.mjs"></script></head><body>${navigation('404')}
+  ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">${documentInput}<link rel="stylesheet" href="/site.css?r=61"><link rel="stylesheet" href="/visuals.css?r=61"><script type="module" src="/js/site.mjs?r=61"></script><script type="module" src="/js/missing.mjs"></script></head><body>${navigation('404')}
   <main class="mm-missing" id="main"><h1 class="mm-sr">Pagina non trovata (errore 404)</h1><canvas class="mm-missing-code" aria-hidden="true"></canvas>
   <section class="mm-missing-card mm-tab" aria-labelledby="missing-title"><h2 class="mm-type" id="missing-title">Questa pagina non esiste.</h2>
   <p>Forse si è spostata, o il link non è più valido. Riparti da qui:</p><nav class="mm-missing-links" aria-label="Sezioni del sito">${exits}</nav></section></main></body></html>`);

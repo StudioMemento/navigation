@@ -13,15 +13,15 @@ export const benefits = [
 export const serviceUrl = item => `${SERVICES_URL}#${item.id}`;
 
 export const visions = [
-  { id: 'product', title: ['Il tuo prodotto, protagonista.'], copy: 'Il suo valore, nei materiali e nei dettagli.', alt: 'Cuffie premium con materiali e dettagli di prodotto', before: 'assets/r48/product-before.webp', after: 'assets/r48/product-after.webp' },
-  { id: 'brand', title: ['La tua identità, ovunque.'], copy: 'Un solo stile, dal packaging allo schermo.', alt: 'Packaging per caffetteria e pagina mobile con la stessa composizione grafica', before: 'assets/r48/brand-before.webp', after: 'assets/r48/brand-after.webp' },
-  { id: 'collection', title: ['La tua collezione, da scoprire.'], copy: 'Esplora i prodotti prima di averli davanti.', alt: 'Poltrona, lampada e catalogo digitale della collezione', before: 'assets/r48/collection-before.webp', after: 'assets/r48/collection-after.webp' },
+  { id: 'product', title: 'Il tuo prodotto, protagonista.', copy: 'Il suo valore, nei materiali e nei dettagli.', alt: 'Cuffie SONO con padiglioni in metallo verde, cuscinetti in pelle e confezione coordinata.' },
+  { id: 'brand', title: 'La tua identità, ovunque.', copy: 'Un solo stile, dal packaging allo schermo.', alt: 'Il marchio Fonda sulla confezione di caffè, sulla tazzina e sullo schermo dello smartphone.' },
+  { id: 'collection', title: 'La tua collezione, da scoprire.', copy: 'Esplora i prodotti prima di averli davanti.', alt: 'Poltrona Orma in bouclé color terracotta con lampada in metallo e catalogo coordinato.' },
 ];
 
 export const steps = [
-  { number: '01', title: ['Capiamo', 'il tuo obiettivo.'], copy: 'Da dove parti, dove vuoi arrivare.\nCominciamo da qui.', asset: 'assets/matrix/v09/step-idea.webp' },
-  { number: '02', title: ['Definiamo', 'il progetto.'], copy: 'Scegliamo insieme cosa realizzare.\nE come farlo funzionare per te.', asset: 'assets/matrix/v09/step-project.webp' },
-  { number: '03', title: ['Prepariamo', 'l’offerta.'], copy: 'Attività, tempi e costi.\nTutto chiaro, prima di iniziare.', asset: 'assets/matrix/v09/step-offer.webp' },
+  { number: '01', title: 'Raccontaci l’idea.', copy: 'Da dove parti e cosa vuoi ottenere?', asset: 'assets/matrix/v09/step-idea.webp' },
+  { number: '02', title: 'Definiamo il progetto.', copy: 'Scegliamo insieme formato e contenuti.', asset: 'assets/matrix/v09/step-project.webp' },
+  { number: '03', title: 'Ricevi il preventivo.', copy: 'Trovi attività, tempi e costi nella nostra proposta.', asset: 'assets/matrix/v09/step-offer.webp' },
 ];
 
 // Public production aliases. No preview deployment URLs or legacy Memento routes.

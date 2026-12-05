@@ -20,48 +20,56 @@ html[data-memento-native] {
 @media (max-width:767px) { html[data-memento-native] {--mm-rail:80vw;--mm-nav-plate:38px;} }
 html[data-memento-native] body { isolation:isolate; position:relative; min-height:100vh; }
 
-/* Three registered strata on each fixed wall. The exposure tapers through the
-   edge of the content rail. Static and live versions share the same projection. */
+/* The gutter is measured against the stable layout viewport, including while
+   the scroll cue starts or the mobile address bar moves. */
 .mm-glyph-field {
-  --gutter:calc((100% - var(--content-width)) / 2);
-  --wall-extent:min(44vw,calc(var(--gutter) + clamp(44px,8.5vw,144px)));
-  --depth-still:url('/navigation/depth-desktop.webp?r=60');
-  position:fixed;inset:0;box-sizing:border-box;padding-left:var(--gutter);z-index:-1;pointer-events:none;overflow:hidden;
+  --gutter:calc((100vw - var(--content-width)) / 2);
+  --wall-extent:min(47vw,calc(var(--gutter) + clamp(64px,12vw,224px)));
+  --depth-still:url('/navigation/depth-desktop.webp?r=61');
+  position:fixed;top:0;left:0;box-sizing:border-box;width:100vw;height:100vh;
+  padding-left:var(--gutter);z-index:-1;pointer-events:none;overflow:hidden;
 }
-@media (pointer:coarse) {.mm-glyph-field {bottom:auto;height:100vh;height:100svh;}}
-@media (max-width:1279px) {.mm-glyph-field {--depth-still:url('/navigation/depth-tablet.webp?r=60');}}
-@media (max-width:767px) {.mm-glyph-field {--depth-still:url('/navigation/depth-phone.webp?r=60');}}
-@media (min-width:1600px) and (min-aspect-ratio:21/10) {.mm-glyph-field {--depth-still:url('/navigation/depth-wide.webp?r=60');}}
+@media (pointer:coarse) {.mm-glyph-field {height:100svh;}}
+@media (max-width:1279px) {.mm-glyph-field {--depth-still:url('/navigation/depth-tablet.webp?r=61');}}
+@media (max-width:767px) {.mm-glyph-field {--depth-still:url('/navigation/depth-phone.webp?r=61');}}
+@media (min-width:1600px) and (min-aspect-ratio:21/10) {.mm-glyph-field {--depth-still:url('/navigation/depth-wide.webp?r=61');}}
 .mm-glyph-field::before,.mm-glyph-field::after {
-  content:"";position:absolute;top:0;bottom:0;width:var(--wall-extent);pointer-events:none;
+  position:absolute;top:0;bottom:0;width:var(--wall-extent);pointer-events:none;
   background:var(--depth-still) left center / 200% 100% no-repeat;
 }
 .mm-glyph-field::before {left:0;}
 .mm-glyph-field::after {right:0;background-position:right center;}
-.mm-glyph-field[data-live]::before,.mm-glyph-field[data-live]::after {opacity:0;}
-.mm-glyph-field canvas {position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;}
-.mm-glyph-field:not([data-live]) canvas {visibility:hidden;}
+.mm-glyph-field[data-still]::before,.mm-glyph-field[data-still]::after {content:"";}
+@media (prefers-reduced-motion:reduce),(scripting:none) {
+  .mm-glyph-field::before,.mm-glyph-field::after {content:"";}
+}
+.mm-glyph-field canvas {
+  position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;
+  pointer-events:none;transition:opacity .32s ease-out;
+}
+.mm-glyph-field[data-live] canvas {opacity:1;}
 .home-field-word {
-  --letter-size:clamp(7px,.73vw,11px);--word-ink:#dadada;
-  position:absolute;display:flex;gap:1px;opacity:0;pointer-events:none;
-  transform:translate(-50%,-50%) rotate(var(--word-angle,0rad));transition:opacity .55s ease-in-out;
+  --letter-size:clamp(11px,1.05vw,16px);--word-ink:#e0e0df;
+  position:absolute;display:flex;gap:2px;opacity:0;pointer-events:none;
+  transform:translate(-50%,-50%) rotate(var(--word-angle,0rad));transition:opacity .40s ease-out;
 }
 .home-field-word[data-vertical] {flex-direction:column;}
-.home-field-word.is-decoding {opacity:.36;}
+.home-field-word.is-decoding {opacity:.78;}
 .home-field-word[data-warm] {--word-ink:#ff7950;}
-.home-field-word.is-decoding[data-warm] {opacity:.65;}
+.home-field-word.is-decoding[data-warm] {opacity:.96;}
 .home-field-letter {
   flex:none;width:var(--letter-size);height:var(--letter-size);background-color:var(--word-ink);
   -webkit-mask:url('/navigation/r57-letters.png') var(--letter-stop) 0 / 500% 100% no-repeat;
   mask:url('/navigation/r57-letters.png') var(--letter-stop) 0 / 500% 100% no-repeat;
 }
-.home-field-word.is-decoding .home-field-letter {animation:mm-side-decode .68s steps(1,end) var(--decode-delay) backwards;}
+.home-field-word.is-decoding .home-field-letter {animation:mm-side-decode .85s steps(1,end) var(--decode-delay) backwards;}
 @keyframes mm-side-decode {
-  0%,32% {-webkit-mask-position:75% 0;mask-position:75% 0;}
-  16%,77% {-webkit-mask-position:25% 0;mask-position:25% 0;}
-  49% {-webkit-mask-position:100% 0;mask-position:100% 0;}
-  65% {-webkit-mask-position:0 0;mask-position:0 0;}
-  88% {-webkit-mask-position:50% 0;mask-position:50% 0;}
+  0%,35% {-webkit-mask-position:75% 0;mask-position:75% 0;opacity:.62;}
+  16%,77% {-webkit-mask-position:25% 0;mask-position:25% 0;opacity:.94;}
+  49% {-webkit-mask-position:100% 0;mask-position:100% 0;opacity:.68;}
+  65% {-webkit-mask-position:0 0;mask-position:0 0;opacity:1;}
+  88% {-webkit-mask-position:50% 0;mask-position:50% 0;opacity:.75;}
+  100% {-webkit-mask-position:var(--letter-stop) 0;mask-position:var(--letter-stop) 0;opacity:1;}
 }
 @media (prefers-reduced-motion:reduce) {.mm-glyph-field canvas,.home-field-word {display:none;}}
 

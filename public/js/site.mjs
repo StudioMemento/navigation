@@ -1,4 +1,4 @@
-import {mountGlyphField} from './effects/home-field.mjs';
+import {mountGlyphField} from './effects/home-field.mjs?r=61';
 import { fitInk } from './fit-ink.mjs';
 import { playIntro } from './effects/surface-intro.mjs';
 

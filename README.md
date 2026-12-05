@@ -1,6 +1,6 @@
-# Memento Design Studio · R60
+# Memento Design Studio · R61
 
-Il fondo dispone i glifi Memento su tre piani fissi per lato. Le pareti entrano nel margine interno e sfumano nel carbone. Piccole onde grigie attraversano un gruppo di glifi per volta. Il puntatore e il tap accendono la luce ambra e possono far decodificare la firma. I fondi statici per il movimento ridotto si rigenerano con `node scripts/render-depth-stills.mjs` (Inkscape e ImageMagick 7).
+Il fondo dispone i glifi Memento su tre piani. La sfumatura comincia sulla guida del contenuto. Click e tap fanno partire un’onda ambra dal punto di contatto, con spostamento dei glifi e decoding. Il movimento ridotto mostra una composizione statica. I fondi statici per il movimento ridotto si rigenerano con `node scripts/render-depth-stills.mjs` (Inkscape e ImageMagick 7).
 
 I dettagli dei servizi mostrano la fotografia a colori a tutta tab. `python3 scripts/render-detail-diffusion.py` rigenera con Pillow le inquadrature panoramiche e le versioni leggere per la sfocatura progressiva sotto il testo. I file già esportati sono inclusi nella build.
 
@@ -23,7 +23,8 @@ I dettagli dei servizi mostrano la fotografia a colori a tutta tab. `python3 scr
 | Immagini Home | I dieci master orizzontali e verticali sono in `sources/home-r57/`. Le WebP pronte sono in `public/assets/home-r57/`. Per riesportarle usa `python scripts/render-home.py` con Pillow e NumPy. Le immagini delle tab laterali includono la doppia penombra, il dither e il fade carbone. Le luci sono registrate sulla rispettiva foto. |
 | Servizi | `public/services/src/content.js` raccoglie le 46 voci, le consegne, gli inviti al contatto e le inclusioni dei 6 bundle. `python3 scripts/render-service-slides.py` rigenera con Pillow e NumPy le sfumature laterali e la diffusione delle foto a partire dalle copertine del catalogo. |
 | Portfolio | La pagina temporanea è in `templates/projects.html` e lo stile in `public/portfolio.css`. Le schede e i media verranno reintegrati nella fase dedicata. |
-| LevelUp e Start | Le immagini responsive sono nelle rispettive directory `assets/r48/`. I confronti di LevelUp usano due immagini registrate, in rapporto 21:9. I recapiti di Start sono in `templates/start.json`. |
+| LevelUp | `public/levelup/src/content.js` contiene i sei domini, le undici esperienze e i tre passi del preventivo. Il carosello usa `assets/slider-r61/`. I confronti in `assets/vision-r61/` passano dal matcap al prodotto brandizzato. Le tre scene Blender modificabili sono in `sources/levelup-r61/`. Il selettore sotto il player permette di scegliere la demo e avviarla. |
+| Start e contatti | I recapiti sono in `templates/start.json`. La tab finale di Servizi e LevelUp proviene da `contactEnding` in `public/js/ready-card.mjs`. |
 | Studio3D | La build V7 e le licenze sono in `public/studio/app/`. I controlli di locomozione sono in `public/studio/joystick.mjs`. In vista interna usa la levetta per spostarti e trascina la stanza per guardarti intorno. |
 
 Il Portfolio è accessibile da `/portfolio`. I vecchi percorsi di dettaglio `/projects/progetto/…` e `/portfolio/progetto/…` riportano alla pagina temporanea. Le demo accessibili da LevelUp appartengono alla rispettiva sezione.

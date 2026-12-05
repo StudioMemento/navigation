@@ -8,10 +8,12 @@
   <title>LevelUp — Memento Design Studio</title>
   
   <link rel="preload" href="assets/r48/web.webp" as="image" imagesrcset="<!--domain-sources-->" imagesizes="<!--domain-sizes-->" fetchpriority="high">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?r=61">
+  <link rel="stylesheet" href="vision.css?r=61">
+  <link rel="stylesheet" href="player.css?r=61">
   
   
-  <script type="module" src="src/app.js"></script>
+  <script type="module" src="src/app.js?r=61"></script>
 <!--global-head-->
 </head>
 <body>
@@ -19,41 +21,62 @@
   <a class="skip-link" href="#contatto">Vai al contatto</a>
   <main id="levelup">
     <section class="opening bundle-opening" aria-labelledby="page-title">
-      <header class="page-width opening-heading"><h1 id="page-title" class="gradient-text fitted-heading mm-type" data-fit data-mobile-lines="Cosa ti rende|speciale?">Cosa ti rende speciale?</h1></header>
+      <header class="page-width opening-heading"><h1 id="page-title" class="gradient-text fitted-heading mm-type" data-fit aria-label="Cosa ti rende speciale?"><span class="fit-line line-wide">Cosa ti rende speciale?</span>
+        <span class="fit-line line-phone">Cosa ti rende</span> <span class="fit-line line-phone">speciale?</span></h1></header>
       <div class="carousel bundle-carousel benefit-carousel" id="benefits" role="region" aria-roledescription="carosello" aria-label="Come valorizzare il tuo brand" aria-describedby="carousel-help"><div class="carousel-stage"></div></div>
       <nav class="carousel-controls" id="benefit-dots" aria-label="Scegli un dominio"></nav>
-      <p id="carousel-help" class="sr-only">Trascina in orizzontale, usa i punti o le frecce della tastiera. Scorri in verticale per continuare.</p>
+      <p id="carousel-help" class="sr-only">Scorri in orizzontale, usa i pulsanti ai lati o le frecce della tastiera per scegliere un dominio. La scheda centrale apre i servizi.</p>
     </section>
 
     <section class="experiences-section" aria-labelledby="experiences-title">
-      <header class="page-width section-heading"><h2 id="experiences-title" class="gradient-text fitted-heading mm-type" data-fit data-mobile-lines="Esplora le|esperienze!">Esplora le esperienze!</h2></header>
-      <div class="experience-console">
-      <div class="carousel portfolio-carousel" id="portfolio" role="region" aria-roledescription="carosello" aria-label="Esperienze Memento" aria-describedby="portfolio-help"><div class="carousel-stage"></div></div>
-      <p id="portfolio-help" class="sr-only">Scorri le miniature o usa le frecce per scegliere un’esperienza. Premi Invio per raggiungere il player. Il pulsante sulla miniatura attiva apre la demo a schermo intero.</p>
-      <div id="demo-slot" class="page-width">
-        <dialog id="demo-dialog" role="group" aria-label="Esperienza Memento"><article class="demo-panel" id="demo-panel" aria-label="Memento Food — demo interattiva" tabindex="-1">
-          <button id="close-demo" class="icon-button close-demo" type="button" aria-label="Riduci esperienza" hidden><img src="assets/icons/x.svg" alt=""></button>
-          <span class="demo-border cut-frame" aria-hidden="true"></span>
-          <div class="demo-viewport" id="demo-viewport">
-            <img id="demo-poster" src="assets/matrix/heroes/food.webp" alt="" width="1536" height="1024" loading="lazy">
-            <div id="frame-mount"></div>
-            <button type="button" class="cut-button demo-play" id="play-demo">Avvia la demo</button>
-            <div id="demo-loading" class="demo-loading" role="status" hidden>Caricamento esperienza…</div>
-            <div id="demo-fallback" class="demo-fallback" hidden><p>L’esperienza sta impiegando più del previsto.</p><div><button id="retry-demo" type="button" class="cut-button">Riprova</button><a id="fallback-link" class="cut-button" href="https://mementofood.vercel.app/" target="_blank" rel="noopener noreferrer">Apri la demo</a></div></div>
-          </div>
-        </article></dialog>
-      </div>
+      <header class="page-width section-heading"><h2 id="experiences-title" class="gradient-text fitted-heading mm-type" data-fit aria-label="Esplora le esperienze!"><span class="fit-line line-wide">Esplora le esperienze!</span>
+        <span class="fit-line line-phone">Esplora le</span> <span class="fit-line line-phone">esperienze!</span></h2></header>
+      <div class="experience-player">
+        <div id="demo-slot">
+          <dialog id="demo-dialog" role="group" aria-labelledby="demo-title">
+            <div id="demo-panel" class="demo-panel" data-mode="preview">
+              <header class="demo-toolbar">
+                <h3 id="demo-title">Memento Food</h3>
+                <div class="demo-actions">
+                  <button type="button" id="stop-demo" aria-label="Torna all’anteprima" title="Torna all’anteprima" hidden></button>
+                  <a id="open-demo" href="https://mementofood.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Apri Memento Food in una nuova scheda" title="Apri in una nuova scheda"></a>
+                  <button type="button" id="expand-demo" aria-label="Espandi esperienza" title="Espandi esperienza" aria-controls="demo-panel" aria-expanded="false"></button>
+                </div>
+              </header>
+              <div class="demo-screen" id="demo-viewport">
+                <div id="frame-mount" inert></div>
+                <div class="demo-cover">
+                  <img id="demo-poster" src="assets/matrix/heroes/food.webp" srcset="assets/matrix/heroes/food-640.webp 640w, assets/matrix/heroes/food.webp 1536w" sizes="(max-width:767px) 80vw, (max-width:1279px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 40vw, 60vw" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+                  <button type="button" class="demo-action" id="play-demo"><span aria-hidden="true"></span>Avvia esperienza</button>
+                  <p class="demo-status" id="demo-loading" role="status" hidden>Caricamento esperienza…</p>
+                  <div class="demo-recovery" id="demo-fallback" hidden>
+                    <p role="status">Il player sta impiegando più del previsto.</p>
+                    <div><button id="show-demo" type="button" class="demo-action">Mostra la demo</button><button id="retry-demo" type="button" class="demo-action">Riprova</button></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+        <nav class="demo-picker" aria-label="Scegli un’esperienza">
+          <button type="button" class="demo-direction" data-demo-step="-1" aria-label="Esperienza precedente" aria-controls="portfolio"></button>
+          <div class="demo-app-slider" id="portfolio" role="group" aria-roledescription="carosello" aria-label="Esperienze Memento" aria-describedby="portfolio-help"></div>
+          <button type="button" class="demo-direction" data-demo-step="1" aria-label="Esperienza successiva" aria-controls="portfolio"></button>
+        </nav>
+        <p id="portfolio-help" class="sr-only">Scorri le icone o usa le frecce per scegliere un’esperienza. Attiva l’icona centrale per avviarla.</p>
       </div>
     </section>
 
     <section class="vision-section page-width" aria-labelledby="vision-title">
-      <header class="section-heading"><h2 id="vision-title" class="gradient-text fitted-heading mm-type" data-fit data-mobile-lines="Immaginalo per|il tuo brand.">Immaginalo per il tuo brand.</h2></header>
-      <div class="vision-grid" id="vision-grid"></div>
+      <header class="section-heading"><h2 id="vision-title" class="gradient-text fitted-heading mm-type" data-fit aria-label="Immaginalo per il tuo brand."><span class="fit-line line-wide">Immaginalo per il tuo brand.</span>
+        <span class="fit-line line-phone">Immaginalo per</span> <span class="fit-line line-phone">il tuo brand.</span></h2></header>
+      <div class="vision-grid" id="vision-grid"><!--levelup-visions--></div>
     </section>
 
     <section class="steps-section page-width" aria-labelledby="steps-title">
-      <header class="section-heading"><h2 id="steps-title" class="gradient-text fitted-heading mm-type" data-fit data-mobile-lines="Partiamo dalla|tua idea.">Partiamo dalla tua idea.</h2></header>
-      <ol class="steps-grid" id="steps-grid"></ol>
+      <header class="section-heading"><h2 id="steps-title" class="gradient-text fitted-heading mm-type" data-fit aria-label="Partiamo dalla tua idea."><span class="fit-line line-wide">Partiamo dalla tua idea.</span>
+        <span class="fit-line line-phone">Partiamo dalla</span> <span class="fit-line line-phone">tua idea.</span></h2></header>
+      <ol class="steps-grid" id="steps-grid" role="list"><!--levelup-steps--></ol>
     </section>
 
     <!--levelup-cta-->

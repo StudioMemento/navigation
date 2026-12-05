@@ -4,7 +4,7 @@ La pagina Servizi presenta Memento Design Studio come progetto creativo condivis
 
 | Professionista | Partita IVA | Domicilio professionale confermato |
 | --- | --- | --- |
-| Gianluigi Rizzo | 01955100936 | Piazza Trento 12, 33085 Maniago (PN) |
+| Rizzo Gianluigi | 01955100936 | Piazza Trento 12, 33085 Maniago (PN) |
 | Bahar Nuruddin | 01966770933 | Piazza Trento 12, 33085 Maniago (PN) |
 
 ## Identificazione del prestatore
