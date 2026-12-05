@@ -8,9 +8,6 @@ import { startPage } from '../templates/start.mjs';
 import { catalogue } from '../public/services/src/content.js';
 import { cover, dots, categories, grid } from '../public/services/src/render.js';
 import { benefitMarkup, domainSources, domainSizes } from '../public/levelup/src/benefit-markup.js';
-import { setManifest } from '../public/projects/media.js';
-import { aliases, validateProjects } from '../public/projects/catalogue.js';
-import { filtersMarkup, tileMarkup } from '../public/projects/catalogue-markup.js';
 
 import { facetTexture } from '../templates/facet-texture.mjs';
 
@@ -46,17 +43,20 @@ function sharedHead(slug) {
 function frame(slug,body,css,js,head='') {
   const page=meta(slug);
   return `<!doctype html><html lang="it" data-memento-native="${slug}"${introOf(slug)}><head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="${slug==='home'?'#090909':'#000000'}">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#090909">
   <title>${escape(page.title)}</title><meta name="description" content="${escape(page.description)}">
   ${head}<link rel="stylesheet" href="${css}">${sharedHead(slug)}<script type="module" src="${js}"></script></head><body>${navigation(slug)}${body}</body></html>`;
 }
 function homeCard(page,i) {
-  const base='/assets/home-r53/'+page.slug, small=base+'-768.webp', full=base+'.webp';
+  const base='/assets/home-r54/'+page.slug, small=base+'-768.webp', full=base+'.webp';
   const srcset=small+' 768w, '+full+' 1760w';
   const letters=Array.from(page.title,letter=>'<span>'+escape(letter)+'</span>').join('');
   return `<a class="home-card mm-tab" href="/${page.slug}${page.slug==='portfolio'?'':'/'}" draggable="false" aria-label="Apri ${page.label}" data-page="${page.slug}"${i?' hidden':''}>
-  <span class="mm-slide-face" style="--glyph-art:url('${base}-light.webp')"><img data-slider-art data-preview="${small}" data-src="${full}" data-srcset="${srcset}" ${i?'':`src="${full}" srcset="${srcset}" sizes="(max-width:767px) 100vw, 60vw" fetchpriority="high"`} alt="${escape(page.alt)}" width="1760" height="880" decoding="async" draggable="false">
-  <span class="home-projection" aria-hidden="true"></span><span class="mm-slide-blur" aria-hidden="true"><span class="home-contact"></span></span></span><h2 class="mm-type" aria-hidden="true">${letters}</h2></a>`;
+  <span class="home-rim-light" aria-hidden="true"></span>
+  <span class="mm-slide-face" style="--glyph-wide:url('${base}-light.webp');--glyph-portrait:url('${base}-portrait-light.webp');--art-portrait:url('${base}-portrait.webp')">
+    <picture><source media="(max-aspect-ratio:25/27)" data-srcset="${base}-portrait.webp"${i?'':` srcset="${base}-portrait.webp"`}>
+    <img data-slider-art data-preview="${small}" data-src="${full}" data-srcset="${srcset}" ${i?'':`src="${full}" srcset="${srcset}" sizes="(max-width:767px) 80vw, 60vw" fetchpriority="high"`} alt="${escape(page.alt)}" width="1760" height="880" decoding="async" draggable="false"></picture>
+    <span class="home-projection" aria-hidden="true"></span><span class="mm-slide-blur" aria-hidden="true"><span class="home-contact"></span></span></span><h2 class="mm-type" aria-hidden="true">${letters}</h2></a>`;
 }
 function arrow(id,label,path) {
   return `<button type="button" class="home-arrow" data-no-swipe id="${id}" aria-label="${label}" hidden><svg viewBox="0 0 64 32" aria-hidden="true" focusable="false"><path d="${path}"/></svg></button>`;
@@ -83,26 +83,6 @@ function populate(html,id,content) {
   if(!slot.test(html))throw Error('Missing slot '+id);
   return html.replace(slot,(_,open,close)=>open+content+close);
 }
-const portfolioImages=await readJSON('public/projects/images.json');
-setManifest(portfolioImages);
-const projects=validateProjects(await readJSON('public/projects/projects.json'));
-// Keep the first view proportional to the catalogue, even when a project has dozens of renders.
-function manifestFor(sources) {
-  const images={}, aliases={};
-  for (const src of sources) {
-    const key=portfolioImages.aliases?.[src] || src;
-    if (key !== src) aliases[src]=key;
-    if (portfolioImages.images[key]) images[key]=portfolioImages.images[key];
-  }
-  return {images,aliases};
-}
-const summaries=projects.map(({id,title,variant,category,format,cover,layout,domains})=>({id,title,variant,category,format,cover,layout,domains}));
-await output('projects/dati/catalogo.json',JSON.stringify({projects:summaries,manifest:manifestFor(summaries.map(p=>p.cover))}));
-for (const project of projects) {
-  const sources=new Set();
-  JSON.stringify(project,(_key,value)=>{if(typeof value==='string' && value.startsWith('/portfolio/assets/'))sources.add(value);return value;});
-  await output('projects/dati/'+project.id+'.json',JSON.stringify({project,manifest:manifestFor(sources)}));
-}
 for(const slug of ['services','projects','levelup']) {
   let html=(await read('templates/'+slug+'.html')).replace('<!--global-head-->',sharedHead(slug)).replace('<!--navigation-->',navigation(slug==='projects'?'portfolio':slug))
     .replace(`data-memento-native="${slug}">`,`data-memento-native="${slug}"${introOf(slug)}>`);
@@ -119,9 +99,7 @@ for(const slug of ['services','projects','levelup']) {
     }))html=populate(html,id,body);
   }
   if(slug==='projects'){
-    html=populate(html,'filters',filtersMarkup());
-    html=populate(html,'project-grid',projects.map((p,i)=>tileMarkup(p,i<4)).join(''));
-    html=html.replace('<!--project-scroll-cue-->',scrollCue('Scorri il progetto','project-view')).replace('id="project-grid"','id="project-grid" data-initial-catalogue').replace('<!--projects-cta-->',cta('projects-contact','projects-start','/start/'));
+    html=html.replace('<!--projects-cta-->',cta('projects-contact','projects-start','/start/'));
   }
   if(slug==='levelup'){
     html=html.replace('<!--domain-sources-->',domainSources('assets/r48/web.webp')).replace('<!--domain-sizes-->',domainSizes)
@@ -131,28 +109,27 @@ for(const slug of ['services','projects','levelup']) {
   await output(slug==='projects'?'portfolio.html':slug+'/index.html',html);
 }
 function historicDestination(path) {
-  const [section,type,id]=path.split('/');
-  if(section==='projects')return '/portfolio#progetto/'+(aliases[id] || id);
+  const [,type,id]=path.split('/');
   if(type==='richiesta')return '/services/#levelup';
   return '/services/#'+type+'/'+id;
 }
 const oldPaths=[
   ...catalogue.services.map(item=>'services/servizio/'+item.id),
   ...catalogue.bundles.map(item=>'services/bundle/'+item.id),
-  'services/richiesta', ...[...projects.map(item=>item.id), ...Object.keys(aliases)].map(id=>'projects/progetto/'+id)
+  'services/richiesta'
 ];
 for(const path of oldPaths) {
   const dest=historicDestination(path);
-  await output(path+'/index.html',`<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Memento</title>${favicon}<link rel="canonical" href="${site.origin+dest}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${dest}">${documentInput}<script src="/js/redirect.js" data-destination="${dest}"></script></head><body><a href="${dest}">Apri la pagina</a></body></html>`);
+  await output(path+'/index.html',`<!doctype html><html lang="it" data-memento-native="redirect"><head><meta charset="utf-8"><meta name="theme-color" content="#090909"><link rel="stylesheet" href="/site.css"><title>Memento</title>${favicon}<link rel="canonical" href="${site.origin+dest}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${dest}">${documentInput}<script src="/js/redirect.js" data-destination="${dest}"></script></head><body><a href="${dest}">Apri la pagina</a></body></html>`);
 }
 await output('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['home',...PAGES.map(p=>p.slug)].map(s=>'<url><loc>'+canonical(s)+'</loc></url>').join('')+'</urlset>');
 await output('robots.txt','User-agent: *\nAllow: /\nSitemap: '+site.origin+'/sitemap.xml');
 // The 404: the number written by the wall of glyphs, and a card with the way back to every section.
 const exits=[{slug:'',label:'Home'},...PAGES].map(page=>`<a href="/${page.slug?page.slug+(page.slug==='portfolio'?'':'/'):''}">${escape(page.label)}</a>`).join('');
-await output('404.html',`<!doctype html><html lang="it" data-memento-native="404"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#000000"><meta name="robots" content="noindex"><title>Pagina non trovata — Memento</title>
+await output('404.html',`<!doctype html><html lang="it" data-memento-native="404"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#090909"><meta name="robots" content="noindex"><title>Pagina non trovata — Memento</title>
   ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script><script type="module" src="/js/missing.mjs"></script></head><body>${navigation('404')}
   <main class="mm-missing" id="main"><h1 class="mm-sr">Pagina non trovata (errore 404)</h1><canvas class="mm-missing-code" aria-hidden="true"></canvas>
   <section class="mm-missing-card mm-tab" aria-labelledby="missing-title"><h2 class="mm-type" id="missing-title">Questa pagina non esiste.</h2>
   <p>Forse si è spostata, o il link non è più valido. Riparti da qui:</p><nav class="mm-missing-links" aria-label="Sezioni del sito">${exits}</nav></section></main></body></html>`);
 const revision = (await readJSON('package.json')).version.split('.')[0];
-console.log(`Memento R${revision} · Home + ${PAGES.length} sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle, ${projects.length} progetti.`);
+console.log(`Memento R${revision} · Home + ${PAGES.length} sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle · Portfolio vuoto.`);

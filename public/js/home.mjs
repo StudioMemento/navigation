@@ -62,7 +62,7 @@ function sizeHome() {
   for (const [name, value] of Object.entries(sizes)) hub.style.setProperty(name, value + 'px');
   fitTitles(frame);
   for (const card of cards) {
-    card.querySelector('img').sizes = Math.ceil(Math.max(frame.width, frame.height * 2)) + 'px';
+    card.querySelector('img').sizes = Math.ceil(frame.width) + 'px';
   }
 }
 function markSection(index) {

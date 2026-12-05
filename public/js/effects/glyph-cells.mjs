@@ -122,7 +122,7 @@ export class CellField {
     if (ground) {
       // The lit glyph covers the letter of the wall beneath it.
       ctx.globalAlpha = Math.min(1, ground);
-      ctx.fillStyle = this.ground || '#000';
+      ctx.fillStyle = this.ground || '#090909';
       ctx.fillRect(x, y, PITCH, PITCH);
     }
     ctx.globalAlpha = clamp(alpha);

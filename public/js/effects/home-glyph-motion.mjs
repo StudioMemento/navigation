@@ -50,24 +50,3 @@ export function homeFold(field, origin, fromTouch = false) {
   field.waveUntil = Math.max(field.waveUntil,until);
   if (origin) field.viewportUntil = until;
 }
-
-// Broken, off-axis threads follow the direction of travel. Empty intervals
-// between clusters keep the pointer from painting a disc of lit letters.
-export function homeTrace(field, sample) {
-  const {x,y,dx,dy,distance,localSparks} = sample;
-  const length = Math.hypot(dx,dy);
-  if (!localSparks || length < 1) return;
-  const ux = dx / length, uy = dy / length;
-  const clusters = Math.min(5, Math.floor((Math.min(distance,95) + range(0,19)) / 19));
-  for (let n=0; n<clusters; n++) {
-    const back = range(0,Math.min(length,105)) + range(2,18);
-    const side = range(-1,1) * range(5,31);
-    const px = x-ux*back-uy*side, py = y-uy*back+ux*side;
-    const count = Math.random() < .42 ? 3 : 1;
-    const along = range(5,13), skew = range(-9,9);
-    for (let i=0; i<count; i++) {
-      const id = field.cellAt(px-i*(ux*along-uy*skew),py-i*(uy*along+ux*skew));
-      field.schedule(id,i*.12,range(.36,.79),{life:'trail',warm:true,surface:true,feed:false,floor:.52});
-    }
-  }
-}

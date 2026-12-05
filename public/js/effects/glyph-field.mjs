@@ -1,7 +1,7 @@
 import { CellField, PITCH, WORD, TONE, range, clamp, hash, noise } from './glyph-cells.mjs';
 
 import { GlyphDistortion } from './glyph-distortion.mjs';
-import { homeFold, homeTrace } from './home-glyph-motion.mjs';
+import { homeFold } from './home-glyph-motion.mjs';
 
 function marginOpacity(distance, margin) {
   const start = margin * .4, end = Math.max(margin + 20, margin * 1.3);
@@ -10,8 +10,8 @@ function marginOpacity(distance, margin) {
 }
 // Short runs of glyphs scramble and settle between the wider travelling folds.
 const AMBIENT = {density:.0015, rate:[3, 9], length:[1, 5], gap:[.1, .18], strength:[.19, .43]};
-// The pointer in the margins leaves the same trail as on the surfaces.
-const TRAIL = {every:8, radius:142, strength:[.45, .9], wave:55, gap:.30, reach:345, power:.64};
+// The R35 halo opens laterally as the pointer gathers speed.
+const TRAIL = {spacing:8, baseRadius:104, extraRadius:76, waveDistance:112, waveInterval:.28};
 const WORD_START = .85, LETTER_DELAY = .09;
 
 // The wall’s quiet lettering, travelling light, pointer trail and occasional decoded word.
@@ -132,22 +132,35 @@ class Backdrop {
       field.schedule(row * field.cols + c, n * range(...AMBIENT.gap), strength * (1 - n * .08), {life:'ambient', surface:false});
     }
   }
-  // The pointer's trail in the margins: glyphs wake around it and decode; every few steps a small front.
-  trail(x, y, distance, localSparks) {
-    const field = this.field, trail = TRAIL;
-    this.travel = localSparks ? (this.travel || 0) + Math.min(distance, 120) : 0;
-    this.waveTravel = (this.waveTravel || 0) + Math.min(distance, 200);
-    while (this.travel > trail.every) {
-      this.travel -= trail.every;
-      const a = range(0, 6.283), r = trail.radius * Math.sqrt(Math.random());
-      const id = field.cellAt(x + r * Math.cos(a), y + r * Math.sin(a));
-      if (id < 0) continue;
-      if (Math.random() < 1 - (r / trail.radius) ** 2) field.ignite(id, range(...trail.strength), {life:'trail', warm:true, surface:false, floor:.48});
+  trail({x,y,dx,dy,distance,localSparks}, dt) {
+    if (!localSparks || distance < .5) return;
+    const field = this.field;
+    const length = Math.hypot(dx,dy);
+    if (!length) return;
+    const ux = dx / length, uy = dy / length;
+    const speed = clamp(distance / (Math.max(dt,1/60) * 1450));
+    const radius = Math.min(field.width * .42, TRAIL.baseRadius + TRAIL.extraRadius * speed);
+    const step = Math.min(distance,144);
+    this.travel = (this.travel || 0) + step;
+    const count = Math.floor(this.travel / TRAIL.spacing);
+    this.travel -= count * TRAIL.spacing;
+    for (let i=0; i<count; i++) {
+      const along = Math.min(length,144) * (i + Math.random()) / count;
+      const angle = range(0,2*Math.PI), depth = Math.sqrt(Math.random());
+      const side = Math.sin(angle) * radius * depth;
+      const back = along + Math.cos(angle) * radius * .62 * depth;
+      const id = field.cellAt(x - ux*back - uy*side, y - uy*back + ux*side);
+      const warm = Math.random() < .74;
+      field.schedule(id, depth * .12, (.95 - .38*depth) * range(.70,1), {
+        life:'trail', warm, hot:warm && depth < .35, surface:this.home, feed:false, floor:.66
+      });
     }
-    if (this.waveTravel >= trail.wave && field.time - (this.lastWave || -5) >= trail.gap) {
-      this.waveTravel = 0; this.lastWave = field.time;
-      field.impulse(x, y, {input:true,moving:true,power:trail.power,reach:Math.min(field.width * .75,trail.reach),speed:460,surface:false,feed:false});
-    }
+    this.waveTravel = (this.waveTravel || 0) + step;
+    if (this.waveTravel < TRAIL.waveDistance || field.time - (this.lastWave ?? -1) < TRAIL.waveInterval) return;
+    this.waveTravel = 0;
+    this.lastWave = field.time;
+    field.impulse(x,y,{input:true,moving:true,power:.57+.16*speed,
+      reach:Math.min(field.width*.74,radius*1.95),speed:480,surface:this.home,feed:false});
   }
   decrypt() {
     const field = this.field;
@@ -265,7 +278,7 @@ export function mountGlyphField(layer) {
   const atlas = new Image();
   const field = new CellField(atlas);
   const home = document.documentElement.dataset.mementoNative === 'home';
-  if (home) field.ground = '#090909';
+  field.ground = getComputedStyle(document.documentElement).getPropertyValue('--ground').trim() || '#090909';
   let backdrop = null, timer = 0, frame = 0, resizing = 0, previous = 0, sizeKey = '';
   let pointer = null, motionSample = null, nextMotionAt = 0;
   const pending=[];
@@ -304,14 +317,13 @@ export function mountGlyphField(layer) {
     previous = now;
     const started = performance.now();
     if (motionSample && now >= nextMotionAt) {
-      if (home) homeTrace(field,motionSample);
-      else backdrop.trail(motionSample.x,motionSample.y,motionSample.distance,motionSample.localSparks);
+      backdrop.trail(motionSample,dt);
+      motionSample = null;
     }
-    motionSample = null;
     field.step(dt,saveData ? null : () => backdrop.before(dt));
     backdrop.distortion?.paint(home ? field.time * 1000 : now);
     // Reserve time for scrolling and card transforms on a busy device.
-    if (performance.now() - started > 11) nextMotionAt = now + 700;
+    if (performance.now() - started > 11) nextMotionAt = now + 60;
     if(saveData && !field.active.size && !field.scheduled.size && !backdrop.distortion?.active){previous=0;return;}
     nextTick();
   }
@@ -418,7 +430,10 @@ export function mountGlyphField(layer) {
       distance:Math.min(200,(motionSample?.distance || 0)+distance),localSparks};
     start();
   }, {passive:true});
-  const endPointer = () => {pointer = null;};
+  const endPointer = () => {
+    pointer = motionSample = null;
+    if (backdrop) backdrop.travel = backdrop.waveTravel = 0;
+  };
   document.addEventListener('pointercancel',endPointer,{passive:true});
   document.addEventListener('pointerup',event=>{if(event.pointerType !== 'mouse') endPointer();},{passive:true});
   document.addEventListener('pointerout',event=>{if(!event.relatedTarget) endPointer();},{passive:true});
