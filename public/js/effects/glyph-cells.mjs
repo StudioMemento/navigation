@@ -1,5 +1,3 @@
-import { glyphGrid, hash, noise } from './glyph-layout.mjs';
-export { hash, noise };
 import { TILE_PITCH as PITCH } from './glyph-tile.mjs';
 
 // All renderers share a fixed, viewport-aligned grid.
@@ -42,6 +40,24 @@ const frontPatterns = {
   wide:{move:frontSamples(104), press:frontSamples(320)}
 };
 
+// Stable station-to-station hash.
+export function hash(col, row) {
+  let value = Math.imul(col ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(row + 0x632be5ab, 0xc2b2ae35);
+  value ^= value >>> 15;
+  value = Math.imul(value, 0x2c1b3c6d);
+  value ^= value >>> 12;
+  value = Math.imul(value, 0x297a2d39);
+  return ((value ^ (value >>> 15)) >>> 0) / 4294967296;
+}
+export function noise(x, y, seed) {
+  const col = Math.floor(x), row = Math.floor(y);
+  const u = x - col, v = y - row;
+  const a = u*u*(3-2*u), b = v*v*(3-2*v);
+  const top = hash(col+seed,row)*(1-a) + hash(col+seed+1,row)*a;
+  const bottom = hash(col+seed,row+1)*(1-a) + hash(col+seed+1,row+1)*a;
+  return top*(1-b) + bottom*b;
+}
+
 export class CellField {
   constructor(atlas) {
     this.atlas = atlas;
@@ -68,9 +84,16 @@ export class CellField {
     this.cols = Math.ceil(width / PITCH);
     this.rows = Math.ceil(view / PITCH);
     this.height = this.rows * PITCH;
-    const grid = glyphGrid(this.cols, this.rows);
-    this.base = grid.base;
-    this.density = grid.density;
+    this.base = new Int8Array(this.count).fill(-1);
+    this.density = new Float32Array(this.count);
+    for (let id = 0; id < this.count; id++) {
+      const col = id % this.cols, row = Math.floor(id / this.cols);
+      const field = .68 * noise(col / 33, row / 20, 13) + .32 * noise(col / 12, row / 15, 43);
+      const density = clamp((field - .18) / .65);
+      this.density[id] = density;
+      if (hash(col + 89, row) < .022 + .73 * density ** 1.7)
+        this.base[id] = Math.floor(hash(col, row + 101) * 5);
+    }
     this.active.clear();
     this.scheduled.clear();
     this.inputWave = 0;

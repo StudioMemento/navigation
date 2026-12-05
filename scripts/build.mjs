@@ -42,7 +42,7 @@ function sharedHead(slug) {
   <meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${url}">
   <meta property="og:image" content="${escape(slug==='home' ? site.origin+'/assets/home-r57/studio.webp' : site.sharingImage)}"><meta name="twitter:card" content="summary_large_image">
   ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">
-  ${documentInput}<link rel="stylesheet" href="/site.css?r=61"><link rel="stylesheet" href="/visuals.css?r=61"><script type="module" src="/js/site.mjs?r=61"></script>`;
+  ${documentInput}<link rel="stylesheet" href="/site.css?r=61"><link rel="stylesheet" href="/visuals.css?r=61-bg54"><script type="module" src="/js/site.mjs?r=61-bg54"></script>`;
 }
 function frame(slug,body,css,js,head='') {
   const page=meta(slug);
@@ -85,7 +85,7 @@ await output('navigation/home-glyph-atlas.svg',glyphAtlas(.80));
 await output('navigation/type-facets.svg',facetTexture());
 await output('index.html',frame('home',`<main id="hub" aria-label="Esplora Memento" aria-roledescription="carosello" tabindex="-1"><h1 class="mm-sr">${escape(site.home.heading)}</h1>
 ${homeTypeDefs()}<div id="home-viewport"><div id="scene">${PAGES.map(homeCard).join('\n')}</div></div>${arrow('previous','Sezione precedente',sharpChevronPath)}${arrow('next','Sezione successiva','M0 0 32 32 64 0 54 5.5 32 25.5 10 5.5Z')}
-<p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p></main>`,'/home.css','/js/home.mjs?r=61'));
+<p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p></main>`,'/home.css?r=61-bg54','/js/home.mjs?r=61'));
 // The supplied V7 build resolves its models, workers and WASM relative to its hashed JS modules.
 const studioEntry = (await read('templates/studio.html')).replaceAll('./assets/', '/studio/app/assets/');
 const studioBody = studioEntry.match(/<main\b[\s\S]*?<\/main>/)[0];
@@ -146,7 +146,7 @@ await output('robots.txt','User-agent: *\nAllow: /\nSitemap: '+site.origin+'/sit
 // The 404: the number written by the wall of glyphs, and a card with the way back to every section.
 const exits=[{slug:'',label:'Home'},...PAGES].map(page=>`<a href="/${page.slug?page.slug+(page.slug==='portfolio'?'':'/'):''}">${escape(page.label)}</a>`).join('');
 await output('404.html',`<!doctype html><html lang="it" data-memento-native="404"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#090909"><meta name="robots" content="noindex"><title>Pagina non trovata — Memento</title>
-  ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">${documentInput}<link rel="stylesheet" href="/site.css?r=61"><link rel="stylesheet" href="/visuals.css?r=61"><script type="module" src="/js/site.mjs?r=61"></script><script type="module" src="/js/missing.mjs"></script></head><body>${navigation('404')}
+  ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">${documentInput}<link rel="stylesheet" href="/site.css?r=61"><link rel="stylesheet" href="/visuals.css?r=61-bg54"><script type="module" src="/js/site.mjs?r=61-bg54"></script><script type="module" src="/js/missing.mjs"></script></head><body>${navigation('404')}
   <main class="mm-missing" id="main"><h1 class="mm-sr">Pagina non trovata (errore 404)</h1><canvas class="mm-missing-code" aria-hidden="true"></canvas>
   <section class="mm-missing-card mm-tab" aria-labelledby="missing-title"><h2 class="mm-type" id="missing-title">Questa pagina non esiste.</h2>
   <p>Forse si è spostata, o il link non è più valido. Riparti da qui:</p><nav class="mm-missing-links" aria-label="Sezioni del sito">${exits}</nav></section></main></body></html>`);

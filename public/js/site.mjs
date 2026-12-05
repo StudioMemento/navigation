@@ -1,4 +1,4 @@
-import {mountGlyphField} from './effects/home-field.mjs?r=61';
+import { mountGlyphField } from './effects/glyph-field.mjs';
 import { fitInk } from './fit-ink.mjs';
 import { playIntro } from './effects/surface-intro.mjs';
 
@@ -28,12 +28,33 @@ function watchReady() {
 watchReady();
 document.addEventListener('memento:view-change',watchReady);
 document.fonts?.ready.then(()=>{for(const action of readyWidths.keys())readyWidths.set(action,0);watchReady();});
-const layer=document.querySelector('.mm-glyph-field');
-const home=root.dataset.mementoNative==='home';
-export const field=layer ? mountGlyphField(layer) : null;
-if(!home) {
-  const [{mountSurfaces},{surfaceField}]=await Promise.all([import('./effects/surfaces.mjs'),import('./effects/surface-field.mjs')]);
-  mountSurfaces(surfaceField());
+const layer = document.querySelector('.mm-glyph-field');
+export const field = layer ? mountGlyphField(layer) : null;
+
+if (root.dataset.mementoNative !== 'home') {
+  const {mountSurfaces} = await import('./effects/surfaces.mjs?r=61-bg54');
+  mountSurfaces(field);
+} else if (field) {
+  // The home deck has its own highlights, so only forward a completed tap to the wall.
+  let press = null;
+  const capture = {capture:true, passive:true};
+  const moved = event => Math.hypot(event.clientX - press.x, event.clientY - press.y) > 7;
+  const cancel = () => { press = null; };
+  document.addEventListener('pointerdown', event => {
+    press = event.isPrimary && event.button === 0 && !event.target.closest?.('.mm-scrollbar')
+      ? {id:event.pointerId, x:event.clientX, y:event.clientY} : null;
+  }, capture);
+  document.addEventListener('pointermove', event => {
+    if (press && press.id === event.pointerId && moved(event)) cancel();
+  }, capture);
+  document.addEventListener('pointerup', event => {
+    if (!press || press.id !== event.pointerId) return;
+    if (!moved(event)) field.impulse(press.x, press.y, {input:true});
+    cancel();
+  }, capture);
+  document.addEventListener('pointercancel', cancel, capture);
+  window.addEventListener('blur', cancel);
+  window.addEventListener('pagehide', cancel);
 }
 if (root.getAttribute('data-mm-intro')==='') playIntro(field);
 const nativeBackdrop=CSS.supports('backdrop-filter','blur(1px)') || CSS.supports('-webkit-backdrop-filter','blur(1px)');

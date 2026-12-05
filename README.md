@@ -1,6 +1,6 @@
 # Memento Design Studio · R61
 
-Il fondo dispone i glifi Memento su tre piani. La sfumatura comincia sulla guida del contenuto. Click e tap fanno partire un’onda ambra dal punto di contatto, con spostamento dei glifi e decoding. Il movimento ridotto mostra una composizione statica. I fondi statici per il movimento ridotto si rigenerano con `node scripts/render-depth-stills.mjs` (Inkscape e ImageMagick 7).
+Il fondo comune riprende la griglia di glifi della R54, il suo movimento e la sfumatura sui margini. La Home usa il proprio atlante di glifi. Con movimento ridotto il sito mostra la trama SVG statica.
 
 I dettagli dei servizi mostrano la fotografia a colori a tutta tab. `python3 scripts/render-detail-diffusion.py` rigenera con Pillow le inquadrature panoramiche e le versioni leggere per la sfocatura progressiva sotto il testo. I file già esportati sono inclusi nella build.
 
@@ -19,7 +19,7 @@ I dettagli dei servizi mostrano la fotografia a colori a tutta tab. `python3 scr
 
 | Area | Dove intervenire |
 | --- | --- |
-| Navigazione e caroselli | `templates/home-config.mjs`, `public/js/slider.mjs`, `public/js/effects/deck-pose.mjs` e `public/visuals.css`. La rotella e il trackpad della Home sono in `public/js/home-wheel.mjs`, onde e hover in `public/js/effects/home-field.mjs` e `home-wave-engine.mjs`. La proiezione comune è in `public/js/effects/depth-geometry.mjs`. Le texture della Home sono quelle della R57. |
+| Navigazione e caroselli | `templates/home-config.mjs`, `public/js/slider.mjs`, `public/js/effects/deck-pose.mjs` e `public/visuals.css`. La rotella e il trackpad della Home sono in `public/js/home-wheel.mjs`, hover e movimento dei glifi sono in `public/js/effects/glyph-field.mjs`, le onde della Home in `public/js/effects/home-glyph-motion.mjs` e la distorsione al tocco delle pagine interne in `public/js/effects/glyph-distortion.mjs`. Le texture della Home sono quelle della R57. |
 | Immagini Home | I dieci master orizzontali e verticali sono in `sources/home-r57/`. Le WebP pronte sono in `public/assets/home-r57/`. Per riesportarle usa `python scripts/render-home.py` con Pillow e NumPy. Le immagini delle tab laterali includono la doppia penombra, il dither e il fade carbone. Le luci sono registrate sulla rispettiva foto. |
 | Servizi | `public/services/src/content.js` raccoglie le 46 voci, le consegne, gli inviti al contatto e le inclusioni dei 6 bundle. `python3 scripts/render-service-slides.py` rigenera con Pillow e NumPy le sfumature laterali e la diffusione delle foto a partire dalle copertine del catalogo. |
 | Portfolio | La pagina temporanea è in `templates/projects.html` e lo stile in `public/portfolio.css`. Le schede e i media verranno reintegrati nella fase dedicata. |

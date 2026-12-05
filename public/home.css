@@ -2,6 +2,7 @@ html[data-memento-native=home],html[data-memento-native=home] body {
   height:100%; overflow:hidden; overscroll-behavior:none;
 }
 html[data-memento-native=home] {-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+html[data-memento-native=home] .mm-glyph-field::before {background-image:url('/navigation/home-glyph-field.svg');}
 #hub {
   position:relative;height:100vh;height:var(--view-height,100dvh);touch-action:pan-x pinch-zoom;
   overflow:hidden;user-select:none;isolation:isolate;
@@ -98,17 +99,22 @@ html[data-memento-native=home] .mm-brand:focus-visible .mm-glyph {color:#ffd4b5;
 @media (hover:hover) and (pointer:fine) {.home-arrow:hover .home-arrow-light {opacity:1;}}
 @media (max-height:420px) {.home-arrow svg {width:42px;}}
 
-/* The side photographs and both glyph canvases carry their own edge diffusion. Fixed edge veils keep the rail quiet without live backdrop passes. */
-html[data-memento-native=home] .mm-focus,html[data-memento-native=home] .mm-blur i {display:none;}
-html[data-memento-native=home] .mm-blur {background:url('/navigation/r57-viewport-veil.png') center / 128px 100% repeat-x;}
-html[data-memento-native=home] .mm-blur-bottom {transform:scaleY(-1);}
+/* On a slow GPU keep the gradual falloff in the two fixed edge bands without
+   resampling the whole animated viewport ten times per frame. */
+html[data-mm-field-economy] .mm-blur i {display:none;}
+html[data-mm-field-economy] .mm-blur {
+  background:linear-gradient(var(--toward-edge),transparent,#09090980 76%,#090909b8);
+}
+html[data-mm-field-economy] .mm-blur i:last-child {
+  display:block;inset:0;height:100%;--radius:2.4px;
+  --ramp:linear-gradient(var(--toward-edge),transparent,#000a 68%,#000);
+}
 html[data-memento-native=home] .mm-tile {-webkit-backdrop-filter:none;backdrop-filter:none;}
 @media (prefers-reduced-motion:reduce) {
-  .home-wave-canvas,.home-field-word {display:none;}
   .home-type-light,.home-arrow-light,.home-glint {transition:none;}
 }
 @media (forced-colors:active) {
   #hub .home-type-base {fill:CanvasText;}
-  #hub :is(.home-type-light,.home-arrow-light,.home-edging,.home-wave-canvas) {display:none;}
+  #hub :is(.home-type-light,.home-arrow-light,.home-edging) {display:none;}
   #hub .home-arrow {color:ButtonText;}
 }
