@@ -1,10 +1,9 @@
-import { visions } from './content.js?r=62';
-import { escape } from './benefit-markup.js?r=62';
-import { campaignSources, campaignSizes } from '../../js/campaign-images.mjs';
+import { visions } from './content.js?r=63';
+import { escape } from './benefit-markup.js?r=63';
+import { campaignPicture } from '../../js/campaign-images.mjs?r=63';
 
 function image(id, state, alt='') {
-  const master = `/master/levelup/confronti/case-${id}-${state}.png`;
-  return `<img class="vision-render" src="${master}" srcset="${campaignSources(master,1911)}" sizes="${campaignSizes}" width="1911" height="819" alt="${escape(alt)}" loading="lazy" decoding="async" draggable="false">`;
+  return campaignPicture(`case-${id}-${state}`, `class="vision-render" width="1890" height="810" alt="${escape(alt)}" loading="lazy" decoding="async" draggable="false"`);
 }
 
 export function visionMarkup() {

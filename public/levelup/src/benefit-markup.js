@@ -1,12 +1,11 @@
-import { benefits, serviceUrl } from './content.js?r=62';
+import { benefits, serviceUrl } from './content.js?r=63';
 import { sharpChevron } from '../../js/interface-icons.mjs';
-import { campaignSources, campaignSizes } from '../../js/campaign-images.mjs';
+import { campaignPicture } from '../../js/campaign-images.mjs?r=63';
 export const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 export const lines = items => items.map(text => `<span>${escape(text)}</span>`).join(' ');
 function domainImage(item, eager) {
-  const src = item.asset;
-  const prefix = eager ? '' : 'data-';
-  return `<img class="card-art" data-slider-art data-preview="${src.replace('.png','-480.webp')}" ${prefix}src="${src}" ${prefix}srcset="${campaignSources(src,1911)}" sizes="${campaignSizes}" alt="${escape(item.alt)}" width="1911" height="819" loading="${eager ? 'eager' : 'lazy'}" decoding="async" ${eager ? 'fetchpriority="high"' : ''} draggable="false">`;
+  const attributes = `class="card-art" data-slider-art alt="${escape(item.alt)}" width="1890" height="810" loading="${eager ? 'eager' : 'lazy'}" decoding="async"${eager ? ' fetchpriority="high"' : ''} draggable="false"`;
+  return campaignPicture(item.asset, attributes, !eager);
 }
 
 const openChevron = sharpChevron('diagonal', 'open-chevron');

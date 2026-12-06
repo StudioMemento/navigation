@@ -1,6 +1,20 @@
-export const campaignSizes = '(max-width:767px) 80vw, (max-width:1279px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 40vw, 60vw';
+// Filenames identify the same photograph across the art-directed exports.
+export const photoURL = (name, crop = 'desktop') => `/assets/campaign-r63/${crop}/${name}.webp`;
+const phone = '(max-width:767px)';
+const portrait = '(max-aspect-ratio:25/27)';
 
-export function campaignSources(master, width) {
-  const base = master.slice(0, -4);
-  return `${base}-480.webp 480w, ${base}-960.webp 960w, ${master} ${width}w`;
+export function campaignPicture(name, imageAttributes, deferred = false) {
+  const attr = deferred ? 'data-srcset' : 'srcset';
+  const home = name?.startsWith('home-');
+  const source = (crop, media) => `<source data-crop="${crop}" media="${media}"${name ? ` ${attr}="${photoURL(name,crop)}"` : ''}>`;
+  const tablet = home ? source('tablet', `(min-width:600px) and ${portrait}`) : '';
+  const fallback = name ? ` ${deferred ? 'data-src' : 'src'}="${photoURL(name)}"` : '';
+  return `<picture class="campaign-photo">${tablet}${source('mobile',home ? portrait : phone)}<img${fallback} ${imageAttributes}></picture>`;
+}
+
+export function selectPhoto(image, name) {
+  for (const source of image.parentElement.querySelectorAll('source[data-crop]')) {
+    source.srcset = photoURL(name,source.dataset.crop);
+  }
+  image.src = photoURL(name);
 }

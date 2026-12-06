@@ -1,8 +1,9 @@
+import { campaignPicture } from './campaign-images.mjs?r=63';
 import { readyChevron } from './interface-icons.mjs';
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sparkle = '<span class="mm-ready-media" aria-hidden="true"><img class="mm-ready-art" src="/ready-to-start/sparkle.webp" srcset="/ready-to-start/sparkle-672.webp 672w, /ready-to-start/sparkle-1344.webp 1344w, /ready-to-start/sparkle.webp 1680w" sizes="(max-width:767px) 80vw, (max-width:1279px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 40vw, 60vw" width="1680" height="720" alt="" loading="lazy" decoding="async"></span>';
+const readyArt = `<span class="mm-ready-media" aria-hidden="true">${campaignPicture('ready','class="mm-ready-art" width="1920" height="640" alt="" loading="lazy" decoding="async"')}</span>`;
 
-export function contactEnding({section, id, href, footer, art=sparkle}) {
+export function contactEnding({section, id, href, footer, art=readyArt}) {
   return `<div class="mm-ending">
     <section class="mm-ready-section" id="${escape(section)}" aria-label="Contatti">
       <a class="mm-ready mm-tab" id="${escape(id)}" href="${escape(href)}">
@@ -13,7 +14,7 @@ export function contactEnding({section, id, href, footer, art=sparkle}) {
   </div>`;
 }
 
-export function readyCard({href='/start/', id='', copy=[], inDialog=false, art=sparkle} = {}) {
+export function readyCard({href='/start/', id='', copy=[], inDialog=false, art=readyArt} = {}) {
   const label = '<span class="mm-type"><span>READY TO</span> <span>START?</span></span>';
   const url = 'href="'+escape(href)+'"';
   const action = inDialog ? '<a class="mm-ready-action" '+url+'>'+label+'</a>' : '<span class="mm-ready-action">'+label+'</span>';

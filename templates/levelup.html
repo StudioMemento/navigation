@@ -7,14 +7,15 @@
   <meta name="description" content="Diamo forma a ciò che rende unico il tuo brand. Esplora le esperienze Memento e immagina il tuo prossimo progetto.">
   <title>LevelUp — Memento Design Studio</title>
   
-  <link rel="preload" href="<!--domain-master-->" as="image" imagesrcset="<!--domain-sources-->" imagesizes="<!--campaign-sizes-->" fetchpriority="high">
+  <link rel="preload" as="image" href="<!--domain-mobile-->" media="(max-width:767px)" fetchpriority="high">
+  <link rel="preload" as="image" href="<!--domain-desktop-->" media="(min-width:768px)" fetchpriority="high">
   <link rel="stylesheet" href="styles.css?r=61">
   <link rel="stylesheet" href="vision.css?r=61">
   <link rel="stylesheet" href="player.css?r=61">
-  <link rel="stylesheet" href="percorso.css?r=62">
+  <link rel="stylesheet" href="percorso.css?r=63">
   
   
-  <script type="module" src="src/app.js?r=62"></script>
+  <script type="module" src="src/app.js?r=63"></script>
 <!--global-head-->
 </head>
 <body>
@@ -47,7 +48,7 @@
               <div class="demo-screen" id="demo-viewport">
                 <div id="frame-mount" inert></div>
                 <div class="demo-cover">
-                  <img id="demo-poster" src="<!--demo-poster-->" srcset="<!--demo-sources-->" sizes="<!--campaign-sizes-->" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+                  <!--demo-picture-->
                   <button type="button" class="demo-action" id="play-demo"><span aria-hidden="true"></span>Avvia esperienza</button>
                   <p class="demo-status" id="demo-loading" role="status" hidden>Caricamento esperienza…</p>
                   <div class="demo-recovery" id="demo-fallback" hidden>

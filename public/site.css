@@ -65,8 +65,8 @@ html[data-memento-native] .mm-ready.mm-tab .mm-ready-art {filter:none;}
   .mm-ready-art,.answer-photo {visibility:hidden;}
   .mm-ready-face,.answer-face,.mm-ready-copy,.mm-ready-action {background:Canvas;color:CanvasText;}
 }
-/* Keep the V6 view switch clear of the shared site dock. */
-html[data-memento-native=studio] #experience .switch {bottom:calc(env(safe-area-inset-bottom,0px) + clamp(65px,9svh,92px));}
+
+.campaign-photo {display:contents;}
 
 /* The 404: the number written by the wall, and a card with every way back. */
 .mm-missing {

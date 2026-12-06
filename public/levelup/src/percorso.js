@@ -1,9 +1,8 @@
-import { steps, START_URL } from './content.js?r=62';
-import { campaignSources, campaignSizes } from '../../js/campaign-images.mjs';
-import { escape } from './benefit-markup.js?r=62';
+import { steps, START_URL } from './content.js?r=63';
+import { campaignPicture, selectPhoto } from '../../js/campaign-images.mjs?r=63';
+import { escape } from './benefit-markup.js?r=63';
 
 const dialogId = 'mmp-process-dialog';
-const detailSizes = '(max-width:660px) 94vw, (max-width:1075px) 93vw, 1000px';
 const wrap = (index, length) => (index % length + length) % length;
 const padded = number => String(number).padStart(2, '0');
 
@@ -12,13 +11,9 @@ function arrow(previous) {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="${path}" stroke="currentColor" stroke-width="1.5"/></svg>`;
 }
 
-function applyImage(image, name, width, height, alt) {
-  const master = `/master/levelup/percorso/${name}.png`;
-  image.width = width;
-  image.height = height;
+function applyImage(image, name, alt) {
   image.alt = alt;
-  image.srcset = campaignSources(master, width);
-  image.src = master;
+  selectPhoto(image, name);
 }
 
 function bindSwipe(element, move) {
@@ -65,7 +60,7 @@ export function mountPercorso(root) {
   root.innerHTML = `
     <div class="mmp-tabs" role="group" aria-label="Apri il dettaglio di una fase">${steps.map(tab).join('')}</div>
     <div class="mmp-stage"><button class="mmp-card" type="button" aria-haspopup="dialog" aria-controls="${dialogId}">
-      <img class="mmp-cover" draggable="false" decoding="async" loading="lazy" sizes="${campaignSizes}" alt="">
+      ${campaignPicture(null,'class="mmp-cover" width="1890" height="810" draggable="false" decoding="async" loading="lazy" alt=""')}
       <span class="mmp-index" aria-hidden="true"></span><span class="mmp-cardcopy"><strong></strong><span></span></span><span class="mmp-open" aria-hidden="true">↗</span>
     </button></div>
     <div class="mmp-rail"><button class="mmp-arrow" type="button" data-shift="-1" aria-label="Fase precedente">${arrow(true)}</button>
@@ -79,7 +74,7 @@ export function mountPercorso(root) {
   dialog.setAttribute('aria-labelledby', dialogId + '-title');
   dialog.innerHTML = `<div class="mmp-panel">
     <button class="mmp-close" type="button" aria-label="Chiudi dettaglio">×</button>
-    <div class="mmp-frame"><img class="mmp-photo" draggable="false" decoding="async" sizes="${detailSizes}" alt="">
+    <div class="mmp-frame">${campaignPicture(null,'class="mmp-photo" width="1456" height="819" draggable="false" decoding="async" alt=""')}
       <div class="mmp-text"><span class="mmp-which"></span><h3 id="${dialogId}-title"></h3><p></p><a class="mmp-start" href="${START_URL}">Parliamone <span aria-hidden="true">↗</span></a></div>
     </div>
     <footer class="mmp-detailnav"><button type="button" class="mmp-arrow" data-detail="-1" aria-label="Slide precedente">${arrow(true)}</button>
@@ -96,7 +91,7 @@ export function mountPercorso(root) {
   function select(index, announce=true) {
     active = wrap(index, steps.length);
     const step = steps[active];
-    applyImage(root.querySelector('.mmp-cover'), 'step-'+step.id, 1911, 819, step.alt);
+    applyImage(root.querySelector('.mmp-cover'), 'step-'+step.id, step.alt);
     card.setAttribute('aria-label', `${step.title} Apri i tre dettagli`);
     root.querySelector('.mmp-index').textContent = padded(active+1);
     root.querySelector('.mmp-cardcopy strong').textContent = step.title;
@@ -111,7 +106,7 @@ export function mountPercorso(root) {
     const step = steps[active];
     slide = wrap(index, step.slides.length);
     const item = step.slides[slide];
-    applyImage(dialog.querySelector('.mmp-photo'), step.id+'-'+padded(slide+1), 1664, 936, item.alt);
+    applyImage(dialog.querySelector('.mmp-photo'), step.id+'-'+padded(slide+1), item.alt);
     dialog.querySelector('.mmp-which').textContent = step.label+' / '+item.label;
     dialog.querySelector('h3').textContent = item.title;
     dialog.querySelector('p').textContent = item.copy;

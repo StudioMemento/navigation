@@ -1,4 +1,4 @@
-import { campaignSources } from '../public/js/campaign-images.mjs';
+import { campaignPicture } from '../public/js/campaign-images.mjs';
 
 const escape = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const icon = name => `<span class="icon ${name}" aria-hidden="true"></span>`;
@@ -7,11 +7,10 @@ const shade = '<span class="card-legibility" aria-hidden="true"></span>';
 const external = ' target="_blank" rel="noopener noreferrer"';
 function art(name, cls='', question='') {
   const primary = name === 'email' || name === 'telefono';
-  const width = primary ? 1774 : 1254;
-  const height = primary ? 887 : 1254;
-  const sizes = question ? '(max-width:767px) 66vw, 38vw' : primary ? '(max-width:767px) 80vw, 32vw' : '(max-width:899px) 40vw, 16vw';
-  const path = '/master/start/start-'+name+'.png';
-  return `<img class="${cls}" ${question ? 'data-question="'+escape(question)+'"' : ''} src="${path}" srcset="${campaignSources(path,width)}" sizes="${sizes}" width="${width}" height="${height}" alt="" loading="lazy" decoding="async">`;
+  const width = primary ? 1600 : question ? 1500 : 1200;
+  const height = primary ? 800 : question ? 900 : 1200;
+  const tag = question ? ` data-question="${escape(question)}"` : '';
+  return campaignPicture('start-'+name,`class="${cls}"${tag} width="${width}" height="${height}" alt="" loading="lazy" decoding="async"`);
 }
 
 export function startPage(data) {
@@ -27,7 +26,7 @@ export function startPage(data) {
   ];
   function mapImage() {
     const path = '/master/start/start-mappa.png';
-    return `<img class="map-photo map-idle" src="${path}" srcset="${campaignSources(path,1254)}" sizes="(max-width:767px) 80vw, (max-width:899px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 30vw, 48vw" width="1254" height="1254" alt="" loading="lazy" decoding="async">`;
+    return `<img class="map-photo map-idle" src="${path}" srcset="/master/start/start-mappa-480.webp 480w, /master/start/start-mappa-960.webp 960w, ${path} 1254w" sizes="(max-width:767px) 80vw, (max-width:899px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 30vw, 48vw" width="1254" height="1254" alt="" loading="lazy" decoding="async">`;
   }
   return `<a class="skip-link" href="#contatti">Vai ai contatti</a>
     <main id="start"><header class="hero content-width" aria-labelledby="start-title"><h1 class="hero-title mm-type" id="start-title"><span class="hero-line">LET’S WORK</span> <span class="hero-line">TOGETHER</span></h1></header>

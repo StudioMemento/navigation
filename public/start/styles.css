@@ -72,7 +72,7 @@ main {position:relative;isolation:isolate;overflow:clip;}
   position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;object-fit:contain;
   object-position:center;
 }
-.contact-section a>img {opacity:1;mask-image:none;}
+.contact-section a picture img {opacity:1;mask-image:none;}
 .card-legibility {
   position:absolute;top:auto;right:0;bottom:0;left:0;z-index:0;pointer-events:none;height:46%;
   background:linear-gradient(to top,rgba(9,9,9,.8),rgba(9,9,9,.25) 45%,transparent);
@@ -293,8 +293,8 @@ main {position:relative;isolation:isolate;overflow:clip;}
   .contact-copy>.icon {width:clamp(16px,5.2cqw,22px);height:clamp(16px,5.2cqw,22px);}
   .email-address,.channel-title {font-size:clamp(12px,4.1cqw,19px);line-height:1.19;letter-spacing:-.04em;}
   .email-address {white-space:normal;}
-  .channel>img,.email-card>img {object-fit:cover;object-position:center;}
-  #mm-email-studio>img {object-fit:contain;}
+  .channel img,.email-card img {object-fit:cover;object-position:center;}
+  #mm-email-studio img {object-fit:contain;}
   .faq-section,.location-section {padding-top:64px;}
   .faq-panel {min-height:0;gap:clamp(38px,15cqw,75px);--faq-pad:clamp(13px,4.5cqw,21px);}
   .faq-title {font-size:clamp(16px,6.2cqw,32px);}
@@ -368,7 +368,7 @@ main {position:relative;isolation:isolate;overflow:clip;}
 #start-title {animation:none;transition:none;}
 #start-title .hero-line {font-size:18.05cqw;letter-spacing:-.045em;line-height:1.07;padding:0;margin:0;}
 #start-title .hero-line+.hero-line {font-size:19.85cqw;margin-top:.10em;}
-#start :is(.email-photo,.channel>img,.location-photo,.faq-photo) {object-fit:cover;object-position:center;filter:saturate(.6) brightness(.78);transition:filter .42s ease,opacity .42s ease;}
+#start :is(.email-photo,.channel img,.location-photo,.faq-photo) {object-fit:cover;object-position:center;filter:saturate(.6) brightness(.78);transition:filter .42s ease,opacity .42s ease;}
 #start :is(.channel,.email-card,.location-card,.faq-panel):is(:hover,:focus-within,[data-mm-hover]) :is(.email-photo,img,.location-photo) {filter:saturate(1.13) brightness(1.02);}
 #start .map-idle {opacity:1;filter:saturate(.68);transform:scale(1);transition:filter .4s,transform .55s;}
 #start .location-map:hover .map-idle {filter:saturate(1.05);}

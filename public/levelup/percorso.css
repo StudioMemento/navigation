@@ -213,8 +213,8 @@
 
 .mmp-text {
   position:absolute;
-  left:62%;
-  right:5.5%;
+  left:5.5%;
+  right:60%;
   top:20%;
   bottom:12%;
   display:flex;
@@ -273,6 +273,17 @@
 
 .mmp-detail .mmp-close {
   background:#181715c7;
+}
+
+@media (min-width:661px) {
+  .mmp-frame::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:linear-gradient(90deg,rgba(9,9,9,.82),rgba(9,9,9,.63) 29%,rgba(9,9,9,.2) 47%,transparent 62%);
+  }
+  .mmp-text {z-index:1;}
 }
 
 @media (max-width:660px) {

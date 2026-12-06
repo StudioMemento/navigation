@@ -1,0 +1,47 @@
+html[data-memento-native=studio], html[data-memento-native=studio] body { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; }
+#experience { position:relative; isolation:isolate; width:100%; height:100%; height:100dvh; overflow:hidden; background:#000; font-family:Inter,Arial,sans-serif; }
+#experience *, #experience *::before, #experience *::after { box-sizing:border-box; }
+#studio, .surface { position:absolute; inset:0; display:block; width:100%; height:100%; }
+#studio { touch-action:none; overscroll-behavior:contain; outline:0; cursor:grab; }
+#studio[data-dragging] { cursor:grabbing; }
+#experience .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+#studio-boot { position:absolute; inset:0; z-index:3; display:grid; place-items:center; background:#000; pointer-events:none; }
+#experience[data-phase=ready] #studio-boot { opacity:0; visibility:hidden; transition:opacity .15s ease-out,visibility 0s .15s; }
+.studio-mark { --progress:4%; display:block; position:relative; width:clamp(54px,7vmin,82px); aspect-ratio:182 / 214; background:#282a2d; mask:url('./studio-mark.webp') center / contain no-repeat; -webkit-mask:url('./studio-mark.webp') center / contain no-repeat; }
+.studio-mark i { position:absolute; inset:0; background:linear-gradient(155deg,#fff,#b9c9dc); clip-path:inset(calc(100% - var(--progress)) 0 0); transition:clip-path .22s ease-out; }
+#studio-retry { display:none; }
+#experience[data-phase=error] #studio-retry { display:block; position:absolute; top:calc(50% + 65px); padding:12px 24px; border:1px solid #67615e; color:#f3f0ea; background:#171717; font:500 14px/1.3 Inter,sans-serif; cursor:pointer; pointer-events:auto; }
+.studio-noscript { position:relative; text-align:center; color:white; }
+.studio-controls {
+  position:absolute; z-index:2; left:50%; transform:translateX(-50%); width:var(--mm-rail);
+  bottom:calc(env(safe-area-inset-bottom,0px) + clamp(7px,1.25svh,15px) + 46px + 9px);
+  display:grid; gap:9px; pointer-events:none;
+}
+#experience:not([data-phase=ready]) .studio-controls { visibility:hidden; }
+.studio-controls button { appearance:none; -webkit-appearance:none; margin:0; padding:0; border:0; border-radius:0; pointer-events:auto; }
+.studio-controls .switch { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.studio-controls .switch button {
+  display:flex; align-items:center; justify-content:center; gap:9px; width:100%; height:44px;
+  color:#d5d2cd; font:550 12px/1 Inter,sans-serif; letter-spacing:.09em; text-transform:uppercase; touch-action:manipulation;
+}
+.studio-controls .switch svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.35; }
+.studio-controls .switch [aria-pressed=true] { --glass:linear-gradient(142deg,#423630f2,#201c19eb 63%,#352b26ee); --rim:linear-gradient(142deg,#ca916e,#655144 29%,#343030 61%,#8d6a54); color:#f8f2e9; }
+.studio-controls .switch [aria-pressed=true] svg { color:#ff7950; }
+#walk-stick {
+  --c:15px; --glass:linear-gradient(148deg,#353331f2,#1a1a1aee 56%,#282623f2);
+  position:relative; width:clamp(68px,10svh,82px); height:auto; aspect-ratio:1; justify-self:start;
+  color:#aaa7a1; touch-action:none; cursor:grab; contain:layout paint;
+}
+#walk-stick[hidden] { display:none; }
+#walk-stick svg { position:absolute; inset:4%; width:92%; height:92%; fill:none; stroke:currentColor; stroke-width:1.15; pointer-events:none; }
+.stick-thumb {
+  grid-area:1/1; width:34%; aspect-ratio:1; pointer-events:none; background:linear-gradient(141deg,#e1ddd6,#6b6762);
+  clip-path:polygon(25% 0,100% 0,100% 75%,75% 100%,0 100%,0 25%); transform:translate(var(--stick-x,0px),var(--stick-y,0px));
+}
+#walk-stick[data-engaged] { color:#d3b39e; cursor:grabbing; }
+#walk-stick[data-engaged] .stick-thumb { background:linear-gradient(141deg,#ffd0a8,#ff7950 60%,#bb624b); }
+@media (hover:hover) { .studio-controls button:hover { --rim:linear-gradient(142deg,#d9c8b7,#776b60 35%,#4a413b 70%,#918278); } }
+.studio-controls button:focus-visible { --rim:#ffb390; outline:1px solid #f6e8df; outline-offset:-4px; }
+@media (max-height:440px) { .studio-controls { gap:5px; } #walk-stick { width:60px; } }
+@media (prefers-reduced-motion:reduce) { .studio-mark i, #experience[data-phase=ready] #studio-boot { transition:none; } }
+@media (forced-colors:active) { .studio-controls button { border:1px solid ButtonText; } .studio-controls .switch [aria-pressed=true] { border:2px solid Highlight; } .stick-thumb { background:ButtonText; } }
