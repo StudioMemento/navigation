@@ -1,4 +1,5 @@
 import { Slider } from '../../js/slider.mjs';
+import { campaignSources } from '../../js/campaign-images.mjs';
 import { icon, sharpChevron } from '../../js/interface-icons.mjs';
 
 const symbols = {
@@ -104,7 +105,7 @@ export function mountExperiencePlayer(root, items, onChoose) {
     showPoster();
     selected = item;
     title.textContent = item.title;
-    poster.srcset = item.asset.replace('.webp','-640.webp') + ' 640w, ' + item.asset + ' 1536w';
+    poster.srcset = campaignSources(item.asset,1536);
     poster.src = item.asset;
     open.href = item.url;
     open.setAttribute('aria-label','Apri ' + item.title + ' in una nuova scheda');

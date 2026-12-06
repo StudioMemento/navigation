@@ -16,25 +16,25 @@
   "questions": [
     {
       "id": "idea",
-      "image": "faq-idea",
+      "image": "idea",
       "q": "Basta un’idea?",
       "a": "Sì. Partiamo da quello che hai in mente."
     },
     {
       "id": "existing",
-      "image": "faq-existing",
+      "image": "materiale",
       "q": "E se ho già qualcosa?",
       "a": "Lo guardiamo insieme e capiamo come farlo crescere."
     },
     {
       "id": "time",
-      "image": "faq-planning",
+      "image": "tempi",
       "q": "Costi e tempi?",
       "a": "Li definiamo insieme, prima di iniziare."
     },
     {
       "id": "commit",
-      "image": "faq-conversation",
+      "image": "colloquio",
       "q": "Scriverci mi impegna?",
       "a": "No. Il primo passo è conoscerci."
     }

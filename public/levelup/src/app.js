@@ -1,17 +1,17 @@
+import { mountPercorso } from './percorso.js?r=62';
 import { fitInk, fitOnResize } from '../../js/fit-ink.mjs';
-import { escape, benefitMarkup, benefitArrows, stepMarkup } from './benefit-markup.js?r=61';
-import { benefits, experiences, contactUrl } from './content.js?r=61';
-import { visionMarkup } from './vision-markup.js?r=61';
+import { escape, benefitMarkup, benefitArrows } from './benefit-markup.js?r=62';
+import { benefits, experiences, contactUrl } from './content.js?r=62';
+import { visionMarkup } from './vision-markup.js?r=62';
 import { Slider, bindDots } from '/js/slider.mjs';
-import { mountExperiencePlayer } from './player.js?r=61';
+import { mountExperiencePlayer } from './player.js?r=62';
 
 const $ = selector => document.querySelector(selector);
 const initialBenefits = $('#benefits .carousel-stage');
 if (!initialBenefits.firstElementChild) initialBenefits.innerHTML = benefitMarkup();
 const visionGrid = $('#vision-grid');
 if (!visionGrid.firstElementChild) visionGrid.innerHTML = visionMarkup();
-const stepList = $('#steps-grid');
-if (!stepList.firstElementChild) stepList.innerHTML = stepMarkup();
+mountPercorso($('#memento-percorso'));
 
 const benefitsRail = $('#benefits');
 const benefitDots = $('#benefit-dots');
@@ -41,7 +41,7 @@ for (const range of visionGrid.querySelectorAll('input[type="range"]')) {
   const update = () => {
     const value = Number(range.value);
     comparison.style.setProperty('--split', value + '%');
-    range.setAttribute('aria-valuetext', `${value}% matcap, ${100 - value}% prodotto brandizzato`);
+    range.setAttribute('aria-valuetext', `${value}% ${comparison.dataset.before}, ${100 - value}% ${comparison.dataset.after}`);
   };
   range.addEventListener('input', update);
   update();

@@ -9,8 +9,10 @@ import { startPage } from '../templates/start.mjs';
 import { catalogue } from '../public/services/src/content.js';
 import { boards, dots, categories, grid } from '../public/services/src/render.js';
 import { sharpChevronPath } from '../public/js/interface-icons.mjs';
-import { benefitMarkup, domainSources, domainSizes, stepMarkup } from '../public/levelup/src/benefit-markup.js';
+import { benefitMarkup } from '../public/levelup/src/benefit-markup.js';
 import { visionMarkup } from '../public/levelup/src/vision-markup.js';
+import { benefits, experiences, steps } from '../public/levelup/src/content.js';
+import { campaignSources, campaignSizes } from '../public/js/campaign-images.mjs';
 
 import { facetTexture } from '../templates/facet-texture.mjs';
 
@@ -38,9 +40,15 @@ const introOf=slug=>INTRO && ['home','services','projects','levelup','start'].in
 function sharedHead(slug) {
   const key=slug==='projects'?'portfolio':slug;
   const url=canonical(key),page=meta(key);
+  const campaignImage = {
+    home: '/master/home/home-studio.png',
+    levelup: '/master/levelup/discipline/domain-visual.png',
+    start: '/master/start/start-ingresso.png'
+  }[slug];
+  const sharingImage = campaignImage ? site.origin + campaignImage : site.sharingImage;
   return `<link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Memento Design Studio">
   <meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${url}">
-  <meta property="og:image" content="${escape(slug==='home' ? site.origin+'/assets/home-r57/studio.webp' : site.sharingImage)}"><meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image" content="${escape(sharingImage)}"><meta name="twitter:card" content="summary_large_image">
   ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">
   ${documentInput}<link rel="stylesheet" href="/site.css?r=61"><link rel="stylesheet" href="/visuals.css?r=61-bg54"><script type="module" src="/js/site.mjs?r=61-bg54"></script>`;
 }
@@ -52,16 +60,19 @@ function frame(slug,body,css,js,head='') {
   ${head}<link rel="stylesheet" href="${css}">${sharedHead(slug)}<script type="module" src="${js}"></script></head><body>${navigation(slug)}${body}</body></html>`;
 }
 function homeCard(page,i) {
-  const base = '/assets/home-r57/'+page.slug;
-  const srcset = base+'-768.webp 768w, '+base+'.webp 1760w';
+  const base = '/master/home/home-'+page.slug;
+  const srcset = campaignSources(base+'.png',1774);
+  const portraitSource = (crop, width, height, media) => {
+    const sources = campaignSources(base+'-'+crop+'.png',width);
+    return `<source media="${media}" width="${width}" height="${height}" sizes="${campaignSizes}" data-srcset="${sources}"${i ? '' : ` srcset="${sources}"`}>`;
+  };
   const gradients = ['rim','echo'].map(id => `<radialGradient id="${id}-${page.slug}" data-light="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" href="#home-edge-light"/>`).join('');
   return `<a class="home-card mm-tab" href="/${page.slug}${page.slug==='portfolio'?'':'/'}" draggable="false" aria-label="Apri ${page.label}" data-page="${page.slug}"${i?' hidden':''}>
     <span class="mm-slide-face">
-      <picture><source media="(min-width:600px) and (max-aspect-ratio:25/27)" data-srcset="${base}-tablet.webp"${i?'':` srcset="${base}-tablet.webp"`}>
-      <source media="(max-aspect-ratio:25/27)" data-srcset="${base}-portrait.webp"${i?'':` srcset="${base}-portrait.webp"`}>
-      <img data-slider-art data-preview="${base}-768.webp" data-src="${base}.webp" data-srcset="${srcset}" ${i?'':`src="${base}.webp" srcset="${srcset}" sizes="(max-width:767px) 80vw, 60vw" fetchpriority="high"`} alt="${escape(page.alt)}" width="1760" height="880" decoding="async" draggable="false"></picture>
-      <span class="home-projection" aria-hidden="true" style="--wide-luster:url('${base}-light.webp');--portrait-luster:url('${base}-portrait-light.webp');--tablet-luster:url('${base}-tablet-light.webp')"></span>
-      <span class="home-side-art" aria-hidden="true" style="--before:url('${base}-before.webp');--after:url('${base}-after.webp');--before-mobile:url('${base}-portrait-before.webp');--after-mobile:url('${base}-portrait-after.webp');--before-tablet:url('${base}-tablet-before.webp');--after-tablet:url('${base}-tablet-after.webp')"></span>
+      <picture>${portraitSource('tablet',1242,1150,'(min-width:600px) and (max-aspect-ratio:25/27)')}
+      ${portraitSource('mobile',1120,1400,'(max-aspect-ratio:25/27)')}
+      <img data-slider-art data-preview="${base}-480.webp" data-src="${base}.png" data-srcset="${srcset}" sizes="${campaignSizes}" ${i?'':`src="${base}.png" srcset="${srcset}" fetchpriority="high"`} alt="${escape(page.alt)}" width="1774" height="887" decoding="async" draggable="false"></picture>
+      <span class="home-side-art" aria-hidden="true"></span>
     </span>
     <svg class="home-wing-rim" aria-hidden="true" focusable="false" preserveAspectRatio="none"><use href="#edge-${page.slug}" fill="none" stroke-width="1"/></svg>
     <div class="home-front"><span class="home-rim" aria-hidden="true"></span>${homeTitle(page)}</div>
@@ -85,7 +96,7 @@ await output('navigation/home-glyph-atlas.svg',glyphAtlas(.80));
 await output('navigation/type-facets.svg',facetTexture());
 await output('index.html',frame('home',`<main id="hub" aria-label="Esplora Memento" aria-roledescription="carosello" tabindex="-1"><h1 class="mm-sr">${escape(site.home.heading)}</h1>
 ${homeTypeDefs()}<div id="home-viewport"><div id="scene">${PAGES.map(homeCard).join('\n')}</div></div>${arrow('previous','Sezione precedente',sharpChevronPath)}${arrow('next','Sezione successiva','M0 0 32 32 64 0 54 5.5 32 25.5 10 5.5Z')}
-<p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p></main>`,'/home.css?r=61-bg54','/js/home.mjs?r=61'));
+<p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p></main>`,'/home.css?r=62','/js/home.mjs?r=61'));
 // The supplied V7 build resolves its models, workers and WASM relative to its hashed JS modules.
 const studioEntry = (await read('templates/studio.html')).replaceAll('./assets/', '/studio/app/assets/');
 const studioBody = studioEntry.match(/<main\b[\s\S]*?<\/main>/)[0];
@@ -118,11 +129,15 @@ for(const slug of ['services','projects','levelup']) {
     html=html.replace('<!--projects-cta-->',cta('projects-contact','projects-start','/start/'));
   }
   if(slug==='levelup'){
-    html=html.replace('<!--domain-sources-->',domainSources('assets/r48/web.webp')).replace('<!--domain-sizes-->',domainSizes)
+    const ready = '/master/levelup/cta/ready.png';
+    const art = `<span class="mm-ready-media" aria-hidden="true"><img class="mm-ready-art" src="${ready}" srcset="${campaignSources(ready,1911)}" sizes="${campaignSizes}" width="1911" height="819" alt="" loading="lazy" decoding="async"></span>`;
+    html=html.replace('<!--domain-master-->',benefits[0].asset)
+      .replace('<!--domain-sources-->',campaignSources(benefits[0].asset,1911)).replaceAll('<!--campaign-sizes-->',campaignSizes)
+      .replace('<!--demo-poster-->',experiences[0].asset).replace('<!--demo-sources-->',campaignSources(experiences[0].asset,1536))
       .replace('<div class="carousel-stage"></div>','<div class="carousel-stage">'+benefitMarkup()+'</div>')
       .replace('<!--levelup-visions-->',visionMarkup())
-      .replace('<!--levelup-steps-->',stepMarkup())
-      .replace('<!--levelup-cta-->',contactEnding({section:'contatto',id:'contact-link',href:'/start/?from=levelup',footer:generalLegal.footer}))
+      .replace('<!--levelup-steps-->',steps.map(step=>`<li><strong>${escape(step.title)}</strong> ${escape(step.lead)}</li>`).join(''))
+      .replace('<!--levelup-cta-->',contactEnding({section:'contatto',id:'contact-link',href:'/start/?from=levelup',footer:generalLegal.footer,art}))
       .replace('</body>',generalLegal.dialog+'</body>');
   }
   await output(slug==='projects'?'portfolio.html':slug+'/index.html',html);
