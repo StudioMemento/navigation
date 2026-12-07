@@ -10,6 +10,7 @@ export const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d
 
 export function sharpChevron(direction, className, gradientId = '') {
   const orientations = {
+    down: ['0 0 64 32', 'translate(64 32) rotate(180)'],
     left: ['0 0 32 64', 'translate(0 64) rotate(-90)'],
     right: ['0 0 32 64', 'translate(32 0) rotate(90)'],
     diagonal: ['0 0 45.255 45.255', 'translate(45.255 0) rotate(45) translate(-32 0)'],

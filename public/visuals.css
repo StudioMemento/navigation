@@ -154,7 +154,7 @@ html[data-memento-native=services] dialog[open]::backdrop {background:rgba(9,9,9
     -webkit-box-decoration-break:slice;box-decoration-break:slice;pointer-events:auto;
   }
   .mm-type>span {-webkit-text-fill-color:inherit;}
-  html[data-memento-native] .mm-type[data-lit] {
+  html[data-memento-native] :is(.mm-type[data-lit],.mm-ink-mark) {
     --veil:calc(1 - var(--mm-warm));
     --ink-cover:linear-gradient(to top,
       rgb(111 107 102 / var(--veil)) 0%,rgb(140 135 129 / var(--veil)) 14%,rgb(185 180 173 / var(--veil)) 30%,
@@ -232,7 +232,7 @@ svg.mm-edge {
 .mm-glyph-surface canvas {position:absolute;left:0;top:0;display:block;width:100%;}
 @media (prefers-reduced-motion:reduce) {
   .mm-glyph-surface {display:none;}
-  html[data-memento-native] .mm-type[data-lit],.mm-edge-base {transition:none;}
+  html[data-memento-native] :is(.mm-type[data-lit],.mm-ink-mark),.mm-edge-base {transition:none;}
 }
 
 /* Surfaces at rest are black and white on a desk; the one under the pointer shows its colour. On a phone the square
@@ -257,8 +257,10 @@ svg.mm-edge {
 }
 
 /* The document keeps native scrolling; the overlay exposes its position and accepts optional desktop input. */
-html[data-mm-scroll-cue] {scrollbar-width:none;}
-html[data-memento-native][data-mm-scroll-cue]::-webkit-scrollbar {display:none;width:0;height:0;}
+@media (forced-colors:none) {
+  html[data-mm-scroll-cue] {scrollbar-width:none;}
+  html[data-mm-scroll-cue]::-webkit-scrollbar {display:none;width:0;height:0;}
+}
 .mm-scrollbar {position:fixed;top:0;right:0;bottom:0;z-index:950;width:12px;touch-action:none;}
 .mm-scrollbar[hidden] {display:none!important;}
 .mm-scrollbar-thumb {
@@ -266,6 +268,19 @@ html[data-memento-native][data-mm-scroll-cue]::-webkit-scrollbar {display:none;w
   background:linear-gradient(to bottom,transparent,#bca58c32 42%,#c8915c88 82%,#ffc183);
 }
 .mm-scrollbar:is(:hover,:focus-visible,.is-dragging) .mm-scrollbar-thumb {background:linear-gradient(to bottom,transparent,#d69c6938 42%,#ee975493 82%,#ffd1a1);}
+/* Also paints a restored document position while the input module is loading. */
+@supports (animation-timeline:scroll(root block)) {
+  @keyframes mm-document-progress {from {transform:scaleY(0)} to {transform:scaleY(1)}}
+  body>.mm-scrollbar .mm-scrollbar-thumb {
+    animation:mm-document-progress 1s linear both;
+    animation-timeline:scroll(root block);
+  }
+}
+@media (scripting:none) {
+  html[data-mm-scroll-cue] {scrollbar-width:auto;}
+  html[data-mm-scroll-cue]::-webkit-scrollbar {display:revert;width:revert;height:revert;}
+  .mm-scrollbar {display:none;}
+}
 .mm-scrollbar:focus-visible {outline:1px solid #ffb56d;outline-offset:-2px;}
 @media (pointer:coarse) { .mm-scrollbar {width:2px;pointer-events:none;} }
 @media (forced-colors:active) {

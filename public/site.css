@@ -93,11 +93,6 @@ html[data-memento-native] .mm-ready.mm-tab .mm-ready-art {filter:none;}
 }
 .mm-missing-links a:hover {color:#ffa23d;background:#ff7d001c;}
 .mm-missing-links a:focus-visible {outline-offset:-2px;}
-html[data-memento-native=projects],html[data-memento-native=services],html[data-memento-native=levelup],html[data-memento-native=start] {
-  scrollbar-width:thin;
-}
-html[data-memento-native]::-webkit-scrollbar {display:block;width:6px;}
-html[data-memento-native]::-webkit-scrollbar-thumb {background:#615a52;}
 html[data-memento-native=projects] #catalogue,html[data-memento-native=projects] #project-view .project-station {padding-top:0;}
 
 /* Segmented category selectors in Services and Projects. */

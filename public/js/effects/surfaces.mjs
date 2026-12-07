@@ -33,6 +33,13 @@ export function mountSurfaces(field) {
       if(!acceptsLight(card) || (scope && !scope.contains(card)))continue;
       const box=faceOf(card).getBoundingClientRect();
       if(!box.width || !box.height || box.right<=0 || box.left>=innerWidth)continue;
+      if (card.hasAttribute('data-mm-focus-photo')) {
+        const offset = Math.max(0,Math.abs(box.top + box.height / 2 - cy) - box.height * .22);
+        const t = Math.max(0,1 - offset / Math.max(box.height * .68,half * .5));
+        const saturation = (t*t*(3-2*t)).toFixed(3);
+        if (card.style.getPropertyValue('--mm-focus-saturation') !== saturation)
+          card.style.setProperty('--mm-focus-saturation',saturation);
+      }
       const gap=Math.max(box.top-cy,cy-box.bottom,0), t=Math.max(0,1-gap/half);
       if(t<.07)continue;
       matches.push({card,box,y:cy,strength:.76*t*t*(3-2*t)});

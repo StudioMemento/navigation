@@ -1,6 +1,6 @@
 import { sharedLegal } from '../templates/legal.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { navigation, scrollCue, glyphField, glyphAtlas } from '../templates/navigation.mjs';
+import { navigation, scrollCue, pageScrollTargets, glyphField, glyphAtlas } from '../templates/navigation.mjs';
 import { homeTitle, homeTypeDefs } from '../templates/home-type.mjs';
 import { PAGES } from '../templates/home-config.mjs';
 import { readyCard, contactEnding } from '../public/js/ready-card.mjs';
@@ -23,6 +23,11 @@ const generalLegal = sharedLegal(contact);
 async function output(file,html) {
   const target=new URL('public/'+file,root);
   await mkdir(new URL('./',target),{recursive:true});
+  const slug = file === 'portfolio.html' ? 'portfolio' : file === '404.html' ? '404' : file.split('/')[0];
+  if ((file === slug+'/index.html' || file === slug+'.html') && pageScrollTargets[slug]) {
+    html = html.replace('<html ', '<html data-mm-scroll-cue ')
+      .replace('</head>', '<script defer src="/js/scroll-cue.js"></script></head>');
+  }
   if (['services/index.html','start/index.html','levelup/index.html'].includes(file)) html=html.replace('<head>','<head><base href="/'+file.split('/')[0]+'/">');
   if (['start/index.html','portfolio.html','404.html'].includes(file)) html=html.replace('</body>',generalLegal.footer+generalLegal.dialog+'</body>');
   if (html.includes('id="legal-dialog"')) {
@@ -48,7 +53,7 @@ function sharedHead(slug) {
     services: photoURL('home-services'),
     projects: photoURL('home-portfolio'),
     levelup: photoURL('domain-visual'),
-    start: '/start/assets/ingresso/tablet-1792.webp'
+    start: '/start/assets/ingresso/maniago-tablet-1792.webp'
   }[slug];
   const sharingImage = site.origin + campaignImage;
   return `<link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Memento Design Studio">
@@ -100,7 +105,9 @@ const studioAssets = '/studio/app';
 const studioBody = (await read('templates/studio.html')).replaceAll('<!--studio-assets-->',studioAssets);
 const studioPreload = `<link rel="preload" as="fetch" crossorigin fetchpriority="high" href="${studioAssets}/studio-room.glb.gz">`;
 await output('studio/index.html',frame('studio',studioBody,studioAssets+'/studio.css',studioAssets+'/studio.mjs',studioPreload));
-await output('start/icons/chevron-uscita.svg',sharpChevron('diagonal','').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+for (const [file,direction] of [['uscita','diagonal'],['giu','down'],['destra','right']]) {
+  await output(`start/icons/chevron-${file}.svg`,sharpChevron(direction,'').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+}
 await output('start/index.html',frame('start',startPage(contact),'./styles.css','./start.js'));
 const cta = (section,id,href) => `<section class="mm-ready-section" id="${section}">${readyCard({id,href})}</section>`;
 function populate(html,id,content) {
@@ -112,7 +119,7 @@ for(const slug of ['services','projects','levelup']) {
   let html=(await read('templates/'+slug+'.html')).replace('<!--global-head-->',sharedHead(slug)).replace('<!--navigation-->',navigation(slug==='projects'?'portfolio':slug))
     .replace(`data-memento-native="${slug}">`,`data-memento-native="${slug}"${introOf(slug)}>`);
   if(slug==='services'){
-    html=html.replace('<!--detail-scroll-cue-->',scrollCue('Scorri il dettaglio','service-detail'))
+    html=html.replace('<!--detail-scroll-cue-->',scrollCue('Scorri il dettaglio','service-detail',true))
       .replace('<!--services-ending-->',contactEnding({section:'finale',id:'start-link',href:catalogue.config.startUrl,footer:generalLegal.footer}))
       .replace('<!--services-legal-dialog-->',generalLegal.dialog);
     for(const [id,body] of Object.entries({

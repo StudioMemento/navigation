@@ -67,8 +67,9 @@ export function surfaceIndex(onChange) {
   }, {rootMargin:'210px'}) : null;
   function visit(node, add) {
     if (node.nodeType !== 1 || node.matches('.mm-edge,.mm-static-edge')) return false;
-    const targets = [...node.querySelectorAll('.mm-tab,.mm-type')];
-    if (node.matches('.mm-tab,.mm-type')) targets.push(node);
+    const selector = '.mm-tab,.mm-type,.mm-ink-mark';
+    const targets = [...node.querySelectorAll(selector)];
+    if (node.matches(selector)) targets.push(node);
     for (const el of targets) {
       if (add) {
         if (observer) observer.observe(el); else group(el).add(el);

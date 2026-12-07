@@ -21,7 +21,7 @@ function measure(title, box) {
     }
   }
   // Include the symbol and the space between it and the words in the same lit region.
-  if (title.hasAttribute('data-mm-ink-block')) words.push({left:0,top:0,right:box.width,bottom:box.height});
+  if (title.matches('[data-mm-ink-block],.mm-ink-mark')) words.push({left:0,top:0,right:box.width,bottom:box.height});
   const reach = title.closest('.home-card') ? Math.min(42, Math.max(19, em * .36)) : Math.min(MAX_REACH,64+em*.85);
   return {words,em,reach,width:box.width,height:box.height,text:title.textContent};
 }
@@ -50,7 +50,9 @@ export function typeLight(titles) {
     const next = new Set();
     for (const title of focus ? [focus] : point ? titles : []) {
       if (!acceptsLight(title) || (scope && !scope.contains(title))) continue;
-      const box = title.getBoundingClientRect();
+      // A chevron samples the light across its link or disclosure, scaled to the small mark.
+      const owner = title.matches('.mm-ink-mark') && title.closest('a,summary');
+      const box = (owner || title).getBoundingClientRect();
       if (!box.width || !box.height || box.right<=0 || box.left>=innerWidth) continue;
       if (band) {
         if (Math.max(box.top-point.y,point.y-box.bottom,0)>band && (!contact || boxDistance(box,contact)>MAX_REACH)) continue;
@@ -80,6 +82,11 @@ export function typeLight(titles) {
       }
       if(level<.008)continue;
       next.add(title);
+      if (owner) {
+        const mark = title.getBoundingClientRect();
+        local.x = local.x / box.width * mark.width;
+        local.y = local.y / box.height * mark.height;
+      }
       warm(title,level,local.x,local.y,m.em);
     }
     for (const title of lit) {

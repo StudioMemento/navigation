@@ -14,8 +14,10 @@ const mark = letters.map(letter => {
   return `<svg class="mm-glyph" viewBox="${box}" style="--glyph-aspect:${(w/h).toFixed(7)}" aria-hidden="true" focusable="false">${shape}</svg>`;
 }).join('');
 
-export function scrollCue(label, target='') {
-  return `<div class="mm-scrollbar" role="scrollbar" tabindex="0" aria-label="${label}"${target?' aria-controls="'+target+'"':''} aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span class="mm-scrollbar-thumb" aria-hidden="true"></span></div>`;
+export const pageScrollTargets = {services:'memento-catalogo', portfolio:'main', levelup:'levelup', start:'start', '404':'main'};
+
+export function scrollCue(label, target, hidden=false) {
+  return `<div class="mm-scrollbar" role="scrollbar" tabindex="0" aria-label="${label}" aria-controls="${target}" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"${hidden?' hidden':''}><span class="mm-scrollbar-thumb" aria-hidden="true"></span></div>`;
 }
 
 export function navigation(slug) {
@@ -24,8 +26,7 @@ export function navigation(slug) {
     const current=(page.slug===slug||home&&page.slug==='studio')?' aria-current="'+(home?'location':'page')+'"':'';
     return `<a class="mm-link" href="/${page.slug}${page.slug==='portfolio'?'':'/'}" aria-label="${page.label}" title="${page.label}"${current}>${iconTile(page.id)}</a>`;
   }).join('');
-  const cue=['services','portfolio','levelup','start'].includes(slug)
-    ? scrollCue('Scorri la pagina') : '';
+  const cue = pageScrollTargets[slug] ? scrollCue('Scorri la pagina', pageScrollTargets[slug]) : '';
   // The gradual blur under the logotype and over the dock: five layers a side, each twice the blur of the one before.
   const blur = '<i></i>'.repeat(5);
   const bands = slug==='studio' ? '' : `<div class="mm-blur mm-blur-top" aria-hidden="true">${blur}</div><div class="mm-blur mm-blur-bottom" aria-hidden="true">${blur}</div>
