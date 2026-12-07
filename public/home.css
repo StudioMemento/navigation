@@ -36,43 +36,56 @@ html[data-memento-native=home] .mm-focus {display:none;}
 }
 .home-card {--caption-band:58%;}
 .home-photo {overflow:hidden;isolation:isolate;background:#090909;}
-.home-exposure {filter:brightness(1.11) contrast(1.085) saturate(.98);}
+.home-exposure {isolation:isolate;}
 /* Light the practical sources in each crop. The underlying photo stays registered
    with its two diffusion samples and its highlight bloom. */
-[data-page=studio] {--key:46% 27%;--fill:81% 54%;}
-[data-page=services] {--key:33% 53%;--fill:94% 38%;}
-[data-page=portfolio] {--key:39% 45%;--fill:9% 15%;}
-[data-page=levelup] {--key:32% 52%;--fill:68% 63%;}
-[data-page=start] {--key:49% 22%;--fill:9% 43%;}
+[data-page=studio] {--key:46% 27%;--fill:81% 54%;--code-x:32%;--code-y:18%;}
+[data-page=services] {--key:4% 19%;--fill:52% 85%;--code-x:44%;--code-y:26%;}
+[data-page=portfolio] {--key:39% 45%;--fill:9% 15%;--code-x:43%;--code-y:5%;}
+[data-page=levelup] {--key:32% 52%;--fill:68% 63%;--code-x:62%;--code-y:17%;--code-ink:#a2c5ca;}
+[data-page=start] {--key:49% 22%;--fill:9% 43%;--code-x:38%;--code-y:21%;}
 @media (max-aspect-ratio:25/27) {
   .home-card {--caption-band:34%;}
-  [data-page=studio] {--key:43% 36%;--fill:100% 58%;}
-  [data-page=services] {--key:57% 53%;--fill:100% 44%;}
-  [data-page=portfolio] {--key:39% 42%;--fill:0% 18%;}
-  [data-page=levelup] {--key:8% 44%;--fill:69% 58%;}
-  [data-page=start] {--key:63% 29%;--fill:0% 45%;}
+  [data-page=studio] {--key:43% 36%;--fill:100% 58%;--code-x:22%;--code-y:27%;}
+  [data-page=services] {--key:0% 26%;--fill:65% 85%;--code-x:83%;--code-y:30%;}
+  [data-page=portfolio] {--key:39% 42%;--fill:0% 18%;--code-x:51%;--code-y:12%;}
+  [data-page=levelup] {--key:8% 44%;--fill:69% 58%;--code-x:74%;--code-y:24%;}
+  [data-page=start] {--key:63% 29%;--fill:0% 45%;--code-x:45%;--code-y:29%;}
 }
 @media (min-width:600px) and (max-aspect-ratio:25/27) {
   .home-card {--caption-band:43%;}
-  [data-page=studio] {--key:45% 38%;--fill:92% 61%;}
-  [data-page=services] {--key:40% 53%;--fill:100% 44%;}
-  [data-page=portfolio] {--key:38% 43%;--fill:0% 22%;}
-  [data-page=levelup] {--key:34% 45%;--fill:78% 57%;}
-  [data-page=start] {--key:51% 32%;--fill:0% 47%;}
+  [data-page=studio] {--key:45% 38%;--fill:92% 61%;--code-x:25%;--code-y:30%;}
+  [data-page=services] {--key:0% 26%;--fill:63% 85%;--code-x:30%;--code-y:32%;}
+  [data-page=portfolio] {--key:38% 43%;--fill:0% 22%;--code-x:47%;--code-y:16%;}
+  [data-page=levelup] {--key:34% 45%;--fill:78% 57%;--code-x:79%;--code-y:25%;}
+  [data-page=start] {--key:51% 32%;--fill:0% 47%;--code-x:38%;--code-y:30%;}
+}
+.home-code {
+  display:none;position:absolute;left:var(--code-x);top:var(--code-y);
+  width:clamp(16px,2.7%,28px);height:auto;fill:var(--code-ink,#df9b6b);pointer-events:none;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .home-card[data-active=true] .home-code {display:block;}
+  .home-card[data-active=true] .home-code use {animation:home-code-light 8s ease-in-out infinite;}
+}
+@keyframes home-code-light {
+  0%,32%,100% {opacity:0;}
+  12% {opacity:.33;}
+  20% {opacity:.12;}
 }
 .home-light {
-  mix-blend-mode:soft-light;
+  mix-blend-mode:soft-light;opacity:.16;
   background:radial-gradient(ellipse 52% 66% at var(--key),rgb(255 179 110 / .72),rgb(252 153 85 / .32) 45%,transparent 100%),
     radial-gradient(ellipse 73% 80% at var(--fill),rgb(102 161 188 / .53),transparent 90%);
 }
 .home-film::before {
   content:"";position:absolute;inset:0 auto auto 0;width:25%;height:25%;transform:scale(4);transform-origin:0 0;
   background:var(--home-photo-image,none) center / cover no-repeat;
-  filter:brightness(.80) contrast(2.4) saturate(1.16) blur(2px);mix-blend-mode:screen;opacity:.23;
+  filter:brightness(.80) contrast(2.4) saturate(1.16) blur(2px);mix-blend-mode:screen;opacity:.06;
 }
 .home-film::after {
   content:"";position:absolute;inset:0;
-  background:radial-gradient(ellipse 76% 88% at 50% 43%,transparent 32%,rgb(9 9 9 / .12) 73%,rgb(9 9 9 / .48) 105%);
+  background:radial-gradient(ellipse 76% 88% at 50% 43%,transparent 32%,rgb(9 9 9 / .07) 73%,rgb(9 9 9 / .25) 105%);
 }
 /* Feather two scaled samples behind the type. Both use the selected picture's
    currentSrc, so a change of crop cannot shift a monitor or a chair in the blur. */
@@ -158,6 +171,6 @@ html[data-memento-native=home] .mm-tile {-webkit-backdrop-filter:none;backdrop-f
   .home-glint {transition:none;}
 }
 @media (forced-colors:active) {
-  #hub :is(.home-side-art,.home-film,.home-light,.home-edging,.home-diffusion) {display:none;}
+  #hub :is(.home-side-art,.home-film,.home-light,.home-edging,.home-diffusion,.home-code) {display:none;}
   #hub .home-arrow-mark {forced-color-adjust:none;background:ButtonText;filter:none;}
 }

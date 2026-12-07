@@ -70,16 +70,28 @@ function frame(slug,body,css,js,head='') {
   ${head}<link rel="stylesheet" href="${css}">${sharedHead(slug)}<script type="module" src="${js}"></script></head><body>${navigation(slug)}${body}</body></html>`;
 }
 const homeWordEm = Math.max(...PAGES.map(page => homeWordMetrics(page.title).width));
+// A pair of short trails catches the light on the active photograph. The SVG
+// symbols come from the same five letterforms as the surrounding glyph field.
+function homeCode(cardIndex) {
+  const alphabet = 'MENTO';
+  const columns = ['ENOTM', 'TNEM'];
+  const marks = columns.map((column, col) => Array.from(column, (letter, row) => {
+    const shape = alphabet[(alphabet.indexOf(letter) + cardIndex) % alphabet.length];
+    const phase = row * .24 + col * 2.45 - 2.9;
+    return `<use href="/navigation/home-glyph-atlas.svg#letter-${shape}" x="${col * 18}" y="${col * 7 + row * 10}" width="6" height="6" style="animation-delay:${phase.toFixed(2)}s"/>`;
+  }).join('')).join('');
+  return `<svg class="home-code" viewBox="0 0 25 48" aria-hidden="true" focusable="false">${marks}</svg>`;
+}
 function homeCard(page,i) {
   const {left,right} = homeWordMetrics(page.title);
   const photo = campaignPicture('home-'+page.slug,
-    `data-slider-art alt="${escape(page.alt)}" width="1856" height="928" decoding="async" draggable="false"${i ? '' : ' fetchpriority="high"'}`,i !== 0);
+    `data-slider-art alt="${escape(page.alt)}" width="1440" height="720" decoding="async" draggable="false"${i ? '' : ' fetchpriority="high"'}`,i !== 0);
   const letters = Array.from(page.title, letter => `<span aria-hidden="true">${escape(letter)}</span>`).join('');
   const gradients = ['rim','echo'].map(id => `<radialGradient id="${id}-${page.slug}" data-light="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" href="#home-edge-light"/>`).join('');
   return `<a class="home-card mm-tab" href="/${page.slug}${page.slug==='portfolio'?'':'/'}" draggable="false" aria-label="Apri ${page.label}" data-page="${page.slug}"${i?' hidden':''}>
     <span class="mm-slide-face">
       <span class="home-photo">
-        <span class="home-exposure">${photo}<span class="mm-slide-blur home-diffusion" aria-hidden="true"></span></span>
+        <span class="home-exposure">${photo}${homeCode(i)}<span class="mm-slide-blur home-diffusion" aria-hidden="true"></span></span>
         <span class="home-light" aria-hidden="true"></span>
         <span class="home-film" aria-hidden="true"></span>
       </span>
