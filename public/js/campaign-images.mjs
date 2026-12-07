@@ -1,5 +1,9 @@
 // Filenames identify the same photograph across the art-directed exports.
-export const photoURL = (name, crop = 'desktop') => `/assets/campaign-r63/${crop}/${name}.webp`;
+export function photoURL(name, crop = 'desktop') {
+  if (name.startsWith('home-')) return `/assets/home/${crop}/${name.slice(5)}.webp`;
+  if (name === 'ready') return `/assets/ready/${crop}.webp`;
+  return `/levelup/assets/${crop}/${name}.webp`;
+}
 const phone = '(max-width:767px)';
 const portrait = '(max-aspect-ratio:25/27)';
 

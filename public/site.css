@@ -186,11 +186,6 @@ html[data-memento-native] .legal-row button:focus-visible {outline:1px solid cur
   .legal-box::before,.legal-box::after {content:none;}
   .legal-row button + button::before {background:ButtonText;}
 }
-.home-fiscal {position:fixed;bottom:max(7px,env(safe-area-inset-bottom));right:2vw;max-width:96vw;color:#b1aba5;font:11px/1.3 Inter,sans-serif;}
-#legal-dialog {position:fixed;inset:0;margin:auto;width:min(87vw,640px);height:fit-content;max-height:80dvh;overflow:auto;background:#181716;color:#eee9e3;border:1px solid #66574c;padding:clamp(23px,4vw,48px);font:400 1rem/1.5 Inter,Arial,sans-serif;}
-#legal-dialog [hidden],#legal-dialog:not([open]) {display:none;}#legal-dialog::backdrop {background:#090909a6;backdrop-filter:blur(8px);}
-#legal-dialog button {float:right;font-size:24px;width:44px;height:44px;border:0;background:transparent;color:#ded6ce;cursor:pointer;}
-#legal-dialog h2 {margin:0 40px 18px 0;font-weight:450;}#legal-dialog p {margin:12px 0;}#legal-dialog a {display:inline-block;margin-top:12px;color:#ffd2af;}
 html[data-memento-native] main .mm-ready-section {min-height:90svh;min-height:100dvh;display:grid;align-content:center;margin-block:0;}
 html[data-memento-native=services] main#memento-catalogo,html[data-memento-native=levelup] main#levelup,html[data-memento-native=projects] main#main {padding-bottom:0;}
 .mm-ready-face .mm-ready-art {object-fit:cover;object-position:center;}

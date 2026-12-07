@@ -73,7 +73,7 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 }
 .mm-tile::after {
   content:'';position:absolute;inset:1px;z-index:-1;pointer-events:none;opacity:.30;
-  background:linear-gradient(152deg,#ffffff1b,transparent 44%),url('/navigation/satin-grain.png') repeat;
+  background:linear-gradient(152deg,#ffffff1b,transparent 44%),url('/navigation/satin-grain.webp') repeat;
 }
 .mm-tile::before {
   content:'';position:absolute;inset:0;pointer-events:none;background:var(--rim);
@@ -173,16 +173,16 @@ html[data-memento-native=services] dialog[open]::backdrop {background:rgba(9,9,9
 /* The mask has a fixed fine transverse pitch at every viewport. Its alpha is
    spatially rounded before compositing, including the low end of the fade. */
 [data-mm-slider=x] .mm-slide-face,[data-mm-slider=x] .mm-slide-blur {
-  --hinge-mask:url('/navigation/alpha-left.png') left / 56% 96px repeat-y;
+  --hinge-mask:url('/navigation/alpha-left.webp') left / 56% 96px repeat-y;
 }
 [data-mm-slider=x] [data-depth-side=before] :is(.mm-slide-face,.mm-slide-blur) {
-  --hinge-mask:url('/navigation/alpha-right.png') right / 56% 96px repeat-y;
+  --hinge-mask:url('/navigation/alpha-right.webp') right / 56% 96px repeat-y;
 }
 [data-mm-slider=y] .mm-slide-face {
-  --hinge-mask:url('/navigation/alpha-top.png') top / 96px 58% repeat-x;
+  --hinge-mask:url('/navigation/alpha-top.webp') top / 96px 58% repeat-x;
 }
 [data-mm-slider=y] [data-depth-side=before]>.mm-slide-face {
-  --hinge-mask:url('/navigation/alpha-bottom.png') bottom / 96px 58% repeat-x;
+  --hinge-mask:url('/navigation/alpha-bottom.webp') bottom / 96px 58% repeat-x;
 }
 [data-mm-slider] [data-depth-side]>.mm-slide-face::after {
   content:"";position:absolute;z-index:5;pointer-events:none;inset:0;
@@ -193,9 +193,9 @@ html[data-memento-native=services] dialog[open]::backdrop {background:rgba(9,9,9
   --clear:var(--mm-fan-inset,0px);
   --solid:calc(var(--clear) + var(--mm-fan-width,0px) * .64);
   --taper:max(1px,calc(var(--solid) - var(--clear)));
-  --rail-mask:url('/navigation/alpha-right.png') left var(--clear) top 0 / var(--taper) 96px repeat-y,
+  --rail-mask:url('/navigation/alpha-right.webp') left var(--clear) top 0 / var(--taper) 96px repeat-y,
     linear-gradient(white,white) center / max(1px,calc(100% - 2 * var(--solid) + 1px)) 100% no-repeat,
-    url('/navigation/alpha-left.png') right var(--clear) top 0 / var(--taper) 96px repeat-y;
+    url('/navigation/alpha-left.webp') right var(--clear) top 0 / var(--taper) 96px repeat-y;
   -webkit-mask:var(--rail-mask);mask:var(--rail-mask);
 }
 @media (forced-colors:active) {[data-depth-side]>.mm-slide-face::after {content:none;}}

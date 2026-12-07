@@ -163,7 +163,7 @@ section[id] {scroll-margin-top:24px;}
 .service-card-wide {grid-column:span 2;aspect-ratio:auto;}
 .service-visual {
   position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;pointer-events:none;
-  -webkit-mask:url('assets/masks/tile-bottom.png') 0 0 / 100% 100%;mask:url('assets/masks/tile-bottom.png') 0 0 / 100% 100%;
+  -webkit-mask:url('assets/masks/tile-bottom.webp') 0 0 / 100% 100%;mask:url('assets/masks/tile-bottom.webp') 0 0 / 100% 100%;
 }
 .service-copy {position:absolute;top:auto;right:14px;bottom:16px;left:14px;z-index:2;display:flex;align-items:flex-end;}
 .service-title {
@@ -442,49 +442,8 @@ html[data-memento-native=services] .carousel [data-slider-card] > .mm-slide-face
 }
 .form-privacy {color:var(--paper);text-decoration:underline;text-underline-offset:.2em;min-height:32px;}
 
-html[data-memento-native=services] #legal-dialog {
-  --panel-pad:clamp(16px,2.1vw,38px);--panel-bg:#141414;--policy-cut:clamp(9px,1vw,16px);
-  --bevel-stroke:linear-gradient(135deg,transparent calc(50% - .6px),#484644 50%,transparent calc(50% + .8px));
-  clip-path:polygon(var(--policy-cut) 0,100% 0,100% calc(100% - var(--policy-cut)),calc(100% - var(--policy-cut)) 100%,0 100%,0 var(--policy-cut));
-  box-sizing:border-box;width:var(--page-content);max-width:var(--page-content);height:fit-content;
-  max-height:calc(100dvh - max(24px,env(safe-area-inset-top)) - max(24px,env(safe-area-inset-bottom)));
-  margin:auto;padding:0;border:1px solid #ffffff38;
-  background:var(--bevel-stroke) right bottom / var(--policy-cut) var(--policy-cut) border-box no-repeat var(--panel-bg);
-  color:#ece9e5;font:400 clamp(.875rem,1.05vw,1.0625rem)/1.48 Inter,Arial,sans-serif;
-  scrollbar-width:thin;scrollbar-color:#62594f var(--panel-bg);overflow-y:auto;overscroll-behavior:contain;
-  container-type:inline-size;
-}
-#legal-dialog .legal-heading {
-  position:sticky;z-index:2;top:0;display:flex;align-items:center;justify-content:space-between;gap:1em;
-  margin:0;padding:clamp(10px,1.6vw,23px) var(--panel-pad) clamp(6px,.8vw,13px);background:var(--panel-bg);
-}
-#legal-dialog .legal-heading::before {
-  content:'';position:absolute;top:-1px;left:-1px;width:var(--policy-cut);height:var(--policy-cut);
-  background:var(--bevel-stroke);pointer-events:none;
-}
-#legal-dialog .legal-heading h2 {margin:0;font-size:clamp(24px,3.6cqw,45px);font-weight:360;letter-spacing:-.043em;line-height:1.13;}
-#legal-dialog h2:focus {outline:none;}
-#legal-dialog .legal-heading button {
-  float:none;display:grid;place-items:center;flex:none;width:44px;height:44px;margin-inline-end:-10px;color:#e5e0db;
-}
-.legal-heading button svg {width:18px;height:18px;}
-#legal-dialog .legal-heading button:is(:hover,:focus-visible) {color:#ffd2af;}
-#legal-dialog .legal-heading button:focus-visible {outline-offset:-4px;}
-.legal-content {display:grid;gap:clamp(16px,2.3cqw,28px) clamp(18px,3cqw,46px);padding:0 var(--panel-pad) var(--panel-pad);}
-@container (min-width:590px) {.legal-content {grid-template-columns:repeat(2,minmax(0,1fr));}}
-.legal-block {min-width:0;border-top:1px solid #ffffff24;padding-top:clamp(9px,1.45cqw,18px);}
-.legal-block h3 {margin:0 0 .45em;color:#f1ece5;font-size:1.02em;line-height:1.2;font-weight:570;letter-spacing:-.02em;}
-#legal-dialog .legal-block p,.services-legal-fallback .legal-block p {margin:0;line-height:1.48;overflow-wrap:anywhere;color:#cbc7c2;}
-#legal-dialog .legal-block p+p,.services-legal-fallback .legal-block p+p {margin-top:.32em;}
-.legal-block .vat {white-space:nowrap;}
-#legal-dialog .legal-block a,.services-legal-fallback a {display:inline;margin:0;color:#edd0b6;text-decoration:underline;text-decoration-color:#aa8265;text-underline-offset:.18em;}
-html:has(#legal-dialog[open]) {overflow:hidden;}
-.services-legal-fallback {position:relative;z-index:920;width:var(--page-content);margin:0 auto var(--memento-safe-bottom);container-type:inline-size;}
-.services-legal-fallback details {padding:1em 0;border-top:1px solid #ffffff24;}
-.services-legal-fallback .legal-content {margin-top:1em;}
 @media (forced-colors:active) {
   #service-detail .answer-photo,#service-detail .answer-diffusion,#service-detail .answer-face::before {visibility:hidden;}
-  html[data-memento-native=services] #legal-dialog {clip-path:none;border-color:CanvasText;}
   .caption-diffusion,.recessed-photo {display:none;}
   .carousel[data-mm-slider=x] .carousel-stage {-webkit-mask:none;mask:none;}
   .rail-arrow,.open-chevron {color:ButtonText;forced-color-adjust:auto;}

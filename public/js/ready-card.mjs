@@ -1,4 +1,4 @@
-import { campaignPicture } from './campaign-images.mjs?r=63';
+import { campaignPicture } from './campaign-images.mjs';
 import { readyChevron } from './interface-icons.mjs';
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const readyArt = `<span class="mm-ready-media" aria-hidden="true">${campaignPicture('ready','class="mm-ready-art" width="1920" height="640" alt="" loading="lazy" decoding="async"')}</span>`;

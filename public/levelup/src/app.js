@@ -1,10 +1,10 @@
-import { mountPercorso } from './percorso.js?r=63';
+import { mountPercorso } from './percorso.js';
 import { fitInk, fitOnResize } from '../../js/fit-ink.mjs';
-import { escape, benefitMarkup, benefitArrows } from './benefit-markup.js?r=63';
-import { benefits, experiences, contactUrl } from './content.js?r=63';
-import { visionMarkup } from './vision-markup.js?r=63';
+import { escape, benefitMarkup, benefitArrows } from './benefit-markup.js';
+import { benefits, experiences, contactUrl } from './content.js';
+import { visionMarkup } from './vision-markup.js';
 import { Slider, bindDots } from '/js/slider.mjs';
-import { mountExperiencePlayer } from './player.js?r=63';
+import { mountExperiencePlayer } from './player.js';
 
 const $ = selector => document.querySelector(selector);
 const initialBenefits = $('#benefits .carousel-stage');

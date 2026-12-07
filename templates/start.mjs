@@ -4,7 +4,7 @@ const escape = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'
 const external = ' target="_blank" rel="noopener noreferrer"';
 const corner = sharpChevron('diagonal', 'open-chevron');
 const disclosure = sharpChevron('right', 'faq-chevron');
-const photos = '/start/assets/r64';
+const photos = '/start/assets';
 const sizes = {
   primary: '(max-width:767px) 40vw, (max-width:1279px) 35vw, (min-width:1600px) and (min-aspect-ratio:21/10) 20vw, 30vw',
   social: '(max-width:767px) 40vw, (max-width:1023px) 35vw, (max-width:1279px) 17.5vw, (min-width:1600px) and (min-aspect-ratio:21/10) 10vw, 15vw',
@@ -15,21 +15,22 @@ const photo = (name, width) => `${photos}/${name}-${width}.webp`;
 const srcset = (name, widths) => widths.map(w => `${photo(name, w)} ${w}w`).join(', ');
 
 function contactCard({id, image, url, label, access, primary = false}) {
+  const file = 'contatti/' + image;
   const widths = primary ? [736, 1472] : [448, 896];
   const display = primary ? sizes.primary : sizes.social;
-  const square = primary ? `<source media="(max-width:767px)" width="864" height="864" srcset="${srcset(image+'-square', [448,864])}" sizes="${display}">` : '';
+  const square = primary ? `<source media="(max-width:767px)" width="864" height="864" srcset="${srcset(file+'-square', [448,864])}" sizes="${display}">` : '';
   const text = image === 'email' ? escape(label).replace('@', '@<wbr>') : escape(label);
   return `<a class="contact-card ${primary?'email-card':'channel'} cut-frame mm-tab" id="${id}" href="${escape(url)}" aria-label="${escape(access)}"${primary?'':external}>
-    <picture>${square}<img class="contact-photo" src="${photo(image,widths[0])}" srcset="${srcset(image,widths)}" sizes="${display}" width="${widths[1]}" height="${primary?widths[1]/2:widths[1]}" alt="" decoding="async"${primary?'':' loading="lazy"'}></picture>
+    <picture>${square}<img class="contact-photo" src="${photo(file,widths[0])}" srcset="${srcset(file,widths)}" sizes="${display}" width="${widths[1]}" height="${primary?widths[1]/2:widths[1]}" alt="" decoding="async"${primary?'':' loading="lazy"'}></picture>
     <span class="card-legibility" aria-hidden="true"></span><span class="contact-title mm-type"${image==='email'?' id="mm-email-project"':''}>${text}</span>${corner}</a>`;
 }
 
 function entrance(data) {
   return `<article class="location-card cut-frame mm-tab" aria-labelledby="location-title">
     <picture class="location-photo">
-      <source media="(max-width:599px)" srcset="${srcset('ingresso-mobile',[600,1200])}" sizes="${sizes.location}" width="1200" height="1200">
-      <source media="(max-width:1099px)" srcset="${srcset('ingresso-tablet',[896,1792])}" sizes="${sizes.location}" width="1925" height="1100">
-      <img src="${photo('ingresso-wide',1280)}" srcset="${srcset('ingresso-wide',[1280,2560])}" sizes="${sizes.location}" width="2770" height="1100" alt="L’ingresso dello studio Memento a Maniago" loading="lazy" decoding="async">
+      <source media="(max-width:599px)" srcset="${srcset('ingresso/mobile',[600,1200])}" sizes="${sizes.location}" width="1200" height="1200">
+      <source media="(max-width:1099px)" srcset="${srcset('ingresso/tablet',[896,1792])}" sizes="${sizes.location}" width="1925" height="1100">
+      <img src="${photo('ingresso/wide',1280)}" srcset="${srcset('ingresso/wide',[1280,2560])}" sizes="${sizes.location}" width="2770" height="1100" alt="L’ingresso dello studio Memento a Maniago" loading="lazy" decoding="async">
     </picture>
     <div class="location-details">
       <address class="location-fact"><span class="fact-icon map-pin" aria-hidden="true"></span><strong>${escape(data.addressLine)}</strong><span>${escape(data.addressCity)}</span></address>
@@ -50,7 +51,7 @@ export function startPage(data) {
     {id:'mm-instagram-link',image:'instagram',url:data.instagramUrl,label:'Instagram',access:'Apri il profilo Instagram di Memento Studio'},
     {id:'mm-fiverr-link',image:'fiverr',url:data.fiverrUrl,label:'Fiverr',access:'Apri il profilo Fiverr di Memento Studio'}
   ];
-  const faqPhotos = data.questions.map((q,i) => `<img class="faq-photo${i===0?' is-active':''}" data-question="${escape(q.id)}" src="${photo(q.image,512)}" srcset="${srcset(q.image,[512,1080])}" sizes="${sizes.faq}" width="1080" height="1080" alt="" loading="lazy" decoding="async">`).join('');
+  const faqPhotos = data.questions.map((q,i) => `<img class="faq-photo${i===0?' is-active':''}" data-question="${escape(q.id)}" src="${photo('faq/'+q.image,512)}" srcset="${srcset('faq/'+q.image,[512,1080])}" sizes="${sizes.faq}" width="1080" height="1080" alt="" loading="lazy" decoding="async">`).join('');
   const questions = data.questions.map((q,i) => `<details class="faq-item" name="faq" id="faq-${escape(q.id)}"${i===0?' open':''}>
     <summary>${disclosure}<span>${escape(q.q)}</span></summary><p class="faq-answer">${escape(q.a)}</p></details>`).join('');
   return `<a class="skip-link" href="#contatti">Vai ai contatti</a>

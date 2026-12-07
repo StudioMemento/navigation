@@ -1,8 +1,8 @@
 import { measureInk, fitOnResize } from '../../js/fit-ink.mjs';
 import { catalogue } from './content.js';
-import { getItem, boards, categories, grid, dots } from './render.js?r=60';
+import { getItem, boards, categories, grid, dots } from './render.js';
 import { Slider, bindDots } from '/js/slider.mjs';
-import { createDialogs } from './dialogs.js?r=60';
+import { createDialogs } from './dialogs.js';
 
 const $ = (selector) => document.querySelector(selector);
 const announce = (text) => {

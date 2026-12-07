@@ -1,5 +1,5 @@
 import { Slider } from '../../js/slider.mjs';
-import { selectPhoto } from '../../js/campaign-images.mjs?r=63';
+import { selectPhoto } from '../../js/campaign-images.mjs';
 import { icon, sharpChevron } from '../../js/interface-icons.mjs';
 
 const symbols = {

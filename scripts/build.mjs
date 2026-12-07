@@ -1,5 +1,4 @@
-import { sharedLegal, homeFiscal } from '../templates/legal.mjs';
-import { servicesLegal } from '../templates/services-legal.mjs';
+import { sharedLegal } from '../templates/legal.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { navigation, scrollCue, glyphField, glyphAtlas } from '../templates/navigation.mjs';
 import { homeTitle, homeTypeDefs } from '../templates/home-type.mjs';
@@ -19,20 +18,23 @@ import { facetTexture } from '../templates/facet-texture.mjs';
 const root=new URL('../',import.meta.url);
 const read=file=>readFile(new URL(file,root),'utf8');
 const readJSON=async file=>JSON.parse(await read(file));
-const generalLegal = sharedLegal();
+const contact = await readJSON('templates/start.json');
+const generalLegal = sharedLegal(contact);
 async function output(file,html) {
   const target=new URL('public/'+file,root);
   await mkdir(new URL('./',target),{recursive:true});
   if (['services/index.html','start/index.html','levelup/index.html'].includes(file)) html=html.replace('<head>','<head><base href="/'+file.split('/')[0]+'/">');
   if (['start/index.html','portfolio.html','404.html'].includes(file)) html=html.replace('</body>',generalLegal.footer+generalLegal.dialog+'</body>');
-  if (file==='index.html' && homeFiscal) html=html.replace('</main>','</main><small class="home-fiscal">'+homeFiscal+'</small>');
+  if (html.includes('id="legal-dialog"')) {
+    html=html.replace('</head>','<link rel="stylesheet" href="/legal.css"><noscript><style>.legal-row{display:none}</style></noscript></head>');
+  }
   await writeFile(target,html.trim()+'\n');
 }
 const site=await readJSON('templates/site.json');
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const meta=(slug)=>site.sections.find(page=>page.slug===slug)||site.home;
 const canonical=slug=>site.origin+(slug==='home'?'/':slug==='portfolio'?'/portfolio':'/'+slug+'/');
-const favicon='<link rel="icon" href="/favicon.svg?v=32" type="image/svg+xml">';
+const favicon='<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
 const documentInput='<script src="/js/document-input.js"></script>';
 // Opening a page, the surfaces appear as one front of glyphs reaches them. Set to false to open them at once.
 const INTRO=true;
@@ -43,15 +45,17 @@ function sharedHead(slug) {
   const campaignImage = {
     home: photoURL('home-studio'),
     studio: photoURL('home-studio'),
+    services: photoURL('home-services'),
+    projects: photoURL('home-portfolio'),
     levelup: photoURL('domain-visual'),
-    start: '/start/assets/r64/ingresso-tablet-1792.webp'
+    start: '/start/assets/ingresso/tablet-1792.webp'
   }[slug];
-  const sharingImage = campaignImage ? site.origin + campaignImage : site.sharingImage;
+  const sharingImage = site.origin + campaignImage;
   return `<link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Memento Design Studio">
   <meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${url}">
   <meta property="og:image" content="${escape(sharingImage)}"><meta name="twitter:card" content="summary_large_image">
   ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">
-  ${documentInput}<link rel="stylesheet" href="/site.css?r=63"><link rel="stylesheet" href="/visuals.css?r=61-bg54"><script type="module" src="/js/site.mjs?r=61-bg54"></script>`;
+  ${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script>`;
 }
 function frame(slug,body,css,js,head='') {
   const page=meta(slug);
@@ -91,14 +95,13 @@ await output('navigation/home-glyph-atlas.svg',glyphAtlas(.80));
 await output('navigation/type-facets.svg',facetTexture());
 await output('index.html',frame('home',`<main id="hub" aria-label="Esplora Memento" aria-roledescription="carosello" tabindex="-1"><h1 class="mm-sr">${escape(site.home.heading)}</h1>
 ${homeTypeDefs()}<div id="home-viewport"><div id="scene">${PAGES.map(homeCard).join('\n')}</div></div>${arrow('previous','Sezione precedente',sharpChevronPath)}${arrow('next','Sezione successiva','M0 0 32 32 64 0 54 5.5 32 25.5 10 5.5Z')}
-<p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p></main>`,'/home.css?r=62','/js/home.mjs?r=61'));
-const studioAssets = '/studio/app/assets/smussi-v12-1-r63';
+<p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p></main>`,'/home.css','/js/home.mjs'));
+const studioAssets = '/studio/app';
 const studioBody = (await read('templates/studio.html')).replaceAll('<!--studio-assets-->',studioAssets);
-const studioPreload = `<link rel="preload" as="fetch" crossorigin fetchpriority="high" href="${studioAssets}/studio-room-v11.glb.gz">`;
-await output('studio/index.html',frame('studio',studioBody,studioAssets+'/studio.css',studioAssets+'/studio-10.1.mjs',studioPreload));
-const contact = await readJSON('templates/start.json');
+const studioPreload = `<link rel="preload" as="fetch" crossorigin fetchpriority="high" href="${studioAssets}/studio-room.glb.gz">`;
+await output('studio/index.html',frame('studio',studioBody,studioAssets+'/studio.css',studioAssets+'/studio.mjs',studioPreload));
 await output('start/icons/chevron-uscita.svg',sharpChevron('diagonal','').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
-await output('start/index.html',frame('start',startPage(contact),'./styles.css?r=64','./start.js?r=64'));
+await output('start/index.html',frame('start',startPage(contact),'./styles.css','./start.js'));
 const cta = (section,id,href) => `<section class="mm-ready-section" id="${section}">${readyCard({id,href})}</section>`;
 function populate(html,id,content) {
   const slot = new RegExp('(<(?:div|nav)\\b[^>]*\\bid="'+id+'"[^>]*>)(\\s*</(?:div|nav)>)');
@@ -109,10 +112,9 @@ for(const slug of ['services','projects','levelup']) {
   let html=(await read('templates/'+slug+'.html')).replace('<!--global-head-->',sharedHead(slug)).replace('<!--navigation-->',navigation(slug==='projects'?'portfolio':slug))
     .replace(`data-memento-native="${slug}">`,`data-memento-native="${slug}"${introOf(slug)}>`);
   if(slug==='services'){
-    const legal = servicesLegal(contact);
     html=html.replace('<!--detail-scroll-cue-->',scrollCue('Scorri il dettaglio','service-detail'))
-      .replace('<!--services-ending-->',contactEnding({section:'finale',id:'start-link',href:catalogue.config.startUrl,footer:legal.footer}))
-      .replace('<!--services-legal-dialog-->',legal.dialog);
+      .replace('<!--services-ending-->',contactEnding({section:'finale',id:'start-link',href:catalogue.config.startUrl,footer:generalLegal.footer}))
+      .replace('<!--services-legal-dialog-->',generalLegal.dialog);
     for(const [id,body] of Object.entries({
       'bundle-boards':boards(catalogue.bundles,'bundle-boards'),
       'bundle-controls':dots(catalogue.bundles.map(item=>item.title)),
@@ -146,14 +148,14 @@ const oldPaths=[
 ];
 for(const path of oldPaths) {
   const dest=historicDestination(path);
-  await output(path+'/index.html',`<!doctype html><html lang="it" data-memento-native="redirect"><head><meta charset="utf-8"><meta name="theme-color" content="#090909"><link rel="stylesheet" href="/site.css?r=63"><title>Memento</title>${favicon}<link rel="canonical" href="${site.origin+dest}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${dest}">${documentInput}<script src="/js/redirect.js" data-destination="${dest}"></script></head><body><a href="${dest}">Apri la pagina</a></body></html>`);
+  await output(path+'/index.html',`<!doctype html><html lang="it" data-memento-native="redirect"><head><meta charset="utf-8"><meta name="theme-color" content="#090909"><link rel="stylesheet" href="/site.css"><title>Memento</title>${favicon}<link rel="canonical" href="${site.origin+dest}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${dest}">${documentInput}<script src="/js/redirect.js" data-destination="${dest}"></script></head><body><a href="${dest}">Apri la pagina</a></body></html>`);
 }
 await output('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['home',...PAGES.map(p=>p.slug)].map(s=>'<url><loc>'+canonical(s)+'</loc></url>').join('')+'</urlset>');
 await output('robots.txt','User-agent: *\nAllow: /\nSitemap: '+site.origin+'/sitemap.xml');
 // The 404: the number written by the wall of glyphs, and a card with the way back to every section.
 const exits=[{slug:'',label:'Home'},...PAGES].map(page=>`<a href="/${page.slug?page.slug+(page.slug==='portfolio'?'':'/'):''}">${escape(page.label)}</a>`).join('');
 await output('404.html',`<!doctype html><html lang="it" data-memento-native="404"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#090909"><meta name="robots" content="noindex"><title>Pagina non trovata — Memento</title>
-  ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">${documentInput}<link rel="stylesheet" href="/site.css?r=63"><link rel="stylesheet" href="/visuals.css?r=61-bg54"><script type="module" src="/js/site.mjs?r=61-bg54"></script><script type="module" src="/js/missing.mjs"></script></head><body>${navigation('404')}
+  ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script><script type="module" src="/js/missing.mjs"></script></head><body>${navigation('404')}
   <main class="mm-missing" id="main"><h1 class="mm-sr">Pagina non trovata (errore 404)</h1><canvas class="mm-missing-code" aria-hidden="true"></canvas>
   <section class="mm-missing-card mm-tab" aria-labelledby="missing-title"><h2 class="mm-type" id="missing-title">Questa pagina non esiste.</h2>
   <p>Forse si è spostata, o il link non è più valido. Riparti da qui:</p><nav class="mm-missing-links" aria-label="Sezioni del sito">${exits}</nav></section></main></body></html>`);

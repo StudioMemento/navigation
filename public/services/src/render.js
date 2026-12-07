@@ -42,7 +42,7 @@ export function cover(item, index) {
     <ul class="bundle-includes" aria-label="Servizi compresi">${item.slides[1].components.map(({id}) => `<li>${escape(getItem(id).title)}</li>`).join('')}</ul></div>` : '';
   const content = `${included}<div class="slide-caption"><${titleTag} class="slide-title mm-type">${escape(item.title)}</${titleTag}>
     ${copyLines(item.slides[0].copy,'slide-description')}</div>${cardChevron}`;
-  const base = `assets/slider-r59/${item.id}`;
+  const base = `assets/${bundle ? 'bundles' : 'details'}/${item.id}/slider`;
   return `<a ${bundle ? `id="percorso-${item.id}"` : ''} href="#${bundle ? 'bundle' : 'servizio'}/${item.id}" draggable="false" class="carousel-card showcase-card mm-tab${bundle ? ' bundle-board' : ''}" data-slide="${index}" data-item="${item.id}" aria-label="Scopri ${bundle ? 'il bundle ' : ''}${escape(item.title)}" aria-haspopup="dialog" aria-controls="service-detail" tabindex="${index === 0 ? 0 : -1}"><div class="mm-slide-face" style="--wide-light:url('${base}-wide.webp');--square-light:url('${base}-square.webp')">
     ${photo}<span class="caption-diffusion" aria-hidden="true"></span><span class="recessed-photo" aria-hidden="true"></span>${content}</div></a>`;
 }
@@ -87,11 +87,11 @@ export function grid(medium) {
 }
 function detailArt(art, first=false) {
   const photo = media(art);
-  const wide = `assets/detail-wide-r60/${art}`;
+  const wide = `assets/${art}-wide`;
   const landscape = '(min-aspect-ratio:4/3)';
   const source = `<source media="${landscape}" srcset="${wide}-768.webp 768w, ${wide}-1536.webp 1536w" sizes="${sizes.detail}" width="1536" height="512">`;
   return `<picture class="answer-media">${source}${image(photo, 'detail', {deferred:false, eager:first, className:'answer-photo'})}</picture>`
-    + `<picture class="answer-media" aria-hidden="true"><source media="${landscape}" srcset="${wide}-diffuse.webp" width="432" height="144"><img class="answer-diffusion" src="assets/detail-diffusion-r60/${art}.webp" width="${photo.width}" height="${photo.height}" alt="" decoding="async" draggable="false"></picture>`;
+    + `<picture class="answer-media" aria-hidden="true"><source media="${landscape}" srcset="${wide}-diffuse.webp" width="432" height="144"><img class="answer-diffusion" src="assets/${art}-diffuse.webp" width="${photo.width}" height="${photo.height}" alt="" decoding="async" draggable="false"></picture>`;
 }
 function answerCard(question, art, content, first=false) {
   return `<section class="answer-frame mm-tab"><div class="answer-face">

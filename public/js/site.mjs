@@ -32,7 +32,7 @@ const layer = document.querySelector('.mm-glyph-field');
 export const field = layer ? mountGlyphField(layer) : null;
 
 if (root.dataset.mementoNative !== 'home') {
-  const {mountSurfaces} = await import('./effects/surfaces.mjs?r=61-bg54');
+  const {mountSurfaces} = await import('./effects/surfaces.mjs');
   mountSurfaces(field);
 } else if (field) {
   // The home deck has its own highlights, so only forward a completed tap to the wall.

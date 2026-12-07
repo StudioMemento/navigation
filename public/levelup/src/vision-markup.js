@@ -1,6 +1,6 @@
-import { visions } from './content.js?r=63';
-import { escape } from './benefit-markup.js?r=63';
-import { campaignPicture } from '../../js/campaign-images.mjs?r=63';
+import { visions } from './content.js';
+import { escape } from './benefit-markup.js';
+import { campaignPicture } from '../../js/campaign-images.mjs';
 
 function image(id, state, alt='') {
   return campaignPicture(`case-${id}-${state}`, `class="vision-render" width="1890" height="810" alt="${escape(alt)}" loading="lazy" decoding="async" draggable="false"`);

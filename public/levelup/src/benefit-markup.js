@@ -1,6 +1,6 @@
-import { benefits, serviceUrl } from './content.js?r=63';
+import { benefits, serviceUrl } from './content.js';
 import { sharpChevron } from '../../js/interface-icons.mjs';
-import { campaignPicture } from '../../js/campaign-images.mjs?r=63';
+import { campaignPicture } from '../../js/campaign-images.mjs';
 export const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 export const lines = items => items.map(text => `<span>${escape(text)}</span>`).join(' ');
 function domainImage(item, eager) {

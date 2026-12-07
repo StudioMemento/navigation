@@ -1,6 +1,6 @@
-import { steps, START_URL } from './content.js?r=63';
-import { campaignPicture, selectPhoto } from '../../js/campaign-images.mjs?r=63';
-import { escape } from './benefit-markup.js?r=63';
+import { steps, START_URL } from './content.js';
+import { campaignPicture, selectPhoto } from '../../js/campaign-images.mjs';
+import { escape } from './benefit-markup.js';
 
 const dialogId = 'mmp-process-dialog';
 const wrap = (index, length) => (index % length + length) % length;

@@ -2129,7 +2129,7 @@ export const catalogue = freeze({
       "kind": "bundle",
       "title": "Brand online",
       "includes": "Branding + sito web",
-      "cover": "bundles-v29/b-online/hero",
+      "cover": "bundles/b-online/hero",
       "covers": [
         "branding",
         "sito"
@@ -2143,7 +2143,7 @@ export const catalogue = freeze({
             "online"
           ],
           "titleUnits": 2.8239,
-          "image": "bundles-v29/b-online/hero",
+          "image": "bundles/b-online/hero",
           "copy": [
             "Dal logo al sito, fatti riconoscere e rendi facile chiederti un preventivo."
           ],
@@ -2188,7 +2188,7 @@ export const catalogue = freeze({
       "kind": "bundle",
       "title": "Lancio prodotto",
       "includes": "Fotografia + video + landing + grafiche",
-      "cover": "bundles-v29/b-lancio/hero",
+      "cover": "bundles/b-lancio/hero",
       "covers": [
         "foto-emozionali",
         "video-lancio",
@@ -2204,7 +2204,7 @@ export const catalogue = freeze({
             "prodotto"
           ],
           "titleUnits": 3.9354,
-          "image": "bundles-v29/b-lancio/hero",
+          "image": "bundles/b-lancio/hero",
           "copy": [
             "Presenta la novità con immagini, video e una pagina che mostra il prodotto in azione."
           ],
@@ -2259,7 +2259,7 @@ export const catalogue = freeze({
       "kind": "bundle",
       "title": "Identità coordinata",
       "includes": "Branding + guida del brand",
-      "cover": "bundles-v29/b-identita/hero",
+      "cover": "bundles/b-identita/hero",
       "covers": [
         "branding",
         "guida-brand"
@@ -2273,7 +2273,7 @@ export const catalogue = freeze({
             "coordinata"
           ],
           "titleUnits": 4.8315,
-          "image": "bundles-v29/b-identita/hero",
+          "image": "bundles/b-identita/hero",
           "copy": [
             "Rendi riconoscibile il tuo marchio sul sito, sui social e sui materiali stampati."
           ],
@@ -2318,7 +2318,7 @@ export const catalogue = freeze({
       "kind": "bundle",
       "title": "Apertura o rinnovo",
       "includes": "Branding + insegne + sito web",
-      "cover": "bundles-v29/b-apertura/hero",
+      "cover": "bundles/b-apertura/hero",
       "covers": [
         "branding",
         "insegne",
@@ -2333,7 +2333,7 @@ export const catalogue = freeze({
             "o rinnovo"
           ],
           "titleUnits": 4.2699,
-          "image": "bundles-v29/b-apertura/hero",
+          "image": "bundles/b-apertura/hero",
           "copy": [
             "Fai riconoscere la nuova sede, dalla prima ricerca online all’ingresso in negozio."
           ],
@@ -2383,7 +2383,7 @@ export const catalogue = freeze({
       "kind": "bundle",
       "title": "Campagna promozionale",
       "includes": "Fotografia + grafiche + landing",
-      "cover": "bundles-v29/b-campagna/hero",
+      "cover": "bundles/b-campagna/hero",
       "covers": [
         "foto-emozionali",
         "grafiche-pubblicitarie",
@@ -2398,7 +2398,7 @@ export const catalogue = freeze({
             "promozionale"
           ],
           "titleUnits": 6.1482,
-          "image": "bundles-v29/b-campagna/hero",
+          "image": "bundles/b-campagna/hero",
           "copy": [
             "Porta il cliente dall’annuncio all’offerta con lo stesso messaggio su ogni canale."
           ],
@@ -2448,7 +2448,7 @@ export const catalogue = freeze({
       "kind": "bundle",
       "title": "Presenza continuativa",
       "includes": "Template social + video social",
-      "cover": "bundles-v29/b-social/hero",
+      "cover": "bundles/b-social/hero",
       "covers": [
         "template-social",
         "video-social"
@@ -2462,7 +2462,7 @@ export const catalogue = freeze({
             "continuativa"
           ],
           "titleUnits": 5.4575,
-          "image": "bundles-v29/b-social/hero",
+          "image": "bundles/b-social/hero",
           "copy": [
             "Dai continuità al profilo con post e video che si riconoscono al primo sguardo."
           ],

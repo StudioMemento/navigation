@@ -119,7 +119,7 @@ export function mountMissing(canvas) {
     if (room !== width && atlas.complete && atlas.naturalWidth) {width = room; layout();}
   }).observe(canvas.parentElement);
   atlas.onload = () => {width = canvas.parentElement.clientWidth; layout(); start();};
-  atlas.src = '/navigation/glyph-atlas.svg?v=28';
+  atlas.src = '/navigation/glyph-atlas.svg';
 }
 
 const canvas = document.querySelector('.mm-missing-code');
