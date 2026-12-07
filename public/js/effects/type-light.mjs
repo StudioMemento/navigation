@@ -3,6 +3,13 @@ import { acceptsLight, boxDistance } from './surface-targets.mjs';
 const MAX_REACH = 180;
 const smooth = t => t*t*(3-2*t);
 
+export function phoneLightBand() {
+  const view = window === window.top ? window.visualViewport : null;
+  const height = view?.height || innerHeight;
+  const point = view ? {x:view.offsetLeft + view.width/2,y:view.offsetTop + height/2} : {x:innerWidth/2,y:height/2};
+  return {point,half:Math.max(66,Math.min(innerWidth*.46,height*.19))};
+}
+
 // Store word fragments relative to the title. Scrolling moves just the origin.
 // Ranges also handle the individual spans in spaced headings and mobile line wraps.
 function measure(title, box) {

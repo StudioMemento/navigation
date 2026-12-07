@@ -1,5 +1,5 @@
 import { edgeLight } from './edge-light.mjs';
-import { typeLight } from './type-light.mjs';
+import { typeLight, phoneLightBand } from './type-light.mjs';
 import { glyphSurfaces } from './glyph-surfaces.mjs';
 import { acceptsLight, faceOf, surfaceIndex } from './surface-targets.mjs';
 
@@ -25,10 +25,7 @@ export function mountSurfaces(field) {
     edges.clear(); ink.clear(); glyphs?.release();
   }
   function phoneFocus(scope) {
-    const view=window===window.top ? window.visualViewport : null;
-    const cx=view ? view.offsetLeft+view.width/2 : innerWidth/2, cy=view ? view.offsetTop+view.height/2 : innerHeight/2;
-    const half=Math.max(66,Math.min(innerWidth*.46,(view?.height || innerHeight)*.19));
-    const point={x:cx,y:cy}, matches=[], middle=new Set();
+    const {point,half}=phoneLightBand(), cy=point.y, matches=[], middle=new Set();
     for(const card of cards) {
       if(!acceptsLight(card) || (scope && !scope.contains(card)))continue;
       const box=faceOf(card).getBoundingClientRect();

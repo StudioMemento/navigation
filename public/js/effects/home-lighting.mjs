@@ -1,3 +1,5 @@
+import { typeLight, phoneLightBand } from './type-light.mjs';
+
 // The outline and the slider use the same local coordinates. Project the six
 // bevel vertices with the rail's camera; pointer input never measures a moving DOM node.
 const limit = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -22,32 +24,60 @@ function closestEdge(points, x, y) {
 
 export function homeLighting(hub,cards) {
   const entries = new Map(cards.map(card=>[card,{
-    card, front:card.querySelector('.home-front'), side:card.querySelector('.home-side-art'),
+    card, face:card.querySelector('.mm-slide-face'), front:card.querySelector('.home-front'), side:card.querySelector('.home-side-art'),
     wing:card.querySelector('.home-wing-rim'), glint:card.querySelector('.home-glint'), path:card.querySelector('[data-edge-path]'),
     main:card.querySelector('[data-light=rim]'), echo:card.querySelector('[data-light=echo]'),
-    points:[], level:0, lastAim:null
+    points:[], level:0, flatScale:1, lastAim:null
   }]));
   const forced=matchMedia('(forced-colors:active)');
-  let frame, cx, cy, titleSize=0, pointer=null, keyboard=null, pending=0, touchTimer=0, lastMovingPaint=0;
+  const coarse=matchMedia('(hover:none) and (pointer:coarse)');
+  const ink=typeLight(cards.map(card=>card.querySelector('.home-type')));
+  let touchInput=coarse.matches;
+  let flatProjection;
+  let frame, cx, cy, pointer=null, keyboard=null, pending=0, touchTimer=0, lastMovingPaint=0;
   let cardPoseVersion=0, paintedPose=-1, finger=null;
   function resize(next, width, height) {
-    if(frame && frame.width===next.width && frame.height===next.height && cx===width/2 && cy===height/2)return;
+    const sameFace=frame && frame.width===next.width && frame.height===next.height && frame.cut===next.cut;
+    if(sameFace && cx===width/2 && cy===height/2)return;
     frame=next;cx=width/2;cy=height/2;
-    titleSize=parseFloat(hub.style.getPropertyValue('--home-type-size')) || 80;
+    ink.invalidate();
+    paintedPose=-1;
+    if(sameFace){request();return;}
     const {width:w,height:h,cut:c}=frame;
     const vertices=[[c,0],[w,0],[w,h-c],[w-c,h],[0,h],[0,c]];
     const path='M'+vertices.map(([x,y])=>x+' '+y).join('L')+'Z';
     for (const e of entries.values()) {
-      e.points=vertices.map(([x,y])=>({x,y}));
+      e.points=vertices.map(([x,y])=>({x,y,baseX:x}));
       for(const svg of [e.wing,e.glint])svg.setAttribute('viewBox','0 0 '+w+' '+h);
       e.path.setAttribute('d',path);
       e.lastAim=null;
     }
+    request();
   }
   function pose(card, p, geometry) {
     const e=entries.get(card);
     if (!e || !frame) return;
     e.pose=p;e.camera=geometry.camera;
+    // Some compositors flatten perspective even though CSS.supports returns
+    // true. Check one folded face and keep its two hinges touching in 2D too.
+    if(flatProjection !== false) {
+      const {width,height}=frame;
+      const angle=p.tilt*Math.PI/180, slope=Math.sin(angle)/geometry.camera;
+      const scale=Math.cos(angle)/(1+height*Math.abs(slope));
+      if(flatProjection === undefined && Math.abs(p.tilt)>2) {
+        flatProjection=Math.abs(card.getBoundingClientRect().height-height*scale)>1.5;
+      }
+      if(flatProjection) {
+        e.flatScale=scale;
+        const centre=p.hinge-p.sign*height*scale/2, pivot=(1+p.sign)*height/2;
+        card.style.transform='translate(-50%,-50%) translateY('+centre.toFixed(3)+'px) scaleY('+scale.toFixed(6)+')';
+        for(const v of e.points) v.x=width/2+(v.baseX-width/2)/(1-(v.y-pivot)*slope);
+        const shape='polygon('+e.points.map(v=>v.x.toFixed(2)+'px '+v.y.toFixed(2)+'px').join(',')+')';
+        e.face.style.clipPath=shape;
+        e.front.style.clipPath=p.focus===1 ? '' : shape;
+        e.path.setAttribute('d','M'+e.points.map(v=>v.x.toFixed(2)+' '+v.y.toFixed(2)).join('L')+'Z');
+      }
+    }
     e.front.style.opacity=p.focus.toFixed(3);
     e.side.style.opacity=p.shadow.toFixed(3);
     cardPoseVersion++;
@@ -58,9 +88,9 @@ export function homeLighting(hub,cards) {
     const angle=p.tilt*Math.PI/180, cos=Math.cos(angle), sin=Math.sin(angle);
     for(const a of e.points) {
       const along=a.y-(1+p.sign)*height/2;
-      a.w=1-along*sin/e.camera;
+      a.w=flatProjection ? 1 : 1-along*sin/e.camera;
       a.sx=cx+(a.x-width/2)/a.w;
-      a.sy=cy+p.hinge+cos*along/a.w;
+      a.sy=cy+p.hinge+(flatProjection ? e.flatScale : cos/a.w)*along;
     }
   }
   function paint(now) {
@@ -70,10 +100,16 @@ export function homeLighting(hub,cards) {
     // the deck's transform keeps its own display-rate animation.
     if(moving && now-lastMovingPaint<48 && paintedPose!==cardPoseVersion){request();return;}
     if(moving)lastMovingPaint=now;
+    if(moving || forced.matches || document.hidden) ink.clear();
+    else if(keyboard) ink.target(null,{focus:keyboard.querySelector('.home-type')});
+    else if(touchInput) {
+      const {point,half}=phoneLightBand();
+      ink.target(point,{band:half,contact:pointer});
+    } else ink.target(pointer);
     const reach=limit(frame ? frame.width*.27 : 150,112,220);
     for (const e of entries.values()) {
       const {card}=e;
-      let aim, level=0, engaged=false, textLit=false;
+      let aim, level=0, engaged=false;
       if(e.pose && card.hasAttribute('data-slide-visible') && !forced.matches && (pointer || keyboard===card)) {
         if(paintedPose!==cardPoseVersion || !e.lastAim)project(e);
         const point=keyboard===card ? {x:cx,y:cy+frame.height*.5-2} : pointer;
@@ -91,16 +127,9 @@ export function homeLighting(hub,cards) {
           const ymin=Math.min(...e.points.map(v=>v.sy)), ymax=Math.max(...e.points.map(v=>v.sy));
           const xmin=Math.min(...e.points.map(v=>v.sx)), xmax=Math.max(...e.points.map(v=>v.sx));
           engaged=isFront && (keyboard===card || (point.x>=xmin && point.x<=xmax && point.y>=ymin && point.y<=ymax));
-          const scale=(ymax-ymin)/frame.height;
-          const inset=Math.min(frame.padding,frame.height*.05)+titleSize*.018;
-          const top=ymax-(inset+titleSize*.92)*scale;
-          const guard=limit(titleSize*.25,16,34);
-          textLit=isFront && (keyboard===card || (point.x>=xmin+frame.padding-guard && point.x<=xmax-frame.padding+guard &&
-            point.y>=top-guard && point.y<=ymax-inset*scale+guard));
         }
       }
       card.toggleAttribute('data-home-engaged',engaged);
-      e.front.toggleAttribute('data-type-lit',textLit);
       if(level<.016)level=0;
       if(Math.abs(level-e.level)>.006 || (level===0 && e.level)) {
         e.glint.style.opacity=level.toFixed(3);
@@ -120,6 +149,7 @@ export function homeLighting(hub,cards) {
   function request(){if(!pending)pending=requestAnimationFrame(paint);}
   function aimAt(event) {
     if(event.isPrimary===false)return;
+    touchInput=event.pointerType==='touch' || (event.pointerType==='pen' && coarse.matches);
     if(event.pointerType==='touch'){
       if(finger && Math.hypot(event.clientX-finger.x,event.clientY-finger.y)>8){finger=pointer=null;request();}
       return;
@@ -132,6 +162,7 @@ export function homeLighting(hub,cards) {
   document.addEventListener('pointermove',aimAt,{passive:true});
   document.addEventListener('pointerdown',e=>{
     if(e.isPrimary===false)return;
+    touchInput=e.pointerType==='touch' || (e.pointerType==='pen' && coarse.matches);
     clearTimeout(touchTimer);
     if(e.pointerType==='touch'){keyboard=null;finger=pointer={x:e.clientX,y:e.clientY};request();}
     else aimAt(e);
@@ -146,5 +177,6 @@ export function homeLighting(hub,cards) {
   window.addEventListener('blur',clear);
   window.addEventListener('pagehide',clear);
   forced.addEventListener('change',clear);
+  coarse.addEventListener('change',()=>{touchInput=coarse.matches;clear();});
   return {resize,pose};
 }

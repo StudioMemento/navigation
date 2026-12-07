@@ -1,6 +1,6 @@
 // Filenames identify the same photograph across the art-directed exports.
 export function photoURL(name, crop = 'desktop') {
-  if (name.startsWith('home-')) return `/assets/home/${crop}/${name.slice(5)}.webp`;
+  if (name.startsWith('home-')) return `/assets/home/${crop}/${name.slice(5)}.webp?v=67`;
   if (name === 'ready') return `/assets/ready/${crop}.webp`;
   return `/levelup/assets/${crop}/${name}.webp`;
 }

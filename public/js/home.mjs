@@ -9,35 +9,6 @@ const dock = [...document.querySelectorAll('.mm-dock a')];
 const previous = document.querySelector('#previous');
 const next = document.querySelector('#next');
 const status = document.querySelector('#home-status');
-const titles = cards.map(card => card.querySelector('h2'));
-
-const words=titles.map(title=>{
-  const svg=title.querySelector('.home-type-art');
-  const letters=[...svg.querySelectorAll('[data-ink-letter]')];
-  const ink=letters.reduce((total,letter)=>total+Number(letter.dataset.width),0);
-  return {svg,letters,ink};
-});
-const bearing=92, minimumSpacing=22;
-const widest=Math.max(...words.map(w=>2*bearing+w.ink+(w.letters.length-1)*minimumSpacing));
-let lastWidth=0, lastHeight=0;
-
-function fitTitles(frame) {
-  const width=frame.width-2*frame.padding;
-  if (width===lastWidth && frame.height===lastHeight) return;
-  lastWidth=width;lastHeight=frame.height;
-  const em=Math.min(frame.height*.32,width*1000/widest);
-  const units=width*1000/em;
-  hub.style.setProperty('--home-type-size',em.toFixed(3)+'px');
-  for (const {svg,letters,ink} of words) {
-    svg.setAttribute('viewBox','0 -88 '+units.toFixed(3)+' 920');
-    const space=(units-2*bearing-ink)/(letters.length-1);
-    let at=bearing;
-    for (const letter of letters) {
-      letter.setAttribute('x',at.toFixed(3));
-      at+=Number(letter.dataset.width)+space;
-    }
-  }
-}
 const lighting = homeLighting(hub,cards);
 function hashIndex() {
   const slug = location.hash.slice(1).toLowerCase();
@@ -52,9 +23,9 @@ function sizeHome() {
   });
   const sizes = {'--view-height':height, '--card-w':frame.width, '--card-h':frame.height,
     '--card-pad':frame.padding, '--cut':frame.cut, '--previous-y':frame.previousY,
-    '--next-y':frame.nextY, '--arrow-h':frame.arrowHeight};
+    '--next-y':frame.nextY, '--arrow-h':frame.arrowHeight,
+    '--contact-before':frame.contactBefore, '--contact-after':frame.contactAfter};
   for (const [name, value] of Object.entries(sizes)) hub.style.setProperty(name, value + 'px');
-  fitTitles(frame);
   lighting.resize(frame,document.documentElement.clientWidth,height);
   for (const card of cards) {
     card.querySelector('img').sizes = Math.ceil(frame.width) + 'px';

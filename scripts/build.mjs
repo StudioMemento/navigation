@@ -1,7 +1,7 @@
 import { sharedLegal } from '../templates/legal.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { navigation, scrollCue, pageScrollTargets, glyphField, glyphAtlas } from '../templates/navigation.mjs';
-import { homeTitle, homeTypeDefs } from '../templates/home-type.mjs';
+import { homeEdgeDefs, homeWordMetrics } from '../templates/home-type.mjs';
 import { PAGES } from '../templates/home-config.mjs';
 import { readyCard, contactEnding } from '../public/js/ready-card.mjs';
 import { startPage } from '../templates/start.mjs';
@@ -69,9 +69,12 @@ function frame(slug,body,css,js,head='') {
   <title>${escape(page.title)}</title><meta name="description" content="${escape(page.description)}">
   ${head}<link rel="stylesheet" href="${css}">${sharedHead(slug)}<script type="module" src="${js}"></script></head><body>${navigation(slug)}${body}</body></html>`;
 }
+const homeWordEm = Math.max(...PAGES.map(page => homeWordMetrics(page.title).width));
 function homeCard(page,i) {
+  const {left,right} = homeWordMetrics(page.title);
   const photo = campaignPicture('home-'+page.slug,
-    `data-slider-art alt="${escape(page.alt)}" width="1700" height="850" decoding="async" draggable="false"${i ? '' : ' fetchpriority="high"'}`,i !== 0);
+    `data-slider-art alt="${escape(page.alt)}" width="1774" height="887" decoding="async" draggable="false"${i ? '' : ' fetchpriority="high"'}`,i !== 0);
+  const letters = Array.from(page.title, letter => `<span aria-hidden="true">${escape(letter)}</span>`).join('');
   const gradients = ['rim','echo'].map(id => `<radialGradient id="${id}-${page.slug}" data-light="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" href="#home-edge-light"/>`).join('');
   return `<a class="home-card mm-tab" href="/${page.slug}${page.slug==='portfolio'?'':'/'}" draggable="false" aria-label="Apri ${page.label}" data-page="${page.slug}"${i?' hidden':''}>
     <span class="mm-slide-face">
@@ -79,7 +82,7 @@ function homeCard(page,i) {
       <span class="home-side-art" aria-hidden="true"></span>
     </span>
     <svg class="home-wing-rim" aria-hidden="true" focusable="false" preserveAspectRatio="none"><use href="#edge-${page.slug}" fill="none" stroke-width="1"/></svg>
-    <div class="home-front"><span class="home-rim" aria-hidden="true"></span>${homeTitle(page)}</div>
+    <div class="home-front"><span class="home-rim" aria-hidden="true"></span><h2 class="mm-type home-type" style="--ink-start:-${left}em;--ink-end:-${right}em" data-mm-ink-block aria-label="${escape(page.title)}">${letters}</h2></div>
     <span class="home-edging" aria-hidden="true"><svg class="home-glint" aria-hidden="true" focusable="false" preserveAspectRatio="none">
       <defs>${gradients}<path id="edge-${page.slug}" data-edge-path/></defs>
       <g fill="none" stroke="url(#rim-${page.slug})" stroke-linejoin="round">
@@ -98,8 +101,8 @@ await output('navigation/glyph-atlas.svg',glyphAtlas());
 await output('navigation/home-glyph-field.svg',glyphField(.80));
 await output('navigation/home-glyph-atlas.svg',glyphAtlas(.80));
 await output('navigation/type-facets.svg',facetTexture());
-await output('index.html',frame('home',`<main id="hub" aria-label="Esplora Memento" aria-roledescription="carosello" tabindex="-1"><h1 class="mm-sr">${escape(site.home.heading)}</h1>
-${homeTypeDefs()}<div id="home-viewport"><div id="scene">${PAGES.map(homeCard).join('\n')}</div></div>${arrow('previous','Sezione precedente',sharpChevronPath)}${arrow('next','Sezione successiva','M0 0 32 32 64 0 54 5.5 32 25.5 10 5.5Z')}
+await output('index.html',frame('home',`<main id="hub" style="--home-word-em:${homeWordEm.toFixed(5)}" aria-label="Esplora Memento" aria-roledescription="carosello" tabindex="-1"><h1 class="mm-sr">${escape(site.home.heading)}</h1>
+${homeEdgeDefs()}<div id="home-viewport"><div id="scene">${PAGES.map(homeCard).join('\n')}</div></div>${arrow('previous','Sezione precedente',sharpChevronPath)}${arrow('next','Sezione successiva','M0 0 32 32 64 0 54 5.5 32 25.5 10 5.5Z')}
 <p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p></main>`,'/home.css','/js/home.mjs'));
 const studioAssets = '/studio/app';
 const studioBody = (await read('templates/studio.html')).replaceAll('<!--studio-assets-->',studioAssets);

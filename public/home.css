@@ -29,17 +29,24 @@ html[data-memento-native=home] .mm-glyph-field::before {background-image:url('/n
 #hub .home-card::after,#hub .home-card>.mm-slide-face::after {content:none;}
 .home-card picture,.home-card img {width:100%;height:100%;display:block;}
 html[data-memento-native=home] #hub .home-card img[data-slider-art] {object-fit:cover;object-position:center;filter:none;transition:none;}
+html[data-memento-native=home] #hub .home-card[data-active=false] :is(img[data-slider-art],.home-front,.home-edging) {filter:grayscale(1);}
+html[data-memento-native=home] .mm-focus {display:none;}
 .home-side-art,.home-front,.home-edging,.home-rim,.home-wing-rim {
   display:block;position:absolute;inset:0;pointer-events:none;
 }
-.home-side-art {opacity:0;}
-.home-card[data-slide-visible] .home-side-art {
-  background-image:linear-gradient(to top,transparent 20%,rgba(0,0,0,.78));
+.home-side-art {
+  --contact-mask:url('/navigation/alpha-top.webp') top / 96px var(--contact-after,65%) repeat-x;
+  background:#000;opacity:0;-webkit-mask:var(--contact-mask);mask:var(--contact-mask);
 }
-.home-card[data-slide-visible][data-depth-side=before] .home-side-art {
-  background-image:linear-gradient(to bottom,transparent 20%,rgba(0,0,0,.78));
+.home-card[data-depth-side=before] .home-side-art {
+  --contact-mask:url('/navigation/alpha-bottom.webp') bottom / 96px var(--contact-before,65%) repeat-x;
 }
 .home-front {z-index:3;}
+.home-front::before {
+  content:"";position:absolute;inset:0;clip-path:var(--cut-shape);background:rgb(5 5 5 / .42);
+  --caption-mask:url('/navigation/alpha-bottom.webp') bottom / 96px 46% repeat-x;
+  -webkit-mask:var(--caption-mask);mask:var(--caption-mask);
+}
 .home-rim,.home-wing-rim {clip-path:var(--rim-shape);background:var(--rim-ink);}
 .home-wing-rim {z-index:2;clip-path:none;background:none;display:block;width:100%;height:100%;overflow:visible;}
 .home-card {--wing-stroke:url(#home-wing-after);}
@@ -48,15 +55,19 @@ html[data-memento-native=home] #hub .home-card img[data-slider-art] {object-fit:
 .home-edging {z-index:4;}
 .home-glint {width:100%;height:100%;display:block;overflow:visible;opacity:0;transition:opacity .15s ease-out;}
 
-#hub .home-card h2.home-type {
-  position:absolute;bottom:calc(min(var(--card-pad,6%),5%) + .018em);inset-inline:var(--card-pad,6%);
-  margin:0;display:block;overflow:visible;line-height:1;
-  font-size:var(--home-type-size,min(calc(var(--card-h,50vh)*.32),calc(var(--card-w,80vw)*.15)));
-  background:none;color:inherit;filter:none;pointer-events:none;
+#hub .home-type {
+  position:absolute;inset-inline:var(--card-pad,6%);bottom:calc(var(--card-pad,6%) - .13em);
+  display:flex;align-items:baseline;justify-content:space-between;margin:0;
+  font-size:min(calc(var(--card-h,50vh) * .32),calc((var(--card-w,80vw) - 2 * var(--card-pad,4vw) - 1px) / var(--home-word-em,5.6)));
+  font-weight:360;font-optical-sizing:none;line-height:1;letter-spacing:0;white-space:nowrap;pointer-events:none;
 }
-.home-type-art {display:block;width:100%;height:auto;overflow:visible;pointer-events:none;}
-.home-type-light {opacity:0;transition:opacity .24s ease-out;}
-.home-front[data-type-lit] .home-type-light {opacity:.94;}
+.home-type > span {flex:none;}
+.home-type > :first-child {margin-inline-start:var(--ink-start);}
+.home-type > :last-child {margin-inline-end:var(--ink-end);}
+@supports (text-box:trim-both cap alphabetic) {
+  #hub .home-type {bottom:var(--card-pad,6%);}
+  .home-type > span {text-box:trim-both cap alphabetic;}
+}
 html[data-memento-native=home] .mm-brand .mm-glyph {transition:color .22s ease-out,filter .22s ease-out;}
 html[data-memento-native=home] .mm-brand:focus-visible .mm-glyph {color:#ffd4b5;}
 @media (hover:hover) and (pointer:fine) {
@@ -90,10 +101,9 @@ html[data-mm-field-economy] .mm-blur i:last-child {
 }
 html[data-memento-native=home] .mm-tile {-webkit-backdrop-filter:none;backdrop-filter:none;}
 @media (prefers-reduced-motion:reduce) {
-  .home-type-light,.home-arrow-light,.home-glint {transition:none;}
+  .home-arrow-light,.home-glint {transition:none;}
 }
 @media (forced-colors:active) {
-  #hub .home-type-base {fill:CanvasText;}
-  #hub :is(.home-type-light,.home-arrow-light,.home-edging) {display:none;}
+  #hub :is(.home-side-art,.home-arrow-light,.home-edging) {display:none;}
   #hub .home-arrow {color:ButtonText;}
 }
