@@ -1,56 +1,67 @@
-import { campaignPicture } from '../public/js/campaign-images.mjs';
+import { sharpChevron } from '../public/js/interface-icons.mjs';
 
 const escape = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const icon = name => `<span class="icon ${name}" aria-hidden="true"></span>`;
-const chevron = '<svg class="inline-chevron" viewBox="0 0 14 24" fill="none" aria-hidden="true"><path d="m1 1 11 11L1 23" stroke="currentColor" stroke-width="1.4"/></svg>';
-const shade = '<span class="card-legibility" aria-hidden="true"></span>';
 const external = ' target="_blank" rel="noopener noreferrer"';
-function art(name, cls='', question='') {
-  const primary = name === 'email' || name === 'telefono';
-  const width = primary ? 1600 : question ? 1500 : 1200;
-  const height = primary ? 800 : question ? 900 : 1200;
-  const tag = question ? ` data-question="${escape(question)}"` : '';
-  return campaignPicture('start-'+name,`class="${cls}"${tag} width="${width}" height="${height}" alt="" loading="lazy" decoding="async"`);
+const corner = sharpChevron('diagonal', 'open-chevron');
+const disclosure = sharpChevron('right', 'faq-chevron');
+const photos = '/start/assets/r64';
+const sizes = {
+  primary: '(max-width:767px) 40vw, (max-width:1279px) 35vw, (min-width:1600px) and (min-aspect-ratio:21/10) 20vw, 30vw',
+  social: '(max-width:767px) 40vw, (max-width:1023px) 35vw, (max-width:1279px) 17.5vw, (min-width:1600px) and (min-aspect-ratio:21/10) 10vw, 15vw',
+  faq: '(max-width:599px) 80vw, (max-width:1279px) 40vw, (min-width:1600px) and (min-aspect-ratio:21/10) 23vw, 35vw',
+  location: '(max-width:767px) 80vw, (max-width:1279px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 40vw, 60vw',
+};
+const photo = (name, width) => `${photos}/${name}-${width}.webp`;
+const srcset = (name, widths) => widths.map(w => `${photo(name, w)} ${w}w`).join(', ');
+
+function contactCard({id, image, url, label, access, primary = false}) {
+  const widths = primary ? [736, 1472] : [448, 896];
+  const display = primary ? sizes.primary : sizes.social;
+  const square = primary ? `<source media="(max-width:767px)" width="864" height="864" srcset="${srcset(image+'-square', [448,864])}" sizes="${display}">` : '';
+  const text = image === 'email' ? escape(label).replace('@', '@<wbr>') : escape(label);
+  return `<a class="contact-card ${primary?'email-card':'channel'} cut-frame mm-tab" id="${id}" href="${escape(url)}" aria-label="${escape(access)}"${primary?'':external}>
+    <picture>${square}<img class="contact-photo" src="${photo(image,widths[0])}" srcset="${srcset(image,widths)}" sizes="${display}" width="${widths[1]}" height="${primary?widths[1]/2:widths[1]}" alt="" decoding="async"${primary?'':' loading="lazy"'}></picture>
+    <span class="card-legibility" aria-hidden="true"></span><span class="contact-title mm-type"${image==='email'?' id="mm-email-project"':''}>${text}</span>${corner}</a>`;
+}
+
+function entrance(data) {
+  return `<article class="location-card cut-frame mm-tab" aria-labelledby="location-title">
+    <picture class="location-photo">
+      <source media="(max-width:599px)" srcset="${srcset('ingresso-mobile',[600,1200])}" sizes="${sizes.location}" width="1200" height="1200">
+      <source media="(max-width:1099px)" srcset="${srcset('ingresso-tablet',[896,1792])}" sizes="${sizes.location}" width="1925" height="1100">
+      <img src="${photo('ingresso-wide',1280)}" srcset="${srcset('ingresso-wide',[1280,2560])}" sizes="${sizes.location}" width="2770" height="1100" alt="L’ingresso dello studio Memento a Maniago" loading="lazy" decoding="async">
+    </picture>
+    <div class="location-details">
+      <address class="location-fact"><span class="fact-icon map-pin" aria-hidden="true"></span><strong>${escape(data.addressLine)}</strong><span>${escape(data.addressCity)}</span></address>
+      <div class="location-fact"><span class="fact-icon clock" aria-hidden="true"></span><strong><time datetime="14:00">14:00</time> – <time datetime="18:00">18:00</time></strong><span>Lunedì – Venerdì</span></div>
+    </div>
+    <a class="location-link" id="mm-map-link" href="${escape(data.mapsUrl)}" aria-label="Apri ${escape(data.addressLine)}, Maniago in Google Maps"${external}><span class="map-label">Apri in Maps ${corner}</span></a>
+  </article>`;
 }
 
 export function startPage(data) {
   const primary = [
-    {id:'mm-email-studio', name:'mail', image:'email', url:'mailto:'+data.email, label:data.email, access:'Scrivi a '+data.email},
-    {id:'mm-phone-link', name:'phone', image:'telefono', url:'tel:'+data.phone, label:data.phoneLabel, access:'Chiama '+data.phoneLabel}
+    {id:'mm-email-studio',image:'email',url:'mailto:'+data.email,label:data.email,access:'Scrivi a '+data.email,primary:true},
+    {id:'mm-phone-link',image:'telefono',url:'tel:'+data.phone,label:data.phoneLabel,access:'Chiama '+data.phoneLabel,primary:true}
   ];
   const channels = [
-    ['facebook',data.facebookUrl,'Facebook','Apri la pagina Facebook di Memento Studio'],
-    ['whatsapp','https://wa.me/'+data.whatsapp+'?text='+encodeURIComponent(data.whatsappMessage),'WhatsApp','Scrivici su WhatsApp'],
-    ['instagram',data.instagramUrl,'Instagram','Apri il profilo Instagram di Memento Studio'],
-    ['fiverr',data.fiverrUrl,'Fiverr','Apri il profilo Fiverr di Memento Studio']
+    {id:'mm-facebook-link',image:'facebook',url:data.facebookUrl,label:'Facebook',access:'Apri la pagina Facebook di Memento Studio'},
+    {id:'mm-whatsapp-link',image:'whatsapp',url:'https://wa.me/'+data.whatsapp+'?text='+encodeURIComponent(data.whatsappMessage),label:'WhatsApp',access:'Scrivici su WhatsApp'},
+    {id:'mm-instagram-link',image:'instagram',url:data.instagramUrl,label:'Instagram',access:'Apri il profilo Instagram di Memento Studio'},
+    {id:'mm-fiverr-link',image:'fiverr',url:data.fiverrUrl,label:'Fiverr',access:'Apri il profilo Fiverr di Memento Studio'}
   ];
-  function mapImage() {
-    const path = '/master/start/start-mappa.png';
-    return `<img class="map-photo map-idle" src="${path}" srcset="/master/start/start-mappa-480.webp 480w, /master/start/start-mappa-960.webp 960w, ${path} 1254w" sizes="(max-width:767px) 80vw, (max-width:899px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 30vw, 48vw" width="1254" height="1254" alt="" loading="lazy" decoding="async">`;
-  }
+  const faqPhotos = data.questions.map((q,i) => `<img class="faq-photo${i===0?' is-active':''}" data-question="${escape(q.id)}" src="${photo(q.image,512)}" srcset="${srcset(q.image,[512,1080])}" sizes="${sizes.faq}" width="1080" height="1080" alt="" loading="lazy" decoding="async">`).join('');
+  const questions = data.questions.map((q,i) => `<details class="faq-item" name="faq" id="faq-${escape(q.id)}"${i===0?' open':''}>
+    <summary>${disclosure}<span>${escape(q.q)}</span></summary><p class="faq-answer">${escape(q.a)}</p></details>`).join('');
   return `<a class="skip-link" href="#contatti">Vai ai contatti</a>
-    <main id="start"><header class="hero content-width" aria-labelledby="start-title"><h1 class="hero-title mm-type" id="start-title"><span class="hero-line">LET’S WORK</span> <span class="hero-line">TOGETHER</span></h1></header>
-    <section class="contact-section content-width" id="contatti" tabindex="-1" aria-labelledby="contact-title">
-      <h2 class="sr-only" id="contact-title">Contatti</h2>
-      <div class="email-grid">${primary.map(item=>`<a id="${item.id}" class="email-card cut-frame mm-tab" href="${escape(item.url)}" aria-label="${escape(item.access)}">
-        ${art(item.image,'email-photo')}${shade}<span class="contact-copy">${icon(item.name)}<span class="email-address contact-title mm-type"${item.name==='mail'?' id="mm-email-project"':''}>${escape(item.label).replace('@','@<wbr>')}</span></span>${chevron}</a>`).join('')}</div>
-      <nav class="channels" aria-label="Altri modi per contattarci">${channels.map(([id,url,label,access])=>`<a class="channel cut-frame mm-tab" id="mm-${id}-link" href="${escape(url)}" aria-label="${escape(access)}"${external}>
-        ${art(id)}${shade}<span class="contact-copy">${icon(id)}<span class="channel-title contact-title mm-type">${escape(label)}</span></span>${chevron}</a>`).join('')}</nav>
-    </section>
-    <section class="location-section content-width" aria-labelledby="location-title">
-      <h2 class="section-heading fit-heading mm-type" id="location-title">SIAMO QUI</h2><div class="location-board">
-      <div class="map-area location-map cut-frame mm-tab" role="group" aria-label="Mappa di Piazza Trento 12, Maniago">
-        <div class="map-photos" id="studio-map-photos">${mapImage()}</div>
-        <button type="button" class="map-zoom" aria-controls="studio-map-photos" aria-pressed="false" aria-label="Vista ravvicinata dello studio"><span class="icon plus" aria-hidden="true"></span></button>
-        <a class="map-directions" href="${escape(data.mapsUrl)}" aria-label="Apri Piazza Trento 12 su Google Maps"${external}><span>Apri in Maps ${icon('arrow-up-right')}</span></a>
-      </div>
-      <a class="location-card location-address-card cut-frame mm-tab" id="mm-map-link" href="${escape(data.mapsUrl)}"${external}>${art('ingresso','location-photo')}${shade}${icon('map-pin')}<address class="location-address">${escape(data.addressLine)}<span>${escape(data.addressCity)}</span></address></a>
-      <div class="location-card location-hours-card cut-frame mm-tab">${art('orari','location-photo')}${shade}${icon('clock')}<dl class="hours"><div><dt>Lunedì — Venerdì</dt><dd><time datetime="14:00">14:00</time><span>—</span><time datetime="18:00">18:00</time></dd></div></dl></div></div>
-    </section>
-    <section class="faq-section content-width" id="faq" aria-labelledby="faq-title"><div class="faq-panel cut-frame mm-tab">
-      <div class="faq-visual" aria-hidden="true">${data.questions.map((q,i)=>art(q.image,'faq-photo'+(i===0?' is-active':''),q.id)).join('')}</div>
-      <h2 class="faq-title mm-type" id="faq-title" lang="en">Frequently Asked Questions</h2>
-      <div class="faq-list">${data.questions.map((q,i)=>`<details class="faq-item" name="faq" id="faq-${q.id}"${i===0?' open':''}><summary>${escape(q.q)}${chevron}</summary><div class="faq-answer"><p>${escape(q.a)}</p></div></details>`).join('')}</div></div></section>
-    <footer class="explore-section content-width"><a class="explore-link" id="mm-explore" href="/#start" aria-label="Continua il viaggio!"><span class="explore-words mm-type"><span class="explore-line">CONTINUA</span> <span class="explore-line">IL VIAGGIO!</span></span>${icon('chevron-down explore-chevron')}</a></footer>
+    <main id="start"><header class="hero content-width" aria-labelledby="start-title"><h1 class="hero-title mm-type" id="start-title" lang="en"><span class="hero-line">LET’S WORK</span> <span class="hero-line">TOGETHER</span></h1></header>
+      <section class="contact-section content-width" id="contatti" tabindex="-1" aria-labelledby="contact-title"><h2 class="mm-sr" id="contact-title">Contatti</h2>
+        <div class="email-grid">${primary.map(contactCard).join('')}</div><nav class="channels" aria-label="Altri modi per contattarci">${channels.map(contactCard).join('')}</nav>
+      </section>
+      <section class="location-section content-width" aria-labelledby="location-title"><h2 class="fit-heading mm-type" id="location-title">SIAMO QUI</h2>${entrance(data)}</section>
+      <section class="faq-section content-width" id="faq" aria-labelledby="faq-title"><div class="faq-panel cut-frame mm-tab">
+        <div class="faq-visual" aria-hidden="true">${faqPhotos}</div><h2 class="faq-title mm-type" id="faq-title" lang="en">Frequently Asked Questions</h2><div class="faq-list">${questions}</div>
+      </div></section>
+      <footer class="explore-section content-width"><a class="explore-link mm-type" id="mm-explore" data-mm-ink-block href="${escape(data.hubUrl)}" aria-label="Continua il viaggio"><span class="explore-words"><span class="explore-line">CONTINUA</span> <span class="explore-line">IL VIAGGIO</span></span><span class="explore-chevron" aria-hidden="true"></span></a></footer>
     </main>`;
 }

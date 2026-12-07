@@ -8,7 +8,7 @@ import { readyCard, contactEnding } from '../public/js/ready-card.mjs';
 import { startPage } from '../templates/start.mjs';
 import { catalogue } from '../public/services/src/content.js';
 import { boards, dots, categories, grid } from '../public/services/src/render.js';
-import { sharpChevronPath } from '../public/js/interface-icons.mjs';
+import { sharpChevron, sharpChevronPath } from '../public/js/interface-icons.mjs';
 import { benefitMarkup } from '../public/levelup/src/benefit-markup.js';
 import { visionMarkup } from '../public/levelup/src/vision-markup.js';
 import { benefits, experiences, steps } from '../public/levelup/src/content.js';
@@ -44,7 +44,7 @@ function sharedHead(slug) {
     home: photoURL('home-studio'),
     studio: photoURL('home-studio'),
     levelup: photoURL('domain-visual'),
-    start: photoURL('start-ingresso')
+    start: '/start/assets/r64/ingresso-tablet-1792.webp'
   }[slug];
   const sharingImage = campaignImage ? site.origin + campaignImage : site.sharingImage;
   return `<link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Memento Design Studio">
@@ -97,7 +97,8 @@ const studioBody = (await read('templates/studio.html')).replaceAll('<!--studio-
 const studioPreload = `<link rel="preload" as="fetch" crossorigin fetchpriority="high" href="${studioAssets}/studio-room-v11.glb.gz">`;
 await output('studio/index.html',frame('studio',studioBody,studioAssets+'/studio.css',studioAssets+'/studio-10.1.mjs',studioPreload));
 const contact = await readJSON('templates/start.json');
-await output('start/index.html',frame('start',startPage(contact),'./styles.css?r=63','./start.js'));
+await output('start/icons/chevron-uscita.svg',sharpChevron('diagonal','').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+await output('start/index.html',frame('start',startPage(contact),'./styles.css?r=64','./start.js?r=64'));
 const cta = (section,id,href) => `<section class="mm-ready-section" id="${section}">${readyCard({id,href})}</section>`;
 function populate(html,id,content) {
   const slot = new RegExp('(<(?:div|nav)\\b[^>]*\\bid="'+id+'"[^>]*>)(\\s*</(?:div|nav)>)');

@@ -20,6 +20,8 @@ function measure(title, box) {
       }
     }
   }
+  // Include the symbol and the space between it and the words in the same lit region.
+  if (title.hasAttribute('data-mm-ink-block')) words.push({left:0,top:0,right:box.width,bottom:box.height});
   const reach = title.closest('.home-card') ? Math.min(42, Math.max(19, em * .36)) : Math.min(MAX_REACH,64+em*.85);
   return {words,em,reach,width:box.width,height:box.height,text:title.textContent};
 }

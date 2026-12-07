@@ -12,7 +12,7 @@ export function measureInk(text, size, weight, family, tracking=0, rendering='au
   return {left,right,width:left+right,advance:m.width+extra};
 }
 
-export function fitInk(line,width) {
+export function fitInk(line,width,bearings) {
   const text=line.textContent.trim();
   if(!pen || width<2 || !text)return;
   const css=getComputedStyle(line),weight=css.fontWeight,family=css.fontFamily;
@@ -22,6 +22,10 @@ export function fitInk(line,width) {
   function setType(size,spacing) {
     line.style.fontSize=size.toFixed(4)+'px';
     line.style.letterSpacing=spacing.toFixed(4)+'px';
+    if (bearings) {
+      const left = -bearings.left * size;
+      return {ink:range.getBoundingClientRect().width + left - bearings.right * size - spacing, left};
+    }
     const first=measureInk(glyphs[0],size,weight,family,spacing);
     const last=measureInk(glyphs.at(-1),size,weight,family,spacing);
     // The DOM range uses the same font shaping and optical axis as the painted headline.

@@ -1,32 +1,33 @@
 import { fitInk, fitOnResize } from '../js/fit-ink.mjs';
-const map = document.querySelector('.location-map');
-const zoom = map.querySelector('.map-zoom');
-zoom.addEventListener('click', () => {
-  const focused = zoom.getAttribute('aria-pressed') !== 'true';
-  zoom.setAttribute('aria-pressed', String(focused));
-  map.toggleAttribute('data-close-view', focused);
-});
 
-// Keep the selected LevelUp experience in the draft opened by the project contact.
+// Keep the enquiry associated with the experience or service that led here.
 const params = new URLSearchParams(location.search);
+const contact = document.getElementById('mm-email-studio');
 const idea = (params.get('idea') || '').trim().slice(0, 2000);
-if (params.get('from') === 'levelup' && idea) {
-  const contact = document.getElementById('mm-email-studio');
-  contact.href += '?body=' + encodeURIComponent(idea);
-}
 const service = params.get('servizio');
-if (service) document.getElementById('mm-email-studio').href = 'mailto:info@mementostudio.it?subject=' + encodeURIComponent('Informazioni · ' + service.slice(0,100));
-for (const question of document.querySelectorAll('.faq-item')) {
-  question.querySelector('summary').addEventListener('click',event=>{
-    if(question.open) event.preventDefault();
+if (service) contact.href += '?subject=' + encodeURIComponent('Informazioni · ' + service.slice(0,100));
+else if (params.get('from') === 'levelup' && idea) contact.href += '?body=' + encodeURIComponent(idea);
+
+const questions = document.querySelectorAll('.faq-item');
+const photos = document.querySelectorAll('.faq-photo');
+for (const question of questions) {
+  question.querySelector('summary').addEventListener('click', event => {
+    if (question.open) event.preventDefault();
   });
-  question.addEventListener('toggle',()=>{
-    if(!question.open)return;
-    for(const item of document.querySelectorAll('.faq-item')) if(item!==question)item.open=false;
-    for(const img of document.querySelectorAll('.faq-photo')) img.classList.toggle('is-active',question.id==='faq-'+img.dataset.question);
+  question.addEventListener('toggle', () => {
+    if (!question.open) return;
+    for (const other of questions) if (other !== question && other.open) other.open = false;
+    for (const image of photos) image.classList.toggle('is-active', question.id === 'faq-' + image.dataset.question);
   });
 }
-fitOnResize(document.querySelectorAll('.explore-words,.location-section'),(parent,width)=>{
-  const lines=parent.querySelectorAll('.explore-line,.fit-heading');
-  for (const line of lines)fitInk(line,width);
+
+// Optical side bearings (em) from the site's Inter outlines at weight 350, optical size 14.
+const heroBearings = new Map([
+  ['LET’S WORK', {left:.092123, right:.028892}],
+  ['TOGETHER', {left:.050293, right:.032716}]
+]);
+fitOnResize(document.querySelectorAll('.hero-title, .location-section, .explore-words'), (parent, width) => {
+  for (const line of parent.querySelectorAll('.hero-line, .fit-heading, .explore-line')) {
+    fitInk(line, width, heroBearings.get(line.textContent));
+  }
 });
