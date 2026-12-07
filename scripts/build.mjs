@@ -7,7 +7,7 @@ import { readyCard, contactEnding } from '../public/js/ready-card.mjs';
 import { startPage } from '../templates/start.mjs';
 import { catalogue } from '../public/services/src/content.js';
 import { boards, dots, categories, grid } from '../public/services/src/render.js';
-import { sharpChevron, sharpChevronPath } from '../public/js/interface-icons.mjs';
+import { sharpChevron } from '../public/js/interface-icons.mjs';
 import { benefitMarkup } from '../public/levelup/src/benefit-markup.js';
 import { visionMarkup } from '../public/levelup/src/vision-markup.js';
 import { benefits, experiences, steps } from '../public/levelup/src/content.js';
@@ -73,12 +73,16 @@ const homeWordEm = Math.max(...PAGES.map(page => homeWordMetrics(page.title).wid
 function homeCard(page,i) {
   const {left,right} = homeWordMetrics(page.title);
   const photo = campaignPicture('home-'+page.slug,
-    `data-slider-art alt="${escape(page.alt)}" width="1774" height="887" decoding="async" draggable="false"${i ? '' : ' fetchpriority="high"'}`,i !== 0);
+    `data-slider-art alt="${escape(page.alt)}" width="1856" height="928" decoding="async" draggable="false"${i ? '' : ' fetchpriority="high"'}`,i !== 0);
   const letters = Array.from(page.title, letter => `<span aria-hidden="true">${escape(letter)}</span>`).join('');
   const gradients = ['rim','echo'].map(id => `<radialGradient id="${id}-${page.slug}" data-light="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" href="#home-edge-light"/>`).join('');
   return `<a class="home-card mm-tab" href="/${page.slug}${page.slug==='portfolio'?'':'/'}" draggable="false" aria-label="Apri ${page.label}" data-page="${page.slug}"${i?' hidden':''}>
     <span class="mm-slide-face">
-      ${photo}
+      <span class="home-photo">
+        <span class="home-exposure">${photo}<span class="mm-slide-blur home-diffusion" aria-hidden="true"></span></span>
+        <span class="home-light" aria-hidden="true"></span>
+        <span class="home-film" aria-hidden="true"></span>
+      </span>
       <span class="home-side-art" aria-hidden="true"></span>
     </span>
     <svg class="home-wing-rim" aria-hidden="true" focusable="false" preserveAspectRatio="none"><use href="#edge-${page.slug}" fill="none" stroke-width="1"/></svg>
@@ -91,10 +95,8 @@ function homeCard(page,i) {
     </svg></span>
   </a>`;
 }
-function arrow(id,label,path) {
-  return `<button type="button" class="home-arrow" data-no-swipe id="${id}" aria-label="${label}" hidden><svg viewBox="0 0 64 32" aria-hidden="true" focusable="false"><defs>
-    <linearGradient id="metal-${id}" gradientUnits="userSpaceOnUse" x1="2" y1="25" x2="58" y2="4"><stop stop-color="#b95335"/><stop offset=".22" stop-color="#ff8b57"/><stop offset=".42" stop-color="#fff0d3"/><stop offset=".51" stop-color="#ffbe87"/><stop offset=".76" stop-color="#e56d46"/><stop offset="1" stop-color="#ffc294"/></linearGradient></defs>
-    <path d="${path}" fill="currentColor"/><path class="home-arrow-light" d="${path}" fill="url(#metal-${id})"/></svg></button>`;
+function arrow(id,label) {
+  return `<button type="button" class="home-arrow" data-no-swipe id="${id}" aria-label="${label}" hidden><span class="mm-ink-mark home-arrow-mark" aria-hidden="true"></span></button>`;
 }
 await output('navigation/glyph-field.svg',glyphField());
 await output('navigation/glyph-atlas.svg',glyphAtlas());
@@ -102,7 +104,7 @@ await output('navigation/home-glyph-field.svg',glyphField(.80));
 await output('navigation/home-glyph-atlas.svg',glyphAtlas(.80));
 await output('navigation/type-facets.svg',facetTexture());
 await output('index.html',frame('home',`<main id="hub" style="--home-word-em:${homeWordEm.toFixed(5)}" aria-label="Esplora Memento" aria-roledescription="carosello" tabindex="-1"><h1 class="mm-sr">${escape(site.home.heading)}</h1>
-${homeEdgeDefs()}<div id="home-viewport"><div id="scene">${PAGES.map(homeCard).join('\n')}</div></div>${arrow('previous','Sezione precedente',sharpChevronPath)}${arrow('next','Sezione successiva','M0 0 32 32 64 0 54 5.5 32 25.5 10 5.5Z')}
+${homeEdgeDefs()}<div id="home-viewport"><div id="scene">${PAGES.map(homeCard).join('\n')}</div></div>${arrow('previous','Sezione precedente')}${arrow('next','Sezione successiva')}
 <p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p></main>`,'/home.css','/js/home.mjs'));
 const studioAssets = '/studio/app';
 const studioBody = (await read('templates/studio.html')).replaceAll('<!--studio-assets-->',studioAssets);

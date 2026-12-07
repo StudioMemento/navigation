@@ -33,7 +33,7 @@ function measure(title, box) {
   return {words,em,reach,width:box.width,height:box.height,text:title.textContent};
 }
 
-export function typeLight(titles) {
+export function typeLight(titles, eligible = acceptsLight) {
   let metrics = new WeakMap();
   const lit = new Set(), cooling = new Map();
   function remove(title) {
@@ -56,9 +56,9 @@ export function typeLight(titles) {
   function target(point, {focus=null,scope=null,band=0,contact=null} = {}) {
     const next = new Set();
     for (const title of focus ? [focus] : point ? titles : []) {
-      if (!acceptsLight(title) || (scope && !scope.contains(title))) continue;
+      if (!eligible(title) || (scope && !scope.contains(title))) continue;
       // A chevron samples the light across its link or disclosure, scaled to the small mark.
-      const owner = title.matches('.mm-ink-mark') && title.closest('a,summary');
+      const owner = title.matches('.mm-ink-mark') && title.closest('a,summary,button');
       const box = (owner || title).getBoundingClientRect();
       if (!box.width || !box.height || box.right<=0 || box.left>=innerWidth) continue;
       if (band) {

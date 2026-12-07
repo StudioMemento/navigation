@@ -1,19 +1,19 @@
 // Filenames identify the same photograph across the art-directed exports.
 export function photoURL(name, crop = 'desktop') {
-  if (name.startsWith('home-')) return `/assets/home/${crop}/${name.slice(5)}.webp?v=67`;
+  if (name.startsWith('home-')) return `/assets/home/${crop}/${name.slice(5)}.webp?v=67.1`;
   if (name === 'ready') return `/assets/ready/${crop}.webp`;
   return `/levelup/assets/${crop}/${name}.webp`;
 }
 const phone = '(max-width:767px)';
-const portrait = '(max-aspect-ratio:25/27)';
+export const homePortraitMedia = '(max-aspect-ratio:25/27)';
 
 export function campaignPicture(name, imageAttributes, deferred = false) {
   const attr = deferred ? 'data-srcset' : 'srcset';
   const home = name?.startsWith('home-');
   const source = (crop, media) => `<source data-crop="${crop}" media="${media}"${name ? ` ${attr}="${photoURL(name,crop)}"` : ''}>`;
-  const tablet = home ? source('tablet', `(min-width:600px) and ${portrait}`) : '';
+  const tablet = home ? source('tablet', `(min-width:600px) and ${homePortraitMedia}`) : '';
   const fallback = name ? ` ${deferred ? 'data-src' : 'src'}="${photoURL(name)}"` : '';
-  return `<picture class="campaign-photo">${tablet}${source('mobile',home ? portrait : phone)}<img${fallback} ${imageAttributes}></picture>`;
+  return `<picture class="campaign-photo">${tablet}${source('mobile',home ? homePortraitMedia : phone)}<img${fallback} ${imageAttributes}></picture>`;
 }
 
 export function selectPhoto(image, name) {

@@ -1,7 +1,7 @@
 import { deckGeometry, deckPose } from './effects/deck-pose.mjs';
 
 export function layout(w,h,insets={}){
- const portrait=h>w*1.08;
+ const portrait=insets.portrait ?? (27*w <= 25*h);
  const ratio=portrait?(w<600?.8:1.08):2;
  const small=w<600,short=h<520;
  const arrowHeight=short?44:small?54:58,controlGap=short?12:small?19:24;
@@ -18,13 +18,14 @@ export function layout(w,h,insets={}){
  const firstTop=(h-height)/2,firstBottom=(h+height)/2;
  const previousY=Math.max(logoBottom+arrowHeight/2,firstTop-arrowHeight/2-controlGap);
  const nextY=Math.min(dockTop-arrowHeight/2,firstBottom+arrowHeight/2+controlGap);
- // Project the shadow onto the folded neighbour. Half-density falls around
- // the chevron even when the phone or the height limit changes the fold angle.
+ // Keep the entire chevron in the dense part of the contact shadow.
+ // Convert its distance from the hinge into the folded photograph's coordinates.
  const geometry=deckGeometry(height,h,true);
  const tilt=deckPose(1,geometry).tilt*Math.PI/180;
  const depth=height*Math.sin(tilt)/geometry.camera;
  function contactSpan(distance) {
-   const fraction=Math.min(1,Math.max(0,2.2*distance)/Math.max(1,height*geometry.gutter));
+   const reach=3.45*Math.max(0,distance)+arrowHeight*.30;
+   const fraction=Math.min(1.35,reach/Math.max(1,height*geometry.gutter));
    return height*fraction*(1+depth)/(1+fraction*depth);
  }
  return {width,height,padding:width*(small?.045:.06),cut:Math.max(10,Math.min(18,width*.017)),previousY,nextY,arrowHeight,

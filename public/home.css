@@ -29,22 +29,77 @@ html[data-memento-native=home] .mm-glyph-field::before {background-image:url('/n
 #hub .home-card::after,#hub .home-card>.mm-slide-face::after {content:none;}
 .home-card picture,.home-card img {width:100%;height:100%;display:block;}
 html[data-memento-native=home] #hub .home-card img[data-slider-art] {object-fit:cover;object-position:center;filter:none;transition:none;}
-html[data-memento-native=home] #hub .home-card[data-active=false] :is(img[data-slider-art],.home-front,.home-edging) {filter:grayscale(1);}
+html[data-memento-native=home] #hub .home-card[data-active=false] :is(.home-photo,.home-front,.home-edging) {filter:grayscale(1);}
 html[data-memento-native=home] .mm-focus {display:none;}
-.home-side-art,.home-front,.home-edging,.home-rim,.home-wing-rim {
+.home-photo,.home-exposure,.home-light,.home-film,.home-side-art,.home-front,.home-edging,.home-rim,.home-wing-rim {
   display:block;position:absolute;inset:0;pointer-events:none;
 }
+.home-card {--caption-band:58%;}
+.home-photo {overflow:hidden;isolation:isolate;background:#090909;}
+.home-exposure {filter:brightness(1.11) contrast(1.085) saturate(.98);}
+/* Light the practical sources in each crop. The underlying photo stays registered
+   with its two diffusion samples and its highlight bloom. */
+[data-page=studio] {--key:46% 27%;--fill:81% 54%;}
+[data-page=services] {--key:33% 53%;--fill:94% 38%;}
+[data-page=portfolio] {--key:39% 45%;--fill:9% 15%;}
+[data-page=levelup] {--key:32% 52%;--fill:68% 63%;}
+[data-page=start] {--key:49% 22%;--fill:9% 43%;}
+@media (max-aspect-ratio:25/27) {
+  .home-card {--caption-band:34%;}
+  [data-page=studio] {--key:43% 36%;--fill:100% 58%;}
+  [data-page=services] {--key:57% 53%;--fill:100% 44%;}
+  [data-page=portfolio] {--key:39% 42%;--fill:0% 18%;}
+  [data-page=levelup] {--key:8% 44%;--fill:69% 58%;}
+  [data-page=start] {--key:63% 29%;--fill:0% 45%;}
+}
+@media (min-width:600px) and (max-aspect-ratio:25/27) {
+  .home-card {--caption-band:43%;}
+  [data-page=studio] {--key:45% 38%;--fill:92% 61%;}
+  [data-page=services] {--key:40% 53%;--fill:100% 44%;}
+  [data-page=portfolio] {--key:38% 43%;--fill:0% 22%;}
+  [data-page=levelup] {--key:34% 45%;--fill:78% 57%;}
+  [data-page=start] {--key:51% 32%;--fill:0% 47%;}
+}
+.home-light {
+  mix-blend-mode:soft-light;
+  background:radial-gradient(ellipse 52% 66% at var(--key),rgb(255 179 110 / .72),rgb(252 153 85 / .32) 45%,transparent 100%),
+    radial-gradient(ellipse 73% 80% at var(--fill),rgb(102 161 188 / .53),transparent 90%);
+}
+.home-film::before {
+  content:"";position:absolute;inset:0 auto auto 0;width:25%;height:25%;transform:scale(4);transform-origin:0 0;
+  background:var(--home-photo-image,none) center / cover no-repeat;
+  filter:brightness(.80) contrast(2.4) saturate(1.16) blur(2px);mix-blend-mode:screen;opacity:.23;
+}
+.home-film::after {
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse 76% 88% at 50% 43%,transparent 32%,rgb(9 9 9 / .12) 73%,rgb(9 9 9 / .48) 105%);
+}
+/* Feather two scaled samples behind the type. Both use the selected picture's
+   currentSrc, so a change of crop cannot shift a monitor or a chair in the blur. */
+#hub .home-card .home-diffusion {--blur-start:calc(100% - var(--caption-band));filter:none;transition:none;}
+#hub .home-diffusion::before,#hub .home-diffusion::after {background-image:var(--home-photo-image,none);}
+#hub .home-diffusion::before {
+  --blur-ramp:linear-gradient(to bottom,transparent var(--blur-start),#0007 calc(100% - var(--caption-band) * .72),#000 calc(100% - var(--caption-band) * .30));
+  filter:blur(clamp(.75px,.10vw,1.35px));
+}
+#hub .home-diffusion::after {
+  --blur-ramp:linear-gradient(to bottom,transparent calc(100% - var(--caption-band) * .76),#0003 calc(100% - var(--caption-band) * .58),#000c calc(100% - var(--caption-band) * .26),#000 99%);
+  filter:blur(clamp(2.0px,.34vw,4.6px));
+}
 .home-side-art {
-  --contact-mask:url('/navigation/alpha-top.webp') top / 96px var(--contact-after,65%) repeat-x;
-  background:#000;opacity:0;-webkit-mask:var(--contact-mask);mask:var(--contact-mask);
+  --contact-mask:url('/navigation/alpha-top.webp') top / 96px var(--contact-after,94%) repeat-x;
+  --outer-mask:url('/navigation/alpha-bottom.webp') bottom / 96px 24% repeat-x;
+  background:#090909;opacity:0;-webkit-mask:var(--contact-mask),var(--outer-mask);mask:var(--contact-mask),var(--outer-mask);
 }
 .home-card[data-depth-side=before] .home-side-art {
-  --contact-mask:url('/navigation/alpha-bottom.webp') bottom / 96px var(--contact-before,65%) repeat-x;
+  --contact-mask:url('/navigation/alpha-bottom.webp') bottom / 96px var(--contact-before,94%) repeat-x;
+  --outer-mask:url('/navigation/alpha-top.webp') top / 96px 24% repeat-x;
 }
 .home-front {z-index:3;}
 .home-front::before {
-  content:"";position:absolute;inset:0;clip-path:var(--cut-shape);background:rgb(5 5 5 / .42);
-  --caption-mask:url('/navigation/alpha-bottom.webp') bottom / 96px 46% repeat-x;
+  content:"";position:absolute;inset:0;clip-path:var(--cut-shape);background:#090909;opacity:.73;
+  --caption-mask:linear-gradient(to bottom,transparent calc(100% - var(--caption-band)),#0005 calc(100% - var(--caption-band) * .74),
+    #000c calc(100% - var(--caption-band) * .50),#000f calc(100% - var(--caption-band) * .23),#000 100%);
   -webkit-mask:var(--caption-mask);mask:var(--caption-mask);
 }
 .home-rim,.home-wing-rim {clip-path:var(--rim-shape);background:var(--rim-ink);}
@@ -56,18 +111,17 @@ html[data-memento-native=home] .mm-focus {display:none;}
 .home-glint {width:100%;height:100%;display:block;overflow:visible;opacity:0;transition:opacity .15s ease-out;}
 
 #hub .home-type {
-  position:absolute;inset-inline:var(--card-pad,6%);bottom:calc(var(--card-pad,6%) - .13em);
-  display:flex;align-items:baseline;justify-content:space-between;margin:0;
+  /* Keep the metal's paint box outside the glyphs. Inter's rounded caps extend
+     above cap height and below the baseline, especially on S, U and O. */
+  --ink-room:.12em;
+  position:absolute;inset-inline:calc(var(--card-pad,6%) - var(--ink-room));bottom:calc(var(--card-pad,6%) - .205em);
+  display:flex;align-items:baseline;justify-content:space-between;margin:0;padding-inline:var(--ink-room);box-sizing:border-box;overflow:visible;
   font-size:min(calc(var(--card-h,50vh) * .32),calc((var(--card-w,80vw) - 2 * var(--card-pad,4vw) - 1px) / var(--home-word-em,5.6)));
-  font-weight:360;font-optical-sizing:none;line-height:1;letter-spacing:0;white-space:nowrap;pointer-events:none;
+  font-weight:360;font-optical-sizing:none;line-height:1.16;letter-spacing:0;white-space:nowrap;pointer-events:none;
 }
-.home-type > span {flex:none;}
+.home-type > span {flex:none;line-height:inherit;}
 .home-type > :first-child {margin-inline-start:var(--ink-start);}
 .home-type > :last-child {margin-inline-end:var(--ink-end);}
-@supports (text-box:trim-both cap alphabetic) {
-  #hub .home-type {bottom:var(--card-pad,6%);}
-  .home-type > span {text-box:trim-both cap alphabetic;}
-}
 html[data-memento-native=home] .mm-brand .mm-glyph {transition:color .22s ease-out,filter .22s ease-out;}
 html[data-memento-native=home] .mm-brand:focus-visible .mm-glyph {color:#ffd4b5;}
 @media (hover:hover) and (pointer:fine) {
@@ -76,18 +130,18 @@ html[data-memento-native=home] .mm-brand:focus-visible .mm-glyph {color:#ffd4b5;
 .home-arrow {
   position:absolute;z-index:12;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;
   width:clamp(64px,9vw,100px);height:var(--arrow-h,52px);margin:0;padding:0;border:0;background:transparent;
-  color:#eeeae3;touch-action:manipulation;cursor:pointer;
+  color:#eeeae3;touch-action:manipulation;cursor:pointer;filter:drop-shadow(0 1px 2px #090909);
 }
 #previous {top:var(--previous-y,16%);}
 #next {top:var(--next-y,84%);}
-.home-arrow svg {width:clamp(48px,5.4vw,76px);height:auto;display:block;overflow:visible;stroke:none;}
-.home-arrow-light {
-  opacity:0;transition:opacity .22s ease-out;
-  filter:drop-shadow(0 0 1px #ffcc9a) drop-shadow(0 0 4px #ff925e99) drop-shadow(0 0 8px #ff79503d);
+.home-arrow-mark {
+  --mm-warm:0;--ink-x:50%;--ink-y:50%;--ink-tile:18px;
+  display:block;width:clamp(48px,5.4vw,76px);aspect-ratio:2;font-size:clamp(18px,2.1vw,30px);
+  pointer-events:none;background:var(--mm-title-ink);
+  clip-path:polygon(0 100%,50% 0,100% 100%,84.375% 82.8125%,50% 20.3125%,15.625% 82.8125%);
 }
-.home-arrow:is(:focus-visible,[data-flash]) .home-arrow-light {opacity:1;}
-@media (hover:hover) and (pointer:fine) {.home-arrow:hover .home-arrow-light {opacity:1;}}
-@media (max-height:420px) {.home-arrow svg {width:42px;}}
+#next .home-arrow-mark {clip-path:polygon(0 0,50% 100%,100% 0,84.375% 17.1875%,50% 79.6875%,15.625% 17.1875%);}
+@media (max-height:420px) {.home-arrow-mark {width:42px;}}
 
 /* On a slow GPU keep the gradual falloff in the two fixed edge bands without
    resampling the whole animated viewport ten times per frame. */
@@ -101,9 +155,9 @@ html[data-mm-field-economy] .mm-blur i:last-child {
 }
 html[data-memento-native=home] .mm-tile {-webkit-backdrop-filter:none;backdrop-filter:none;}
 @media (prefers-reduced-motion:reduce) {
-  .home-arrow-light,.home-glint {transition:none;}
+  .home-glint {transition:none;}
 }
 @media (forced-colors:active) {
-  #hub :is(.home-side-art,.home-arrow-light,.home-edging) {display:none;}
-  #hub .home-arrow {color:ButtonText;}
+  #hub :is(.home-side-art,.home-film,.home-light,.home-edging,.home-diffusion) {display:none;}
+  #hub .home-arrow-mark {forced-color-adjust:none;background:ButtonText;filter:none;}
 }

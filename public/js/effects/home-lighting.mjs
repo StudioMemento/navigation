@@ -1,4 +1,5 @@
 import { typeLight, phoneLightBand } from './type-light.mjs';
+import { available } from './surface-targets.mjs';
 
 // The outline and the slider use the same local coordinates. Project the six
 // bevel vertices with the rail's camera; pointer input never measures a moving DOM node.
@@ -32,6 +33,16 @@ export function homeLighting(hub,cards) {
   const forced=matchMedia('(forced-colors:active)');
   const coarse=matchMedia('(hover:none) and (pointer:coarse)');
   const ink=typeLight(cards.map(card=>card.querySelector('.home-type')));
+  const arrowInk=typeLight(hub.querySelectorAll('.home-arrow-mark'),available);
+  // Sample the browser-selected crop, including after a change of orientation.
+  for (const card of cards) {
+    const art=card.querySelector('[data-slider-art]');
+    function syncPhoto(){
+      if(art.currentSrc)card.style.setProperty('--home-photo-image','url('+JSON.stringify(art.currentSrc)+')');
+    }
+    art.addEventListener('load',syncPhoto);
+    if(art.complete)syncPhoto();
+  }
   let touchInput=coarse.matches;
   let flatProjection;
   let frame, cx, cy, pointer=null, keyboard=null, pending=0, touchTimer=0, lastMovingPaint=0;
@@ -41,6 +52,7 @@ export function homeLighting(hub,cards) {
     if(sameFace && cx===width/2 && cy===height/2)return;
     frame=next;cx=width/2;cy=height/2;
     ink.invalidate();
+    arrowInk.invalidate();
     paintedPose=-1;
     if(sameFace){request();return;}
     const {width:w,height:h,cut:c}=frame;
@@ -100,7 +112,11 @@ export function homeLighting(hub,cards) {
     // the deck's transform keeps its own display-rate animation.
     if(moving && now-lastMovingPaint<48 && paintedPose!==cardPoseVersion){request();return;}
     if(moving)lastMovingPaint=now;
-    if(moving || forced.matches || document.hidden) ink.clear();
+    const arrow=keyboard?.querySelector('.home-arrow-mark');
+    if(forced.matches || document.hidden) arrowInk.clear();
+    else if(arrow) arrowInk.target(null,{focus:arrow});
+    else arrowInk.target(pointer);
+    if(moving || arrow || forced.matches || document.hidden) ink.clear();
     else if(keyboard) ink.target(null,{focus:keyboard.querySelector('.home-type')});
     else if(touchInput) {
       const {point,half}=phoneLightBand();
@@ -171,7 +187,7 @@ export function homeLighting(hub,cards) {
   document.addEventListener('pointerout',e=>{if(!e.relatedTarget)clear();});
   document.addEventListener('pointercancel',clear);
   document.addEventListener('keydown',e=>{if(e.key==='Tab' || e.key.startsWith('Arrow')){pointer=null;request();}},true);
-  document.addEventListener('focusin',e=>{keyboard=e.target.matches('.home-card:focus-visible')?e.target:null;request();});
+  document.addEventListener('focusin',e=>{keyboard=e.target.matches(':is(.home-card,.home-arrow):focus-visible')?e.target:null;request();});
   document.addEventListener('focusout',()=>{keyboard=null;request();});
   document.addEventListener('memento:deck-motion',request);
   window.addEventListener('blur',clear);

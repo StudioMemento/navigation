@@ -2,6 +2,7 @@ import { layout } from './home-model.mjs';
 import { Slider } from './slider.mjs';
 import { bindHomeWheel } from './home-wheel.mjs';
 import { homeLighting } from './effects/home-lighting.mjs';
+import { homePortraitMedia } from './campaign-images.mjs';
 
 const hub = document.querySelector('#hub');
 const cards = [...hub.querySelectorAll('.home-card')];
@@ -10,6 +11,7 @@ const previous = document.querySelector('#previous');
 const next = document.querySelector('#next');
 const status = document.querySelector('#home-status');
 const lighting = homeLighting(hub,cards);
+const portrait = matchMedia(homePortraitMedia);
 function hashIndex() {
   const slug = location.hash.slice(1).toLowerCase();
   return cards.findIndex(card => card.dataset.page === (slug === 'memento' ? 'studio' : slug === 'projects' ? 'portfolio' : slug));
@@ -18,6 +20,7 @@ function sizeHome() {
   const viewport = window.visualViewport;
   const height = viewport?.scale === 1 ? Math.min(innerHeight, viewport.height) : innerHeight;
   const frame = layout(document.documentElement.clientWidth, height, {
+    portrait:portrait.matches,
     logoBottom:document.querySelector('.mm-brand').getBoundingClientRect().bottom,
     dockTop:document.querySelector('.mm-dock').getBoundingClientRect().top
   });
@@ -53,14 +56,6 @@ markSection(initial);
 previous.hidden = next.hidden = false;
 previous.addEventListener('click', () => slider.step(-1));
 next.addEventListener('click', () => slider.step(1));
-for (const arrow of [previous,next]) {
-  let timer=0;
-  arrow.addEventListener('pointerdown',()=>{
-    clearTimeout(timer);
-    arrow.setAttribute('data-flash','');
-    timer=setTimeout(()=>arrow.removeAttribute('data-flash'),380);
-  },{passive:true});
-}
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
   if (document.activeElement !== document.body && document.activeElement !== hub) return;
