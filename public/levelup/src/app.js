@@ -1,4 +1,4 @@
-import { mountPercorso } from './percorso.js';
+import { mountScrollStack } from './scroll-stack.js';
 import { fitInk, fitOnResize } from '../../js/fit-ink.mjs';
 import { escape, benefitMarkup, benefitArrows } from './benefit-markup.js';
 import { benefits, experiences, contactUrl } from './content.js';
@@ -11,7 +11,7 @@ const initialBenefits = $('#benefits .carousel-stage');
 if (!initialBenefits.firstElementChild) initialBenefits.innerHTML = benefitMarkup();
 const visionGrid = $('#vision-grid');
 if (!visionGrid.firstElementChild) visionGrid.innerHTML = visionMarkup();
-mountPercorso($('#memento-percorso'));
+mountScrollStack($('#memento-percorso'));
 
 const benefitsRail = $('#benefits');
 const benefitDots = $('#benefit-dots');

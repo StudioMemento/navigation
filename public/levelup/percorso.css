@@ -9,31 +9,30 @@
 }
 .steps-section[data-stack] {
   --stage-pad:clamp(26px,8svh,98px);--heading-gap:clamp(14px,3svh,38px);
-  --step-travel:clamp(220px,70svh,780px);
+  --step-travel:clamp(240px,88svh,1150px);
   --peek:clamp(12px,2.4svh,26px);--photo-height:calc(var(--page-content) * 3 / 7);
-  position:relative;height:calc(100svh + (var(--transitions) + .5) * var(--step-travel));padding-block:0;
+  position:relative;height:calc(100svh + (var(--transitions) + var(--hold)) * var(--step-travel));padding-block:0;
 }
 .steps-section[data-stack] .steps-sticky {
-  position:sticky;top:0;display:flex;flex-direction:column;justify-content:center;height:100svh;
+  position:sticky;top:0;display:flex;flex-direction:column;justify-content:center;height:100svh;overflow:clip;
 }
 .steps-section[data-stack] .section-heading {margin:0 0 var(--heading-gap);}
 .steps-section[data-stack] .steps-grid {
   display:grid;grid-template-columns:minmax(0,1fr);gap:0;isolation:isolate;
-  padding-top:calc(var(--transitions) * var(--peek));
+  padding-bottom:calc(var(--transitions) * var(--peek));
 }
 .steps-section[data-stack] .step-slot {
-  grid-area:1/1;position:relative;z-index:var(--step);transform-origin:center top;
-  transform:translateY(calc(-1 * var(--depth,0) * var(--peek) + (1 - var(--arrival,1)) * min(13svh,110px))) scale(calc(1 - .026 * var(--depth,0)));
-  opacity:var(--arrival,1);
+  grid-area:1/1;position:relative;z-index:var(--step);transform-origin:50% 0;
+  transform:translate3d(0,calc(var(--step) * var(--peek) + var(--approach,0px)),0) scale(var(--scale,1));
 }
-.steps-section[data-stack] .step-slot[inert] {pointer-events:none;}
-.steps-section[data-stack] .step-slot[data-waiting] {visibility:hidden;}
 .steps-section[data-stack] .step-card {
   width:100%;aspect-ratio:auto;height:min(var(--photo-height),max(120px,calc(100svh - 2 * var(--stage-pad) - var(--heading-height,15svh) - var(--heading-gap) - var(--transitions) * var(--peek))));
 }
-.steps-section[data-stack] .step-slot[inert] .step-copy,.steps-section[data-stack] .step-slot[inert] .step-chevron {
-  opacity:calc(1 - min(1,var(--depth,0) * 1.7));
+.steps-section[data-stack] .step-card::after {
+  background:linear-gradient(rgb(9 9 9 / var(--shade,0)),rgb(9 9 9 / var(--shade,0))),
+    linear-gradient(110deg,#090909b8,transparent 70%),linear-gradient(180deg,#0909099e,transparent 62%);
 }
+.steps-section[data-stack] :is(.step-number,.step-copy) {opacity:calc(1 - var(--shade,0));}
 @media (max-width:767px) {
   .steps-section[data-stack] {--photo-height:calc(var(--page-content) * 9 / 16);}
   .step-number {font-size:clamp(49px,20cqw,100px);}

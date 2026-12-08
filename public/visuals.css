@@ -82,11 +82,17 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
     calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) 1px,calc(var(--c) + .414px) 1px);
 }
 .mm-dock .mm-nav-icon {position:relative;display:block;width:36px;height:36px;object-fit:contain;filter:grayscale(1) brightness(1.24);}
-.mm-dock .mm-link[aria-current] {color:var(--mm-amber);}
-.mm-link[aria-current] .mm-nav-icon {filter:url(#mm-nav-ember) drop-shadow(0 0 1px #ff9146) drop-shadow(0 0 2.4px #ff631c9e);}
+.mm-dock .mm-link[aria-current] {
+  color:var(--mm-amber);
+  filter:drop-shadow(0 0 2.8px rgb(195 127 79 / .23));
+}
+.mm-link[aria-current] .mm-nav-icon {
+  filter:grayscale(1) brightness(1.34)
+    drop-shadow(0 0 1px rgb(255 172 106 / .72))
+    drop-shadow(0 0 2.8px rgb(220 119 58 / .52));
+}
 .mm-link[aria-current] .mm-tile {
-  --glass:radial-gradient(ellipse at 49% 128%,#ce782e57,transparent 70%),linear-gradient(142deg,#494139c7,#28231fc0 36%,#211e1bc2 67%,#373028c2);
-  --rim:var(--frame-gradient);
+  --rim:linear-gradient(142deg,#aa9483 0%,#6a5a4d 18%,#34302b 42%,#282624 67%,#92765f 100%);
 }
 @media (hover:hover) and (pointer:fine) {
   .mm-link:not([aria-current]):hover .mm-tile {--rim:linear-gradient(142deg,#e6e3daa5,#8b837774);--glass:linear-gradient(145deg,#464543c2,#242423b0);}

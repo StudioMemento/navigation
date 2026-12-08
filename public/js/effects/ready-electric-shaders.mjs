@@ -55,13 +55,13 @@ out vec4 fragColor;
 
 // React Bits preset for this banner. The cut geometry supplies the zero-radius corners.
 uniform vec3 uBrand;
-const float uThickness = 2.3;
-const float uChaos = 0.1;
-const float edgeOffset = 3.0;
-const float uSpread = 0.6;
-const float uStrands = 3.0;
-const float uGlow = 0.6;
-const float uIntensity = 0.8;
+const float uThickness = 1.08;
+const float uChaos = 0.055;
+const float edgeOffset = 0.55;
+const float uSpread = 0.25;
+const float uStrands = 2.0;
+const float uGlow = 0.32;
+const float uIntensity = 0.61;
 
 uint scramble(uint x) {
   x ^= x >> 16u;
@@ -190,11 +190,15 @@ void main() {
 
   vec2 inset = min(p, uSize - p);
   float fadeAtCanvasEdge = smoothstep(0.0, 12.0, min(inset.x, inset.y));
-  float gain = uIntensity * (1.0 + heat * 0.25) * 1.4 * fadeAtCanvasEdge;
-  float alpha = 1.0 - exp(-energy * gain);
-  // Orange-red in the halo, hot amber along the narrow moving filaments.
-  vec3 halo = uBrand * vec3(1.0, 0.42, 0.065);
-  vec3 filament = mix(halo, vec3(1.0, 0.52, 0.085), smoothstep(0.18, 2.4, energy));
-  filament = mix(filament, vec3(1.0, 0.76, 0.35), 0.72 * smoothstep(2.4, 4.5, energy));
+  float along = s / uPerimeter;
+  float gleam = 0.5 + 0.5 * cos(12.56637 * along - t * 0.20);
+  float accent = smoothstep(0.971, 0.999, 0.5 + 0.5 * cos(6.28318 * along - t * 0.13));
+  float gain = uIntensity * (1.0 + heat * 0.18) * fadeAtCanvasEdge;
+  float alpha = (1.0 - exp(-energy * gain)) * mix(0.47, 0.85, gleam);
+  // Bronze, warm silver and champagne are taken from the photographed glyphs.
+  vec3 bronze = vec3(0.431, 0.322, 0.267);
+  vec3 champagne = vec3(0.922, 0.816, 0.725);
+  vec3 filament = mix(bronze, champagne, smoothstep(0.12, 1.68, energy));
+  filament = mix(filament, mix(uBrand, vec3(0.78, 0.60, 0.49), 0.32), accent * 0.76);
   fragColor = vec4(filament * alpha, alpha);
 }`;

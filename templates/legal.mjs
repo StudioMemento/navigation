@@ -6,11 +6,7 @@ const escape = text => String(text).replace(/[&<>"']/g, char => ({ '&':'&amp;', 
 // Keep short editorial groups together. A tilde marks a nonbreaking space in
 // copy only. Inline links keep their own text, punctuation and destinations.
 const prose = text => text.replaceAll('~', '&nbsp;');
-// Keep a clause intact when it fits. Longer clauses can still wrap on a phone.
-const paragraph = (...sentences) => {
-  const clauses = sentences.flatMap(sentence => sentence.split(/(?<=,) +/u));
-  return '<p>'+clauses.map(clause => '<span class="legal-clause">'+prose(clause)+'</span>').join(' ')+'</p>';
-};
+const paragraph = (...sentences) => '<p>'+prose(sentences.join(' '))+'</p>';
 const block = (title, ...content) => `<section class="legal-block"><h3>${title}</h3>${content.join('')}</section>`;
 const identity = person => `<span class="professional-name">${escape(person.nome)}</span> <span class="vat">P. IVA ${escape(person.partitaIVA)}</span>`;
 
@@ -77,7 +73,7 @@ export function sharedLegal(contact) {
       <a class="legal-overview legal-box" href="/legal" aria-label="Apri la pagina delle informazioni legali">${chevronMark('right', 'legal-chevron')}</a>
     </nav><div class="professional-boxes">${credits}</div></footer>`;
   const sections = [...panels, {id:taxID, title:'Partite IVA', blocks:[
-    `<dl class="legal-identities">${professionisti.map(person => `<div><dt>${escape(person.nome)}</dt><dd>P. IVA ${escape(person.partitaIVA)}</dd></div>`).join('')}</dl>`
+    `<dl class="legal-identities">${professionisti.map(person => `<dt>${escape(person.nome)}</dt><dd>P. IVA ${escape(person.partitaIVA)}</dd>`).join('')}</dl>`
   ]}];
   const page = `<main id="informazioni-legali" class="legal-page">
     <header class="legal-page-head"><h1 class="mm-type" aria-label="INFORMAZIONI LEGALI">

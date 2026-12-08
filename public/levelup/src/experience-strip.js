@@ -1,3 +1,4 @@
+import { experienceArt } from './content.js';
 import { chevronMark } from '../../js/interface-icons.mjs';
 
 function appTile(item,index,copy) {
@@ -14,7 +15,7 @@ function appTile(item,index,copy) {
   const symbol = document.createElement('span');
   symbol.className = 'app-symbol';
   const image = document.createElement('img');
-  image.src = '/levelup/assets/icons/' + item.id + '.webp';
+  image.src = experienceArt(item.id).icon;
   image.alt = '';
   image.width = image.height = 192;
   image.decoding = 'async';
@@ -47,7 +48,6 @@ export function mountExperienceStrip(bar, items, onSelect, onPlay) {
       const index = Number(tile.dataset.appIndex);
       const active = selected === index;
       tile.toggleAttribute('data-selected', active);
-      tile.toggleAttribute('data-neighbor', wrap(index - selected) === 1 || wrap(selected - index) === 1);
       if (tile.tagName === 'BUTTON') {
         tile.tabIndex = active ? 0 : -1;
         tile.setAttribute('aria-pressed', String(active));

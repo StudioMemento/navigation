@@ -1,7 +1,7 @@
 import { outlinePoints } from './surface-targets.mjs';
 import { vertexShader, fragmentShader } from './ready-electric-shaders.mjs';
 
-const speed = 0.8;
+const speed = 0.52;
 const bleed = 28;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const forced = matchMedia('(forced-colors: active)');

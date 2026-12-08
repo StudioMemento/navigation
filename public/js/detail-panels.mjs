@@ -1,6 +1,6 @@
 import { readyChevron } from './interface-icons.mjs';
 
-// Both the catalogue and the studio process use the same three-panel detail.
+// Each service opens with two informational panels and a full-card Start link.
 export function detailPanels(panels, href) {
   const close = '<button class="detail-close" type="button" data-close-detail aria-label="Chiudi dettaglio" autofocus><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m1 1 18 18m0-18L1 19"/></svg></button>';
   return panels.map(({question, media, content}, index) => {

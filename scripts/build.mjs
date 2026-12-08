@@ -10,7 +10,7 @@ import { boards, dots, categories, grid } from '../public/services/src/render.js
 import { sharpChevron } from '../public/js/interface-icons.mjs';
 import { benefitMarkup } from '../public/levelup/src/benefit-markup.js';
 import { visionMarkup } from '../public/levelup/src/vision-markup.js';
-import { benefits, experiences } from '../public/levelup/src/content.js';
+import { benefits, experiences, experienceArt } from '../public/levelup/src/content.js';
 import { stepMarkup } from '../public/levelup/src/percorso.js';
 import { campaignPicture, photoURL } from '../public/js/campaign-images.mjs';
 
@@ -151,15 +151,17 @@ for(const slug of ['services','projects','levelup']) {
     html=html.replace('<!--projects-cta-->',cta('projects-contact','projects-start','/start/'));
   }
   if(slug==='levelup'){
+    const poster=experienceArt(experiences[0].id);
     html=html.replace('<!--domain-desktop-->',photoURL(benefits[0].asset))
       .replace('<!--domain-mobile-->',photoURL(benefits[0].asset,'mobile'))
       .replaceAll('<!--demo-title-->',escape(experiences[0].title))
       .replace('<!--demo-url-->',escape(experiences[0].url))
-      .replace('<!--demo-picture-->',campaignPicture(experiences[0].asset,'id="demo-poster" alt="" width="1584" height="990" loading="lazy" decoding="async"'))
+      .replace('<!--demo-icon-->',poster.icon)
+      .replace('<!--demo-photo-->',poster.source)
+      .replace('<!--demo-srcset-->',poster.srcset)
       .replace('<div class="carousel-stage"></div>','<div class="carousel-stage">'+benefitMarkup()+'</div>')
       .replace('<!--levelup-visions-->',visionMarkup())
       .replace('<!--levelup-steps-->',stepMarkup())
-      .replace('<!--process-scroll-cue-->',scrollCue('Scorri il dettaglio','mmp-process-dialog',true))
       .replace('<!--levelup-cta-->',contactEnding({section:'contatto',id:'contact-link',href:'/start/?from=levelup',footer:generalLegal.footer}));
   }
   await output(slug==='projects'?'portfolio.html':slug+'/index.html',html);

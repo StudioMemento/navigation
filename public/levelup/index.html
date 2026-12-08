@@ -21,18 +21,9 @@
   <meta property="og:image" content="https://mementostudio.it/levelup/assets/desktop/domain-visual.webp"><meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">
   <script src="/js/document-input.js"></script><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script>
-  <link rel="stylesheet" href="/detail-dialog.css">
 <script defer src="/js/scroll-cue.js"></script><script type="module" src="/js/effects/ready-light.mjs"></script></head>
 <body>
-<div class="mm-glyph-field" aria-hidden="true"><canvas></canvas></div><div class="mm-site-chrome"><svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true" focusable="false"><defs>
-  <filter id="mm-nav-ember" color-interpolation-filters="sRGB">
-    <feColorMatrix type="matrix" values=".213 .715 .072 0 0  .213 .715 .072 0 0  .213 .715 .072 0 0  0 0 0 1 0"/>
-    <feComponentTransfer>
-      <feFuncR type="table" tableValues=".29 .65 .91 1 1 1 1"/>
-      <feFuncG type="table" tableValues=".058 .12 .23 .36 .50 .67 .91"/>
-      <feFuncB type="table" tableValues=".012 .02 .026 .04 .09 .21 .62"/>
-    </feComponentTransfer>
-  </filter></defs></svg><div class="mm-blur mm-blur-top" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="mm-blur mm-blur-bottom" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="mm-glyph-field" aria-hidden="true"><canvas></canvas></div><div class="mm-site-chrome"><div class="mm-blur mm-blur-top" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="mm-blur mm-blur-bottom" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="mm-focus mm-focus-top" aria-hidden="true"></div><div class="mm-focus mm-focus-bottom" aria-hidden="true"></div><header class="mm-header"><a class="mm-brand" href="/#levelup" aria-label="Memento — torna alla home"><span class="mm-letter-row"><svg class="mm-glyph" viewBox="113.39 113.39 56.69 56.70" style="--glyph-aspect:0.9998236" aria-hidden="true" focusable="false"><polygon points="170.08 113.39 170.08 170.08 164.41 164.41 164.41 126.62 141.73 149.29 119.05 126.62 119.05 164.41 113.39 170.08 113.39 113.39 141.73 141.73 170.08 113.39"/></svg><svg class="mm-glyph" viewBox="340.16 113.39 56.69 56.70" style="--glyph-aspect:0.9998236" aria-hidden="true" focusable="false"><g>
     <polygon points="391.18 164.41 396.85 170.08 340.16 170.08 345.83 164.41 391.18 164.41"/>
     <rect x="357.17" y="138.9" width="22.68" height="5.67"/>
@@ -111,7 +102,10 @@ Con coerenza, in ogni incontro.</p></div>
               <div class="demo-screen cut-frame" id="demo-viewport">
                 <div id="frame-mount" inert></div>
                 <div class="demo-cover">
-                  <picture class="campaign-photo"><source data-crop="mobile" media="(max-width:767px)" srcset="/levelup/assets/mobile/demo-viaroma.webp"><img src="/levelup/assets/desktop/demo-viaroma.webp" id="demo-poster" alt="" width="1584" height="990" loading="lazy" decoding="async"></picture>
+                  <span class="demo-art" aria-hidden="true">
+                    <img class="demo-poster-ambient" src="/levelup/assets/icons/viaroma.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
+                    <img id="demo-poster" src="/levelup/assets/icons/viaroma-1254.webp" srcset="/levelup/assets/icons/viaroma-640.webp 640w, /levelup/assets/icons/viaroma-1254.webp 1254w" sizes="auto, (max-width:767px) 80vw, (max-width:1279px) 70vw, 60vw" width="1254" height="1254" alt="" loading="lazy" decoding="async">
+                  </span>
                   <button type="button" id="play-demo" aria-label="Avvia ViaRoma"><span aria-hidden="true"></span></button>
                   <p class="demo-status" id="demo-loading" role="status" hidden>Caricamento esperienza…</p>
                   <div class="demo-recovery" id="demo-fallback" hidden>
@@ -187,24 +181,21 @@ Con coerenza, in ogni incontro.</p></div>
       <div class="steps-sticky">
         <header class="section-heading"><h2 id="steps-title" class="gradient-text fitted-heading mm-type" data-fit aria-label="Partiamo dalla tua idea."><span class="fit-line line-wide">Partiamo dalla tua idea.</span>
           <span class="fit-line line-phone">Partiamo dalla</span> <span class="fit-line line-phone">tua idea.</span></h2></header>
-        <ol class="steps-grid" id="memento-percorso"><li class="step-slot" style="--step:0"><article class="step-card cut-frame mm-tab">
+        <ol class="steps-grid" id="memento-percorso"><li class="step-slot" style="--step:0"><article class="step-card cut-frame mm-tab" aria-labelledby="fase-idea">
     <picture class="campaign-photo"><source data-crop="mobile" media="(max-width:767px)" srcset="/levelup/assets/mobile/step-idea.webp"><img src="/levelup/assets/desktop/step-idea.webp" class="step-photo" width="1890" height="810" loading="lazy" decoding="async" alt="Lo studio del profilo del flacone Auren."></picture>
     <span class="step-number" aria-hidden="true">01</span>
     <div class="step-copy"><h3 class="gradient-text mm-type" id="fase-idea">Capiamo il tuo obiettivo.</h3><p>Da dove parti, dove vuoi arrivare.
 Cominciamo da qui.</p></div>
-    <button class="step-link" type="button" data-open="0" aria-label="Apri il dettaglio: Capiamo il tuo obiettivo." aria-controls="mmp-process-dialog" aria-haspopup="dialog" hidden><span class="mm-chevron mm-ink-mark step-chevron" data-chevron="diagonal" aria-hidden="true"></span></button>
-  </article></li><li class="step-slot" style="--step:1"><article class="step-card cut-frame mm-tab">
+  </article></li><li class="step-slot" style="--step:1"><article class="step-card cut-frame mm-tab" aria-labelledby="fase-progetto">
     <picture class="campaign-photo"><source data-crop="mobile" media="(max-width:767px)" srcset="/levelup/assets/mobile/step-progetto.webp"><img src="/levelup/assets/desktop/step-progetto.webp" class="step-photo" width="1890" height="810" loading="lazy" decoding="async" alt="Una pizza di Via Roma accanto alla sua vetrina digitale."></picture>
     <span class="step-number" aria-hidden="true">02</span>
     <div class="step-copy"><h3 class="gradient-text mm-type" id="fase-progetto">Definiamo il progetto.</h3><p>Scegliamo insieme cosa realizzare.
 E come farlo funzionare per te.</p></div>
-    <button class="step-link" type="button" data-open="1" aria-label="Apri il dettaglio: Definiamo il progetto." aria-controls="mmp-process-dialog" aria-haspopup="dialog" hidden><span class="mm-chevron mm-ink-mark step-chevron" data-chevron="diagonal" aria-hidden="true"></span></button>
-  </article></li><li class="step-slot" style="--step:2"><article class="step-card cut-frame mm-tab">
+  </article></li><li class="step-slot" style="--step:2"><article class="step-card cut-frame mm-tab" aria-labelledby="fase-preventivo">
     <picture class="campaign-photo"><source data-crop="mobile" media="(max-width:767px)" srcset="/levelup/assets/mobile/step-preventivo.webp"><img src="/levelup/assets/desktop/step-preventivo.webp" class="step-photo" width="1890" height="810" loading="lazy" decoding="async" alt="La proposta Memento con le voci attività, tempi e costi."></picture>
     <span class="step-number" aria-hidden="true">03</span>
     <div class="step-copy"><h3 class="gradient-text mm-type" id="fase-preventivo">Prepariamo l’offerta.</h3><p>Attività, tempi e costi.
 Tutto chiaro, prima di iniziare.</p></div>
-    <button class="step-link" type="button" data-open="2" aria-label="Apri il dettaglio: Prepariamo l’offerta." aria-controls="mmp-process-dialog" aria-haspopup="dialog" hidden><span class="mm-chevron mm-ink-mark step-chevron" data-chevron="diagonal" aria-hidden="true"></span></button>
   </article></li></ol>
       </div>
     </section>
@@ -221,10 +212,6 @@ Tutto chiaro, prima di iniziare.</p></div>
     </nav><div class="professional-boxes"><a class="legal-box professional-box" href="/legal#partite-iva"><span class="professional-name">Rizzo Gianluigi</span> <span class="vat">P. IVA 01955100936</span></a><a class="legal-box professional-box" href="/legal#partite-iva"><span class="professional-name">Bahar Nuruddin</span> <span class="vat">P. IVA 01966770933</span></a></div></footer>
   </div>
   </main>
-  <dialog id="mmp-process-dialog" class="mm-detail-dialog" aria-label="Dettaglio della fase">
-    <div class="detail-stack"></div>
-    <div class="mm-scrollbar" role="scrollbar" tabindex="0" aria-label="Scorri il dettaglio" aria-controls="mmp-process-dialog" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span class="mm-scrollbar-thumb" aria-hidden="true"></span></div>
-  </dialog>
   <p class="sr-only" id="announcement" aria-live="polite" aria-atomic="true"></p>
   <noscript><p class="no-script">Attiva JavaScript per provare le esperienze. <a href="https://mementostudio.it/start" target="_top">Contatta Memento</a>.</p></noscript>
 </body>

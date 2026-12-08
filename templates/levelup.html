@@ -17,7 +17,6 @@
   
   <script type="module" src="src/app.js"></script>
 <!--global-head-->
-  <link rel="stylesheet" href="/detail-dialog.css">
 </head>
 <body>
 <!--navigation-->
@@ -47,7 +46,10 @@
               <div class="demo-screen cut-frame" id="demo-viewport">
                 <div id="frame-mount" inert></div>
                 <div class="demo-cover">
-                  <!--demo-picture-->
+                  <span class="demo-art" aria-hidden="true">
+                    <img class="demo-poster-ambient" src="<!--demo-icon-->" alt="" width="192" height="192" loading="lazy" decoding="async">
+                    <img id="demo-poster" src="<!--demo-photo-->" srcset="<!--demo-srcset-->" sizes="auto, (max-width:767px) 80vw, (max-width:1279px) 70vw, 60vw" width="1254" height="1254" alt="" loading="lazy" decoding="async">
+                  </span>
                   <button type="button" id="play-demo" aria-label="Avvia <!--demo-title-->"><span aria-hidden="true"></span></button>
                   <p class="demo-status" id="demo-loading" role="status" hidden>Caricamento esperienza…</p>
                   <div class="demo-recovery" id="demo-fallback" hidden>
@@ -84,10 +86,6 @@
 
     <!--levelup-cta-->
   </main>
-  <dialog id="mmp-process-dialog" class="mm-detail-dialog" aria-label="Dettaglio della fase">
-    <div class="detail-stack"></div>
-    <!--process-scroll-cue-->
-  </dialog>
   <p class="sr-only" id="announcement" aria-live="polite" aria-atomic="true"></p>
   <noscript><p class="no-script">Attiva JavaScript per provare le esperienze. <a href="https://mementostudio.it/start" target="_top">Contatta Memento</a>.</p></noscript>
 </body>
