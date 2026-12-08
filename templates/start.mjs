@@ -26,9 +26,7 @@ function contactCard({id, image, url, label, access, primary = false}) {
 function entrance(data) {
   return `<article class="location-card cut-frame mm-tab" aria-labelledby="location-title">
     <picture class="location-photo">
-      <source media="(max-width:599px)" srcset="${srcset('ingresso/maniago-mobile',[600,1200])}" sizes="${sizes.location}" width="1200" height="801">
-      <source media="(max-width:1099px)" srcset="${srcset('ingresso/maniago-tablet',[896,1792])}" sizes="${sizes.location}" width="1792" height="1024">
-      <img src="${photo('ingresso/maniago-wide',1280)}" srcset="${srcset('ingresso/maniago-wide',[1280,2048])}" sizes="${sizes.location}" width="2048" height="812" alt="La vetrata con il marchio Memento all’ingresso dello studio in Piazza Trento a Maniago" loading="lazy" decoding="async">
+      <img src="${photo('ingresso/vetrina',1535)}" srcset="${srcset('ingresso/vetrina',[640,1024,1535])}" sizes="${sizes.location}" width="1535" height="1025" alt="La vetrata di Memento in Piazza Trento a Maniago, illuminata dal sole della sera" decoding="async" fetchpriority="low">
     </picture>
     <div class="location-details">
       <address class="location-fact"><span class="fact-icon map-pin" aria-hidden="true"></span><strong>${escape(data.addressLine)}</strong><span>${escape(data.addressCity)}</span></address>

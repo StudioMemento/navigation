@@ -1,4 +1,4 @@
-# Memento Design Studio · R67
+# Memento Design Studio · R68
 
 Il progetto contiene il sito statico per Vercel. La cartella `public/` è già pronta per la distribuzione.
 
@@ -19,4 +19,4 @@ Dalla directory che contiene `vercel.json`, con Node.js 22 o 24, esegui `npm run
 | Start | Recapiti e FAQ in `templates/start.json`. Le immagini sono in `public/start/assets/contatti/`, `faq/` e `ingresso/`. |
 | Studio 3D | Visore, modelli compressi e texture in `public/studio/app/`. |
 
-Le informative compaiono su Servizi, Portfolio, LevelUp, Start e 404. La build genera anche i reindirizzamenti delle schede Servizi, così i collegamenti diretti continuano ad aprire il dettaglio corretto.
+La pagina `/legal` raccoglie le informative e i dati fiscali. I footer di Servizi, Portfolio, LevelUp, Start e 404 collegano le singole sezioni. La build genera anche i reindirizzamenti delle schede Servizi, così i collegamenti diretti continuano ad aprire il dettaglio corretto.

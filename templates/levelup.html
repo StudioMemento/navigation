@@ -36,12 +36,12 @@
       <div class="experience-player">
         <div id="demo-slot">
           <dialog id="demo-dialog" role="group" aria-labelledby="demo-title">
-            <div id="demo-panel" class="demo-panel" data-mode="preview">
+            <div id="demo-panel" class="demo-panel cut-frame" data-mode="preview">
               <header class="demo-toolbar">
-                <h3 id="demo-title">Memento Food</h3>
+                <h3 id="demo-title"><!--demo-title--></h3>
                 <div class="demo-actions">
                   <button type="button" id="stop-demo" aria-label="Torna all’anteprima" title="Torna all’anteprima" hidden></button>
-                  <a id="open-demo" href="https://mementofood.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Apri Memento Food in una nuova scheda" title="Apri in una nuova scheda"></a>
+                  <a id="open-demo" href="<!--demo-url-->" target="_blank" rel="noopener noreferrer" aria-label="Apri <!--demo-title--> in una nuova scheda" title="Apri in una nuova scheda"></a>
                   <button type="button" id="expand-demo" aria-label="Espandi esperienza" title="Espandi esperienza" aria-controls="demo-panel" aria-expanded="false"></button>
                 </div>
               </header>
@@ -65,7 +65,7 @@
           <div class="demo-app-slider" id="portfolio" role="group" aria-roledescription="carosello" aria-label="Esperienze Memento" aria-describedby="portfolio-help"></div>
           <button type="button" class="demo-direction" data-demo-step="1" aria-label="Esperienza successiva" aria-controls="portfolio"></button>
         </nav>
-        <p id="portfolio-help" class="sr-only">Scorri le icone o usa le frecce per scegliere un’esperienza. Attiva l’icona centrale per avviarla.</p>
+        <p id="portfolio-help" class="sr-only">Scorri le icone o usa le frecce per scegliere un’esperienza. Per avviarla, attiva l’icona selezionata o il pulsante nel player.</p>
       </div>
     </section>
 
@@ -78,7 +78,7 @@
     <section class="steps-section page-width" aria-labelledby="steps-title">
       <header class="section-heading"><h2 id="steps-title" class="gradient-text fitted-heading mm-type" data-fit aria-label="Partiamo dalla tua idea."><span class="fit-line line-wide">Partiamo dalla tua idea.</span>
         <span class="fit-line line-phone">Partiamo dalla</span> <span class="fit-line line-phone">tua idea.</span></h2></header>
-      <div id="memento-percorso"></div><noscript><ol><!--levelup-steps--></ol></noscript>
+      <ol class="steps-grid" id="memento-percorso"><!--levelup-steps--></ol>
     </section>
 
     <!--levelup-cta-->

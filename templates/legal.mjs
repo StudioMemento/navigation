@@ -12,10 +12,10 @@ export function sharedLegal(contact) {
   const phone = `<a href="tel:${escape(contact.phone)}">${escape(contact.phoneLabel)}</a>`;
   const address = `<address>${escape(contact.addressLine)}<br>${escape(contact.addressCity)}</address>`;
   const panels = [
-    { id: 'cookies', title: 'Cookie', blocks: [
-      block('Navigazione sul sito',
-        paragraph('Puoi navigare su mementostudio.it senza cookie di Memento, analisi del traffico o pixel pubblicitari.'),
-        paragraph('Le immagini, i caratteri e le anteprime delle esperienze sono ospitati sul sito.')),
+    { id: 'cookie', title: 'Cookie', blocks: [
+      block('Statistiche e tracciamento',
+        paragraph('Su questo sito non impostiamo cookies e non raccogliamo dati. Non misuriamo le visite, non profiliamo i visitatori e non usiamo pixel pubblicitari.'),
+        paragraph('Le immagini, i caratteri e le anteprime sono ospitati sul sito. Per servire e proteggere le pagine, Vercel tratta i dati tecnici di connessione, incluso l’indirizzo IP. La sezione <a href="#privacy">Privacy</a> descrive questo trattamento e l’uso dei dati che scegli di inviarci quando ci contatti.')),
       block('Esperienze e link esterni',
         paragraph('Quando avvii una demo, il browser si collega al sito che la ospita. Lo stesso accade quando apri una mappa, un social o una piattaforma di contatto.'),
         paragraph('Il servizio che apri riceve i dati di connessione e può usare cookie propri secondo la sua informativa.')),
@@ -40,22 +40,28 @@ export function sharedLegal(contact) {
         paragraph('Puoi chiedere accesso, rettifica, cancellazione, limitazione e, quando applicabile, portabilità. Puoi opporti ai trattamenti basati sul legittimo interesse per motivi legati alla tua situazione.'),
         paragraph(`Per esercitare i tuoi diritti scrivi a ${email}. Puoi anche presentare reclamo al <a href="https://www.garanteprivacy.it/">Garante per la protezione dei dati personali</a>.`)),
     ] },
-    { id: 'studio', title: 'Note legali', blocks: [
+    { id: 'note-legali', title: 'Note legali', blocks: [
       block('Il progetto',
-        '<p class="legal-intro">MEMENTO è un concetto.<br>È il progetto creativo condiviso da due liberi professionisti indipendenti.</p>',
-        `<ul class="legal-people">${professionisti.map(person => `<li>${identity(person)}</li>`).join('')}</ul>`),
+        '<p class="legal-intro">MEMENTO è un concetto.<br>È il progetto creativo condiviso da due liberi professionisti indipendenti.</p>'),
       block('Domicilio e contatti',
         paragraph('Domicilio professionale di entrambi'), address,
         `<ul class="legal-contacts"><li>${email}</li><li>${phone}</li></ul>`),
     ] },
   ];
-  const links = panels.map(({id,title}) => `<button class="legal-link" type="button" data-legal="${id}" aria-haspopup="dialog" aria-controls="legal-dialog">${title}</button>`).join('');
-  const credits = professionisti.map(person => `<div class="legal-box professional-box">${identity(person)}</div>`).join('');
-  const footer = `<footer class="legal-foot" aria-label="Informazioni legali"><div class="legal-row legal-box" role="group" aria-label="Informative">${links}</div><div class="professional-boxes">${credits}</div></footer>`;
-  const close = `<button type="button" data-legal-close aria-label="Chiudi informativa"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12m0-12L4 16" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>`;
-  const content = panel => `<div class="legal-content">${panel.blocks.join('')}</div>`;
-  const panelsHTML = panels.map(panel => `<section data-policy-panel="${panel.id}" hidden><header class="legal-heading"><h2 id="legal-title-${panel.id}" tabindex="-1">${panel.title}</h2>${close}</header><div class="legal-scroll" role="region" aria-labelledby="legal-title-${panel.id}" tabindex="0">${content(panel)}</div></section>`).join('');
-  const fallback = panels.map(panel => `<details><summary>${panel.title}</summary>${content(panel)}</details>`).join('');
-  const dialog = `<dialog id="legal-dialog" aria-label="Informazioni legali">${panelsHTML}</dialog><script type="module" src="/js/legal.mjs"></script><noscript><div class="legal-fallback">${fallback}</div></noscript>`;
-  return { footer, dialog };
+  const taxID = 'partite-iva';
+  const links = panels.map(({id,title}) => `<a class="legal-link" href="/legal#${id}">${title}</a>`).join('');
+  const credits = professionisti.map(person => `<a class="legal-box professional-box" href="/legal#${taxID}">${identity(person)}</a>`).join('');
+  const footer = `<footer class="legal-foot" aria-label="Informazioni legali"><nav class="legal-row legal-box" aria-label="Informative">${links}</nav><div class="professional-boxes">${credits}</div></footer>`;
+  const sections = [...panels, {id:taxID, title:'Partite IVA', blocks:[
+    `<dl class="legal-identities">${professionisti.map(person => `<div><dt>${escape(person.nome)}</dt><dd>P. IVA ${escape(person.partitaIVA)}</dd></div>`).join('')}</dl>`
+  ]}];
+  const page = `<main id="informazioni-legali" class="legal-page">
+    <header class="legal-page-head"><h1 class="mm-type">Informazioni legali</h1>
+      <nav class="legal-index" aria-label="Sezioni delle informazioni legali">${sections.map(({id,title}) => `<a href="#${id}">${title}</a>`).join('')}</nav>
+    </header>
+    ${sections.map(({id,title,blocks}) => `<section class="legal-panel mm-tab" id="${id}" aria-labelledby="titolo-${id}">
+      <h2 class="mm-type" id="titolo-${id}">${title}</h2><div class="legal-content">${blocks.join('')}</div>
+    </section>`).join('')}
+  </main>`;
+  return { footer, page };
 }

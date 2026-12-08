@@ -158,19 +158,20 @@ html[data-memento-native] {
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;
   padding:0 clamp(10px,4.6%,18px);
 }
-.legal-row button {
-  position:relative;display:block;min-height:44px;min-width:0;margin:0;padding:0;border:0;
+.legal-row .legal-link {
+  position:relative;display:grid;align-content:center;min-height:44px;min-width:0;margin:0;padding:0;border:0;text-decoration:none;
   background:none;color:inherit;font:inherit;letter-spacing:.045em;text-align:center;white-space:nowrap;cursor:pointer;
 }
-.legal-row button:first-child {text-align:left;}
-.legal-row button:last-child {text-align:right;}
-.legal-row button + button::before {
+.legal-row .legal-link:first-child {text-align:left;}
+.legal-row .legal-link:last-child {text-align:right;}
+.legal-row .legal-link + .legal-link::before {
   content:"";position:absolute;left:0;top:50%;width:2px;height:2px;border-radius:50%;
   background:#8d8883;transform:translate(-50%,-50%);pointer-events:none;
 }
-.legal-row button:is(:hover,:focus-visible) {color:#ffd4bd;}
-html[data-memento-native] .legal-row button:focus-visible {outline:1px solid currentColor;outline-offset:-5px;}
+.legal-row .legal-link:is(:hover,:focus-visible) {color:#ffd4bd;}
+html[data-memento-native] .legal-row .legal-link:focus-visible {outline:1px solid currentColor;outline-offset:-5px;}
 .professional-box {
+  text-decoration:none;
   min-height:31px;justify-content:space-between;flex-wrap:wrap;column-gap:.6em;row-gap:.25em;
   padding:.45em clamp(10px,4.6%,18px);font-variant-numeric:tabular-nums;
 }
@@ -179,13 +180,11 @@ html[data-memento-native] .legal-row button:focus-visible {outline:1px solid cur
 @media (forced-colors:active) {
   .legal-box {color:CanvasText;border:1px solid ButtonText;}
   .legal-box::before,.legal-box::after {content:none;}
-  .legal-row button + button::before {background:ButtonText;}
+  .legal-row .legal-link + .legal-link::before {background:ButtonText;}
 }
 html[data-memento-native] main .mm-ready-section {min-height:90svh;min-height:100dvh;display:grid;align-content:center;margin-block:0;}
 html[data-memento-native=services] main#memento-catalogo,html[data-memento-native=levelup] main#levelup,html[data-memento-native=projects] main#main {padding-bottom:0;}
 .mm-ready-face .mm-ready-art {object-fit:cover;object-position:center;}
-.mm-ready-section .mm-ready-media::after {content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 60% 48%,#ffb17444,transparent 37%);mix-blend-mode:screen;animation:atelier-glint 4s ease-in-out infinite;}
-@keyframes atelier-glint {0%,100%{opacity:.24;transform:scale(.94);}50%{opacity:.9;transform:scale(1.05);}}
 @media(max-width:767px){
  .mm-ready-section .mm-ready-face {min-height:64cqw;justify-content:stretch;}
  .mm-ready-section .mm-ready-action {flex:1;align-self:stretch;width:100%;display:flex;align-items:stretch;}
@@ -193,7 +192,6 @@ html[data-memento-native=services] main#memento-catalogo,html[data-memento-nativ
  .mm-ready-section .mm-ready-action .mm-type span:first-child {padding-right:var(--corner-size);}
  .mm-ready-section .mm-ready-action .mm-type span:last-child {align-self:flex-end;}
 }
-@media(prefers-reduced-motion:reduce){.mm-ready-section .mm-ready-media::after{animation:none;}}
 
 /* The same diagonal Memento chevron marks the full-card Start link in every context. */
 .mm-ready-face,.answer-start .answer-face {--corner-size:clamp(29px,4.9cqw,63px);}
@@ -240,3 +238,14 @@ html[data-memento-native] main .mm-ending > .mm-ready-section {
   .mm-ending .mm-ready-face {min-height:min(var(--ready-height),max(94px,calc(100svh - var(--end-tail) - 24px)));padding-block:clamp(5px,2.1svh,11px);}
   .mm-ready-label {font-size:clamp(17px,min(4.5cqw,6svh),29px);}
 }
+
+html[data-memento-native] .mm-ready-section .mm-ready.mm-tab .mm-ready-art {filter:none;}
+.mm-ready-section .mm-ready-face::after {background:#f97316;opacity:.72;}
+.mm-ready-electric {
+  position:absolute;z-index:5;pointer-events:none;left:calc(-1 * var(--electric-bleed,28px));top:calc(-1 * var(--electric-bleed,28px));
+  width:calc(100% + 2 * var(--electric-bleed,28px));height:calc(100% + 2 * var(--electric-bleed,28px));max-width:none;
+}
+.mm-ready-section .mm-ready>.mm-edge {display:none;}
+@media (max-width:767px) {.mm-ready-section .mm-ready-face .mm-ready-art {object-position:72% center;}}
+@media (prefers-reduced-motion:reduce),(forced-colors:active) {.mm-ready-electric {display:none;}}
+@media (forced-colors:active) {.mm-ready-section .mm-ready-face::after {background:LinkText;opacity:1;}}

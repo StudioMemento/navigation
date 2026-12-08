@@ -11,17 +11,15 @@ export function visionMarkup() {
     <article class="vision-card mm-tab cut-frame" aria-labelledby="vision-${id}-title">
       <div class="comparison" data-before="${escape(before)}" data-after="${escape(after)}">
         ${image(id,'after',alt)}
-        <span class="vision-label vision-label-after" aria-hidden="true">${escape(after)}</span>
         <div class="comparison-before" aria-hidden="true">
           ${image(id,'before')}
-          <span class="vision-label vision-label-before">${escape(before)}</span>
         </div>
-        <div class="comparison-divider" aria-hidden="true"><span>‹ ›</span></div>
+        <div class="comparison-divider" aria-hidden="true"><span><svg viewBox="0 0 34 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m11 4-6 6 6 6m12-12 6 6-6 6"/></svg></span></div>
         <label class="sr-only" for="range-${id}">${escape(project)}. Confronta ${escape(before)} e ${escape(after)}.</label>
         <input id="range-${id}" type="range" min="0" max="100" value="50">
       </div>
       <div class="vision-copy">
-        <h3 class="gradient-text mm-type" id="vision-${id}-title">${escape(project)} · ${escape(title)}</h3>
+        <h3 class="gradient-text mm-type" id="vision-${id}-title">${escape(title)}</h3>
         <p>${escape(copy)}</p>
       </div>
     </article>`).join('');

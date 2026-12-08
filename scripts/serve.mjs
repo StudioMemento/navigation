@@ -52,7 +52,8 @@ http.createServer((req, res) => {
     res.writeHead(307, { Location: '/portfolio' + url.search }).end();
     return;
   }
-  if (path === '/portfolio') path = '/portfolio.html';
+  if (path === '/legal/') return redirect(res, '/legal', url.search);
+  if (path === '/portfolio' || path === '/legal') path += '.html';
   let file = resolve(root, '.' + path);
   if ((file !== root && !file.startsWith(root + sep)) || /[\u0000-\u001F\\]/.test(path) || path.startsWith('//')) {
     res.writeHead(400).end();

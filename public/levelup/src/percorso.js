@@ -1,6 +1,7 @@
 import { steps, START_URL } from './content.js';
 import { campaignPicture, selectPhoto } from '../../js/campaign-images.mjs';
 import { escape } from './benefit-markup.js';
+import { sharpChevron } from '../../js/interface-icons.mjs';
 
 const dialogId = 'mmp-process-dialog';
 const wrap = (index, length) => (index % length + length) % length;
@@ -51,23 +52,17 @@ function bindArrowKeys(element, move) {
   });
 }
 
+export function stepMarkup() {
+  return steps.map((step,index) => `<li class="step-card cut-frame mm-tab">
+    ${campaignPicture('step-'+step.id,`class="step-photo" width="1890" height="810" loading="lazy" decoding="async" alt="${escape(step.alt)}"`)}
+    <div class="step-copy"><h3 class="gradient-text mm-type" id="fase-${step.id}">${escape(step.title)}</h3><p>${escape(step.lead)}</p></div>
+    <button class="step-link" type="button" data-open="${index}" aria-label="Apri il dettaglio: ${escape(step.title)}" aria-controls="${dialogId}" aria-haspopup="dialog" hidden>${sharpChevron('diagonal','step-chevron')}</button>
+  </li>`).join('');
+}
+
 export function mountPercorso(root) {
   if (!root || root.dataset.mounted) return;
   root.dataset.mounted = 'true';
-  root.classList.add('mm-process');
-  const tab = (step, index) => `<button type="button" class="mmp-tab" data-open="${index}" aria-haspopup="dialog" aria-controls="${dialogId}">${escape(step.label)}</button>`;
-  const dot = (step, index) => `<button type="button" data-pick="${index}" aria-label="Mostra ${escape(step.label.toLowerCase())}"></button>`;
-  root.innerHTML = `
-    <div class="mmp-tabs" role="group" aria-label="Apri il dettaglio di una fase">${steps.map(tab).join('')}</div>
-    <div class="mmp-stage"><button class="mmp-card" type="button" aria-haspopup="dialog" aria-controls="${dialogId}">
-      ${campaignPicture(null,'class="mmp-cover" width="1890" height="810" draggable="false" decoding="async" loading="lazy" alt=""')}
-      <span class="mmp-index" aria-hidden="true"></span><span class="mmp-cardcopy"><strong></strong><span></span></span><span class="mmp-open" aria-hidden="true">↗</span>
-    </button></div>
-    <div class="mmp-rail"><button class="mmp-arrow" type="button" data-shift="-1" aria-label="Fase precedente">${arrow(true)}</button>
-      <div class="mmp-dots" role="group" aria-label="Scegli la fase">${steps.map(dot).join('')}</div>
-      <button class="mmp-arrow" type="button" data-shift="1" aria-label="Fase successiva">${arrow(false)}</button>
-    </div><span class="mmp-sr only-status" aria-live="polite"></span>`;
-
   const dialog = document.createElement('dialog');
   dialog.className = 'mmp-detail';
   dialog.id = dialogId;
@@ -83,25 +78,10 @@ export function mountPercorso(root) {
     </footer></div>`;
   document.body.append(dialog);
 
-  const card = root.querySelector('.mmp-card');
   const close = dialog.querySelector('.mmp-close');
   const link = dialog.querySelector('.mmp-start');
   let active = 0, slide = 0, opener;
 
-  function select(index, announce=true) {
-    active = wrap(index, steps.length);
-    const step = steps[active];
-    applyImage(root.querySelector('.mmp-cover'), 'step-'+step.id, step.alt);
-    card.setAttribute('aria-label', `${step.title} Apri i tre dettagli`);
-    root.querySelector('.mmp-index').textContent = padded(active+1);
-    root.querySelector('.mmp-cardcopy strong').textContent = step.title;
-    root.querySelector('.mmp-cardcopy span').textContent = step.lead;
-    for (const button of root.querySelectorAll('[data-open],[data-pick]')) {
-      const index = Number(button.dataset.open ?? button.dataset.pick);
-      button.setAttribute('aria-current', index === active ? 'step' : 'false');
-    }
-    if (announce) root.querySelector('.only-status').textContent = step.title;
-  }
   function detail(index) {
     const step = steps[active];
     slide = wrap(index, step.slides.length);
@@ -117,7 +97,7 @@ export function mountPercorso(root) {
     }
   }
   function open(index, trigger) {
-    select(index);
+    active = index;
     opener = trigger;
     dialog.querySelector('.mmp-dots').innerHTML = steps[active].slides.map((item, i) =>
       `<button type="button" data-slide-detail="${i}" aria-label="${escape(item.label)}"></button>`
@@ -127,17 +107,16 @@ export function mountPercorso(root) {
     document.documentElement.classList.add('mmp-modal-open');
     close.focus({preventScroll:true});
   }
-  const shift = delta => select(active+delta);
   const advance = delta => detail(slide+delta);
-  for (const button of root.querySelectorAll('[data-open]')) button.addEventListener('click', () => open(Number(button.dataset.open), button));
-  for (const button of root.querySelectorAll('[data-pick]')) button.addEventListener('click', () => select(Number(button.dataset.pick)));
-  for (const button of root.querySelectorAll('[data-shift]')) button.addEventListener('click', () => shift(Number(button.dataset.shift)));
+  for (const button of root.querySelectorAll('[data-open]')) {
+    button.hidden = false;
+    button.addEventListener('click', () => open(Number(button.dataset.open), button));
+  }
   for (const button of dialog.querySelectorAll('[data-detail]')) button.addEventListener('click', () => advance(Number(button.dataset.detail)));
   dialog.querySelector('.mmp-dots').addEventListener('click', event => {
     const button = event.target.closest('[data-slide-detail]');
     if (button) detail(Number(button.dataset.slideDetail));
   });
-  card.addEventListener('click', () => open(active, card));
   close.addEventListener('click', () => dialog.close());
   link.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
@@ -146,9 +125,6 @@ export function mountPercorso(root) {
     document.documentElement.classList.remove('mmp-modal-open');
     if (opener?.isConnected) opener.focus({preventScroll:true});
   });
-  bindArrowKeys(root, shift);
   bindArrowKeys(dialog, advance);
-  bindSwipe(card, shift);
   bindSwipe(dialog.querySelector('.mmp-frame'), advance);
-  select(0,false);
 }

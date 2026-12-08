@@ -18,8 +18,8 @@ export const visions = [
     "project": "Auren",
     "before": "Studio della forma",
     "after": "Luce e materiali",
-    "title": "Il valore di un prodotto si vede.",
-    "copy": "Sposta il cursore. La sagoma del flacone resta al suo posto mentre compaiono il vetro ambrato, l’oro e il petalo di iris.",
+    "title": "Il tuo prodotto, protagonista.",
+    "copy": "Il suo valore, nei materiali e nei dettagli.",
     "alt": "Studio neutro della sagoma Auren e interpretazione fotografica del flacone."
   },
   {
@@ -27,8 +27,8 @@ export const visions = [
     "project": "Pizzeria Via Roma",
     "before": "Il piatto",
     "after": "Il menù in uso",
-    "title": "Dal piatto al menù.",
-    "copy": "La stessa Margherita passa dalla foto del piatto alla tavola, accanto al menù che il cliente può sfogliare sul telefono.",
+    "title": "La tua identità, ovunque.",
+    "copy": "Un solo stile, dal packaging allo schermo.",
     "alt": "Lo stesso piatto di Pizzeria Via Roma fotografato da solo e insieme al suo menù digitale."
   },
   {
@@ -36,8 +36,8 @@ export const visions = [
     "project": "MementoSL · MMT",
     "before": "Vista tecnica",
     "after": "Vista showroom",
-    "title": "Una scarpa, dal modello alla vetrina.",
-    "copy": "La stessa vista a tre quarti rivela prima la costruzione della MMT, poi la tomaia, le cuciture e la finitura della suola.",
+    "title": "La tua collezione, da scoprire.",
+    "copy": "Esplora i prodotti prima di averli davanti.",
     "alt": "Due render originali della sneaker MMT registrati sulla stessa linea di appoggio."
   }
 ];
@@ -46,8 +46,8 @@ export const steps = [
   {
     "id": "idea",
     "label": "L’idea",
-    "title": "Raccontaci l’idea.",
-    "lead": "Da dove parti e cosa vuoi ottenere?",
+    "title": "Capiamo il tuo obiettivo.",
+    "lead": "Da dove parti, dove vuoi arrivare.\nCominciamo da qui.",
     "alt": "Lo studio del profilo del flacone Auren.",
     "slides": [
       {
@@ -74,7 +74,7 @@ export const steps = [
     "id": "progetto",
     "label": "Il progetto",
     "title": "Definiamo il progetto.",
-    "lead": "Scegliamo insieme formato e contenuti.",
+    "lead": "Scegliamo insieme cosa realizzare.\nE come farlo funzionare per te.",
     "alt": "Una pizza di Via Roma accanto alla sua vetrina digitale.",
     "slides": [
       {
@@ -100,8 +100,8 @@ export const steps = [
   {
     "id": "preventivo",
     "label": "Il preventivo",
-    "title": "Ricevi il preventivo.",
-    "lead": "Trovi attività, tempi e costi nella nostra proposta.",
+    "title": "Prepariamo l’offerta.",
+    "lead": "Attività, tempi e costi.\nTutto chiaro, prima di iniziare.",
     "alt": "La proposta Memento con le voci attività, tempi e costi.",
     "slides": [
       {
@@ -128,17 +128,14 @@ export const steps = [
 
 // Public production aliases. No preview deployment URLs or legacy Memento routes.
 export const experiences = [
-  { id: 'food', title: 'Memento Food', categories: ['Vetrina digitale', 'Menù interattivo'], asset: 'demo-food', url: 'https://mementofood.vercel.app/' },
-  { id: 'viaroma', title: 'Pizzeria Via Roma', categories: ['Menù interattivo', 'Vetrina digitale'], asset: 'demo-viaroma', url: 'https://pizzeriaviaroma.vercel.app/' },
-  { id: 'elite', title: 'Memento Elite', categories: ['Vetrina digitale', 'Landing page'], asset: 'demo-elite', url: 'https://mementoelite.vercel.app/' },
-  { id: 'icecream', title: 'IceCream', categories: ['Vetrina digitale', 'Showroom digitale'], asset: 'demo-icecream', url: 'https://mementoicecream.vercel.app/' },
-  { id: 'auren', title: 'Auren', categories: ['Esperienza digitale', 'Landing page'], asset: 'demo-auren', url: 'https://mementoauren.vercel.app/' },
-  { id: 'fashion', title: 'Fashion', categories: ['Ecommerce', 'Vetrina digitale'], asset: 'demo-fashion', url: 'https://mementofashion.vercel.app/' },
-  { id: 'gamma', title: 'MementoSL', categories: ['Vetrina digitale', 'Showroom digitale'], asset: 'demo-gamma', url: 'https://mementosl.vercel.app/' },
+  { id: 'viaroma', title: 'ViaRoma', categories: ['Menù interattivo', 'Vetrina digitale'], asset: 'demo-viaroma', url: 'https://pizzeriaviaroma.vercel.app/' },
   { id: 'knives', title: 'Knives', categories: ['Showroom digitale', 'Configuratore 3D'], asset: 'demo-knives', url: 'https://knives.vercel.app/' },
+  { id: 'auren', title: 'Auren', categories: ['Esperienza digitale', 'Landing page'], asset: 'demo-auren', url: 'https://mementoauren.vercel.app/' },
+  { id: 'food', title: 'Food', categories: ['Vetrina digitale', 'Menù interattivo'], asset: 'demo-food', url: 'https://mementofood.vercel.app/' },
+  { id: 'gamma', title: 'Metaverse', categories: ['Vetrina digitale', 'Showroom digitale'], asset: 'demo-gamma', url: 'https://mementosl.vercel.app/' },
+  { id: 'elite', title: 'Elite', categories: ['Vetrina digitale', 'Landing page'], asset: 'demo-elite', url: 'https://mementoelite.vercel.app/' },
+  { id: 'fashion', title: 'Fashion', categories: ['Ecommerce', 'Vetrina digitale'], asset: 'demo-fashion', url: 'https://mementofashion.vercel.app/' },
   { id: 'productvis', title: 'ProductVis', categories: ['Player 3D', 'Configuratore 3D'], asset: 'demo-productvis', url: 'https://productvis.vercel.app/' },
-  { id: 'visualref', title: 'VisualRef', categories: ['Editor 3D', 'DCC'], asset: 'demo-visualref', url: 'https://visualref.vercel.app/' },
-  { id: 'techref', title: 'TechRef', categories: ['Comparatore', 'Vetrina digitale'], asset: 'demo-techref', url: 'https://techref.vercel.app/' },
 ];
 
 export function contactUrl(experience) {
