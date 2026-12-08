@@ -207,3 +207,17 @@
   position:static;
   background:#171615;
 }
+
+.steps-grid[data-stack] {
+  --pin-start:var(--memento-safe-top);--pin-distance:60px;
+  position:relative;display:block;isolation:isolate;
+}
+.steps-grid[data-stack] .step-slot {
+  position:sticky;top:calc(var(--pin-start) + var(--step) * var(--pin-distance));z-index:var(--step);
+}
+.steps-grid[data-stack] .step-card {transform-origin:center top;}
+.steps-grid[data-stack]::after {content:"";display:block;height:200px;}
+@media (max-height:520px) and (orientation:landscape) {
+  .steps-grid[data-stack] {--pin-start:8px;}
+  .steps-grid[data-stack] .step-card {aspect-ratio:auto;height:clamp(145px,55svh,275px);}
+}

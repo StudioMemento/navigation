@@ -2,7 +2,13 @@ import { readFile } from 'node:fs/promises';
 
 const { professionisti } = JSON.parse(await readFile(new URL('./dati-legali.json', import.meta.url), 'utf8'));
 const escape = text => String(text).replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
-const paragraph = text => `<p>${text}</p>`;
+// Bind short phrase endings without altering the wording, link destinations or copied text.
+function keepEndings(html) {
+  return html.split(/(<[^>]+>)/u).map(part => part.startsWith('<') ? part :
+    part.replace(/(^|\s)([\p{L}\p{M}\d’'-]+) +([\p{L}\p{M}\d’'-]+(?:[.,!?;:](?=\s|$)|(?=\s*$)))/gu,
+      (match,space,first,last) => space + '<span class="legal-keep">' + first + ' ' + last + '</span>')).join('');
+}
+const paragraph = text => `<p>${keepEndings(text)}</p>`;
 const block = (title, ...content) => `<section class="legal-block"><h3>${title}</h3>${content.join('')}</section>`;
 const identity = person => `<span class="professional-name">${escape(person.nome)}</span> <span class="vat">P. IVA ${escape(person.partitaIVA)}</span>`;
 
@@ -42,7 +48,7 @@ export function sharedLegal(contact) {
     ] },
     { id: 'note-legali', title: 'Note legali', blocks: [
       block('Il progetto',
-        '<p class="legal-intro">MEMENTO è un concetto.<br>È il progetto creativo condiviso da due liberi professionisti indipendenti.</p>'),
+        '<p class="legal-intro">' + keepEndings('MEMENTO è un concetto.<br>È il progetto creativo condiviso da due liberi professionisti indipendenti.') + '</p>'),
       block('Domicilio e contatti',
         paragraph('Domicilio professionale di entrambi'), address,
         `<ul class="legal-contacts"><li>${email}</li><li>${phone}</li></ul>`),
@@ -56,8 +62,9 @@ export function sharedLegal(contact) {
     `<dl class="legal-identities">${professionisti.map(person => `<div><dt>${escape(person.nome)}</dt><dd>P. IVA ${escape(person.partitaIVA)}</dd></div>`).join('')}</dl>`
   ]}];
   const page = `<main id="informazioni-legali" class="legal-page">
-    <header class="legal-page-head"><h1 class="mm-type">Informazioni legali</h1>
-      <nav class="legal-index" aria-label="Sezioni delle informazioni legali">${sections.map(({id,title}) => `<a href="#${id}">${title}</a>`).join('')}</nav>
+    <header class="legal-page-head"><h1 class="mm-type" aria-label="INFORMAZIONI LEGALI">
+      <span class="legal-line legal-wide">INFORMAZIONI LEGALI</span><span class="legal-line legal-phone">INFORMAZIONI</span><span class="legal-line legal-phone">LEGALI</span>
+    </h1>
     </header>
     ${sections.map(({id,title,blocks}) => `<section class="legal-panel mm-tab" id="${id}" aria-labelledby="titolo-${id}">
       <h2 class="mm-type" id="titolo-${id}">${title}</h2><div class="legal-content">${blocks.join('')}</div>

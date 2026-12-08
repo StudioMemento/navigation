@@ -20,6 +20,9 @@ function createRenderer(canvas, face) {
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program,gl.LINK_STATUS)) { gl.deleteProgram(program); return null; }
   gl.useProgram(program);
+  const orange = getComputedStyle(face).getPropertyValue('--memento-orange').trim();
+  const channels = orange.slice(1).match(/../g).map(channel => parseInt(channel,16) / 255);
+  gl.uniform3fv(gl.getUniformLocation(program,'uBrand'),channels);
   const uniforms = Object.fromEntries(['uSize','uRatio','uLines[0]','uLengths[0]','uLineCount','uPerimeter','uCells','uSoft','uHover','uTime'].map(name => [name,gl.getUniformLocation(program,name)]));
   function resize() {
     const box = face.getBoundingClientRect();

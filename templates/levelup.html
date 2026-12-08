@@ -49,7 +49,7 @@
                 <div id="frame-mount" inert></div>
                 <div class="demo-cover">
                   <!--demo-picture-->
-                  <button type="button" class="demo-action" id="play-demo"><span aria-hidden="true"></span>Avvia esperienza</button>
+                  <button type="button" id="play-demo" aria-label="Avvia <!--demo-title-->"><span aria-hidden="true"></span></button>
                   <p class="demo-status" id="demo-loading" role="status" hidden>Caricamento esperienza…</p>
                   <div class="demo-recovery" id="demo-fallback" hidden>
                     <p role="status">Il player sta impiegando più del previsto.</p>
@@ -57,15 +57,15 @@
                   </div>
                 </div>
               </div>
+              <nav class="demo-picker" aria-label="Scegli un’esperienza">
+                <button type="button" class="demo-direction" data-demo-step="-1" aria-label="Esperienza precedente" aria-controls="portfolio"></button>
+                <div class="demo-app-slider" id="portfolio" role="group" aria-roledescription="carosello" aria-label="Esperienze Memento" aria-describedby="portfolio-help"></div>
+                <button type="button" class="demo-direction" data-demo-step="1" aria-label="Esperienza successiva" aria-controls="portfolio"></button>
+              </nav>
+              <p id="portfolio-help" class="sr-only">Scorri le icone o usa le frecce per scegliere un’esperienza. Per avviarla, attiva l’icona selezionata o il pulsante nel player.</p>
             </div>
           </dialog>
         </div>
-        <nav class="demo-picker" aria-label="Scegli un’esperienza">
-          <button type="button" class="demo-direction" data-demo-step="-1" aria-label="Esperienza precedente" aria-controls="portfolio"></button>
-          <div class="demo-app-slider" id="portfolio" role="group" aria-roledescription="carosello" aria-label="Esperienze Memento" aria-describedby="portfolio-help"></div>
-          <button type="button" class="demo-direction" data-demo-step="1" aria-label="Esperienza successiva" aria-controls="portfolio"></button>
-        </nav>
-        <p id="portfolio-help" class="sr-only">Scorri le icone o usa le frecce per scegliere un’esperienza. Per avviarla, attiva l’icona selezionata o il pulsante nel player.</p>
       </div>
     </section>
 

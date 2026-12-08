@@ -24,16 +24,16 @@ function contactCard({id, image, url, label, access, primary = false}) {
 }
 
 function entrance(data) {
-  return `<article class="location-card cut-frame mm-tab" aria-labelledby="location-title">
+  return `<a class="location-card cut-frame mm-tab" id="mm-map-link" href="${escape(data.mapsUrl)}" aria-label="Apri in Google Maps: ${escape(data.addressLine)}, ${escape(data.addressCity)}. Lunedì – venerdì, 14:00 – 18:00."${external}>
     <picture class="location-photo">
       <img src="${photo('ingresso/vetrina',1535)}" srcset="${srcset('ingresso/vetrina',[640,1024,1535])}" sizes="${sizes.location}" width="1535" height="1025" alt="La vetrata di Memento in Piazza Trento a Maniago, illuminata dal sole della sera" decoding="async" fetchpriority="low">
     </picture>
-    <div class="location-details">
-      <address class="location-fact"><span class="fact-icon map-pin" aria-hidden="true"></span><strong>${escape(data.addressLine)}</strong><span>${escape(data.addressCity)}</span></address>
-      <div class="location-fact"><span class="fact-icon clock" aria-hidden="true"></span><strong><time datetime="14:00">14:00</time> – <time datetime="18:00">18:00</time></strong><span>Lunedì – Venerdì</span></div>
-    </div>
-    <a class="location-link" id="mm-map-link" href="${escape(data.mapsUrl)}" aria-label="Apri ${escape(data.addressLine)}, Maniago in Google Maps"${external}><span class="map-label">Apri in Maps ${corner}</span></a>
-  </article>`;
+    <span class="location-glass" aria-hidden="true"></span>
+    <span class="location-details">
+      <span class="location-fact"><strong>${escape(data.addressLine)}</strong><span>${escape(data.addressCity)}</span></span>
+      <span class="location-fact"><strong><time datetime="14:00">14:00</time> – <time datetime="18:00">18:00</time></strong><span>Lunedì – Venerdì</span></span>
+    </span>
+  </a>`;
 }
 
 export function startPage(data) {
@@ -50,6 +50,11 @@ export function startPage(data) {
   const faqPhotos = data.questions.map((q,i) => `<img class="faq-photo${i===0?' is-active':''}" data-question="${escape(q.id)}" src="${photo('faq/sketch-'+q.image,512)}" srcset="${srcset('faq/sketch-'+q.image,[512,1080])}" sizes="${sizes.faq}" width="1080" height="1080" alt="" loading="lazy" decoding="async">`).join('');
   const questions = data.questions.map((q,i) => `<details class="faq-item" name="faq" id="faq-${escape(q.id)}"${i===0?' open':''}>
     <summary>${disclosure}<span>${escape(q.q)}</span></summary><p class="faq-answer">${escape(q.a)}</p></details>`).join('');
+  // The overlapping answer measures keep native disclosures steady at any font size, including before scripts load.
+  const faqMeasure = `<div class="faq-measure" aria-hidden="true" inert>
+    ${data.questions.map(({q}) => `<span class="faq-question-size" data-copy="${escape(q)}"></span>`).join('')}
+    <div class="faq-answer-sizes">${data.questions.map(({a}) => `<span class="faq-answer" data-copy="${escape(a)}"></span>`).join('')}</div>
+  </div>`;
   return `<a class="skip-link" href="#contatti">Vai ai contatti</a>
     <main id="start"><header class="hero content-width" aria-labelledby="start-title"><h1 class="hero-title mm-type" id="start-title" lang="en"><span class="hero-line">LET’S WORK</span> <span class="hero-line">TOGETHER</span></h1></header>
       <section class="contact-section content-width" id="contatti" tabindex="-1" aria-labelledby="contact-title"><h2 class="mm-sr" id="contact-title">Contatti</h2>
@@ -57,7 +62,7 @@ export function startPage(data) {
       </section>
       <section class="location-section content-width" aria-labelledby="location-title"><h2 class="fit-heading mm-type" id="location-title">SIAMO QUI</h2>${entrance(data)}</section>
       <section class="faq-section content-width" id="faq" aria-labelledby="faq-title"><div class="faq-panel cut-frame mm-tab">
-        <div class="faq-visual" aria-hidden="true">${faqPhotos}</div><h2 class="faq-title mm-type" id="faq-title" lang="en">Frequently Asked Questions</h2><div class="faq-list">${questions}</div>
+        <div class="faq-visual" aria-hidden="true">${faqPhotos}</div><h2 class="faq-title mm-type" id="faq-title" lang="en">Frequently Asked Questions</h2><div class="faq-list"><div class="faq-items">${questions}</div>${faqMeasure}</div>
       </div></section>
       <footer class="explore-section content-width"><a class="explore-link mm-type" id="mm-explore" data-mm-ink-block href="${escape(data.hubUrl)}" aria-label="Continua il viaggio"><span class="explore-words"><span class="explore-line">CONTINUA</span> <span class="explore-line">IL VIAGGIO</span></span><span class="explore-chevron" aria-hidden="true"></span></a></footer>
     </main>`;

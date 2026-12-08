@@ -105,7 +105,7 @@ Con coerenza, in ogni incontro.</p></div>
                 <div id="frame-mount" inert></div>
                 <div class="demo-cover">
                   <picture class="campaign-photo"><source data-crop="mobile" media="(max-width:767px)" srcset="/levelup/assets/mobile/demo-viaroma.webp"><img src="/levelup/assets/desktop/demo-viaroma.webp" id="demo-poster" alt="" width="1584" height="990" loading="lazy" decoding="async"></picture>
-                  <button type="button" class="demo-action" id="play-demo"><span aria-hidden="true"></span>Avvia esperienza</button>
+                  <button type="button" id="play-demo" aria-label="Avvia ViaRoma"><span aria-hidden="true"></span></button>
                   <p class="demo-status" id="demo-loading" role="status" hidden>Caricamento esperienza…</p>
                   <div class="demo-recovery" id="demo-fallback" hidden>
                     <p role="status">Il player sta impiegando più del previsto.</p>
@@ -113,15 +113,15 @@ Con coerenza, in ogni incontro.</p></div>
                   </div>
                 </div>
               </div>
+              <nav class="demo-picker" aria-label="Scegli un’esperienza">
+                <button type="button" class="demo-direction" data-demo-step="-1" aria-label="Esperienza precedente" aria-controls="portfolio"></button>
+                <div class="demo-app-slider" id="portfolio" role="group" aria-roledescription="carosello" aria-label="Esperienze Memento" aria-describedby="portfolio-help"></div>
+                <button type="button" class="demo-direction" data-demo-step="1" aria-label="Esperienza successiva" aria-controls="portfolio"></button>
+              </nav>
+              <p id="portfolio-help" class="sr-only">Scorri le icone o usa le frecce per scegliere un’esperienza. Per avviarla, attiva l’icona selezionata o il pulsante nel player.</p>
             </div>
           </dialog>
         </div>
-        <nav class="demo-picker" aria-label="Scegli un’esperienza">
-          <button type="button" class="demo-direction" data-demo-step="-1" aria-label="Esperienza precedente" aria-controls="portfolio"></button>
-          <div class="demo-app-slider" id="portfolio" role="group" aria-roledescription="carosello" aria-label="Esperienze Memento" aria-describedby="portfolio-help"></div>
-          <button type="button" class="demo-direction" data-demo-step="1" aria-label="Esperienza successiva" aria-controls="portfolio"></button>
-        </nav>
-        <p id="portfolio-help" class="sr-only">Scorri le icone o usa le frecce per scegliere un’esperienza. Per avviarla, attiva l’icona selezionata o il pulsante nel player.</p>
       </div>
     </section>
 
@@ -179,28 +179,28 @@ Con coerenza, in ogni incontro.</p></div>
     <section class="steps-section page-width" aria-labelledby="steps-title">
       <header class="section-heading"><h2 id="steps-title" class="gradient-text fitted-heading mm-type" data-fit aria-label="Partiamo dalla tua idea."><span class="fit-line line-wide">Partiamo dalla tua idea.</span>
         <span class="fit-line line-phone">Partiamo dalla</span> <span class="fit-line line-phone">tua idea.</span></h2></header>
-      <ol class="steps-grid" id="memento-percorso"><li class="step-card cut-frame mm-tab">
+      <ol class="steps-grid" id="memento-percorso"><li class="step-slot" style="--step:0"><article class="step-card cut-frame mm-tab">
     <picture class="campaign-photo"><source data-crop="mobile" media="(max-width:767px)" srcset="/levelup/assets/mobile/step-idea.webp"><img src="/levelup/assets/desktop/step-idea.webp" class="step-photo" width="1890" height="810" loading="lazy" decoding="async" alt="Lo studio del profilo del flacone Auren."></picture>
     <div class="step-copy"><h3 class="gradient-text mm-type" id="fase-idea">Capiamo il tuo obiettivo.</h3><p>Da dove parti, dove vuoi arrivare.
 Cominciamo da qui.</p></div>
     <button class="step-link" type="button" data-open="0" aria-label="Apri il dettaglio: Capiamo il tuo obiettivo." aria-controls="mmp-process-dialog" aria-haspopup="dialog" hidden><svg class="step-chevron" viewBox="0 0 45.255 45.255" fill="currentColor" aria-hidden="true" focusable="false"><path transform="translate(45.255 0) rotate(45) translate(-32 0)" d="M0 32 32 0 64 32 54 26.5 32 6.5 10 26.5Z"/></svg></button>
-  </li><li class="step-card cut-frame mm-tab">
+  </article></li><li class="step-slot" style="--step:1"><article class="step-card cut-frame mm-tab">
     <picture class="campaign-photo"><source data-crop="mobile" media="(max-width:767px)" srcset="/levelup/assets/mobile/step-progetto.webp"><img src="/levelup/assets/desktop/step-progetto.webp" class="step-photo" width="1890" height="810" loading="lazy" decoding="async" alt="Una pizza di Via Roma accanto alla sua vetrina digitale."></picture>
     <div class="step-copy"><h3 class="gradient-text mm-type" id="fase-progetto">Definiamo il progetto.</h3><p>Scegliamo insieme cosa realizzare.
 E come farlo funzionare per te.</p></div>
     <button class="step-link" type="button" data-open="1" aria-label="Apri il dettaglio: Definiamo il progetto." aria-controls="mmp-process-dialog" aria-haspopup="dialog" hidden><svg class="step-chevron" viewBox="0 0 45.255 45.255" fill="currentColor" aria-hidden="true" focusable="false"><path transform="translate(45.255 0) rotate(45) translate(-32 0)" d="M0 32 32 0 64 32 54 26.5 32 6.5 10 26.5Z"/></svg></button>
-  </li><li class="step-card cut-frame mm-tab">
+  </article></li><li class="step-slot" style="--step:2"><article class="step-card cut-frame mm-tab">
     <picture class="campaign-photo"><source data-crop="mobile" media="(max-width:767px)" srcset="/levelup/assets/mobile/step-preventivo.webp"><img src="/levelup/assets/desktop/step-preventivo.webp" class="step-photo" width="1890" height="810" loading="lazy" decoding="async" alt="La proposta Memento con le voci attività, tempi e costi."></picture>
     <div class="step-copy"><h3 class="gradient-text mm-type" id="fase-preventivo">Prepariamo l’offerta.</h3><p>Attività, tempi e costi.
 Tutto chiaro, prima di iniziare.</p></div>
     <button class="step-link" type="button" data-open="2" aria-label="Apri il dettaglio: Prepariamo l’offerta." aria-controls="mmp-process-dialog" aria-haspopup="dialog" hidden><svg class="step-chevron" viewBox="0 0 45.255 45.255" fill="currentColor" aria-hidden="true" focusable="false"><path transform="translate(45.255 0) rotate(45) translate(-32 0)" d="M0 32 32 0 64 32 54 26.5 32 6.5 10 26.5Z"/></svg></button>
-  </li></ol>
+  </article></li></ol>
     </section>
 
     <div class="mm-ending">
     <section class="mm-ready-section" id="contatto" aria-label="Contatti">
       <a class="mm-ready mm-tab" id="contact-link" href="/start/?from=levelup">
-        <div class="mm-ready-face"><span class="mm-ready-media" aria-hidden="true"><img class="mm-ready-art" src="/assets/ready/graphite-amber.webp" srcset="/assets/ready/graphite-amber-800.webp 800w, /assets/ready/graphite-amber-1280.webp 1280w, /assets/ready/graphite-amber.webp 1942w" sizes="(max-width:767px) 80vw, (max-width:1279px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 40vw, 60vw" width="1942" height="809" alt="" loading="lazy" decoding="async"></span><svg class="mm-ready-corner" viewBox="0 0 45.255 45.255" fill="currentColor" aria-hidden="true" focusable="false"><defs><linearGradient id="chevron-contact-link" x1="0" y1="1" x2="1" y2="0" gradientUnits="objectBoundingBox"><stop class="chevron-shadow"/><stop offset=".58" class="chevron-mid"/><stop offset="1" class="chevron-tip"/></linearGradient></defs><path fill="url(#chevron-contact-link)" transform="translate(45.255 0) rotate(45) translate(-32 0)" d="M0 32 32 0 64 32 54 26.5 32 6.5 10 26.5Z"/></svg><span class="mm-ready-label mm-type">READY TO START?</span></div><canvas class="mm-ready-electric" aria-hidden="true"></canvas>
+        <div class="mm-ready-face"><span class="mm-ready-media" aria-hidden="true"><img class="mm-ready-art" src="/assets/ready/graphite-amber.webp" srcset="/assets/ready/graphite-amber-800.webp 800w, /assets/ready/graphite-amber-1280.webp 1280w, /assets/ready/graphite-amber.webp 1942w" sizes="(max-width:767px) 80vw, (max-width:1279px) 70vw, (min-width:1600px) and (min-aspect-ratio:21/10) 40vw, 60vw" width="1942" height="809" alt="" loading="lazy" decoding="async"></span><span class="mm-ready-corner mm-ink-mark" aria-hidden="true"></span><span class="mm-ready-label mm-type">READY TO START?</span></div><canvas class="mm-ready-electric" aria-hidden="true"></canvas>
       </a>
     </section>
     <footer class="legal-foot" aria-label="Informazioni legali"><nav class="legal-row legal-box" aria-label="Informative"><a class="legal-link" href="/legal#cookie">Cookie</a><a class="legal-link" href="/legal#privacy">Privacy</a><a class="legal-link" href="/legal#note-legali">Note legali</a></nav><div class="professional-boxes"><a class="legal-box professional-box" href="/legal#partite-iva"><span class="professional-name">Rizzo Gianluigi</span> <span class="vat">P. IVA 01955100936</span></a><a class="legal-box professional-box" href="/legal#partite-iva"><span class="professional-name">Bahar Nuruddin</span> <span class="vat">P. IVA 01966770933</span></a></div></footer>

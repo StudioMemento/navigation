@@ -54,8 +54,7 @@ uniform float uTime;
 out vec4 fragColor;
 
 // React Bits preset for this banner. The cut geometry supplies the zero-radius corners.
-const vec3 uGlowColor = vec3(249.0, 115.0, 22.0) / 255.0;
-const vec3 uCore = uGlowColor + (1.0 - uGlowColor) * 0.55;
+uniform vec3 uBrand;
 const float uThickness = 2.3;
 const float uChaos = 0.1;
 const float edgeOffset = 3.0;
@@ -137,14 +136,12 @@ void main() {
   float d = frame.y;
   float t = uTime;
   float energy = 0.0;
-  vec3 light = vec3(0.0);
   vec2 mouse = p - uHover.xy;
   float heat = uHover.z * 0.7 * exp(-dot(mouse, mouse) / 8100.0);
   float edge = abs(d);
   if (edge > 72.0) { fragColor = vec4(0.0); return; }
   float inward = d < 0.0 ? exp(d / 14.0) : 1.0;
   float bloom = (exp(-edge / 3.0) * 0.1 + exp(-edge / 16.0) * 0.05 * inward) * uGlow * (1.0 + heat * 0.6);
-  light += uGlowColor * bloom;
   energy += bloom;
 
   float bendAmp = uSpread * 16.0 * (1.0 + heat * 0.35);
@@ -187,7 +184,6 @@ void main() {
       vec2 g = glowShape(across, spread, w) * weight;
       g.y *= inward;
       float haze = uGlow * (1.0 + heat * 0.5);
-      light += uCore * g.x + uGlowColor * g.y * haze;
       energy += g.x + g.y * haze;
     }
   }
@@ -196,6 +192,6 @@ void main() {
   float fadeAtCanvasEdge = smoothstep(0.0, 12.0, min(inset.x, inset.y));
   float gain = uIntensity * (1.0 + heat * 0.25) * 1.4 * fadeAtCanvasEdge;
   float alpha = 1.0 - exp(-energy * gain);
-  vec3 color = 1.0 - exp(-light * gain);
-  fragColor = vec4(clamp(color, 0.0, alpha), alpha);
+  // Vary the emitted light through alpha so the filaments retain the brand hue.
+  fragColor = vec4(uBrand * alpha, alpha);
 }`;

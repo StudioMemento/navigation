@@ -30,3 +30,7 @@ for (const question of questions) {
 fitOnResize(document.querySelectorAll('.location-section, .explore-words'), (parent, width) => {
   for (const line of parent.querySelectorAll('.fit-heading, .explore-line')) fitInk(line,width);
 });
+
+fitOnResize(document.querySelectorAll('.location-fact'), (fact,width) => {
+  for (const line of fact.children) fitInk(line,width);
+});
