@@ -1,12 +1,16 @@
 import { readFile } from 'node:fs/promises';
-import { sharpChevron } from '../public/js/interface-icons.mjs';
+import { chevronMark } from '../public/js/interface-icons.mjs';
 
 const { professionisti } = JSON.parse(await readFile(new URL('./dati-legali.json', import.meta.url), 'utf8'));
 const escape = text => String(text).replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
 // Keep short editorial groups together. A tilde marks a nonbreaking space in
 // copy only. Inline links keep their own text, punctuation and destinations.
 const prose = text => text.replaceAll('~', '&nbsp;');
-const paragraph = (...sentences) => `<p>${sentences.map(text => `<span class="legal-sentence">${prose(text)}</span>`).join(' ')}</p>`;
+// Keep a clause intact when it fits. Longer clauses can still wrap on a phone.
+const paragraph = (...sentences) => {
+  const clauses = sentences.flatMap(sentence => sentence.split(/(?<=,) +/u));
+  return '<p>'+clauses.map(clause => '<span class="legal-clause">'+prose(clause)+'</span>').join(' ')+'</p>';
+};
 const block = (title, ...content) => `<section class="legal-block"><h3>${title}</h3>${content.join('')}</section>`;
 const identity = person => `<span class="professional-name">${escape(person.nome)}</span> <span class="vat">P. IVA ${escape(person.partitaIVA)}</span>`;
 
@@ -70,7 +74,7 @@ export function sharedLegal(contact) {
   const credits = professionisti.map(person => `<a class="legal-box professional-box" href="/legal#${taxID}">${identity(person)}</a>`).join('');
   const footer = `<footer class="legal-foot" aria-label="Informazioni legali">
     <nav class="legal-menu" aria-label="Informative"><div class="legal-row legal-box">${links}</div>
-      <a class="legal-overview legal-box" href="/legal" aria-label="Apri la pagina delle informazioni legali">${sharpChevron('right', 'legal-chevron')}</a>
+      <a class="legal-overview legal-box" href="/legal" aria-label="Apri la pagina delle informazioni legali">${chevronMark('right', 'legal-chevron')}</a>
     </nav><div class="professional-boxes">${credits}</div></footer>`;
   const sections = [...panels, {id:taxID, title:'Partite IVA', blocks:[
     `<dl class="legal-identities">${professionisti.map(person => `<div><dt>${escape(person.nome)}</dt><dd>P. IVA ${escape(person.partitaIVA)}</dd></div>`).join('')}</dl>`

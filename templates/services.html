@@ -28,6 +28,7 @@
     
     <script type="module" src="src/app.js"></script>
   <!--global-head-->
+  <link rel="stylesheet" href="/detail-dialog.css">
 </head>
   <body>
 <!--navigation-->
@@ -67,7 +68,7 @@
         </main>
       </div>
     </div>
-    <dialog id="service-detail" aria-label="Dettaglio del servizio">
+    <dialog class="mm-detail-dialog" id="service-detail" aria-label="Dettaglio del servizio">
       <div class="detail-stack"></div>
       <!--detail-scroll-cue-->
     </dialog>
@@ -124,7 +125,7 @@
         ></textarea>
         <p id="lead-context" class="lead-context" hidden></p>
         <button type="submit" class="primary-link">
-          Prepara email <img class="chevron" src="assets/icons/caret-right.svg" alt="" />
+          Prepara email <span class="mm-chevron mm-ink-mark chevron" data-chevron="right" aria-hidden="true"></span>
         </button>
         <p class="form-help">Invia la bozza dalla tua app di posta.<br><a class="form-privacy" href="/legal#privacy" target="_blank" rel="noopener" aria-label="Informativa privacy, si apre in una nuova scheda">Informativa privacy</a></p>
       </form>
@@ -136,7 +137,7 @@
         </p>
         <div class="result-actions">
           <a id="email-link" class="primary-link"
-            >Apri email <img class="chevron" src="assets/icons/caret-right.svg" alt="" /></a
+            >Apri email <span class="mm-chevron mm-ink-mark chevron" data-chevron="right" aria-hidden="true"></span></a
           ><button id="copy-request" class="text-button">Copia richiesta</button>
         </div>
         <pre id="request-preview"></pre>

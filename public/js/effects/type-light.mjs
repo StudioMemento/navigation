@@ -58,7 +58,7 @@ export function typeLight(titles, eligible = acceptsLight) {
     for (const title of focus ? [focus] : point ? titles : []) {
       if (!eligible(title) || (scope && !scope.contains(title))) continue;
       // A chevron samples the light across its link or disclosure, scaled to the small mark.
-      const owner = title.matches('.mm-ink-mark') && title.closest('a,summary,button');
+      const owner = title.matches('.mm-ink-mark') && title.closest('a,summary,button,.comparison');
       const box = (owner || title).getBoundingClientRect();
       if (!box.width || !box.height || box.right<=0 || box.left>=innerWidth) continue;
       if (band) {

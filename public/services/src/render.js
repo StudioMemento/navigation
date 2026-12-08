@@ -1,6 +1,7 @@
+import { detailPanels } from '../../js/detail-panels.mjs';
 import { catalogue } from './content.js';
 import { media, serviceThumbnail } from './media.js';
-import { sharpChevron, readyChevron } from '../../js/interface-icons.mjs';
+import { chevronMark } from '../../js/interface-icons.mjs';
 
 const items = new Map([...catalogue.services, ...catalogue.bundles].map((item) => [item.id, item]));
 export const getItem = (id) => items.get(id);
@@ -9,9 +10,7 @@ export const escape = (value) =>
     /[&<>"']/g,
     (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char],
   );
-export const icon = (name = 'caret-right') =>
-  `<img class="chevron" src="assets/icons/${name}.svg" alt="" aria-hidden="true">`;
-const cardChevron = sharpChevron('diagonal', 'open-chevron');
+const cardChevron = chevronMark('diagonal', 'open-chevron');
 const sizes = {
   grid: '(max-width:767px) 39vw, (max-width:1023px) 35vw, (max-width:1279px) 17vw, (min-width:1600px) and (min-aspect-ratio:21/10) 10vw, 15vw',
   wide: '(max-width:767px) 80vw, (max-width:1023px) 70vw, (max-width:1279px) 35vw, (min-width:1600px) and (min-aspect-ratio:21/10) 20vw, 30vw',
@@ -48,7 +47,7 @@ export function cover(item, index) {
 }
 export function boards(items, id) {
   const type = items[0]?.kind === 'bundle' ? 'Bundle' : 'Servizio';
-  const arrow = (step, side, label) => `<button class="rail-arrow" type="button" data-step="${step}" data-no-swipe aria-controls="${id}" aria-label="${type} ${label}" hidden>${sharpChevron(side, 'rail-chevron')}</button>`;
+  const arrow = (step, side, label) => `<button class="rail-arrow" type="button" data-step="${step}" data-no-swipe aria-controls="${id}" aria-label="${type} ${label}" hidden>${chevronMark(side, 'rail-chevron')}</button>`;
   return `<div class="carousel-stage">${items.map(cover).join('')}</div>` +
     arrow(-1, 'left', 'precedente') + arrow(1, 'right', 'successivo');
 }
@@ -93,28 +92,15 @@ function detailArt(art, first=false) {
   return `<picture class="answer-media">${source}${image(photo, 'detail', {deferred:false, eager:first, className:'answer-photo'})}</picture>`
     + `<picture class="answer-media" aria-hidden="true"><source media="${landscape}" srcset="${wide}-diffuse.webp" width="432" height="144"><img class="answer-diffusion" src="assets/${art}-diffuse.webp" width="${photo.width}" height="${photo.height}" alt="" decoding="async" draggable="false"></picture>`;
 }
-function answerCard(question, art, content, first=false) {
-  return `<section class="answer-frame mm-tab"><div class="answer-face">
-    ${detailArt(art,first)}
-    <header class="detail-heading">${first ? '<button class="detail-close" type="button" data-close-detail aria-label="Chiudi dettaglio" autofocus><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m1 1 18 18m0-18L1 19"/></svg></button>' : ''}
-      <h2 class="detail-question mm-type">${question}</h2></header>
-    <div class="answer-copy">${content}</div>
-  </div></section>`;
-}
-
 export function detail(item) {
   const [result,outputs,start]=item.slides;
   const first=copyLines(result.copy,'answer-lines');
   const second=outputs.copy ? copyLines([...outputs.copy, outputs.scope],'answer-lines') :
     `<ul class="answer-list">${outputs.list.map(line=>`<li>${escape(line)}</li>`).join('')}</ul>`;
   const href = escape(catalogue.config.startUrl + '?servizio=' + encodeURIComponent(item.title));
-  const cta = `<a class="answer-frame answer-start mm-tab" href="${href}"><div class="answer-face">
-    ${detailArt(start.image || item.cover)}
-    ${readyChevron('detail-start')}
-    <div class="answer-copy">${copyLines(start.copy,'answer-lines')}</div>
-    <div class="detail-start-action"><h2 class="detail-question mm-type">READY TO START?</h2></div>
-  </div></a>`;
-  return answerCard('Cosa facciamo?', result.image || item.cover, first, true)
-    + answerCard('Cosa ottieni?', outputs.image || item.cover, second)
-    + cta;
+  return detailPanels([
+    {question:'Cosa facciamo?', media:detailArt(result.image || item.cover,true), content:first},
+    {question:'Cosa ottieni?', media:detailArt(outputs.image || item.cover), content:second},
+    {question:'READY TO START?', media:detailArt(start.image || item.cover), content:copyLines(start.copy,'answer-lines')},
+  ],href);
 }

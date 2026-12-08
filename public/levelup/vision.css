@@ -20,18 +20,18 @@ html[data-memento-native=levelup] #vision-grid .vision-render {filter:none;trans
   content:'';position:absolute;inset-block:0;left:var(--split);width:1px;
   background:linear-gradient(transparent,#f3ead29e 22%,#f3ead29e 78%,transparent);
 }
-.comparison-divider span {
-  position:absolute;left:clamp(20px,var(--split),calc(100% - 20px));top:50%;display:grid;place-items:center;
+.comparison-divider .comparison-grip {
+  position:absolute;left:clamp(20px,var(--split),calc(100% - 20px));top:50%;display:flex;align-items:center;justify-content:center;gap:7px;
   transform:translate(-50%,-50%);width:40px;height:40px;color:#fff;filter:drop-shadow(0 1px 3px #000);opacity:.88;
 }
-.comparison-divider svg {width:29px;height:20px;}
+.comparison-divider .grip-chevron {width:7px;height:14px;}
 .comparison input[type=range] {
   position:absolute;inset:0;z-index:3;margin:0;padding:0;width:100%;height:100%;
   appearance:none;-webkit-appearance:none;opacity:0;cursor:ew-resize;touch-action:pan-y pinch-zoom;
 }
 .comparison input::-webkit-slider-thumb {appearance:none;-webkit-appearance:none;width:1px;height:100%;}
 .comparison input::-moz-range-thumb {width:1px;height:100%;border:0;}
-.comparison:focus-within .comparison-divider span {color:#ffd4bf;opacity:1;}
+.comparison:focus-within .comparison-grip {opacity:1;}
 .comparison:focus-within .comparison-divider::before {background:var(--amber);}
 .vision-copy {
   position:absolute;z-index:2;inset:auto clamp(12px,2.6cqw,38px) clamp(7px,1.8svh,23px);pointer-events:none;
@@ -57,5 +57,5 @@ html[data-memento-native=levelup] #vision-grid .vision-render {filter:none;trans
 @media (forced-colors:active) {
   .vision-copy {color:CanvasText;background:Canvas;}
   .comparison-divider::before {background:CanvasText;}
-  .comparison-divider span {color:Highlight;}
+  .comparison-divider .comparison-grip {color:Highlight;}
 }

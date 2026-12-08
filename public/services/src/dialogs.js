@@ -1,3 +1,4 @@
+import { bindDetailDismiss } from '../../js/detail-panels.mjs';
 import { catalogue } from './content.js';
 import { detail as renderDetail } from './render.js';
 
@@ -151,19 +152,7 @@ export function createDialogs(bundleCarousel) {
   window.visualViewport?.addEventListener('scroll',fitLead,{passive:true});
   window.addEventListener('resize',fitLead,{passive:true});
 
-  // Only a deliberate click dismisses the overlay. Native flicks and dragged content can be read freely.
-  let down=null, dragged=false;
-  detail.addEventListener('pointerdown',e=>{if(e.isPrimary){down={id:e.pointerId,x:e.clientX,y:e.clientY};dragged=false;}},{passive:true});
-  detail.addEventListener('pointermove',e=>{if(e.pointerId===down?.id && Math.hypot(e.clientX-down.x,e.clientY-down.y)>8)dragged=true;},{passive:true});
-  detail.addEventListener('pointercancel',()=>{down=null;dragged=true;},{passive:true});
-  detail.addEventListener('click',event=>{
-    if(event.defaultPrevented || event.button!==0)return;
-    if(event.detail && dragged){event.preventDefault();return;}
-    if(event.target.closest('a[href],.mm-scrollbar'))return;
-    if(event.target===detail && event.clientX>=detail.clientWidth)return;
-    event.preventDefault();dismissDetail();
-  });
-  detail.addEventListener('cancel',event=>{event.preventDefault();dismissDetail();});
+  bindDetailDismiss(detail, dismissDetail);
   document.addEventListener('click',event=>{
     if(event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)return;
     const el=event.target.closest('[data-component],[data-service],[data-bundle],[data-related],[data-action]');

@@ -1,3 +1,5 @@
+import './ready-electric.mjs';
+
 const cards = document.querySelectorAll('.mm-ready-section .mm-ready');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const observer = new IntersectionObserver(entries => {

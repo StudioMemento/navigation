@@ -83,7 +83,7 @@ export function mountSurfaces(field) {
       point = {x:box.left+box.width*.4,y:box.bottom-1};
     }
     edges.target(point,{primary,hints:!keyboard,scope});
-    const focus = keyboard && (target.closest('.mm-type') || target.querySelector('.mm-type') || primary?.querySelector('.mm-type'));
+    const focus = keyboard && (target.closest('.mm-ink-mark,.mm-type') || target.querySelector('.mm-ink-mark,.mm-type') || primary?.querySelector('.mm-type'));
     ink.target(keyboard ? null : pointer,{focus,scope});
     if (glyphs && pointer && !keyboard && !scope && !reduced.matches && trail) {
       glyphs.move(primary,pointer.x,pointer.y,trail.distance);

@@ -88,7 +88,7 @@ export function mountExperiencePlayer(root, items, onChoose) {
   });
   play.firstElementChild.innerHTML = icon('play');
   stop.innerHTML = icon('close');
-  open.innerHTML = icon('open');
+  open.innerHTML = '<span class="demo-launch mm-ink-mark" aria-hidden="true"></span>';
   open.addEventListener('click',() => onChoose(selected));
   play.addEventListener('click',event => { onChoose(selected); start(event.detail === 0); });
   stop.addEventListener('click',() => { showPoster(); play.focus({preventScroll:true}); });
@@ -101,7 +101,7 @@ export function mountExperiencePlayer(root, items, onChoose) {
 
   function syncExpansion() {
     const next = dialog.open || document.fullscreenElement === panel;
-    expand.innerHTML = icon(next ? 'close' : 'expand');
+    expand.innerHTML = icon(next ? 'collapse' : 'expand');
     expand.title = next ? 'Riduci esperienza' : 'Espandi esperienza';
     expand.setAttribute('aria-label',expand.title);
     expand.setAttribute('aria-expanded',String(next));

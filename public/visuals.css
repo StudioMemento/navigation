@@ -81,9 +81,9 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
     calc(var(--c) + .414px) 1px,1px calc(var(--c) + .414px),1px calc(100% - 1px),calc(100% - var(--c) - .414px) calc(100% - 1px),
     calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) 1px,calc(var(--c) + .414px) 1px);
 }
-.mm-dock .mm-nav-icon {position:relative;display:block;width:29px;height:29px;object-fit:contain;filter:grayscale(1) brightness(1.24);}
+.mm-dock .mm-nav-icon {position:relative;display:block;width:36px;height:36px;object-fit:contain;filter:grayscale(1) brightness(1.24);}
 .mm-dock .mm-link[aria-current] {color:var(--mm-amber);}
-.mm-link[aria-current] .mm-nav-icon {filter:brightness(1.12) saturate(1.24) drop-shadow(0 0 1px #ff861944);}
+.mm-link[aria-current] .mm-nav-icon {filter:url(#mm-nav-ember) drop-shadow(0 0 1px #ff9146) drop-shadow(0 0 2.4px #ff631c9e);}
 .mm-link[aria-current] .mm-tile {
   --glass:radial-gradient(ellipse at 49% 128%,#ce782e57,transparent 70%),linear-gradient(142deg,#494139c7,#28231fc0 36%,#211e1bc2 67%,#373028c2);
   --rim:var(--frame-gradient);
@@ -93,7 +93,7 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 }
 @media (max-width:767px) {
   .mm-dock {--hit-size:44px;}
-  .mm-dock .mm-nav-icon {width:27px;height:27px;}
+  .mm-dock .mm-nav-icon {width:34px;height:34px;}
 }
 .mm-brand:focus-visible,.mm-link:focus-visible {outline:1px solid #fff;outline-offset:3px;border-radius:4px;}
 
@@ -145,6 +145,16 @@ html[data-memento-native=services] dialog[open]::backdrop {background:rgba(9,9,9
   html[data-memento-native=services] dialog[open]::backdrop {background:rgba(9,9,9,.88);}
 }
 
+/* Text and chevrons sample the same pigment and pointer-driven facets. */
+:where(.mm-ink-mark) {--ink-x:50%;--ink-y:50%;--ink-tile:18px;}
+.mm-chevron {
+  display:inline-block;pointer-events:none;
+  background:var(--mm-title-ink);-webkit-mask:var(--chevron-shape) center/contain no-repeat;mask:var(--chevron-shape) center/contain no-repeat;
+}
+.mm-chevron[data-chevron=right] {--chevron-shape:url('/start/icons/chevron-destra.svg');aspect-ratio:1/2;}
+.mm-chevron[data-chevron=left] {--chevron-shape:url('/start/icons/chevron-sinistra.svg');aspect-ratio:1/2;}
+.mm-chevron[data-chevron=diagonal] {--chevron-shape:url('/start/icons/chevron-uscita.svg');aspect-ratio:1;}
+@media (forced-colors:active) {html[data-memento-native] .mm-chevron {background:ButtonText;forced-color-adjust:none;}}
 /* The actual glyphs carry the pigment and the light, including inside transformed slides. */
 .home-card h2,#catalogue-title {font-weight:360;letter-spacing:-.052em;line-height:1.04;}
 @supports ((background-clip:text) or (-webkit-background-clip:text)) {

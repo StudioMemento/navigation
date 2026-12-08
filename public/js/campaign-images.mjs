@@ -7,13 +7,13 @@ export function photoURL(name, crop = 'desktop') {
 const phone = '(max-width:767px)';
 export const homePortraitMedia = '(max-aspect-ratio:25/27)';
 
-export function campaignPicture(name, imageAttributes, deferred = false) {
+export function campaignPicture(name, imageAttributes, deferred = false, pictureClass = 'campaign-photo') {
   const attr = deferred ? 'data-srcset' : 'srcset';
   const home = name?.startsWith('home-');
   const source = (crop, media) => `<source data-crop="${crop}" media="${media}"${name ? ` ${attr}="${photoURL(name,crop)}"` : ''}>`;
   const tablet = home ? source('tablet', `(min-width:600px) and ${homePortraitMedia}`) : '';
   const fallback = name ? ` ${deferred ? 'data-src' : 'src'}="${photoURL(name)}"` : '';
-  return `<picture class="campaign-photo">${tablet}${source('mobile',home ? homePortraitMedia : phone)}<img${fallback} ${imageAttributes}></picture>`;
+  return `<picture class="${pictureClass}">${tablet}${source('mobile',home ? homePortraitMedia : phone)}<img${fallback} ${imageAttributes}></picture>`;
 }
 
 export function selectPhoto(image, name) {

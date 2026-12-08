@@ -124,7 +124,7 @@ const studioAssets = '/studio/app';
 const studioBody = (await read('templates/studio.html')).replaceAll('<!--studio-assets-->',studioAssets);
 const studioPreload = `<link rel="preload" as="fetch" crossorigin fetchpriority="high" href="${studioAssets}/studio-room.glb.gz">`;
 await output('studio/index.html',frame('studio',studioBody,studioAssets+'/studio.css',studioAssets+'/studio.mjs',studioPreload));
-for (const [file,direction] of [['uscita','diagonal'],['giu','down'],['destra','right']]) {
+for (const [file,direction] of [['uscita','diagonal'],['giu','down'],['destra','right'],['sinistra','left']]) {
   await output(`start/icons/chevron-${file}.svg`,sharpChevron(direction,'').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
 }
 await output('start/index.html',frame('start',startPage(contact, generalLegal.footer),'./styles.css','./start.js'));
@@ -159,6 +159,7 @@ for(const slug of ['services','projects','levelup']) {
       .replace('<div class="carousel-stage"></div>','<div class="carousel-stage">'+benefitMarkup()+'</div>')
       .replace('<!--levelup-visions-->',visionMarkup())
       .replace('<!--levelup-steps-->',stepMarkup())
+      .replace('<!--process-scroll-cue-->',scrollCue('Scorri il dettaglio','mmp-process-dialog',true))
       .replace('<!--levelup-cta-->',contactEnding({section:'contatto',id:'contact-link',href:'/start/?from=levelup',footer:generalLegal.footer}));
   }
   await output(slug==='projects'?'portfolio.html':slug+'/index.html',html);

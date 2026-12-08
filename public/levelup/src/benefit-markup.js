@@ -1,5 +1,5 @@
 import { benefits, serviceUrl } from './content.js';
-import { sharpChevron } from '../../js/interface-icons.mjs';
+import { chevronMark } from '../../js/interface-icons.mjs';
 import { campaignPicture, photoURL } from '../../js/campaign-images.mjs';
 export const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 export const lines = items => items.map(text => `<span>${escape(text)}</span>`).join(' ');
@@ -8,7 +8,7 @@ function domainImage(item, eager) {
   return campaignPicture(item.asset, attributes, !eager);
 }
 
-const openChevron = sharpChevron('diagonal', 'open-chevron');
+const openChevron = chevronMark('diagonal', 'open-chevron');
 export function benefitMarkup() {
   return benefits.map((item, index) => {
     return `<a class="showcase-card cut-frame mm-tab" data-slide="${index}" href="${serviceUrl(item)}" target="_top" draggable="false" tabindex="${index === 0 ? 0 : -1}" aria-label="${escape(item.domain)}. ${escape(item.title.join(' '))} Esplora i servizi.">
@@ -23,7 +23,7 @@ export function benefitMarkup() {
 
 export function benefitArrows() {
   return [[-1, 'left', 'precedente'], [1, 'right', 'successivo']].map(([step, side, label]) =>
-    `<button class="rail-arrow" type="button" data-step="${step}" data-no-swipe aria-controls="benefits" aria-label="Dominio ${label}">${sharpChevron(side, 'rail-chevron')}</button>`
+    `<button class="rail-arrow" type="button" data-step="${step}" data-no-swipe aria-controls="benefits" aria-label="Dominio ${label}">${chevronMark(side, 'rail-chevron')}</button>`
   ).join('');
 }
 

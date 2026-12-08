@@ -1,3 +1,4 @@
+import { chevronMark } from '../../js/interface-icons.mjs';
 import { visions } from './content.js';
 import { escape } from './benefit-markup.js';
 import { campaignPicture } from '../../js/campaign-images.mjs';
@@ -14,7 +15,7 @@ export function visionMarkup() {
         <div class="comparison-before" aria-hidden="true">
           ${image(id,'before')}
         </div>
-        <div class="comparison-divider" aria-hidden="true"><span><svg viewBox="0 0 34 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m11 4-6 6 6 6m12-12 6 6-6 6"/></svg></span></div>
+        <div class="comparison-divider" aria-hidden="true"><span class="comparison-grip">${chevronMark('left','grip-chevron')}${chevronMark('right','grip-chevron')}</span></div>
         <label class="sr-only" for="range-${id}">${escape(project)}. Confronta ${escape(before)} e ${escape(after)}.</label>
         <input id="range-${id}" type="range" min="0" max="100" value="50">
       </div>
