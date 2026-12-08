@@ -1,7 +1,6 @@
 // Filenames identify the same photograph across the art-directed exports.
 export function photoURL(name, crop = 'desktop') {
   if (name.startsWith('home-')) return `/assets/home/${crop}/${name.slice(5)}.webp?v=67-cinema-glifi`;
-  if (name === 'ready') return `/assets/ready/${crop}.webp`;
   return `/levelup/assets/${crop}/${name}.webp`;
 }
 const phone = '(max-width:767px)';
@@ -16,9 +15,3 @@ export function campaignPicture(name, imageAttributes, deferred = false, picture
   return `<picture class="${pictureClass}">${tablet}${source('mobile',home ? homePortraitMedia : phone)}<img${fallback} ${imageAttributes}></picture>`;
 }
 
-export function selectPhoto(image, name) {
-  for (const source of image.parentElement.querySelectorAll('source[data-crop]')) {
-    source.srcset = photoURL(name,source.dataset.crop);
-  }
-  image.src = photoURL(name);
-}

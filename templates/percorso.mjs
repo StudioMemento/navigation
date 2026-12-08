@@ -1,6 +1,6 @@
-import { steps } from './content.js';
-import { campaignPicture } from '../../js/campaign-images.mjs';
-import { escape } from './benefit-markup.js';
+import { steps } from '../public/levelup/src/content.js';
+import { campaignPicture } from '../public/js/campaign-images.mjs';
+import { escape } from '../public/levelup/src/benefit-markup.js';
 
 export function stepMarkup() {
   return steps.map((step,index) => `<li class="step-slot" style="--step:${index}"><article class="step-card cut-frame mm-tab" aria-labelledby="fase-${step.id}">

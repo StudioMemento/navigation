@@ -36,7 +36,8 @@
 .legal-block {min-width:0;width:100%;margin:0;}
 .legal-block h3 {margin:0 0 .50em;font-size:clamp(20px,3.05cqw,34px);font-weight:490;line-height:1.2;letter-spacing:-.035em;text-wrap:balance;}
 .legal-block :is(p,address,ul) {margin:0;color:#d0cdc9;font-style:normal;text-wrap:pretty;overflow-wrap:break-word;}
-.legal-block p {text-align:justify;text-align-last:start;text-wrap:pretty;}
+.legal-block p {text-align:start;text-wrap:wrap;}
+.legal-block .sentence-break[hidden] {display:none;}
 .legal-block p+p,.legal-block :is(ul,p)+address,.legal-block address+:is(p,ul) {margin-block-start:.95em;}
 .legal-block ul {list-style:none;padding:0;}
 .legal-contacts li+li {margin-top:.4em;}

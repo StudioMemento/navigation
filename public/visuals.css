@@ -81,15 +81,14 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
     calc(var(--c) + .414px) 1px,1px calc(var(--c) + .414px),1px calc(100% - 1px),calc(100% - var(--c) - .414px) calc(100% - 1px),
     calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) 1px,calc(var(--c) + .414px) 1px);
 }
-.mm-dock .mm-nav-icon {position:relative;display:block;width:36px;height:36px;object-fit:contain;filter:grayscale(1) brightness(1.24);}
-.mm-dock .mm-link[aria-current] {
-  color:var(--mm-amber);
-  filter:drop-shadow(0 0 2.8px rgb(195 127 79 / .23));
-}
+.mm-link > :is(.mm-tile,.mm-nav-icon) {grid-area:1 / 1;}
+.mm-dock .mm-nav-icon {position:relative;z-index:1;display:block;width:36px;height:36px;object-fit:contain;pointer-events:none;filter:grayscale(1) brightness(1.24);}
+.mm-dock .mm-link[aria-current] {color:var(--mm-amber);}
 .mm-link[aria-current] .mm-nav-icon {
-  filter:grayscale(1) brightness(1.34)
-    drop-shadow(0 0 1px rgb(255 172 106 / .72))
-    drop-shadow(0 0 2.8px rgb(220 119 58 / .52));
+  filter:url(#nav-lit-metal)
+    drop-shadow(0 0 1.3px rgb(255 195 131 / .93))
+    drop-shadow(0 0 3.6px rgb(253 139 68 / .83))
+    drop-shadow(0 0 5.8px rgb(227 95 39 / .74));
 }
 .mm-link[aria-current] .mm-tile {
   --rim:linear-gradient(142deg,#aa9483 0%,#6a5a4d 18%,#34302b 42%,#282624 67%,#92765f 100%);

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { PAGES } from './home-config.mjs';
-import { iconTile } from './nav-icons.mjs';
+import { iconTile, iconLight } from './nav-icons.mjs';
 import { tile, TILE_COLS, TILE_ROWS, TILE_PITCH } from '../public/js/effects/glyph-tile.mjs';
 
 // The same traced alpha-vector shapes supply the masthead and the decorative margin pattern.
@@ -32,7 +32,7 @@ export function navigation(slug) {
   const bands = slug==='studio' ? '' : `<div class="mm-blur mm-blur-top" aria-hidden="true">${blur}</div><div class="mm-blur mm-blur-bottom" aria-hidden="true">${blur}</div>
   <div class="mm-focus mm-focus-top" aria-hidden="true"></div><div class="mm-focus mm-focus-bottom" aria-hidden="true"></div>`;
   const field = slug === 'studio' ? '' : '<div class="mm-glyph-field" aria-hidden="true"><canvas></canvas></div>';
-  return `${field}<div class="mm-site-chrome">${bands}<header class="mm-header"><a class="mm-brand" href="${home||missing||slug==='legal'?'/':'/#'+slug}" aria-label="Memento — torna alla home"><span class="mm-letter-row">${mark}</span></a></header>
+  return `${field}<div class="mm-site-chrome">${iconLight}${bands}<header class="mm-header"><a class="mm-brand" href="${home||missing||slug==='legal'?'/':'/#'+slug}" aria-label="Memento — torna alla home"><span class="mm-letter-row">${mark}</span></a></header>
   <nav class="mm-dock" aria-label="Navigazione principale">${items}</nav></div>${cue}`;
 }
 

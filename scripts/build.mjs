@@ -3,7 +3,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { navigation, scrollCue, pageScrollTargets, glyphField, glyphAtlas } from '../templates/navigation.mjs';
 import { homeEdgeDefs, homeWordMetrics } from '../templates/home-type.mjs';
 import { PAGES } from '../templates/home-config.mjs';
-import { readyCard, contactEnding } from '../public/js/ready-card.mjs';
+import { readyCard, contactEnding } from '../templates/ready-card.mjs';
 import { startPage } from '../templates/start.mjs';
 import { catalogue } from '../public/services/src/content.js';
 import { boards, dots, categories, grid } from '../public/services/src/render.js';
@@ -11,16 +11,18 @@ import { sharpChevron } from '../public/js/interface-icons.mjs';
 import { benefitMarkup } from '../public/levelup/src/benefit-markup.js';
 import { visionMarkup } from '../public/levelup/src/vision-markup.js';
 import { benefits, experiences, experienceArt } from '../public/levelup/src/content.js';
-import { stepMarkup } from '../public/levelup/src/percorso.js';
+import { stepMarkup } from '../templates/percorso.mjs';
 import { campaignPicture, photoURL } from '../public/js/campaign-images.mjs';
 
 import { facetTexture } from '../templates/facet-texture.mjs';
+import { checkAssets } from './check-assets.mjs';
 
 const root=new URL('../',import.meta.url);
 const read=file=>readFile(new URL(file,root),'utf8');
 const readJSON=async file=>JSON.parse(await read(file));
 const contact = await readJSON('templates/start.json');
 const generalLegal = sharedLegal(contact);
+const entryFiles = new Set(['robots.txt','sitemap.xml']);
 async function output(file,html) {
   const target=new URL('public/'+file,root);
   await mkdir(new URL('./',target),{recursive:true});
@@ -35,6 +37,7 @@ async function output(file,html) {
     html=html.replace('</head>','<script type="module" src="/js/effects/ready-light.mjs"></script></head>');
   }
   await writeFile(target,html.trim()+'\n');
+  if (file.endsWith('.html')) entryFiles.add(file);
 }
 const site=await readJSON('templates/site.json');
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -190,4 +193,5 @@ await output('404.html',`<!doctype html><html lang="it" data-memento-native="404
   <section class="mm-missing-card mm-tab" aria-labelledby="missing-title"><h2 class="mm-type" id="missing-title">Questa pagina non esiste.</h2>
   <p>Forse si è spostata, o il link non è più valido. Riparti da qui:</p><nav class="mm-missing-links" aria-label="Sezioni del sito">${exits}</nav></section></main></body></html>`);
 const revision = (await readJSON('package.json')).version.split('.')[0];
-console.log(`Memento R${revision} · Home + ${PAGES.length} sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle · Portfolio vuoto.`);
+const fileCount = await checkAssets(new URL('public/',root), entryFiles, site.origin);
+console.log(`Memento R${revision} · Home + ${PAGES.length} sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle · ${fileCount} file pubblici verificati.`);

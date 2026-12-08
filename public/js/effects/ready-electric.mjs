@@ -1,7 +1,7 @@
 import { outlinePoints } from './surface-targets.mjs';
 import { vertexShader, fragmentShader } from './ready-electric-shaders.mjs';
 
-const speed = 0.52;
+const speed = 0.76;
 const bleed = 28;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const forced = matchMedia('(forced-colors: active)');
@@ -67,7 +67,11 @@ function mount(canvas) {
   function tick(now) {
     timer = 0;
     if (!inView || document.hidden || reduced.matches || forced.matches) return;
-    if (!attempted) { attempted = true; renderer = createRenderer(canvas,face); }
+    if (!attempted) {
+      attempted = true;
+      renderer = createRenderer(canvas,face);
+      card.toggleAttribute('data-electric',Boolean(renderer));
+    }
     if (!renderer) return;
     if (sizeChanged) { renderer.resize(); sizeChanged = false; }
     if (!last || now - last >= 1000/32) {
@@ -91,7 +95,7 @@ function mount(canvas) {
     pointer.target = 1;
   },{passive:true});
   card.addEventListener('pointerleave',() => { pointer.target = 0; });
-  canvas.addEventListener('webglcontextlost',event => { event.preventDefault(); renderer = null; sync(); });
+  canvas.addEventListener('webglcontextlost',event => { event.preventDefault(); renderer = null; card.removeAttribute('data-electric'); sync(); });
   canvas.addEventListener('webglcontextrestored',() => { attempted = false; sizeChanged = true; sync(); });
   new ResizeObserver(() => { sizeChanged = true; }).observe(face);
   new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); }).observe(card);

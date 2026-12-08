@@ -6,7 +6,7 @@ const escape = text => String(text).replace(/[&<>"']/g, char => ({ '&':'&amp;', 
 // Keep short editorial groups together. A tilde marks a nonbreaking space in
 // copy only. Inline links keep their own text, punctuation and destinations.
 const prose = text => text.replaceAll('~', '&nbsp;');
-const paragraph = (...sentences) => '<p>'+prose(sentences.join(' '))+'</p>';
+const paragraph = (...sentences) => '<p>'+sentences.map(prose).join('<br class="sentence-break" hidden> ')+'</p>';
 const block = (title, ...content) => `<section class="legal-block"><h3>${title}</h3>${content.join('')}</section>`;
 const identity = person => `<span class="professional-name">${escape(person.nome)}</span> <span class="vat">P. IVA ${escape(person.partitaIVA)}</span>`;
 

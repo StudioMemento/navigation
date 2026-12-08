@@ -55,13 +55,13 @@ out vec4 fragColor;
 
 // React Bits preset for this banner. The cut geometry supplies the zero-radius corners.
 uniform vec3 uBrand;
-const float uThickness = 1.08;
-const float uChaos = 0.055;
+const float uThickness = 1.65;
+const float uChaos = 0.13;
 const float edgeOffset = 0.55;
-const float uSpread = 0.25;
-const float uStrands = 2.0;
-const float uGlow = 0.32;
-const float uIntensity = 0.61;
+const float uSpread = 0.49;
+const float uStrands = 2.6;
+const float uGlow = 0.79;
+const float uIntensity = 1.28;
 
 uint scramble(uint x) {
   x ^= x >> 16u;
@@ -190,15 +190,19 @@ void main() {
 
   vec2 inset = min(p, uSize - p);
   float fadeAtCanvasEdge = smoothstep(0.0, 12.0, min(inset.x, inset.y));
-  float along = s / uPerimeter;
-  float gleam = 0.5 + 0.5 * cos(12.56637 * along - t * 0.20);
-  float accent = smoothstep(0.971, 0.999, 0.5 + 0.5 * cos(6.28318 * along - t * 0.13));
-  float gain = uIntensity * (1.0 + heat * 0.18) * fadeAtCanvasEdge;
-  float alpha = (1.0 - exp(-energy * gain)) * mix(0.47, 0.85, gleam);
-  // Bronze, warm silver and champagne are taken from the photographed glyphs.
-  vec3 bronze = vec3(0.431, 0.322, 0.267);
-  vec3 champagne = vec3(0.922, 0.816, 0.725);
-  vec3 filament = mix(bronze, champagne, smoothstep(0.12, 1.68, energy));
-  filament = mix(filament, mix(uBrand, vec3(0.78, 0.60, 0.49), 0.32), accent * 0.76);
+  // Two overlapping heat waves travel continuously around the cut corners.
+  float phase = 6.283185 * s / uPerimeter;
+  float wave = 0.5 + 0.5 * cos(3.0 * phase - t * 0.67 + 0.9 * sin(2.0 * phase + t * 0.23));
+  float drift = 0.5 + 0.5 * cos(2.0 * phase + t * 0.34 - 0.7 * sin(phase - t * 0.19));
+  float hot = smoothstep(0.38, 0.85, 0.66 * wave + 0.34 * drift + heat * 0.22);
+  float seam = smoothstep(0.10, 1.5, energy);
+  float core = smoothstep(1.35, 2.9, energy);
+  vec3 metal = mix(vec3(0.58,0.38,0.28), vec3(0.97,0.84,0.72), seam);
+  vec3 amber = mix(uBrand, vec3(1.0,0.68,0.31), 0.42);
+  vec3 ember = mix(vec3(0.70,0.25,0.09), amber, seam);
+  ember = mix(ember, vec3(1.0,0.94,0.78), core);
+  vec3 filament = mix(metal, ember, hot);
+  float gain = uIntensity * mix(0.86, 1.64, hot) * (1.0 + heat * 0.2) * fadeAtCanvasEdge;
+  float alpha = (1.0 - exp(-energy * gain)) * mix(0.83, 1.0, hot);
   fragColor = vec4(filament * alpha, alpha);
 }`;

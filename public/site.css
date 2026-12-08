@@ -52,7 +52,6 @@ html[data-memento-native] .catalogue-frame .mm-ready-section {width:100%;}
 .mm-ready-face .mm-ready-art {z-index:auto;object-position:center;object-fit:contain;background:var(--ground);}
 html[data-memento-native] .mm-ready.mm-tab .mm-ready-art {filter:none;}
 .mm-ready-face::before {content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(0deg,rgb(9 9 9 / .7),rgb(9 9 9 / 0) 60%);}
-.mm-ready-copy {margin:0 auto auto 0;max-width:70%;color:#d6d2cc;font-size:clamp(14px,2cqw,24px);letter-spacing:-.024em;line-height:1.38;}
 .mm-ready-action {display:grid;grid-template-columns:minmax(0,1fr);align-items:center;width:100%;min-height:44px;color:var(--paper);text-decoration:none;font-size:10.5cqw;font-weight:380;line-height:1.05;}
 .mm-ready-action .mm-type {--fit-tracking:-.04;display:block;width:100%;min-width:0;white-space:nowrap;letter-spacing:-.04em;line-height:1;}
 @media (max-width:767px) {
@@ -63,7 +62,7 @@ html[data-memento-native] .mm-ready.mm-tab .mm-ready-art {filter:none;}
 @media (forced-colors:active) {
   .mm-ready,.answer-frame {outline:1px solid CanvasText;}
   .mm-ready-art,.answer-photo {visibility:hidden;}
-  .mm-ready-face,.answer-face,.mm-ready-copy,.mm-ready-action {background:Canvas;color:CanvasText;}
+  .mm-ready-face,.answer-face,.mm-ready-action {background:Canvas;color:CanvasText;}
 }
 
 .campaign-photo {display:contents;}
@@ -238,8 +237,14 @@ html[data-memento-native] .mm-ready-section .mm-ready.mm-tab .mm-ready-art {filt
 @property --heat-x {syntax:'<percentage>';inherits:true;initial-value:66%;}
 @property --heat-y {syntax:'<percentage>';inherits:true;initial-value:53%;}
 .mm-ready-section .mm-ready {transition:--heat-x .26s ease-out,--heat-y .26s ease-out;}
+@property --filament-angle {syntax:'<angle>';inherits:false;initial-value:25deg;}
 .mm-ready-section .mm-ready-face::after {
-  background:linear-gradient(130deg,#dcc6ae85,#6e52444d 24%,#b092886e 53%,#5c45394d 79%,#bf815a8a 92%,#a88a745e);
+  background:conic-gradient(from var(--filament-angle,25deg),#b18269,#f6d9ac 9%,#b66036 16%,#906c56 25%,#ebc6a5 38%,#ffb076 46%,#886958 57%,#d1ac8d 70%,#ffe4b9 77%,#c97c50 85%,#b18269);
+}
+@keyframes filament-turn {from {--filament-angle:25deg;} to {--filament-angle:385deg;}}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .mm-ready[data-glowing]:not([data-electric]) .mm-ready-face::after {animation:filament-turn 7s linear infinite;}
+  .mm-ready[data-glowing]:not([data-electric]) {filter:drop-shadow(0 0 3px #be784985);}
 }
 .mm-ready-section .mm-ready-media {isolation:isolate;}
 html[data-memento-native] .mm-ready-section .mm-tab .mm-ready-embers {
