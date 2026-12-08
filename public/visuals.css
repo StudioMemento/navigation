@@ -198,6 +198,15 @@ html[data-memento-native=services] dialog[open]::backdrop {background:rgba(9,9,9
     url('/navigation/alpha-left.webp') right var(--clear) top 0 / var(--taper) 96px repeat-y;
   -webkit-mask:var(--rail-mask);mask:var(--rail-mask);
 }
+/* The texture follows the photographed face. Only the far tip dissolves into
+   the page. The navigation buttons sit outside this stationary stage mask. */
+html[data-memento-native] .carousel:is(.bundle-carousel,.service-carousel)[data-mm-slider=x] {
+  --mm-visible-cards:3;--solid:calc(var(--clear) + var(--mm-fan-width,0px) * .27);
+  -webkit-mask:none;mask:none;
+}
+.carousel:is(.bundle-carousel,.service-carousel)[data-mm-slider=x] .carousel-stage {-webkit-mask:var(--rail-mask);mask:var(--rail-mask);}
+html[data-memento-native] .carousel:is(.bundle-carousel,.service-carousel) [data-depth-side] > .mm-slide-face::after {content:none;}
+html[data-memento-native] .carousel:is(.bundle-carousel,.service-carousel) [data-slider-card] > .mm-slide-face {box-shadow:none;}
 @media (forced-colors:active) {[data-depth-side]>.mm-slide-face::after {content:none;}}
 /* Two static, masked samples of the same photograph diffuse the lower band.
    They travel with the opaque face. The player and the page behind it are never sampled. */
@@ -238,8 +247,8 @@ svg.mm-edge {
 /* Surfaces at rest are black and white on a desk; the one under the pointer shows its colour. On a phone the square
    of focus does the same with one gradient of saturation (.mm-focus). */
 @media (hover:hover) and (pointer:fine) {
-  html[data-memento-native]:not([data-memento-native=start]) .mm-tab :is(img,video,.mm-slide-blur) {filter:grayscale(1);transition:filter .45s ease-out;}
-  html[data-memento-native]:not([data-memento-native=start]) .mm-tab[data-mm-hover] :is(img,video,.mm-slide-blur) {filter:grayscale(0);}
+  html[data-memento-native]:not([data-memento-native=start]) .mm-tab :is(img,video,.mm-slide-blur):where(:not(.mm-ready-embers)) {filter:grayscale(1);transition:filter .45s ease-out;}
+  html[data-memento-native]:not([data-memento-native=start]) .mm-tab[data-mm-hover] :is(img,video,.mm-slide-blur):where(:not(.mm-ready-embers)) {filter:grayscale(0);}
 }
 /* The copy of a hovered surface takes a little of its warmth, as light, never as ink. */
 .mm-tab :is(p,li,dd,dt,address,small,time,.tile-domains):not(.mm-type,.mm-type *) {transition:text-shadow .4s ease-out;}

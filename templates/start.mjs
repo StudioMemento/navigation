@@ -36,7 +36,7 @@ function entrance(data) {
   </a>`;
 }
 
-export function startPage(data) {
+export function startPage(data, footer) {
   const primary = [
     {id:'mm-email-studio',image:'email',url:'mailto:'+data.email,label:data.email,access:'Scrivi a '+data.email,primary:true},
     {id:'mm-phone-link',image:'telefono',url:'tel:'+data.phone,label:data.phoneLabel,access:'Chiama '+data.phoneLabel,primary:true}
@@ -64,6 +64,6 @@ export function startPage(data) {
       <section class="faq-section content-width" id="faq" aria-labelledby="faq-title"><div class="faq-panel cut-frame mm-tab">
         <div class="faq-visual" aria-hidden="true">${faqPhotos}</div><h2 class="faq-title mm-type" id="faq-title" lang="en">Frequently Asked Questions</h2><div class="faq-list"><div class="faq-items">${questions}</div>${faqMeasure}</div>
       </div></section>
-      <footer class="explore-section content-width"><a class="explore-link mm-type" id="mm-explore" data-mm-ink-block href="${escape(data.hubUrl)}" aria-label="Continua il viaggio"><span class="explore-words"><span class="explore-line">CONTINUA</span> <span class="explore-line">IL VIAGGIO</span></span><span class="explore-chevron" aria-hidden="true"></span></a></footer>
+      <div class="start-ending"><nav class="explore-section content-width" aria-label="Esplora Memento"><a class="explore-link mm-type" id="mm-explore" data-mm-ink-block href="${escape(data.hubUrl)}" aria-label="Continua il viaggio"><span class="explore-words"><span class="explore-line">CONTINUA</span> <span class="explore-line">IL VIAGGIO</span></span><span class="explore-chevron" aria-hidden="true"></span></a></nav>${footer}</div>
     </main>`;
 }

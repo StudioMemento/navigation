@@ -56,6 +56,7 @@ function bindArrowKeys(element, move) {
 export function stepMarkup() {
   return steps.map((step,index) => `<li class="step-slot" style="--step:${index}"><article class="step-card cut-frame mm-tab">
     ${campaignPicture('step-'+step.id,`class="step-photo" width="1890" height="810" loading="lazy" decoding="async" alt="${escape(step.alt)}"`)}
+    <span class="step-number" aria-hidden="true">${padded(index + 1)}</span>
     <div class="step-copy"><h3 class="gradient-text mm-type" id="fase-${step.id}">${escape(step.title)}</h3><p>${escape(step.lead)}</p></div>
     <button class="step-link" type="button" data-open="${index}" aria-label="Apri il dettaglio: ${escape(step.title)}" aria-controls="${dialogId}" aria-haspopup="dialog" hidden>${sharpChevron('diagonal','step-chevron')}</button>
   </article></li>`).join('');

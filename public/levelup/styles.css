@@ -60,7 +60,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 }
 .carousel {
   position:relative;width:100%;
-  touch-action:pan-y pinch-zoom;user-select:none;overflow:hidden;padding-top:var(--carousel-bleed-top,5px);
+  isolation:isolate;touch-action:pan-y pinch-zoom;user-select:none;overflow:clip;padding-top:var(--carousel-bleed-top,5px);
   padding-bottom:var(--carousel-bleed-bottom,5px);
 }
 .carousel-stage {height:var(--board-height);position:relative;isolation:isolate;overflow:visible;}
@@ -138,39 +138,43 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
   position:absolute;top:var(--card-inset);left:var(--card-inset);z-index:3;
   font-size:clamp(27px,calc(var(--slide-width)*.061),94px);font-weight:170;letter-spacing:.11em;line-height:1;opacity:var(--slide-focus,1);
 }
-.benefit-carousel .mm-slide-face {container-type:inline-size;--slide-light:var(--wide-light);}
-.benefit-carousel .card-art {inset:0;width:100%;height:100%;object-fit:cover;object-position:center;}
+.benefit-carousel .mm-slide-face {container-type:inline-size;--domain-photo:var(--domain-wide);--domain-position:center;}
+.benefit-carousel .card-art {inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--domain-position);}
 .benefit-carousel .showcase-card {backface-visibility:hidden;contain:layout style;}
-/* The six photographs share the Services contact lighting, baked to each of
-   the two LevelUp crops. Mask only the stage so the arrows stay opaque. */
-#benefits[data-mm-slider=x] {
-  --mm-visible-cards:3;--solid:calc(var(--clear) + var(--mm-fan-width,0px)*.27);
-  -webkit-mask:none;mask:none;
+/* Sample the same responsive crop inside its face. The graded blur and the
+   recessed hinge follow the photograph throughout a drag. */
+.benefit-carousel .caption-diffusion,.benefit-carousel .recessed-photo {
+  position:absolute;inset:0;z-index:2;pointer-events:none;
 }
-#benefits[data-mm-slider=x] .carousel-stage {-webkit-mask:var(--rail-mask);mask:var(--rail-mask);}
-#benefits [data-depth-side]>.mm-slide-face::after {content:none;}
-#benefits [data-slider-card]>.mm-slide-face {box-shadow:none;}
-.benefit-carousel :is(.caption-diffusion,.recessed-photo) {
-  position:absolute;inset:0;z-index:2;pointer-events:none;background-repeat:no-repeat;background-size:100% 300%;
+.benefit-carousel .caption-diffusion {
+  background:linear-gradient(to top,#09090975,transparent 58%);
 }
-.benefit-carousel [data-slide-visible] :is(.caption-diffusion,.recessed-photo),
-.benefit-carousel .carousel-stage:not([data-positioned])>:first-child .caption-diffusion {background-image:var(--slide-light);}
-.benefit-carousel .caption-diffusion {background-position:center top;}
-.benefit-carousel .recessed-photo {background-position:center bottom;opacity:var(--mm-depth-alpha,0);}
-.benefit-carousel [data-depth-side=before] .recessed-photo {background-position:center;}
+.benefit-carousel .caption-diffusion::before,.benefit-carousel .caption-diffusion::after {
+  content:"";position:absolute;inset:0;background:var(--domain-photo) var(--domain-position) / cover no-repeat;
+  -webkit-mask-image:var(--diffusion);mask-image:var(--diffusion);
+}
+.benefit-carousel .caption-diffusion::before {
+  --diffusion:linear-gradient(to top,#000 6%,#000b 20%,#0003 39%,transparent 57%);
+  filter:blur(2px) brightness(.77);
+}
+.benefit-carousel .caption-diffusion::after {
+  --diffusion:linear-gradient(to top,#000 1%,#000b 12%,#0002 27%,transparent 41%);
+  filter:blur(7px) brightness(.64);
+}
+.benefit-carousel [data-slider-card]:not([data-slide-visible]) .caption-diffusion {display:none;}
+.benefit-carousel .recessed-photo {
+  z-index:3;opacity:var(--mm-depth-alpha,0);background:linear-gradient(var(--contact-side,to right),
+    #090909 0%,#090909e8 12%,#090909a6 33%,#09090955 67%,#09090933);
+}
+.benefit-carousel [data-depth-side=before] .recessed-photo {--contact-side:to left;}
+html[data-memento-native=levelup] #benefits [data-slider-card] :is(.card-art,.caption-diffusion) {
+  filter:grayscale(calc(1 - var(--slide-focus,1)));
+}
 .benefit-carousel .open-chevron {
   position:absolute;z-index:4;top:var(--card-inset);right:var(--card-inset);width:clamp(17px,2.8cqw,34px);height:auto;
   color:var(--ink);opacity:var(--slide-focus,1);pointer-events:none;
 }
 .benefit-carousel .showcase-card:is([data-mm-hover],:focus-visible) .open-chevron {color:#ff7950;}
-/* Feather the neighboring photographs towards the central card, underneath each arrow. */
-.benefit-carousel {--arrow-gap:min(72px,calc(var(--gutter)/2));}
-.benefit-carousel .carousel-stage::before,.benefit-carousel .carousel-stage::after {
-  content:"";position:absolute;inset-block:0;z-index:20;width:min(var(--gutter),calc(var(--arrow-gap) * 2.5));pointer-events:none;
-  background:linear-gradient(var(--toward),transparent,#09090952 27%,#090909b8 56%,#090909f5);
-}
-.benefit-carousel .carousel-stage::before {--toward:to right;right:calc(100% - var(--safe-left));}
-.benefit-carousel .carousel-stage::after {--toward:to left;left:calc(100% - var(--safe-right));}
 .benefit-carousel .rail-arrow {
   --space:calc(var(--safe-left) - env(safe-area-inset-left,0px));--distance:min(72px,calc(var(--space)/2));
   position:absolute;z-index:8;top:50%;left:calc(var(--safe-left) - var(--distance));transform:translate(-50%,-50%);
@@ -185,8 +189,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 @media (hover:hover) {.benefit-carousel .rail-arrow:hover {color:#ff7950;}}
 @media (max-width:767px) {
   .benefit-domain {font-size:clamp(19px,calc(var(--slide-width)*.08),34px);}
-  .benefit-carousel .mm-slide-face {--slide-light:var(--phone-light);}
-  .benefit-carousel .card-art {object-position:70% center;}
+  .benefit-carousel .mm-slide-face {--domain-photo:var(--domain-phone);--domain-position:70% center;}
 }
 @media (forced-colors:active) {
   .benefit-carousel :is(.caption-diffusion,.recessed-photo) {display:none;}

@@ -1,6 +1,6 @@
 import { benefits, serviceUrl } from './content.js';
 import { sharpChevron } from '../../js/interface-icons.mjs';
-import { campaignPicture } from '../../js/campaign-images.mjs';
+import { campaignPicture, photoURL } from '../../js/campaign-images.mjs';
 export const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 export const lines = items => items.map(text => `<span>${escape(text)}</span>`).join(' ');
 function domainImage(item, eager) {
@@ -12,7 +12,7 @@ const openChevron = sharpChevron('diagonal', 'open-chevron');
 export function benefitMarkup() {
   return benefits.map((item, index) => {
     return `<a class="showcase-card cut-frame mm-tab" data-slide="${index}" href="${serviceUrl(item)}" target="_top" draggable="false" tabindex="${index === 0 ? 0 : -1}" aria-label="${escape(item.domain)}. ${escape(item.title.join(' '))} Esplora i servizi.">
-      <div class="mm-slide-face">
+      <div class="mm-slide-face" style="--domain-wide:url('${photoURL(item.asset)}');--domain-phone:url('${photoURL(item.asset,'mobile')}')">
         ${domainImage(item, index === 0)}
         <span class="caption-diffusion" aria-hidden="true"></span><span class="recessed-photo" aria-hidden="true"></span>
         <span class="benefit-domain mm-type">${escape(item.domain)}</span>${openChevron}

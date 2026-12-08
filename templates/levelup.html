@@ -36,16 +36,14 @@
       <div class="experience-player">
         <div id="demo-slot">
           <dialog id="demo-dialog" role="group" aria-labelledby="demo-title">
-            <div id="demo-panel" class="demo-panel cut-frame" data-mode="preview">
-              <header class="demo-toolbar">
-                <h3 id="demo-title"><!--demo-title--></h3>
-                <div class="demo-actions">
-                  <button type="button" id="stop-demo" aria-label="Torna all’anteprima" title="Torna all’anteprima" hidden></button>
-                  <a id="open-demo" href="<!--demo-url-->" target="_blank" rel="noopener noreferrer" aria-label="Apri <!--demo-title--> in una nuova scheda" title="Apri in una nuova scheda"></a>
-                  <button type="button" id="expand-demo" aria-label="Espandi esperienza" title="Espandi esperienza" aria-controls="demo-panel" aria-expanded="false"></button>
-                </div>
-              </header>
-              <div class="demo-screen" id="demo-viewport">
+            <div id="demo-panel" class="demo-panel" data-mode="preview">
+              <h3 class="sr-only" id="demo-title"><!--demo-title--></h3>
+              <div class="demo-actions">
+                <button type="button" id="stop-demo" aria-label="Torna all’anteprima" title="Torna all’anteprima" hidden></button>
+                <a id="open-demo" href="<!--demo-url-->" target="_blank" rel="noopener noreferrer" aria-label="Apri <!--demo-title--> in una nuova scheda" title="Apri in una nuova scheda"></a>
+                <button type="button" id="expand-demo" aria-label="Espandi esperienza" title="Espandi esperienza" aria-controls="demo-panel" aria-expanded="false"></button>
+              </div>
+              <div class="demo-screen cut-frame" id="demo-viewport">
                 <div id="frame-mount" inert></div>
                 <div class="demo-cover">
                   <!--demo-picture-->
@@ -76,9 +74,11 @@
     </section>
 
     <section class="steps-section page-width" aria-labelledby="steps-title">
-      <header class="section-heading"><h2 id="steps-title" class="gradient-text fitted-heading mm-type" data-fit aria-label="Partiamo dalla tua idea."><span class="fit-line line-wide">Partiamo dalla tua idea.</span>
-        <span class="fit-line line-phone">Partiamo dalla</span> <span class="fit-line line-phone">tua idea.</span></h2></header>
-      <ol class="steps-grid" id="memento-percorso"><!--levelup-steps--></ol>
+      <div class="steps-sticky">
+        <header class="section-heading"><h2 id="steps-title" class="gradient-text fitted-heading mm-type" data-fit aria-label="Partiamo dalla tua idea."><span class="fit-line line-wide">Partiamo dalla tua idea.</span>
+          <span class="fit-line line-phone">Partiamo dalla</span> <span class="fit-line line-phone">tua idea.</span></h2></header>
+        <ol class="steps-grid" id="memento-percorso"><!--levelup-steps--></ol>
+      </div>
     </section>
 
     <!--levelup-cta-->

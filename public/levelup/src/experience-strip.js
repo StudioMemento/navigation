@@ -30,101 +30,129 @@ function appTile(item,index,copy) {
   return tile;
 }
 
-export function mountExperienceStrip(bar,items,onSelect,onPlay) {
+export function mountExperienceStrip(bar, items, onSelect, onPlay) {
   const rail = bar.querySelector('.demo-app-slider');
-  const arrows = [...bar.querySelectorAll('[data-demo-step]')];
-  const buttons = items.map((item,index) => appTile(item,index,false));
-  const n = items.length, wrap = index => (index % n + n) % n;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let count = 0, selected = 0, settleTimer = 0, manual = false, previousWidth = 0;
-  const stride = () => buttons[0].getBoundingClientRect().width;
-  const go = (position,smooth=false) => rail.scrollTo({left:position * stride(),behavior:smooth && !reduced.matches ? 'smooth' : 'instant'});
+  const buttons = items.map((item, index) => appTile(item, index, false));
+  const count = buttons.length;
+  if (!count) return;
+  const copies = () => items.map((item, index) => appTile(item, index, true));
+  rail.replaceChildren(...copies(), ...buttons, ...copies());
 
-  function highlight() {
-    for (const tile of rail.children) {
-      const active = Number(tile.dataset.appIndex) === selected;
-      tile.toggleAttribute('data-selected',active);
+  const tiles = Array.from(rail.children);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const wrap = slot => (slot % count + count) % count;
+  const stride = () => buttons[0].getBoundingClientRect().width;
+  const center = () => (rail.scrollLeft + rail.clientWidth / 2) / stride() - .5;
+  let selected = 0, pending = null, settleTimer = 0, drag = null, suppressClick = false;
+  let measuredWidth = 0, measuredStride = 0;
+  function paint() {
+    for (const tile of tiles) {
+      const index = Number(tile.dataset.appIndex);
+      const active = selected === index;
+      tile.toggleAttribute('data-selected', active);
+      tile.toggleAttribute('data-neighbor', wrap(index - selected) === 1 || wrap(selected - index) === 1);
       if (tile.tagName === 'BUTTON') {
-        tile.setAttribute('aria-pressed',String(active));
         tile.tabIndex = active ? 0 : -1;
+        tile.setAttribute('aria-pressed', String(active));
       }
     }
   }
-  function choose(index,{align=false,focus=false}={}) {
-    selected = wrap(index);
-    highlight();
-    onSelect(selected);
-    if (align && count < n) {
-      const first = rail.scrollLeft / stride();
-      const nearest = selected + Math.round((first - selected) / n) * n;
-      go(nearest,true);
-    }
-    if (focus) buttons[selected].focus({preventScroll:true});
+  function select(index) {
+    if (selected === index) return;
+    selected = index;
+    paint();
+    onSelect(index);
   }
-  function fit() {
-    const css = getComputedStyle(bar);
-    const width = bar.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
-    if (!width || Math.abs(width - previousWidth) < .2) return;
-    previousWidth = width;
-    const target = Number(css.getPropertyValue('--app-target'));
-    const arrow = parseFloat(css.getPropertyValue('--arrow-width'));
-    const next = width >= n * target ? n : Math.max(1,Math.floor((width - 2 * arrow) / target));
-    const overflow = next < n;
-    manual = false;
-    clearTimeout(settleTimer);
-    if (count !== next) {
-      const keepFocus = buttons.includes(document.activeElement);
-      count = next;
-      bar.toggleAttribute('data-overflow',overflow);
-      bar.style.setProperty('--apps-visible',count);
-      for (const button of arrows) button.hidden = !overflow;
-      const copies = () => items.map((item,index) => appTile(item,index,true));
-      rail.replaceChildren(...(overflow ? copies() : []),...buttons,...(overflow ? copies() : []));
-      highlight();
-      if (keepFocus) buttons[selected].focus({preventScroll:true});
-    }
-    go(overflow ? n + selected : 0);
+  function scrollToSlot(slot, animate) {
+    const left = (slot + .5) * stride() - rail.clientWidth / 2;
+    rail.scrollTo({left, behavior:animate && !reduced.matches ? 'smooth' : 'instant'});
   }
-  // Neighboring banks let a native swipe cross either end. Rebase by one whole turn
-  // after it settles, when both arrangements display exactly the same artwork.
   function settle() {
     clearTimeout(settleTimer);
-    if (!count || count === n) return;
-    const first = Math.round(rail.scrollLeft / stride());
-    const index = wrap(first);
-    if (manual && wrap(selected - index) >= count) choose(index);
-    manual = false;
-    if (first < n || first >= 2*n) go(n + index);
+    // Resizing or entering fullscreen can emit a native scrollend before
+    // ResizeObserver runs. Keep the same app while the slots change width.
+    if (drag || fit() || !measuredStride) return;
+    const position = center();
+    const slot = Math.round(position);
+    if (Math.abs(position - slot) * measuredStride > 1.25) return;
+    if (pending !== null && slot !== pending) return;
+    pending = null;
+    select(wrap(slot));
+    // Both ends have an identical bank. Reset only after the tick is centred.
+    if (slot < count || slot >= 2 * count) {
+      pending = count + selected;
+      scrollToSlot(pending, false);
+    }
   }
-  const touched = () => { manual = true; };
-  rail.addEventListener('pointerdown',touched,{passive:true});
-  rail.addEventListener('wheel',touched,{passive:true});
-  rail.addEventListener('scroll',() => {
+  function go(index, focus = false) {
+    const next = wrap(index);
+    const slot = next + Math.round((center() - next) / count) * count;
+    pending = slot;
+    select(next);
+    if (focus) buttons[next].focus({preventScroll:true});
+    scrollToSlot(slot, true);
+  }
+  function fit() {
+    const width = rail.clientWidth, step = stride();
+    if (!step || (width === measuredWidth && step === measuredStride)) return false;
+    measuredWidth = width;
+    measuredStride = step;
+    pending = count + selected;
+    scrollToSlot(pending, false);
+    return true;
+  }
+  paint();
+  fit();
+  new ResizeObserver(fit).observe(rail);
+  rail.addEventListener('scroll', () => {
     clearTimeout(settleTimer);
-    settleTimer = setTimeout(settle,180);
-  },{passive:true});
-  rail.addEventListener('scrollend',settle);
-  rail.addEventListener('click',event => {
+    settleTimer = setTimeout(settle, 160);
+  }, {passive:true});
+  rail.addEventListener('scrollend', settle);
+  rail.addEventListener('wheel', () => { pending = null; }, {passive:true});
+  rail.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    pending = null;
+    suppressClick = false;
+    if (event.pointerType === 'mouse') drag = {id:event.pointerId, x:event.clientX, left:rail.scrollLeft};
+  });
+  rail.addEventListener('pointermove', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    if (!suppressClick && Math.abs(dx) < 5) return;
+    suppressClick = true;
+    rail.classList.add('is-dragging');
+    rail.setPointerCapture(event.pointerId);
+    rail.scrollLeft = drag.left - dx;
+  });
+  function release(event) {
+    if (!drag || drag.id !== event.pointerId) return;
+    const slot = Math.round(center());
+    drag = null;
+    if (suppressClick) {
+      rail.classList.remove('is-dragging');
+      go(slot);
+    }
+  }
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  rail.addEventListener('click', event => {
     const tile = event.target.closest('[data-app-index]');
-    if (!tile) return;
-    manual = false;
+    if (!tile || (suppressClick && event.detail)) return;
     const index = Number(tile.dataset.appIndex);
     if (index === selected) onPlay(event.detail === 0);
-    else choose(index);
+    else go(index, true);
   });
-  rail.addEventListener('keydown',event => {
+  rail.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const index = {ArrowLeft:selected-1,ArrowRight:selected+1,Home:0,End:n-1}[event.key];
-    if (index === undefined) return;
+    const next = {ArrowLeft:selected - 1, ArrowRight:selected + 1, Home:0, End:count - 1}[event.key];
+    if (next === undefined) return;
     event.preventDefault();
-    manual = false;
-    choose(index,{align:true,focus:true});
+    go(next, true);
   });
-  for (const arrow of arrows) {
-    const dir = Number(arrow.dataset.demoStep);
-    arrow.innerHTML = sharpChevron(dir < 0 ? 'left' : 'right','picker-chevron');
-    arrow.addEventListener('click',() => {manual = false;choose(selected + dir,{align:true});});
+  for (const arrow of bar.querySelectorAll('[data-demo-step]')) {
+    const step = Number(arrow.dataset.demoStep);
+    arrow.innerHTML = sharpChevron(step < 0 ? 'left' : 'right', 'picker-chevron');
+    arrow.addEventListener('click', () => go(selected + step));
   }
-  fit();
-  new ResizeObserver(fit).observe(bar);
 }

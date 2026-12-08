@@ -30,9 +30,9 @@ async function output(file,html) {
       .replace('</head>', '<script defer src="/js/scroll-cue.js"></script></head>');
   }
   if (['services/index.html','start/index.html','levelup/index.html'].includes(file)) html=html.replace('<head>','<head><base href="/'+file.split('/')[0]+'/">');
-  if (['start/index.html','404.html'].includes(file)) html=html.replace('</body>',generalLegal.footer+'</body>');
-  if (html.includes('class="mm-ready-electric"')) {
-    html=html.replace('</head>','<script type="module" src="/js/effects/ready-electric.mjs"></script></head>');
+  if (file === '404.html') html=html.replace('</body>',generalLegal.footer+'</body>');
+  if (html.includes('class="mm-ready-embers"')) {
+    html=html.replace('</head>','<script type="module" src="/js/effects/ready-light.mjs"></script></head>');
   }
   await writeFile(target,html.trim()+'\n');
 }
@@ -127,7 +127,7 @@ await output('studio/index.html',frame('studio',studioBody,studioAssets+'/studio
 for (const [file,direction] of [['uscita','diagonal'],['giu','down'],['destra','right']]) {
   await output(`start/icons/chevron-${file}.svg`,sharpChevron(direction,'').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
 }
-await output('start/index.html',frame('start',startPage(contact),'./styles.css','./start.js'));
+await output('start/index.html',frame('start',startPage(contact, generalLegal.footer),'./styles.css','./start.js'));
 await output('legal.html',frame('legal',generalLegal.page,'/legal.css','/js/legal-heading.mjs'));
 const cta = (section,id,href) => `<div class="mm-ending"><section class="mm-ready-section" id="${section}">${readyCard({id,href})}</section>${generalLegal.footer}</div>`;
 function populate(html,id,content) {

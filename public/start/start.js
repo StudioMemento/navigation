@@ -31,6 +31,19 @@ fitOnResize(document.querySelectorAll('.location-section, .explore-words'), (par
   for (const line of parent.querySelectorAll('.fit-heading, .explore-line')) fitInk(line,width);
 });
 
-fitOnResize(document.querySelectorAll('.location-fact'), (fact,width) => {
-  for (const line of fact.children) fitInk(line,width);
+// Keep one type size on all four lines; distribute only the missing width
+// between characters, using the loaded font and its real optical sizing.
+fitOnResize(document.querySelectorAll('.location-details'), details => {
+  const lines = [...details.querySelectorAll('.location-fact > *')];
+  const range = document.createRange();
+  for (const line of lines) line.style.removeProperty('--fact-tracking');
+  const widths = lines.map(line => {
+    range.selectNodeContents(line);
+    return range.getBoundingClientRect().width;
+  });
+  const target = Math.min(details.firstElementChild.clientWidth, Math.max(...widths));
+  lines.forEach((line, index) => {
+    const gaps = Math.max(1, [...line.textContent].length - 1);
+    line.style.setProperty('--fact-tracking', ((target - widths[index]) / gaps).toFixed(3) + 'px');
+  });
 });
