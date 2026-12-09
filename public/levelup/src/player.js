@@ -6,7 +6,6 @@ export function mountExperiencePlayer(root, items, onChoose) {
   const find = id => root.querySelector('#' + id);
   const slot = find('demo-slot'), panel = find('demo-panel'), dialog = find('demo-dialog');
   const mount = find('frame-mount'), poster = find('demo-poster'), title = find('demo-title');
-  const backdrop = root.querySelector('.demo-poster-ambient');
   const play = find('play-demo'), stop = find('stop-demo'), expand = find('expand-demo');
   const open = find('open-demo'), loading = find('demo-loading'), fallback = find('demo-fallback');
   const retry = find('retry-demo'), reveal = find('show-demo');
@@ -79,8 +78,6 @@ export function mountExperiencePlayer(root, items, onChoose) {
     const art = experienceArt(item.id);
     poster.srcset = art.srcset;
     poster.src = art.source;
-    backdrop.srcset = art.srcset;
-    backdrop.src = art.source;
     open.href = item.url;
     open.setAttribute('aria-label','Apri ' + item.title + ' in una nuova scheda');
     onChoose(item);

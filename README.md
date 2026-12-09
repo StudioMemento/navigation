@@ -1,4 +1,4 @@
-# Memento Design Studio · R76
+# Memento Design Studio · R77
 
 Il progetto contiene il sito statico per Vercel. La cartella `public/` è già pronta per la distribuzione.
 

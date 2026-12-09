@@ -6,9 +6,9 @@ export const SERVICES_URL = '/services/';
 export const benefits = [
   { id: 'web', domain: 'WEB DESIGN', title: ['Un sito che', 'parla di te.'], copy: 'Racconta ciò che fai.\nSemplifica il prossimo passo.', asset: 'domain-web', alt: 'Portatile, tablet e smartphone mostrano Hyper nelle viste responsive del configuratore Knives.' },
   { id: '3d', domain: '3D DESIGN', title: ['Ogni dettaglio,', 'da esplorare.'], copy: 'Dai forma ai tuoi prodotti.\nEsplorali da ogni angolo.', asset: 'domain-3d', alt: 'I componenti di Hyper sul pavimento dello studio, tra la trama del wireframe e le superfici opache del matcap.' },
-  { id: 'video', domain: 'VIDEO', title: ['La tua storia,', 'in movimento.'], copy: 'Dai ritmo al tuo messaggio.\nDal primo all’ultimo frame.', asset: 'domain-video', alt: 'Una Sony su treppiede in fibra di carbonio inquadra il flacone Auren, il petalo viola e il cartoncino Memento.' },
+  { id: 'video', domain: 'VIDEO', title: ['La tua storia,', 'in movimento.'], copy: 'Dai ritmo al tuo messaggio.\nDal primo all’ultimo frame.', asset: 'domain-video', alt: 'La camera sul treppiede riprende Auren sul set. La luce laterale attraversa il vetro, accanto al petalo e al marchio Memento.' },
   { id: 'visual', domain: 'VISUAL', title: ['Immagini che', 'parlano per te.'], copy: 'Mostra ciò che ti distingue.\nCon luce e dettagli.', asset: 'domain-visual', alt: 'Lo scatto finale del set Auren. La luce attraversa il flacone ambrato accanto al petalo e al marchio Memento.' },
-  { id: 'design', domain: 'DESIGN', title: ['Il tuo messaggio', 'prende forma.'], copy: 'Dai ordine alle tue idee.\nDal digitale alla stampa.', asset: 'domain-design', alt: 'Il menù Via Roma aperto affianca la griglia con i box tipografici alla pagina impaginata di Le Audaci.' },
+  { id: 'design', domain: 'DESIGN', title: ['Il tuo messaggio', 'prende forma.'], copy: 'Dai ordine alle tue idee.\nDal digitale alla stampa.', asset: 'domain-design', alt: 'Il menù a spirale di Via Roma aperto sulla doppia pagina Le Audaci, con i nomi delle pizze, gli ingredienti, i prezzi e la fotografia originali.' },
   { id: 'branding', domain: 'BRANDING', title: ['Un’identità', 'che si riconosce.'], copy: 'Il carattere del tuo brand.\nSu carta e schermo.', asset: 'domain-branding', alt: 'Carta intestata, cartellina, biglietti, dispositivi e campioni del coordinato Memento sul piano scuro.' },
 ];
 
@@ -18,7 +18,6 @@ export const visions = [
   {
     "id": "auren",
     "project": "Auren",
-    "focus": [70, 71],
     "before": "Sketch",
     "after": "Render",
     "title": "Il tuo prodotto, protagonista.",
@@ -28,7 +27,6 @@ export const visions = [
   {
     "id": "viaroma",
     "project": "Pizzeria Via Roma",
-    "focus": [72, 54],
     "before": "Layout",
     "after": "Menù brandizzato",
     "title": "La tua identità, ovunque.",
@@ -38,7 +36,6 @@ export const visions = [
   {
     "id": "mmt",
     "project": "MementoSL · HYQOS, KIMBO e XTREME",
-    "focus": [69, 64],
     "before": "Wireframe",
     "after": "Showroom digitale",
     "title": "La tua collezione, da scoprire.",
@@ -52,7 +49,7 @@ export const steps = [
     "id": "idea",
     "title": "Capiamo il tuo obiettivo.",
     "lead": "Da dove parti, dove vuoi arrivare.\nCominciamo da qui.",
-    "alt": "Una lente raccoglie tre fasci di luce ambrata e li mette a fuoco su un solo punto."
+    "alt": "Un brief iniziale raccoglie obiettivo, pubblico e necessità del cliente accanto a una fotografia di riferimento di Auren."
   },
   {
     "id": "progetto",
