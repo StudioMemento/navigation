@@ -1,87 +1,71 @@
-// The reveal, the line and the handle all read the same subpixel position.
 export function mountComparisons(grid) {
-  const hover = matchMedia('(any-hover:hover) and (any-pointer:fine)');
-  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
-  for (const type of ['dragstart', 'selectstart']) {
-    grid.addEventListener(type, event => event.preventDefault());
+  // At 0% the study is fully clipped. Native lazy loading may otherwise wait
+  // for the first drag before it starts downloading that layer.
+  function prepareStudy(scene) {
+    const study = scene.querySelector('.comparison-before img');
+    study.loading = 'eager';
+    study.decode?.().catch(() => {});
   }
+  const nearby = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      nearby.unobserve(entry.target);
+      prepareStudy(entry.target);
+    }
+  }, {rootMargin:'700px 0px'}) : null;
+
   for (const range of grid.querySelectorAll('input[type="range"]')) {
     const scene = range.closest('.comparison');
-    let resting = Number(range.defaultValue);
-    let displayed = resting, target = resting, frame = 0, lastTime = 0;
-    let press = null;
+    if (nearby) nearby.observe(scene);
+    else prepareStudy(scene);
+    let pointer = null;
 
     function paint(value) {
-      displayed = value;
-      scene.style.setProperty('--split', value.toFixed(3) + '%');
+      range.value = value;
+      scene.style.setProperty('--split', `${range.value}%`);
+      range.setAttribute('aria-valuetext', `${range.value}% ${scene.dataset.before}, ${100 - range.valueAsNumber}% ${scene.dataset.after}`);
     }
-    function describe(value) {
-      const percent = Math.round(value);
-      range.value = String(percent);
-      range.setAttribute('aria-valuetext', `${percent}% ${scene.dataset.before}, ${100-percent}% ${scene.dataset.after}`);
+    function paintPosition(event) {
+      paint(Math.round(100 * (event.clientX - pointer.left) / pointer.width));
     }
-    function tick(now) {
-      frame = 0;
-      const dt = Math.min(42, Math.max(0, now - lastTime));
-      lastTime = now;
-      const delay = press ? 36 : 105;
-      const next = target + (displayed - target) * Math.exp(-dt / delay);
-      if (Math.abs(next-target) < .025) { paint(target); return; }
-      paint(next);
-      frame = requestAnimationFrame(tick);
-    }
-    function moveTo(value, instant = false) {
-      target = value;
-      describe(value);
-      if (instant || reduced.matches) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-        paint(value);
-      } else if (!frame && displayed !== value) {
-        lastTime = performance.now();
-        frame = requestAnimationFrame(tick);
+    function move(event) {
+      if (event.pointerId !== pointer.id) return;
+      if (pointer.axis === 'pending') {
+        const dx = Math.abs(event.clientX - pointer.x), dy = Math.abs(event.clientY - pointer.y);
+        if (Math.max(dx,dy) < 5) return;
+        pointer.axis = dx > dy ? 'horizontal' : 'vertical';
       }
+      if (pointer.axis === 'horizontal') paintPosition(event);
     }
-    function position(event) {
-      const box = scene.getBoundingClientRect();
-      return Math.max(0, Math.min(100, (event.clientX - box.left) * 100 / box.width));
-    }
-    function finish(event, commit) {
-      if (press?.id !== event.pointerId) return;
-      if (commit && !press.vertical) resting = position(event);
-      press = null;
+    function finish(event) {
+      if (event.pointerId !== pointer.id) return;
+      if (event.type !== 'pointerup') paint(pointer.initial);
+      else if (pointer.axis !== 'vertical') paintPosition(event);
+      scene.removeEventListener('pointermove', move);
+      scene.removeEventListener('pointerup', finish);
+      scene.removeEventListener('pointercancel', finish);
+      scene.removeEventListener('lostpointercapture', finish);
+      pointer = null;
       if (scene.hasPointerCapture(event.pointerId)) scene.releasePointerCapture(event.pointerId);
-      moveTo(resting);
     }
     scene.addEventListener('pointerdown', event => {
-      if (!event.isPrimary || event.button !== 0) return;
-      event.preventDefault();
+      if (pointer || !event.isPrimary || event.button !== 0) return;
+      const {left,width} = scene.getBoundingClientRect();
       const touch = event.pointerType === 'touch';
-      if (!touch) range.focus({preventScroll:true});
-      press = {id:event.pointerId, x:event.clientX, y:event.clientY, touch, vertical:false};
+      pointer = {id:event.pointerId, x:event.clientX, y:event.clientY, left, width, initial:range.valueAsNumber, axis:touch ? 'pending' : 'horizontal'};
       scene.setPointerCapture(event.pointerId);
-      if (!touch) moveTo(position(event));
-    });
-    scene.addEventListener('pointermove', event => {
-      if (!press) {
-        if (event.pointerType === 'mouse' && !event.buttons && hover.matches && !reduced.matches) moveTo(position(event));
-        return;
+      if (!touch) {
+        event.preventDefault();
+        range.focus({preventScroll:true});
+        paintPosition(event);
       }
-      if (event.pointerId !== press.id || press.vertical) return;
-      if (press.touch) {
-        const dx = Math.abs(event.clientX - press.x), dy = Math.abs(event.clientY - press.y);
-        if (Math.max(dx,dy) < 6) return;
-        if (dy > dx) { press.vertical = true; moveTo(resting); return; }
-        press.touch = false;
-      }
-      moveTo(position(event));
+      // A resting card has no move handler. Vertical touch gestures belong to the page.
+      scene.addEventListener('pointermove', move);
+      scene.addEventListener('pointerup', finish);
+      scene.addEventListener('pointercancel', finish);
+      scene.addEventListener('lostpointercapture', finish);
     });
-    scene.addEventListener('pointerup', event => finish(event,true));
-    scene.addEventListener('pointercancel', event => finish(event,false));
-    scene.addEventListener('lostpointercapture', event => finish(event,false));
-    scene.addEventListener('pointerleave', () => { if (!press) moveTo(resting); });
-    range.addEventListener('input', () => { resting = range.valueAsNumber; moveTo(resting,true); });
-    reduced.addEventListener('change', () => { if (!press) moveTo(resting,true); });
-    moveTo(resting,true);
+    range.addEventListener('input', () => paint(range.valueAsNumber));
+    paint(range.valueAsNumber);
   }
 }
