@@ -6,7 +6,7 @@ export const SERVICES_URL = '/services/';
 export const benefits = [
   { id: 'web', domain: 'WEB DESIGN', title: ['Un sito che', 'parla di te.'], copy: 'Racconta ciò che fai.\nSemplifica il prossimo passo.', asset: 'domain-web', alt: 'Portatile, tablet e smartphone mostrano Hyper nelle viste responsive del configuratore Knives.' },
   { id: '3d', domain: '3D DESIGN', title: ['Ogni dettaglio,', 'da esplorare.'], copy: 'Dai forma ai tuoi prodotti.\nEsplorali da ogni angolo.', asset: 'domain-3d', alt: 'I componenti di Hyper sul pavimento dello studio, tra la trama del wireframe e le superfici opache del matcap.' },
-  { id: 'video', domain: 'VIDEO', title: ['La tua storia,', 'in movimento.'], copy: 'Dai ritmo al tuo messaggio.\nDal primo all’ultimo frame.', asset: 'domain-video', alt: 'Una Sony su treppiede riprende il passaggio di una barca lungo la banchina, nella luce della sera.' },
+  { id: 'video', domain: 'VIDEO', title: ['La tua storia,', 'in movimento.'], copy: 'Dai ritmo al tuo messaggio.\nDal primo all’ultimo frame.', asset: 'domain-video', alt: 'Lo spot Memento Food nel player di un monitor di montaggio. Sotto il fotogramma del panino si vedono i tagli delle clip, la testina di riproduzione e le tracce audio.' },
   { id: 'visual', domain: 'VISUAL', title: ['Immagini che', 'parlano per te.'], copy: 'Mostra ciò che ti distingue.\nCon luce e dettagli.', asset: 'domain-visual', alt: 'Lo scatto finale del set Auren. La luce attraversa il flacone ambrato accanto al petalo e al marchio Memento.' },
   { id: 'design', domain: 'DESIGN', title: ['Il tuo messaggio', 'prende forma.'], copy: 'Dai ordine alle tue idee.\nDal digitale alla stampa.', asset: 'domain-design', alt: 'Il menù a spirale di Via Roma aperto sulla doppia pagina Le Audaci, con i nomi delle pizze, gli ingredienti, i prezzi e la fotografia originali.' },
   { id: 'branding', domain: 'BRANDING', title: ['Un’identità', 'che si riconosce.'], copy: 'Il carattere del tuo brand.\nSu carta e schermo.', asset: 'domain-branding', alt: 'Carta intestata, cartellina, biglietti, dispositivi e campioni del coordinato Memento sul piano scuro.' },
@@ -22,7 +22,7 @@ export const visions = [
     "after": "Render",
     "title": "Il tuo prodotto, protagonista.",
     "copy": "Il suo valore, nei materiali e nei dettagli.",
-    "alt": "Auren in vetro ambrato con tappo in metallo dorato. Il confronto rivela lo studio a colori del flacone."
+    "alt": "Il flacone Auren in vetro ambrato rifrange la luce accanto al cofanetto, al petalo di iris e alle mouillette. Il confronto rivela il disegno a pennarello."
   },
   {
     "id": "viaroma",
@@ -31,7 +31,7 @@ export const visions = [
     "after": "Menù brandizzato",
     "title": "La tua identità, ovunque.",
     "copy": "Un solo stile, dalla carta allo schermo.",
-    "alt": "Il menù a spirale e quello su smartphone di Pizzeria Via Roma abbinano il marchio alle fotografie a colori delle pizze."
+    "alt": "Il coordinato di Pizzeria Via Roma su un piano di studio. Il menù a spirale, il sito sul telefono e il biglietto di prenotazione condividono il marchio."
   },
   {
     "id": "mmt",
@@ -40,7 +40,7 @@ export const visions = [
     "after": "Showroom digitale",
     "title": "La tua collezione, da scoprire.",
     "copy": "Esplora i prodotti prima di averli davanti.",
-    "alt": "Tre calzature platform MementoSL in pelle bordeaux, cognac e petrolio, con dettagli metallici."
+    "alt": "Tre calzature platform MementoSL, in pelle bordeaux, cognac e petrolio, con scatola, cartellino e campioni di pelle. Il confronto rivela la griglia dei modelli 3D."
   }
 ];
 

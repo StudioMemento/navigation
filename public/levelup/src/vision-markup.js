@@ -13,9 +13,11 @@ export function visionMarkup() {
       <div class="comparison" data-before="${escape(before)}" data-after="${escape(after)}">
         <div class="comparison-after">${image(id, 'after', alt)}</div>
         <div class="comparison-before" aria-hidden="true">${image(id, 'before')}</div>
-        <div class="comparison-divider" aria-hidden="true"><span class="comparison-grip">${sharpChevron('left', 'grip-chevron')}${sharpChevron('right', 'grip-chevron')}</span></div>
-        <label class="sr-only" for="range-${id}">${escape(project)}. Confronta ${escape(before)} e ${escape(after)}.</label>
-        <input id="range-${id}" type="range" min="0" max="100" value="0">
+        <div class="comparison-control">
+          <div class="comparison-divider" aria-hidden="true"><span class="comparison-grip">${sharpChevron('left', 'grip-chevron')}${sharpChevron('right', 'grip-chevron')}</span></div>
+          <label class="sr-only" for="range-${id}">${escape(project)}. Confronta ${escape(before)} e ${escape(after)}.</label>
+          <input id="range-${id}" type="range" min="0" max="100" value="0">
+        </div>
       </div>
       <div class="vision-copy">
         <h3 class="gradient-text" id="vision-${id}-title">${escape(title)}</h3>

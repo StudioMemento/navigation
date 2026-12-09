@@ -2,7 +2,8 @@
 export function photoURL(name, crop = 'desktop') {
   if (name.startsWith('home-')) return `/assets/home/${crop}/${name.slice(5)}.webp?v=67-cinema-glifi`;
   let revision = 74;
-  if (name.startsWith('case-') || ['domain-video','step-idea'].includes(name)) revision = 78;
+  if (name.startsWith('case-') || name === 'domain-video') revision = 79;
+  else if (name === 'step-idea') revision = 78;
   else if (name === 'domain-design') revision = 77;
   else if (name.startsWith('step-')) revision = 76;
   else if (crop === 'icons' || name.startsWith('domain-')) revision = 75;

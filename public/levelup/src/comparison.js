@@ -15,6 +15,7 @@ export function mountComparisons(grid) {
   }, {rootMargin:'700px 0px'}) : null;
 
   for (const range of grid.querySelectorAll('input[type="range"]')) {
+    const control = range.parentElement;
     const scene = range.closest('.comparison');
     if (nearby) nearby.observe(scene);
     else prepareStudy(scene);
@@ -22,14 +23,15 @@ export function mountComparisons(grid) {
 
     function paint(value) {
       range.value = value;
-      scene.style.setProperty('--split', `${range.value}%`);
+      scene.style.setProperty('--progress', range.valueAsNumber / 100);
+      scene.dataset.view = range.value === '0' ? 'after' : range.value === '100' ? 'before' : 'split';
       range.setAttribute('aria-valuetext', `${range.value}% ${scene.dataset.before}, ${100 - range.valueAsNumber}% ${scene.dataset.after}`);
     }
     function paintPosition(event) {
       paint(Math.round(100 * (event.clientX - pointer.left) / pointer.width));
     }
     function move(event) {
-      if (event.pointerId !== pointer.id) return;
+      if (pointer?.id !== event.pointerId) return;
       if (pointer.axis === 'pending') {
         const dx = Math.abs(event.clientX - pointer.x), dy = Math.abs(event.clientY - pointer.y);
         if (Math.max(dx,dy) < 5) return;
@@ -38,32 +40,33 @@ export function mountComparisons(grid) {
       if (pointer.axis === 'horizontal') paintPosition(event);
     }
     function finish(event) {
-      if (event.pointerId !== pointer.id) return;
+      if (pointer?.id !== event.pointerId) return;
       if (event.type !== 'pointerup') paint(pointer.initial);
       else if (pointer.axis !== 'vertical') paintPosition(event);
-      scene.removeEventListener('pointermove', move);
-      scene.removeEventListener('pointerup', finish);
-      scene.removeEventListener('pointercancel', finish);
-      scene.removeEventListener('lostpointercapture', finish);
+      control.removeEventListener('pointermove', move);
+      control.removeEventListener('pointerup', finish);
+      control.removeEventListener('pointercancel', finish);
+      control.removeEventListener('lostpointercapture', finish);
       pointer = null;
-      if (scene.hasPointerCapture(event.pointerId)) scene.releasePointerCapture(event.pointerId);
+      if (control.hasPointerCapture(event.pointerId)) control.releasePointerCapture(event.pointerId);
     }
-    scene.addEventListener('pointerdown', event => {
+    control.addEventListener('pointerdown', event => {
       if (pointer || !event.isPrimary || event.button !== 0) return;
-      const {left,width} = scene.getBoundingClientRect();
+      const {left,width} = control.getBoundingClientRect();
+      if (!width) return;
       const touch = event.pointerType === 'touch';
       pointer = {id:event.pointerId, x:event.clientX, y:event.clientY, left, width, initial:range.valueAsNumber, axis:touch ? 'pending' : 'horizontal'};
-      scene.setPointerCapture(event.pointerId);
+      control.setPointerCapture(event.pointerId);
       if (!touch) {
         event.preventDefault();
         range.focus({preventScroll:true});
         paintPosition(event);
       }
       // A resting card has no move handler. Vertical touch gestures belong to the page.
-      scene.addEventListener('pointermove', move);
-      scene.addEventListener('pointerup', finish);
-      scene.addEventListener('pointercancel', finish);
-      scene.addEventListener('lostpointercapture', finish);
+      control.addEventListener('pointermove', move);
+      control.addEventListener('pointerup', finish);
+      control.addEventListener('pointercancel', finish);
+      control.addEventListener('lostpointercapture', finish);
     });
     range.addEventListener('input', () => paint(range.valueAsNumber));
     paint(range.valueAsNumber);

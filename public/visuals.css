@@ -77,12 +77,22 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 }
 .mm-dock .mm-nav-icon {
   display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;
-  filter:grayscale(1) brightness(1.16);
+  filter:grayscale(1) brightness(1.26);
 }
-.mm-dock .mm-link[aria-current] {color:var(--mm-amber);}
+.mm-dock .mm-tile {
+  --rim:linear-gradient(148deg,#e9e9e27a,transparent 29%,#ffffff15 73%,#d1d1cb65);
+  background:rgb(8 8 9 / 46%);
+}
+.mm-dock .mm-link {
+  filter:drop-shadow(0 0 2px rgb(230 231 229 / 18%));
+}
+.mm-dock .mm-link:is([aria-current],:focus-visible) {
+  color:var(--mm-amber);filter:drop-shadow(0 0 2px #ffae67b3) drop-shadow(0 0 7px #ff795078);
+}
 .mm-dock .mm-link:is([aria-current],:focus-visible) .mm-nav-icon {filter:none;}
-.mm-link[aria-current] .mm-tile {
-  --rim:linear-gradient(142deg,#dfa579 0%,#796352 24%,#45382e 60%,#c88a60 100%);
+.mm-dock .mm-link[aria-current] .mm-tile {
+  background-color:rgb(6 5 4 / 78%);
+  --rim:linear-gradient(142deg,#ffdc9fb3 0%,#bc74345c 24%,transparent 60%,#ffa46896 100%);
 }
 @media (hover:hover) and (pointer:fine) {
   .mm-dock .mm-link:hover .mm-nav-icon {filter:none;}
