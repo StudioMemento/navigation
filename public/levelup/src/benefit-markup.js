@@ -16,7 +16,7 @@ export function benefitMarkup() {
         ${domainImage(item, index === 0)}
         <span class="caption-diffusion" aria-hidden="true"></span><span class="recessed-photo" aria-hidden="true"></span>
         <span class="benefit-domain mm-type">${escape(item.domain)}</span>${openChevron}
-        <div class="benefit-copy"><h2 class="gradient-text mm-type">${lines(item.title)}</h2><p>${escape(item.copy)}</p></div>
+        <div class="benefit-copy"><h2 class="gradient-text mm-type">${lines(item.title)}</h2><p>${lines(item.copy.split('\n'))}</p></div>
       </div></a>`;
   }).join('');
 }

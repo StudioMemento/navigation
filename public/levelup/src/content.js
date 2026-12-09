@@ -4,12 +4,12 @@ export const START_URL = '/start/';
 export const SERVICES_URL = '/services/';
 
 export const benefits = [
-  { id: 'web', domain: 'WEB DESIGN', title: ['Un sito che parla di te.'], copy: 'Racconta ciò che fai.\nRendi semplice il prossimo passo.', asset: 'domain-web', alt: "Sul tavolo, portatile, iPad e telefono mostrano tre viste responsive del configuratore Hyper." },
-  { id: '3d', domain: '3D DESIGN', title: ['Ogni dettaglio, da esplorare.'], copy: 'Dai forma ai tuoi prodotti.\nLasciali scoprire, ruotare, personalizzare.', asset: 'domain-3d', alt: "Sul display, il modello Hyper a metà fra wireframe e matcap. Due fogli con gli sketch sono distesi sul tavolo." },
-  { id: 'video', domain: 'VIDEO', title: ['La tua storia, in movimento.'], copy: 'Dai ritmo al tuo messaggio.\nDal primo sguardo all’ultimo frame.', asset: 'domain-video', alt: "Una Sony α6000 su treppiede riprende il flacone Auren, il petalo e la carta sul piccolo set fotografico." },
-  { id: 'visual', domain: 'VISUAL', title: ['Immagini che parlano per te.'], copy: 'Mostra ciò che ti distingue.\nCon luce, atmosfera e dettagli.', asset: 'domain-visual', alt: "L’inquadratura finale del set Auren con il flacone ambrato, il petalo viola e la carta avorio." },
-  { id: 'design', domain: 'DESIGN', title: ['Il tuo messaggio prende forma.'], copy: 'Dai ordine alle tue idee.\nGrafiche chiare, dal digitale alla stampa.', asset: 'domain-design', alt: "Un foglio appoggiato sul tavolo mostra la griglia, le colonne e i box per la tipografia." },
-  { id: 'branding', domain: 'BRANDING', title: ['Un’identità che si riconosce.'], copy: 'Esprimi il carattere del tuo brand.\nCon coerenza, in ogni incontro.', asset: 'domain-branding', alt: "Il coordinato nero e bianco di Memento è disposto sul piano nella luce calda laterale." },
+  { id: 'web', domain: 'WEB DESIGN', title: ['Un sito che', 'parla di te.'], copy: 'Racconta ciò che fai.\nSemplifica il prossimo passo.', asset: 'domain-web', alt: 'Portatile, tablet e smartphone mostrano Hyper nelle viste responsive del configuratore Knives.' },
+  { id: '3d', domain: '3D DESIGN', title: ['Ogni dettaglio,', 'da esplorare.'], copy: 'Dai forma ai tuoi prodotti.\nEsplorali da ogni angolo.', asset: 'domain-3d', alt: 'I componenti di Hyper sul pavimento dello studio, tra la trama del wireframe e le superfici opache del matcap.' },
+  { id: 'video', domain: 'VIDEO', title: ['La tua storia,', 'in movimento.'], copy: 'Dai ritmo al tuo messaggio.\nDal primo all’ultimo frame.', asset: 'domain-video', alt: 'Una Sony su treppiede in fibra di carbonio inquadra il flacone Auren, il petalo viola e il cartoncino Memento.' },
+  { id: 'visual', domain: 'VISUAL', title: ['Immagini che', 'parlano per te.'], copy: 'Mostra ciò che ti distingue.\nCon luce e dettagli.', asset: 'domain-visual', alt: 'Lo scatto finale del set Auren. La luce attraversa il flacone ambrato accanto al petalo e al marchio Memento.' },
+  { id: 'design', domain: 'DESIGN', title: ['Il tuo messaggio', 'prende forma.'], copy: 'Dai ordine alle tue idee.\nDal digitale alla stampa.', asset: 'domain-design', alt: 'Il menù Via Roma aperto affianca la griglia con i box tipografici alla pagina impaginata di Le Audaci.' },
+  { id: 'branding', domain: 'BRANDING', title: ['Un’identità', 'che si riconosce.'], copy: 'Il carattere del tuo brand.\nSu carta e schermo.', asset: 'domain-branding', alt: 'Carta intestata, cartellina, biglietti, dispositivi e campioni del coordinato Memento sul piano scuro.' },
 ];
 
 export const serviceUrl = item => `${SERVICES_URL}#${item.id}`;
@@ -77,7 +77,7 @@ export const experiences = [
   { id: 'productvis', title: 'ProductVis', categories: ['Player 3D', 'Configuratore 3D'], url: 'https://productvis.vercel.app/' },
 ];
 
-// The dock uses square icons and the player uses widescreen covers.
+// The dock crops to the glass edge. The player shows the complete icon photograph.
 export function experienceArt(id) {
   const icon = photoURL(id, 'icons');
   const small = photoURL(id + '-640', 'icons');

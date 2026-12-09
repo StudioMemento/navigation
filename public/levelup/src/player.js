@@ -79,7 +79,6 @@ export function mountExperiencePlayer(root, items, onChoose) {
     const art = experienceArt(item.id);
     poster.srcset = art.srcset;
     poster.src = art.source;
-    backdrop.sizes = poster.sizes;
     backdrop.srcset = art.srcset;
     backdrop.src = art.source;
     open.href = item.url;
