@@ -17,7 +17,7 @@ function appTile(item,index,copy) {
   const image = document.createElement('img');
   image.src = experienceArt(item.id).icon;
   image.alt = '';
-  image.width = image.height = 192;
+  image.width = image.height = 448;
   image.decoding = 'async';
   image.draggable = false;
   symbol.append(image);

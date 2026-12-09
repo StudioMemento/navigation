@@ -79,7 +79,9 @@ export function mountExperiencePlayer(root, items, onChoose) {
     const art = experienceArt(item.id);
     poster.srcset = art.srcset;
     poster.src = art.source;
-    backdrop.src = art.icon;
+    backdrop.sizes = poster.sizes;
+    backdrop.srcset = art.srcset;
+    backdrop.src = art.source;
     open.href = item.url;
     open.setAttribute('aria-label','Apri ' + item.title + ' in una nuova scheda');
     onChoose(item);

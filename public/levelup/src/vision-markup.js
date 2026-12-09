@@ -17,7 +17,7 @@ export function visionMarkup() {
         </div>
         <div class="comparison-divider" aria-hidden="true"><span class="comparison-grip">${chevronMark('left','grip-chevron')}${chevronMark('right','grip-chevron')}</span></div>
         <label class="sr-only" for="range-${id}">${escape(project)}. Confronta ${escape(before)} e ${escape(after)}.</label>
-        <input id="range-${id}" type="range" min="0" max="100" value="50">
+        <input id="range-${id}" type="range" min="0" max="100" value="69">
       </div>
       <div class="vision-copy">
         <h3 class="gradient-text mm-type" id="vision-${id}-title">${escape(title)}</h3>

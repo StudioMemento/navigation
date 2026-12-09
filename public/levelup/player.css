@@ -96,7 +96,7 @@
 }
 @supports (width:1cqh) {
   #demo-poster {
-    width:min(100cqw,100cqh);height:auto;aspect-ratio:1;
+    width:min(100cqw,177.7778cqh);height:auto;aspect-ratio:16/9;
     --poster-x:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
     --poster-y:linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);
     -webkit-mask-image:var(--poster-x),var(--poster-y);mask-image:var(--poster-x),var(--poster-y);

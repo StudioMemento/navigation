@@ -1,7 +1,7 @@
 // Filenames identify the same photograph across the art-directed exports.
 export function photoURL(name, crop = 'desktop') {
   if (name.startsWith('home-')) return `/assets/home/${crop}/${name.slice(5)}.webp?v=67-cinema-glifi`;
-  return `/levelup/assets/${crop}/${name}.webp`;
+  return `/levelup/assets/${crop}/${name}.webp?v=74`;
 }
 const phone = '(max-width:767px)';
 export const homePortraitMedia = '(max-aspect-ratio:25/27)';
