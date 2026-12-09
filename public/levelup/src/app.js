@@ -2,6 +2,7 @@ import { mountScrollStack } from './scroll-stack.js';
 import { fitInk, fitOnResize } from '../../js/fit-ink.mjs';
 import { escape, benefitMarkup, benefitArrows } from './benefit-markup.js';
 import { benefits, experiences, contactUrl } from './content.js';
+import { mountComparisons } from './comparison.js';
 import { visionMarkup } from './vision-markup.js';
 import { Slider, bindDots } from '/js/slider.mjs';
 import { mountExperiencePlayer } from './player.js';
@@ -36,16 +37,7 @@ mountExperiencePlayer($('.experience-player'), experiences, item => {
   $('#announcement').textContent = item.title + '. Esperienza selezionata.';
 });
 
-for (const range of visionGrid.querySelectorAll('input[type="range"]')) {
-  const comparison = range.closest('.comparison');
-  const update = () => {
-    const value = Number(range.value);
-    comparison.style.setProperty('--split', value + '%');
-    range.setAttribute('aria-valuetext', `${value}% ${comparison.dataset.before}, ${100 - value}% ${comparison.dataset.after}`);
-  };
-  range.addEventListener('input', update);
-  update();
-}
+mountComparisons(visionGrid);
 
 const headings = [...document.querySelectorAll('[data-fit]')];
 const phone = matchMedia('(max-width:767px)');

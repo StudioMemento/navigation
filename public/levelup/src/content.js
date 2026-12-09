@@ -18,6 +18,7 @@ export const visions = [
   {
     "id": "auren",
     "project": "Auren",
+    "focus": [70, 71],
     "before": "Sketch",
     "after": "Render",
     "title": "Il tuo prodotto, protagonista.",
@@ -27,20 +28,22 @@ export const visions = [
   {
     "id": "viaroma",
     "project": "Pizzeria Via Roma",
+    "focus": [72, 54],
     "before": "Layout",
     "after": "Menù brandizzato",
     "title": "La tua identità, ovunque.",
-    "copy": "Un solo stile, dal packaging allo schermo.",
-    "alt": "La griglia di impaginazione del menù di Via Roma e la copertina finita con il marchio della pizzeria."
+    "copy": "Un solo stile, dalla carta allo schermo.",
+    "alt": "La copertina a spirale di Via Roma e il menù sul telefono passano dalla griglia grafica al progetto finito."
   },
   {
     "id": "mmt",
-    "project": "MementoSL · MMT",
+    "project": "MementoSL · HYQOS, KIMBO e XTREME",
+    "focus": [69, 64],
     "before": "Wireframe",
     "after": "Showroom digitale",
     "title": "La tua collezione, da scoprire.",
     "copy": "Esplora i prodotti prima di averli davanti.",
-    "alt": "La mesh e la vista showroom della stessa sneaker MMT, allineate sulla suola."
+    "alt": "HYQOS, KIMBO e XTREME dal catalogo MementoSL, dalla mesh alla pelle nera con i dettagli in metallo."
   }
 ];
 
@@ -49,19 +52,19 @@ export const steps = [
     "id": "idea",
     "title": "Capiamo il tuo obiettivo.",
     "lead": "Da dove parti, dove vuoi arrivare.\nCominciamo da qui.",
-    "alt": "Nel salotto Memento, carta e penna sul tavolino fra le poltrone."
+    "alt": "Una lente raccoglie tre fasci di luce ambrata e li mette a fuoco su un solo punto."
   },
   {
     "id": "progetto",
     "title": "Definiamo il progetto.",
     "lead": "Scegliamo insieme cosa realizzare.\nE come farlo funzionare per te.",
-    "alt": "Sullo schermo della postazione Memento, una mappa collega l’idea a contenuti, formato e tempi."
+    "alt": "Fogli di progetto traslucidi sovrappongono griglia, impaginazione e campione colore."
   },
   {
     "id": "preventivo",
     "title": "Prepariamo l’offerta.",
     "lead": "Attività, tempi e costi.\nTutto chiaro, prima di iniziare.",
-    "alt": "Nel salotto dello studio, due caffè e una cartellina chiusa sul tavolo rotondo."
+    "alt": "Una cartellina su misura raccoglie le prove di campagna Auren, il prospetto dell’offerta e i campioni dei materiali."
   }
 ];
 
