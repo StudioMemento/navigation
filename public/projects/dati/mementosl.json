@@ -1,0 +1,74 @@
+{
+  "id": "mementosl",
+  "order": 6,
+  "title": "Memento Metaverse",
+  "domains": [
+    "web",
+    "3d",
+    "design"
+  ],
+  "format": "Esperienza web",
+  "layout": "wide",
+  "cover": {
+    "src": "/projects/assets/mementosl/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/mementosl/cover-small.webp",
+    "smallWidth": 320,
+    "wide": {
+      "src": "/projects/assets/mementosl/cover-wide.webp",
+      "width": 960,
+      "height": 472,
+      "small": "/projects/assets/mementosl/cover-wide-small.webp",
+      "smallWidth": 480
+    }
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/clothing-vito/01.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-vito/01-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Metaverse · VITO"
+    },
+    {
+      "src": "/projects/assets/mementosl/exp-02.webp",
+      "width": 1200,
+      "height": 750,
+      "alt": "Memento Metaverse · HYQOS nello showroom",
+      "small": "/projects/assets/mementosl/exp-02-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/footwear-jordan/03.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/footwear-jordan/03-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Metaverse · JORDAN"
+    },
+    {
+      "src": "/projects/assets/clothing-vito/06.webp",
+      "width": 1254,
+      "height": 1254,
+      "small": "/projects/assets/clothing-vito/06-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Metaverse · VITO in matcap"
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://mementosl.vercel.app/",
+      "embed": "https://mementosl.vercel.app/"
+    }
+  ],
+  "vision": {
+    "index": 2,
+    "copy": "Lo showroom separa abbigliamento e calzature. Ogni articolo si può osservare da più angoli e nella vista wireframe, che rende leggibile la costruzione del modello."
+  },
+  "experienceProject": true
+}

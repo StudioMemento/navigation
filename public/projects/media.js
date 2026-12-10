@@ -14,7 +14,8 @@ function srcset(image) {
 
 export function photo(image, {gallery = false, eager = false, alt = '', className = '', sizes = gallerySizes} = {}) {
   const attr = gallery ? 'data-' : '';
-  const preview = gallery ? ' data-slider-art data-preview="' + escapeHTML(image.small || image.src) + '"' : '';
+  // Assign the final responsive candidate once, before the slide enters the frame.
+  const preview = gallery ? ' data-slider-art' : '';
   return `<img class="${className}" ${attr}src="${escapeHTML(image.src)}" ${attr}srcset="${srcset(image)}" sizes="${sizes}"
     width="${image.width}" height="${image.height}" alt="${escapeHTML(alt)}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" draggable="false"${preview}>`;
 }

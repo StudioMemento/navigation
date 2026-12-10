@@ -354,3 +354,23 @@ html[data-memento-native] :focus:not(.cut-frame) {outline-offset:0;}
 .mm-key-cue[hidden] {display:none!important;}
 @media (forced-colors:active) {.mm-key-cue {forced-color-adjust:none;background:Highlight;}}
 @media print {.mm-key-cue {display:none;}}
+
+/* Keep the small masked silhouettes on one paint layer during touch scrolling. */
+@media (forced-colors:none) and (hover:none), (forced-colors:none) and (pointer:coarse) {
+  html[data-memento-native] .mm-ink-mark:not(svg) {
+    background-color:#d6d1ca!important;background-image:linear-gradient(155deg,#fff8ed 10%,#d1cbc3 62%,#8d8882 100%)!important;
+    background-size:100% 100%!important;background-repeat:no-repeat!important;
+    filter:none!important;backface-visibility:hidden;
+  }
+}
+@media (forced-colors:none) and (hover:none), (forced-colors:none) and (pointer:coarse) {
+  html[data-memento-native] :is(.project-tile[data-phone-focus],.mm-tab[data-mm-hover],button:active,summary:active) .mm-ink-mark:not(svg) {
+    background-image:linear-gradient(155deg,#fff3de 10%,#f1c9a2 64%,#b68662 100%)!important;
+  }
+  /* Match the vectors used by the desktop masks without repainting a mask while the page scrolls. */
+  html[data-memento-native] :is(.mm-chevron[data-chevron],.open-chevron.mm-ink-mark,.faq-chevron.mm-ink-mark) {-webkit-mask:none;mask:none;clip-path:var(--touch-chevron);}
+  :is([data-chevron=diagonal],.open-chevron.mm-ink-mark) {--touch-chevron:polygon(0 0,100% 0,100% 100%,92.97% 75.78%,89.84% 10.16%,24.22% 7.03%);}
+  :is([data-chevron=right],.faq-chevron.mm-ink-mark) {--touch-chevron:polygon(0 0,100% 50%,0 100%,17.1875% 84.375%,79.6875% 50%,17.1875% 15.625%);}
+  [data-chevron=left] {--touch-chevron:polygon(100% 100%,0 50%,100% 0,82.8125% 15.625%,20.3125% 50%,82.8125% 84.375%);}
+  html[data-memento-native] .explore-link>.explore-chevron {inset:auto auto 0 50%;width:var(--arrow-size);height:calc(var(--arrow-size) * .5);transform:translateX(-50%);-webkit-mask:none;mask:none;clip-path:polygon(0 0,50% 100%,100% 0,84.375% 17.1875%,50% 79.6875%,15.625% 17.1875%);background:linear-gradient(155deg,#fff8ed,#aba59e);}
+}

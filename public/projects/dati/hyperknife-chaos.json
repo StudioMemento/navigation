@@ -1,11 +1,11 @@
 {
   "id": "hyperknife-chaos",
-  "order": 20,
+  "order": 42,
   "title": "HyperKnife Chaos",
   "domains": [
     "3d",
     "video",
-    "design"
+    "visual"
   ],
   "format": "Film di prodotto",
   "layout": "square",

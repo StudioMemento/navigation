@@ -1,0 +1,59 @@
+{
+  "id": "voxel-noir",
+  "order": 20,
+  "title": "Voxel Noir",
+  "domains": [
+    "web",
+    "3d",
+    "visual"
+  ],
+  "format": "Esperienza web",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/voxel-noir/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/voxel-noir/cover-small.webp",
+    "smallWidth": 320
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/voxel-noir/exp-01.webp",
+      "width": 1200,
+      "height": 750,
+      "alt": "Voxel Noir · Workstation in voxel",
+      "small": "/projects/assets/voxel-noir/exp-01-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/voxel-noir/exp-02.webp",
+      "width": 1200,
+      "height": 800,
+      "alt": "Voxel Noir · Reference fotografica",
+      "small": "/projects/assets/voxel-noir/exp-02-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/voxel-noir/exp-03.webp",
+      "width": 1200,
+      "height": 750,
+      "alt": "Voxel Noir · Controlli dello shading",
+      "small": "/projects/assets/voxel-noir/exp-03-small.webp",
+      "smallWidth": 650
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://shadingref.vercel.app/",
+      "embed": "https://shadingref.vercel.app/"
+    }
+  ],
+  "vision": {
+    "index": 1,
+    "copy": "La workstation si può osservare come mesh originale o in voxel. Il confronto con la reference fotografica rende visibile come cambia la resa della luce."
+  },
+  "experienceProject": true
+}

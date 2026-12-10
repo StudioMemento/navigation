@@ -1,3 +1,4 @@
+import {bindScrollCue} from '../js/scroll-cue.js';
 import {icon} from '../js/interface-icons.mjs';
 
 export function documentReader(media) {
@@ -5,7 +6,8 @@ export function documentReader(media) {
   reader.className = 'paper-reader';
   reader.setAttribute('role','group');
   reader.setAttribute('aria-label', media.label);
-  reader.innerHTML = `<div class="paper-viewport"><div class="paper-sheet"><img alt="" decoding="async" draggable="false"></div></div>
+  reader.innerHTML = `<div class="paper-stage"><div class="paper-viewport" id="project-pdf-page" tabindex="0" aria-label="Pagina del documento"><div class="paper-sheet"><img alt="" decoding="async" draggable="false"></div></div>
+    <div class="mm-scrollbar paper-scrollbar" data-paper-cue role="scrollbar" aria-label="Scorri la pagina del documento" aria-controls="project-pdf-page" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" hidden><span class="mm-scrollbar-thumb" aria-hidden="true"></span></div></div>
     <div class="paper-controls" role="group" aria-label="Pagine del documento">
       <button type="button" data-prev aria-label="Pagina precedente">${icon('left')}</button>
       <label><span class="sr-only">Pagina</span><select aria-label="Pagina"></select><span class="paper-total"></span></label>
@@ -13,6 +15,9 @@ export function documentReader(media) {
       <button type="button" data-zoom aria-label="Ingrandisci la pagina" aria-pressed="false">＋</button>
     </div>`;
   const viewport = reader.querySelector('.paper-viewport');
+  const controller = new AbortController();
+  const measure = bindScrollCue(reader.querySelector('[data-paper-cue]'),{viewport,content:viewport.firstElementChild,signal:controller.signal});
+  reader.dispose = () => controller.abort();
   const img = reader.querySelector('img');
   const select = reader.querySelector('select');
   const previous = reader.querySelector('[data-prev]'), next = reader.querySelector('[data-next]');
@@ -35,6 +40,7 @@ export function documentReader(media) {
     previous.disabled = !index;
     next.disabled = index === count-1;
     viewport.scrollTo(0,0);
+    measure();
   }
   previous.onclick = () => show(index-1);
   next.onclick = () => show(index+1);
@@ -52,7 +58,7 @@ export function documentReader(media) {
     event.preventDefault();
     show(index + (event.key === 'ArrowRight' ? 1 : -1));
   });
-  img.onload = () => reader.dispatchEvent(new Event('load'));
+  img.onload = () => {measure();reader.dispatchEvent(new Event('load'));};
   img.onerror = () => reader.dispatchEvent(new Event('error'));
   show(0);
   return reader;

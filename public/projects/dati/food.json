@@ -1,0 +1,82 @@
+{
+  "id": "food",
+  "order": 1,
+  "title": "Memento Food",
+  "domains": [
+    "web",
+    "3d",
+    "design"
+  ],
+  "format": "Esperienza web",
+  "layout": "wide",
+  "cover": {
+    "src": "/projects/assets/food/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/food/cover-small.webp",
+    "smallWidth": 320,
+    "wide": {
+      "src": "/projects/assets/food/cover-wide.webp",
+      "width": 960,
+      "height": 472,
+      "small": "/projects/assets/food/cover-wide-small.webp",
+      "smallWidth": 480
+    }
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/food/exp-01.webp",
+      "width": 1254,
+      "height": 1254,
+      "alt": "Memento Food · Panino esploso",
+      "small": "/projects/assets/food/exp-01-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/food/exp-02.webp",
+      "width": 1200,
+      "height": 750,
+      "alt": "Memento Food · Menù dei panini",
+      "small": "/projects/assets/food/exp-02-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/food/exp-03.webp",
+      "width": 1500,
+      "height": 1000,
+      "alt": "Memento Food · Esterno del locale",
+      "small": "/projects/assets/food/exp-03-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/food/exp-04.webp",
+      "width": 1500,
+      "height": 844,
+      "alt": "Memento Food · Sala",
+      "small": "/projects/assets/food/exp-04-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/food/exp-05.webp",
+      "width": 1500,
+      "height": 1000,
+      "alt": "Memento Food · Cucina",
+      "small": "/projects/assets/food/exp-05-small.webp",
+      "smallWidth": 650
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://mementofood.vercel.app/",
+      "embed": "https://mementofood.vercel.app/"
+    }
+  ],
+  "vision": {
+    "index": 1,
+    "copy": "Il panino esploso apre il menù. La carrellata permette di passare dagli ingredienti al prodotto finito, prima di ritrovare il bancone e la sala."
+  },
+  "experienceProject": true
+}

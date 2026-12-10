@@ -1,10 +1,9 @@
 import {escapeHTML, photo} from './media.js';
-import {domainLabel} from './catalogue-markup.js';
 import {icon} from '../js/interface-icons.mjs';
 
 const labels = {
   web: ['Avvia l’esperienza','play'], video: ['Guarda il film','play'],
-  model: ['Esplora il modello','cube'], pdf: ['Sfoglia il documento','book']
+  model: ['Esplora il modello','cube'], sketchfab: ['Esplora il modello','cube'], pdf: ['Sfoglia il documento','book']
 };
 
 export function playerMarkup(project, index = 0) {
@@ -20,7 +19,7 @@ export function playerMarkup(project, index = 0) {
   </div>
   <dialog class="experience-dialog" role="group" aria-label="${name}">
     <div class="experience-board cut-frame mm-tab" data-type="${media.type}" aria-label="${name}" role="group">
-      <div class="experience-poster">${photo(media.poster || project.gallery[0],{eager:true})}</div>
+      <div class="experience-poster">${photo(media.poster || project.gallery[0],{eager:true,className:(media.poster || project.gallery[0]).alpha?'art-alpha':''})}</div>
       <div class="experience-stage"></div>
       <button class="experience-start" type="button" data-action="experience-start"><span class="experience-play">${icon(mark)}</span><span class="experience-start-label">${escapeHTML(media.actionLabel || start)}</span></button>
       <p class="experience-status" role="status" hidden></p>
@@ -30,25 +29,29 @@ export function playerMarkup(project, index = 0) {
   </dialog>`;
 }
 
-function galleryMarkup(project) {
-  const {gallery, title} = project;
-  const slides = gallery.map((item, index) => `<button type="button" class="gallery-slide mm-tab" aria-label="Immagine ${index+1} di ${gallery.length}" data-photo="${index}">
-    <span class="mm-slide-face cut-frame">${photo(item,{alt:item.alt, gallery:true, className:'gallery-photo'})}</span></button>`).join('');
-  const dots = gallery.length > 1 ? '<div class="gallery-dots" role="group" aria-label="Scegli un’immagine">' +
-    Array.from({length:Math.min(7,gallery.length)}, (_, i) => `<button type="button" data-dot="${i}" aria-pressed="${i===0}" aria-label="Immagine ${i+1} di ${gallery.length}"></button>`).join('') + '</div>' : '';
-  return `<section class="project-gallery" aria-label="Immagini di ${escapeHTML(title)}">
-    <div class="gallery-carousel" role="region" aria-roledescription="carosello" aria-label="Immagini del progetto"><div class="carousel-stage">${slides}</div></div>${dots}</section>`;
+function galleryMarkup({gallery, title}) {
+  const ratios = gallery.map(art => art.width / art.height);
+  const square = ratios.filter(ratio => Math.abs(ratio - 1) <= .035).length > ratios.length / 2;
+  const aspect = square ? 1 : ratios.reduce((sum, ratio) => sum + ratio, 0) / ratios.length;
+  const count = gallery.length;
+  const slides = gallery.map((item,index) => {
+    const relative = ratios[index] / aspect;
+    const fill = Math.abs(relative - 1) > .001 ? `<span class="gallery-fill" aria-hidden="true">${photo(item,{gallery:true,className:'gallery-fill-img'})}</span>` : '';
+    return `<button type="button" class="gallery-slide mm-tab" aria-label="Immagine ${index+1} di ${count}" data-photo="${index}" style="--art-width:${(Math.min(1,relative)*100).toFixed(3)}%;--art-height:${(Math.min(1,1/relative)*100).toFixed(3)}%"><span class="mm-slide-face cut-frame">${fill}${photo(item,{alt:item.alt,gallery:true,className:item.alpha?'gallery-photo art-alpha':'gallery-photo'})}</span></button>`;
+  }).join('');
+  const dots = count>1 ? `<div class="gallery-dots" style="--dot-count:${count}" role="group" aria-label="Scegli un’immagine">${gallery.map((_,i)=>`<button type="button" data-dot="${i}" tabindex="${i===0?0:-1}" aria-pressed="${i===0}" aria-label="Immagine ${i+1} di ${count}"></button>`).join('')}</div>` : '';
+  return `<section class="project-gallery" style="--gallery-aspect:${aspect.toFixed(5)}" aria-label="Immagini di ${escapeHTML(title)}"><div class="gallery-carousel" data-direct-drag role="region" aria-roledescription="carosello" aria-label="Immagini del progetto"><div class="carousel-stage">${slides}</div></div>${dots}</section>`;
 }
 
 export function detailMarkup(project) {
   const name = escapeHTML(project.title);
   const vision = project.vision;
-  return `<header class="project-heading content-width"><p class="project-domains">${domainLabel(project)}</p>
+  return `<header class="project-heading content-width">
     <h2 id="selected-title" class="mm-type" aria-label="${name}">${name}</h2></header>
     ${project.players.length ? `<section class="experience-section content-width" aria-label="Player di ${name}">${playerMarkup(project)}</section>` : ''}
     ${galleryMarkup(project)}
     <section class="vision-section content-width cut-frame mm-tab" aria-labelledby="vision-heading">
-      ${photo(project.gallery[vision.index],{className:'vision-image'})}
+      ${photo(project.gallery[vision.index],{className:project.gallery[vision.index].alpha?'vision-image art-alpha':'vision-image'})}
       <div class="vision-body"><h3 id="vision-heading" class="mm-type">VISION</h3><p>${escapeHTML(vision.copy)}</p></div>
     </section>`;
 }

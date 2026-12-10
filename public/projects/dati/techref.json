@@ -1,0 +1,73 @@
+{
+  "id": "techref",
+  "order": 18,
+  "title": "TechRef",
+  "domains": [
+    "web",
+    "design"
+  ],
+  "format": "Esperienza web",
+  "layout": "wide",
+  "cover": {
+    "src": "/projects/assets/techref/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/techref/cover-small.webp",
+    "smallWidth": 320,
+    "wide": {
+      "src": "/projects/assets/techref/cover-wide.webp",
+      "width": 960,
+      "height": 472,
+      "small": "/projects/assets/techref/cover-wide-small.webp",
+      "smallWidth": 480
+    }
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/techref/exp-01.webp",
+      "width": 1100,
+      "height": 733,
+      "alt": "TechRef · Display",
+      "small": "/projects/assets/techref/exp-01-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/techref/exp-02.webp",
+      "width": 1200,
+      "height": 750,
+      "alt": "TechRef · Categorie",
+      "small": "/projects/assets/techref/exp-02-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/techref/exp-03.webp",
+      "width": 1200,
+      "height": 750,
+      "alt": "TechRef · Schede GPU",
+      "small": "/projects/assets/techref/exp-03-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/techref/exp-04.webp",
+      "width": 1200,
+      "height": 750,
+      "alt": "TechRef · Elenco prodotti",
+      "small": "/projects/assets/techref/exp-04-small.webp",
+      "smallWidth": 650
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://techref.vercel.app/",
+      "embed": "https://techref.vercel.app/"
+    }
+  ],
+  "vision": {
+    "index": 2,
+    "copy": "Dalle categorie si entra nei singoli prodotti. Le schede raccolgono specifiche e confronti, con la stessa struttura per display, processori e schede grafiche."
+  },
+  "experienceProject": true
+}

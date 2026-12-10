@@ -1,0 +1,65 @@
+{
+  "id": "design-reference",
+  "order": 19,
+  "title": "Design Reference",
+  "domains": [
+    "web",
+    "design"
+  ],
+  "format": "Esperienza web",
+  "layout": "wide",
+  "cover": {
+    "src": "/projects/assets/design-reference/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/design-reference/cover-small.webp",
+    "smallWidth": 320,
+    "wide": {
+      "src": "/projects/assets/design-reference/cover-wide.webp",
+      "width": 960,
+      "height": 472,
+      "small": "/projects/assets/design-reference/cover-wide-small.webp",
+      "smallWidth": 480
+    }
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/design-reference/exp-01.webp",
+      "width": 1200,
+      "height": 750,
+      "alt": "Design Reference · Esempi di interfaccia",
+      "small": "/projects/assets/design-reference/exp-01-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/design-reference/exp-02.webp",
+      "width": 1200,
+      "height": 750,
+      "alt": "Design Reference · Pattern interattivo",
+      "small": "/projects/assets/design-reference/exp-02-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/design-reference/exp-03.webp",
+      "width": 1200,
+      "height": 750,
+      "alt": "Design Reference · Costruzione del componente",
+      "small": "/projects/assets/design-reference/exp-03-small.webp",
+      "smallWidth": 650
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://designreference.vercel.app/",
+      "embed": "https://designreference.vercel.app/"
+    }
+  ],
+  "vision": {
+    "index": 1,
+    "copy": "La raccolta affianca esempi interattivi, definizioni e istruzioni di costruzione. Con i token si osserva come una scelta di stile si propaga nell’interfaccia."
+  },
+  "experienceProject": true
+}

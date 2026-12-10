@@ -1,6 +1,6 @@
 {
   "id": "desk",
-  "order": 4,
+  "order": 26,
   "title": "Desk",
   "domains": [
     "3d",
@@ -29,7 +29,8 @@
       "height": 864,
       "small": "/projects/assets/desk/01-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 1"
+      "alt": "Desk · Vista del progetto 1",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/02.webp",
@@ -37,7 +38,8 @@
       "height": 864,
       "small": "/projects/assets/desk/02-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 2"
+      "alt": "Desk · Vista del progetto 2",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/03.webp",
@@ -45,7 +47,8 @@
       "height": 864,
       "small": "/projects/assets/desk/03-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 3"
+      "alt": "Desk · Vista del progetto 3",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/04.webp",
@@ -53,7 +56,8 @@
       "height": 864,
       "small": "/projects/assets/desk/04-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 4"
+      "alt": "Desk · Vista del progetto 4",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/05.webp",
@@ -61,7 +65,8 @@
       "height": 864,
       "small": "/projects/assets/desk/05-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 5"
+      "alt": "Desk · Vista del progetto 5",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/06.webp",
@@ -69,7 +74,8 @@
       "height": 864,
       "small": "/projects/assets/desk/06-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 6"
+      "alt": "Desk · Vista del progetto 6",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/07.webp",
@@ -77,7 +83,8 @@
       "height": 864,
       "small": "/projects/assets/desk/07-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 7"
+      "alt": "Desk · Vista del progetto 7",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/08.webp",
@@ -85,7 +92,8 @@
       "height": 864,
       "small": "/projects/assets/desk/08-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 8"
+      "alt": "Desk · Vista del progetto 8",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/09.webp",
@@ -93,7 +101,8 @@
       "height": 864,
       "small": "/projects/assets/desk/09-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 9"
+      "alt": "Desk · Vista del progetto 9",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/10.webp",
@@ -101,7 +110,8 @@
       "height": 864,
       "small": "/projects/assets/desk/10-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 10"
+      "alt": "Desk · Vista del progetto 10",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/11.webp",
@@ -109,7 +119,8 @@
       "height": 864,
       "small": "/projects/assets/desk/11-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 11"
+      "alt": "Desk · Vista del progetto 11",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/12.webp",
@@ -117,7 +128,8 @@
       "height": 864,
       "small": "/projects/assets/desk/12-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 12"
+      "alt": "Desk · Vista del progetto 12",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/13.webp",
@@ -133,7 +145,8 @@
       "height": 1152,
       "small": "/projects/assets/desk/14-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 14"
+      "alt": "Desk · Vista del progetto 14",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/15.webp",
@@ -141,7 +154,8 @@
       "height": 1152,
       "small": "/projects/assets/desk/15-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 15"
+      "alt": "Desk · Vista del progetto 15",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/16.webp",
@@ -149,7 +163,8 @@
       "height": 1152,
       "small": "/projects/assets/desk/16-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 16"
+      "alt": "Desk · Vista del progetto 16",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/17.webp",
@@ -157,7 +172,8 @@
       "height": 1152,
       "small": "/projects/assets/desk/17-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 17"
+      "alt": "Desk · Vista del progetto 17",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/18.webp",
@@ -165,7 +181,8 @@
       "height": 1152,
       "small": "/projects/assets/desk/18-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 18"
+      "alt": "Desk · Vista del progetto 18",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/19.webp",
@@ -173,7 +190,8 @@
       "height": 1152,
       "small": "/projects/assets/desk/19-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 19"
+      "alt": "Desk · Vista del progetto 19",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/20.webp",
@@ -181,7 +199,8 @@
       "height": 1152,
       "small": "/projects/assets/desk/20-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 20"
+      "alt": "Desk · Vista del progetto 20",
+      "alpha": true
     },
     {
       "src": "/projects/assets/desk/21.webp",
@@ -189,7 +208,8 @@
       "height": 1152,
       "small": "/projects/assets/desk/21-small.webp",
       "smallWidth": 680,
-      "alt": "Desk · Vista del progetto 21"
+      "alt": "Desk · Vista del progetto 21",
+      "alpha": true
     }
   ],
   "players": [

@@ -1,6 +1,6 @@
 {
   "id": "hyperknife-modeling",
-  "order": 13,
+  "order": 35,
   "title": "HyperKnife Modeling",
   "domains": [
     "3d",
@@ -67,10 +67,10 @@
   ],
   "players": [
     {
-      "type": "web",
-      "label": "Showroom 3D",
-      "url": "https://knives.vercel.app/",
-      "embed": "https://knives.vercel.app/"
+      "type": "sketchfab",
+      "label": "Modello 3D su Sketchfab",
+      "url": "https://sketchfab.com/3d-models/hyper-knife-concept-design-333f59aaf1fb49e395b6d7eb7eb978eb",
+      "embed": "https://sketchfab.com/models/333f59aaf1fb49e395b6d7eb7eb978eb/embed?autostart=1"
     }
   ],
   "vision": {

@@ -419,7 +419,7 @@ export class Slider {
     const position = p.start - travel / this.stride;
     this.target = this.limitDrag(this.vertical ? clamp(position, p.origin - 1, p.origin + 1) : position);
     this.motion = 'drag';
-    if (first) {
+    if (first || this.element.hasAttribute('data-direct-drag')) {
       setDeckMoving(this.element, true);
       this.current = this.target;
       this.render();

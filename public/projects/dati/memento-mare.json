@@ -1,0 +1,82 @@
+{
+  "id": "memento-mare",
+  "order": 7,
+  "title": "Memento Mare",
+  "domains": [
+    "web",
+    "design",
+    "visual"
+  ],
+  "format": "Esperienza web",
+  "layout": "wide",
+  "cover": {
+    "src": "/projects/assets/memento-mare/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/memento-mare/cover-small.webp",
+    "smallWidth": 320,
+    "wide": {
+      "src": "/projects/assets/memento-mare/cover-wide.webp",
+      "width": 960,
+      "height": 472,
+      "small": "/projects/assets/memento-mare/cover-wide-small.webp",
+      "smallWidth": 480
+    }
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/memento-mare/exp-01.webp",
+      "width": 1500,
+      "height": 1000,
+      "alt": "Memento Mare · Spiaggia",
+      "small": "/projects/assets/memento-mare/exp-01-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/memento-mare/exp-02.webp",
+      "width": 1500,
+      "height": 1000,
+      "alt": "Memento Mare · Passeggiata sul mare",
+      "small": "/projects/assets/memento-mare/exp-02-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/memento-mare/exp-03.webp",
+      "width": 1500,
+      "height": 1000,
+      "alt": "Memento Mare · Camera",
+      "small": "/projects/assets/memento-mare/exp-03-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/memento-mare/exp-04.webp",
+      "width": 1500,
+      "height": 1000,
+      "alt": "Memento Mare · Piscina",
+      "small": "/projects/assets/memento-mare/exp-04-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/memento-mare/exp-05.webp",
+      "width": 1200,
+      "height": 750,
+      "alt": "Memento Mare · Il soggiorno",
+      "small": "/projects/assets/memento-mare/exp-05-small.webp",
+      "smallWidth": 650
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://mementomare.vercel.app/",
+      "embed": "https://mementomare.vercel.app/"
+    }
+  ],
+  "vision": {
+    "index": 2,
+    "copy": "Ombrelloni, spiaggia e camere seguono le ore della giornata. Le immagini accompagnano il passaggio dal paesaggio aperto agli spazi dell’hotel."
+  },
+  "experienceProject": true
+}

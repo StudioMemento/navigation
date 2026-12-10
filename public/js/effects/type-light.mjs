@@ -1,6 +1,7 @@
 import { acceptsLight, boxDistance } from './surface-targets.mjs';
 
 const MAX_REACH = 180;
+const touchMarks = matchMedia('(hover:none), (pointer:coarse)');
 const smooth = t => t*t*(3-2*t);
 
 export function phoneLightBand() {
@@ -56,6 +57,7 @@ export function typeLight(titles, eligible = acceptsLight) {
   function target(point, {focus=null,scope=null,band=0,contact=null} = {}) {
     const next = new Set();
     for (const title of focus ? [focus] : point ? titles : []) {
+      if (touchMarks.matches && title.classList.contains('mm-ink-mark')) continue;
       if (!eligible(title) || (scope && !scope.contains(title))) continue;
       // A chevron samples the light across its link or disclosure, scaled to the small mark.
       const owner = title.matches('.mm-ink-mark') && title.closest('a,summary,button,.comparison');

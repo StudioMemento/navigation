@@ -1,0 +1,75 @@
+{
+  "id": "ice-cream",
+  "order": 9,
+  "title": "Memento Ice Cream",
+  "domains": [
+    "web",
+    "3d",
+    "visual"
+  ],
+  "format": "Esperienza web",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/ice-cream/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/ice-cream/cover-small.webp",
+    "smallWidth": 320
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/ice-cream/exp-01.webp",
+      "width": 1363,
+      "height": 936,
+      "alt": "Memento Ice Cream · Selezione dei gusti",
+      "small": "/projects/assets/ice-cream/exp-01-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/ice-cream/exp-02.webp",
+      "width": 1200,
+      "height": 750,
+      "alt": "Memento Ice Cream · Fragola e fondente",
+      "small": "/projects/assets/ice-cream/exp-02-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/ice-cream/exp-03.webp",
+      "width": 720,
+      "height": 960,
+      "alt": "Memento Ice Cream · Copertura al cioccolato",
+      "small": "/projects/assets/ice-cream/exp-03-small.webp",
+      "smallWidth": 487
+    },
+    {
+      "src": "/projects/assets/ice-cream/exp-04.webp",
+      "width": 720,
+      "height": 960,
+      "alt": "Memento Ice Cream · Pistacchio",
+      "small": "/projects/assets/ice-cream/exp-04-small.webp",
+      "smallWidth": 487
+    },
+    {
+      "src": "/projects/assets/ice-cream/exp-05.webp",
+      "width": 720,
+      "height": 960,
+      "alt": "Memento Ice Cream · Caramello",
+      "small": "/projects/assets/ice-cream/exp-05-small.webp",
+      "smallWidth": 487
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://mementoicecream.vercel.app/",
+      "embed": "https://mementoicecream.vercel.app/"
+    }
+  ],
+  "vision": {
+    "index": 3,
+    "copy": "Ogni gusto ha un colore di scena. La selezione sposta lo stecco al centro e apre la vista dedicata alla copertura, al ripieno e agli ingredienti."
+  },
+  "experienceProject": true
+}

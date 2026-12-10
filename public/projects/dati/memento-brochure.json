@@ -1,11 +1,10 @@
 {
   "id": "memento-brochure",
-  "order": 14,
+  "order": 36,
   "title": "Memento Brochure",
   "domains": [
     "design",
-    "branding",
-    "visual"
+    "branding"
   ],
   "format": "Brochure di studio",
   "layout": "square",

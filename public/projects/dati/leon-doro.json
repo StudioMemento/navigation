@@ -1,0 +1,74 @@
+{
+  "id": "leon-doro",
+  "order": 13,
+  "title": "Hotel Leon d’Oro",
+  "domains": [
+    "web",
+    "design",
+    "visual"
+  ],
+  "format": "Esperienza web",
+  "layout": "wide",
+  "cover": {
+    "src": "/projects/assets/leon-doro/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/leon-doro/cover-small.webp",
+    "smallWidth": 320,
+    "wide": {
+      "src": "/projects/assets/leon-doro/cover-wide.webp",
+      "width": 960,
+      "height": 472,
+      "small": "/projects/assets/leon-doro/cover-wide-small.webp",
+      "smallWidth": 480
+    }
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/leon-doro/exp-01.webp",
+      "width": 1500,
+      "height": 1001,
+      "alt": "Hotel Leon d’Oro · Esterno dell’albergo",
+      "small": "/projects/assets/leon-doro/exp-01-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/leon-doro/exp-02.webp",
+      "width": 1500,
+      "height": 1001,
+      "alt": "Hotel Leon d’Oro · Salone",
+      "small": "/projects/assets/leon-doro/exp-02-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/leon-doro/exp-03.webp",
+      "width": 1500,
+      "height": 1001,
+      "alt": "Hotel Leon d’Oro · Camera",
+      "small": "/projects/assets/leon-doro/exp-03-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/leon-doro/exp-04.webp",
+      "width": 1500,
+      "height": 999,
+      "alt": "Hotel Leon d’Oro · Piano bar",
+      "small": "/projects/assets/leon-doro/exp-04-small.webp",
+      "smallWidth": 650
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://leondoro.vercel.app/",
+      "embed": "https://leondoro.vercel.app/"
+    }
+  ],
+  "vision": {
+    "index": 1,
+    "copy": "La facciata colloca l’albergo nel centro di Maniago. Il salone, le camere e il piano bar sono i passaggi successivi del racconto fotografico."
+  },
+  "experienceProject": true
+}

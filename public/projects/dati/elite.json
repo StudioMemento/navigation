@@ -1,0 +1,67 @@
+{
+  "id": "elite",
+  "order": 5,
+  "title": "Memento Elite",
+  "domains": [
+    "web",
+    "design",
+    "branding"
+  ],
+  "format": "Esperienza web",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/elite/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/elite/cover-small.webp",
+    "smallWidth": 320
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/elite/exp-01.webp",
+      "width": 1500,
+      "height": 1000,
+      "alt": "Memento Elite · Ingresso al ristorante",
+      "small": "/projects/assets/elite/exp-01-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/elite/exp-02.webp",
+      "width": 1500,
+      "height": 1000,
+      "alt": "Memento Elite · Piatto",
+      "small": "/projects/assets/elite/exp-02-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/elite/exp-03.webp",
+      "width": 1200,
+      "height": 750,
+      "alt": "Memento Elite · La sala",
+      "small": "/projects/assets/elite/exp-03-small.webp",
+      "smallWidth": 650
+    },
+    {
+      "src": "/projects/assets/elite/exp-04.webp",
+      "width": 1200,
+      "height": 750,
+      "alt": "Memento Elite · Il percorso di degustazione",
+      "small": "/projects/assets/elite/exp-04-small.webp",
+      "smallWidth": 650
+    }
+  ],
+  "players": [
+    {
+      "type": "web",
+      "label": "Esperienza",
+      "actionLabel": "Avvia l’esperienza",
+      "url": "https://mementoelite.vercel.app/",
+      "embed": "https://mementoelite.vercel.app/"
+    }
+  ],
+  "vision": {
+    "index": 1,
+    "copy": "Prima il luogo, poi il piatto. Gli interni, la cucina e l’impaginazione del menù seguono il ritmo di una visita al ristorante."
+  },
+  "experienceProject": true
+}

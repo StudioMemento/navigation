@@ -16,7 +16,7 @@ import { campaignPicture, photoURL } from '../public/js/campaign-images.mjs';
 
 import { facetTexture } from '../templates/facet-texture.mjs';
 import { checkAssets } from './check-assets.mjs';
-import { filtersMarkup, tileMarkup } from '../public/projects/catalogue-markup.js';
+import { filtersMarkup, tileMarkup } from '../templates/portfolio-cards.mjs';
 import { domains as portfolioDomains } from '../public/projects/catalogue.js';
 
 const root=new URL('../',import.meta.url);
@@ -42,7 +42,7 @@ async function output(file,html) {
   const slug = file.split('/')[0].replace(/\.html$/, '');
   if ((file === slug+'/index.html' || file === slug+'.html') && pageScrollTargets[slug]) {
     html = html.replace('<html ', '<html data-mm-scroll-cue ')
-      .replace('</head>', '<script defer src="/js/scroll-cue.js"></script></head>');
+      .replace('</head>', '<script type="module" src="/js/scroll-cue.js"></script></head>');
   }
   if (['services/index.html','start/index.html','levelup/index.html'].includes(file)) html=html.replace('<head>','<head><base href="/'+file.split('/')[0]+'/">');
   if (file === '404.html') html=html.replace('</body>',generalLegal.footer+'</body>');

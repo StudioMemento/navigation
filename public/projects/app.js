@@ -61,19 +61,19 @@ function openProject(project) {
     const selected = galleryPositions.get(project.id) || 0;
     const count = strip.querySelectorAll('.gallery-slide').length;
     const controls = dots ? [...dots.children] : [];
+    let last = -1;
     function sync(index) {
       galleryPositions.set(project.id,index);
-      const first = Math.max(0, Math.min(index - Math.floor(controls.length / 2), count - controls.length));
-      const hadFocus = dots?.contains(document.activeElement);
-      for (const [slot,button] of controls.entries()) {
-        const target = first + slot;
-        button.dataset.dot = target;
-        button.tabIndex = target === index ? 0 : -1;
-        button.setAttribute('aria-pressed',String(target === index));
-        button.setAttribute('aria-label',`Immagine ${target+1} di ${count}`);
-        button.toggleAttribute('data-more',(slot===0 && first>0) || (slot===controls.length-1 && target<count-1));
-        if (hadFocus && target === index) button.focus({preventScroll:true});
+      if (!dots || last === index) return;
+      const moveFocus = dots.contains(document.activeElement);
+      for (let n = Math.max(0,Math.min(last,index)); n <= Math.max(last,index); n++) {
+        const button = controls[n];
+        button.tabIndex = n === index ? 0 : -1;
+        button.setAttribute('aria-pressed',String(n === index));
+        button.toggleAttribute('data-past',n < index);
       }
+      last = index;
+      if (moveFocus) controls[index].focus({preventScroll:true});
     }
     gallery = new Slider(strip,{active:selected,onSettle:sync,onOpen:()=>gallery.step(1)});
     dots?.addEventListener('click',event => {
@@ -188,12 +188,34 @@ grid.addEventListener('click', event => {
   history.pushState({mementoProjectEntry:true, mementoCatalogue:saved}, '', link.hash);
   route();
 });
+// On touch the row under the middle of the screen receives the same labels as a desktop hover.
+const touchCards = matchMedia('(hover:none), (pointer:coarse)');
+let tileObserver, bandHeight = -1;
+function measureFocusBand() {
+  const height = document.documentElement.clientHeight;
+  if (tileObserver && touchCards.matches && height === bandHeight) return;
+  tileObserver?.disconnect();
+  tileObserver = null;
+  bandHeight = height;
+  for (const tile of tiles.values()) tile.removeAttribute('data-phone-focus');
+  if (!touchCards.matches) return;
+  const center = Math.round(height * .45);
+  const above = Math.max(0,center-18);
+  const below = Math.max(0,height-center-18);
+  tileObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) entry.target.toggleAttribute('data-phone-focus',entry.isIntersecting);
+  },{rootMargin:`-${above}px 0px -${below}px 0px`});
+  for (const tile of tiles.values()) tileObserver.observe(tile);
+}
+touchCards.addEventListener('change',measureFocusBand);
+window.addEventListener('resize',measureFocusBand,{passive:true});
+measureFocusBand();
 const rail = filters.parentElement;
 const prev = rail.querySelector('.rail-prev'), next = rail.querySelector('.rail-next');
 function syncRail() {
   const end = filters.scrollWidth - filters.clientWidth;
-  prev.hidden = filters.scrollLeft < 2;
-  next.hidden = filters.scrollLeft >= end - 2;
+  prev.hidden = end <= 2 || filters.scrollLeft < 2;
+  next.hidden = end <= 2 || filters.scrollLeft >= end - 2;
   rail.toggleAttribute('data-prev',!prev.hidden);
   rail.toggleAttribute('data-next',!next.hidden);
 }

@@ -1,11 +1,11 @@
 {
   "id": "hyperknife-aurora",
-  "order": 15,
+  "order": 37,
   "title": "HyperKnife Aurora",
   "domains": [
     "3d",
     "video",
-    "design"
+    "visual"
   ],
   "format": "Fotogrammi",
   "layout": "wide",

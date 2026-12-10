@@ -29,6 +29,7 @@ export class ExperiencePlayer {
     this.collapse();
     clearTimeout(this.timer);
     this.generation++;
+    this.media?.dispose?.();
     this.media?.remove();
     this.media = this.section = this.board = this.dialog = this.data = null;
   }
