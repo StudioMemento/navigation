@@ -1,0 +1,211 @@
+{
+  "id": "casa-runcis",
+  "order": 5,
+  "title": "Casa Runcis",
+  "domains": [
+    "branding",
+    "design"
+  ],
+  "format": "Identità visiva",
+  "layout": "square",
+  "cover": {
+    "src": "/projects/assets/casa-runcis/cover.webp",
+    "width": 640,
+    "height": 640,
+    "small": "/projects/assets/casa-runcis/cover-small.webp",
+    "smallWidth": 320
+  },
+  "gallery": [
+    {
+      "src": "/projects/assets/casa-runcis/identita-08.webp",
+      "width": 1700,
+      "height": 1700,
+      "small": "/projects/assets/casa-runcis/identita-08-small.webp",
+      "smallWidth": 680,
+      "alt": "Casa Runcis · V1 Anteprima"
+    },
+    {
+      "src": "/projects/assets/casa-runcis/02.webp",
+      "width": 956,
+      "height": 1700,
+      "small": "/projects/assets/casa-runcis/02-small.webp",
+      "smallWidth": 382,
+      "alt": "Casa Runcis · Verticale 4K"
+    },
+    {
+      "src": "/projects/assets/casa-runcis/04.webp",
+      "width": 1700,
+      "height": 1700,
+      "small": "/projects/assets/casa-runcis/04-small.webp",
+      "smallWidth": 680,
+      "alt": "Casa Runcis · Logo IG"
+    },
+    {
+      "src": "/projects/assets/casa-runcis/05.webp",
+      "width": 1700,
+      "height": 587,
+      "small": "/projects/assets/casa-runcis/05-small.webp",
+      "smallWidth": 680,
+      "alt": "Casa Runcis · Logo"
+    },
+    {
+      "src": "/projects/assets/casa-runcis/06.webp",
+      "width": 1700,
+      "height": 587,
+      "small": "/projects/assets/casa-runcis/06-small.webp",
+      "smallWidth": 680,
+      "alt": "Casa Runcis · Negativo BN"
+    },
+    {
+      "src": "/projects/assets/casa-runcis/identita-02.webp",
+      "width": 1700,
+      "height": 588,
+      "small": "/projects/assets/casa-runcis/identita-02-small.webp",
+      "smallWidth": 680,
+      "alt": "Casa Runcis · Negativo COL"
+    },
+    {
+      "src": "/projects/assets/casa-runcis/08.webp",
+      "width": 1700,
+      "height": 587,
+      "small": "/projects/assets/casa-runcis/08-small.webp",
+      "smallWidth": 680,
+      "alt": "Casa Runcis · Positivo BN"
+    },
+    {
+      "src": "/projects/assets/casa-runcis/identita-03.webp",
+      "width": 1700,
+      "height": 588,
+      "small": "/projects/assets/casa-runcis/identita-03-small.webp",
+      "smallWidth": 680,
+      "alt": "Casa Runcis · Positivo COL"
+    },
+    {
+      "src": "/projects/assets/casa-runcis/identita-07.webp",
+      "width": 1700,
+      "height": 1700,
+      "small": "/projects/assets/casa-runcis/identita-07-small.webp",
+      "smallWidth": 680,
+      "alt": "Casa Runcis · V1"
+    },
+    {
+      "src": "/projects/assets/casa-runcis/13.webp",
+      "width": 1700,
+      "height": 1700,
+      "small": "/projects/assets/casa-runcis/13-small.webp",
+      "smallWidth": 680,
+      "alt": "Casa Runcis · V2"
+    }
+  ],
+  "players": [
+    {
+      "type": "pdf",
+      "label": "Identità visiva",
+      "url": "/projects/assets/casa-runcis/identita.pdf",
+      "pages": [
+        {
+          "src": "/projects/assets/casa-runcis/identita-01.webp",
+          "width": 1700,
+          "height": 588,
+          "small": "/projects/assets/casa-runcis/identita-01-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/casa-runcis/identita-02.webp",
+          "width": 1700,
+          "height": 588,
+          "small": "/projects/assets/casa-runcis/identita-02-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/casa-runcis/identita-03.webp",
+          "width": 1700,
+          "height": 588,
+          "small": "/projects/assets/casa-runcis/identita-03-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/casa-runcis/identita-04.webp",
+          "width": 1700,
+          "height": 588,
+          "small": "/projects/assets/casa-runcis/identita-04-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/casa-runcis/logo-01.webp",
+          "width": 1700,
+          "height": 588,
+          "small": "/projects/assets/casa-runcis/logo-01-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/casa-runcis/identita-06.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/casa-runcis/identita-06-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/casa-runcis/identita-07.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/casa-runcis/identita-07-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/casa-runcis/identita-08.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/casa-runcis/identita-08-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/casa-runcis/identita-07.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/casa-runcis/identita-07-small.webp",
+          "smallWidth": 680
+        },
+        {
+          "src": "/projects/assets/casa-runcis/identita-08.webp",
+          "width": 1700,
+          "height": 1700,
+          "small": "/projects/assets/casa-runcis/identita-08-small.webp",
+          "smallWidth": 680
+        }
+      ],
+      "poster": {
+        "src": "/projects/assets/casa-runcis/identita-01.webp",
+        "width": 1700,
+        "height": 588,
+        "small": "/projects/assets/casa-runcis/identita-01-small.webp",
+        "smallWidth": 680
+      }
+    },
+    {
+      "type": "pdf",
+      "label": "Marchio",
+      "url": "/projects/assets/casa-runcis/logo.pdf",
+      "pages": [
+        {
+          "src": "/projects/assets/casa-runcis/logo-01.webp",
+          "width": 1700,
+          "height": 588,
+          "small": "/projects/assets/casa-runcis/logo-01-small.webp",
+          "smallWidth": 680
+        }
+      ],
+      "poster": {
+        "src": "/projects/assets/casa-runcis/logo-01.webp",
+        "width": 1700,
+        "height": 588,
+        "small": "/projects/assets/casa-runcis/logo-01-small.webp",
+        "smallWidth": 680
+      }
+    }
+  ],
+  "vision": {
+    "copy": "Il nome dell’affittacamere è scritto in corsivo. Le diverse composizioni conservano il ritmo della firma, anche nel formato quadrato.",
+    "index": 5
+  }
+}

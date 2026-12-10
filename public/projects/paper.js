@@ -1,0 +1,59 @@
+import {icon} from '../js/interface-icons.mjs';
+
+export function documentReader(media) {
+  const reader = document.createElement('div');
+  reader.className = 'paper-reader';
+  reader.setAttribute('role','group');
+  reader.setAttribute('aria-label', media.label);
+  reader.innerHTML = `<div class="paper-viewport"><div class="paper-sheet"><img alt="" decoding="async" draggable="false"></div></div>
+    <div class="paper-controls" role="group" aria-label="Pagine del documento">
+      <button type="button" data-prev aria-label="Pagina precedente">${icon('left')}</button>
+      <label><span class="sr-only">Pagina</span><select aria-label="Pagina"></select><span class="paper-total"></span></label>
+      <button type="button" data-next aria-label="Pagina successiva">${icon('right')}</button>
+      <button type="button" data-zoom aria-label="Ingrandisci la pagina" aria-pressed="false">＋</button>
+    </div>`;
+  const viewport = reader.querySelector('.paper-viewport');
+  const img = reader.querySelector('img');
+  const select = reader.querySelector('select');
+  const previous = reader.querySelector('[data-prev]'), next = reader.querySelector('[data-next]');
+  const zoom = reader.querySelector('[data-zoom]');
+  const count = media.pages.length;
+  for (let i=0; i<count; i++) select.add(new Option(String(i+1), String(i)));
+  reader.querySelector('.paper-total').textContent = ' / ' + count;
+  let index = 0;
+  function show(value) {
+    index = Math.max(0, Math.min(count-1, value));
+    img.alt = `${media.label} · Pagina ${index+1} di ${count}`;
+    const page = media.pages[index];
+    img.width = page.width;
+    img.height = page.height;
+    const enlarged = reader.classList.contains('zoomed');
+    img.srcset = !enlarged && page.small ? page.small + ' ' + page.smallWidth + 'w, ' + page.src + ' ' + page.width + 'w' : '';
+    img.sizes = '(max-width:767px) 80vw, 65vw';
+    img.src = page.src;
+    select.value = String(index);
+    previous.disabled = !index;
+    next.disabled = index === count-1;
+    viewport.scrollTo(0,0);
+  }
+  previous.onclick = () => show(index-1);
+  next.onclick = () => show(index+1);
+  select.onchange = () => show(Number(select.value));
+  zoom.onclick = () => {
+    const enlarged = reader.classList.toggle('zoomed');
+    zoom.setAttribute('aria-pressed',String(enlarged));
+    zoom.setAttribute('aria-label', enlarged ? 'Adatta la pagina' : 'Ingrandisci la pagina');
+    zoom.textContent = enlarged ? '−' : '＋';
+    show(index);
+  };
+  reader.addEventListener('keydown', event => {
+    if (event.target === select || reader.classList.contains('zoomed')) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    show(index + (event.key === 'ArrowRight' ? 1 : -1));
+  });
+  img.onload = () => reader.dispatchEvent(new Event('load'));
+  img.onerror = () => reader.dispatchEvent(new Event('error'));
+  show(0);
+  return reader;
+}

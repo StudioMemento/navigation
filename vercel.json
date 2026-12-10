@@ -33,12 +33,12 @@
     },
     {
       "source": "/projects/progetto/:id*",
-      "destination": "/portfolio",
+      "destination": "/portfolio#progetto/:id*",
       "permanent": false
     },
     {
       "source": "/portfolio/progetto/:id*",
-      "destination": "/portfolio",
+      "destination": "/portfolio#progetto/:id*",
       "permanent": false
     }
   ],
@@ -56,7 +56,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "frame-src 'self' https://*.vercel.app https://*.chatgpt.site https://www.google.com https://maps.google.com https://www.google.it https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'"
+          "value": "frame-src 'self' https://mementostudio.it https://*.vercel.app https://*.chatgpt.site https://www.google.com https://maps.google.com https://www.google.it https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'"
         }
       ]
     },

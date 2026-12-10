@@ -1,12 +1,13 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { posix } from 'node:path';
+import { detailMarkup, playerMarkup } from '../public/projects/project-layout.js';
 import { detail } from '../public/services/src/render.js';
 import { catalogue } from '../public/services/src/content.js';
 import { experiences, experienceArt } from '../public/levelup/src/content.js';
 
 // Start from the published routes. The two views built after interaction are
 // rendered by the same functions used on the site, including every srcset.
-export async function checkAssets(root, routes, origin) {
+export async function checkAssets(root, routes, origin, portfolio) {
   const files = new Set(await listFiles(root));
   const required = new Set(routes);
   const missing = new Set();
@@ -19,7 +20,8 @@ export async function checkAssets(root, routes, origin) {
     if (!raw || raw.startsWith('#') || raw.includes('${')) return;
     const url = new URL(raw, new URL(from, origin));
     if (url.origin !== origin) return;
-    const file = decodeURIComponent(url.pathname.slice(1));
+    const pathname = decodeURIComponent(url.pathname.slice(1));
+    const file = pathname.endsWith('/') ? pathname+'index.html' : pathname;
     if (files.has(file)) required.add(file);
     else if (extensions.test(url.pathname)) missing.add(file + '  ←  ' + from);
   }
@@ -39,6 +41,22 @@ export async function checkAssets(root, routes, origin) {
     cssURLs(text, from);
   }
   function interactiveViews(html, from) {
+    if (html.includes('id="project-view"')) {
+      for (const project of portfolio) {
+        add('/projects/dati/' + project.id + '.json', from);
+        markup(detailMarkup(project), from);
+        for (const [index, player] of project.players.entries()) {
+          markup(playerMarkup(project,index), from);
+          if (player.embed) add(player.embed,from);
+          if (player.type === 'pdf') {
+            for (const page of player.pages) {
+              add(page.src,from);
+              if (page.small) add(page.small,from);
+            }
+          }
+        }
+      }
+    }
     if (html.includes('id="service-detail"')) {
       for (const item of [...catalogue.services, ...catalogue.bundles]) markup(detail(item), from);
     }

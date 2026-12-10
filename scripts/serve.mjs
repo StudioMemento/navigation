@@ -17,7 +17,7 @@ if (args.includes('--dev')) {
   const rebuild = () => execFileSync(process.execPath, ['scripts/build.mjs'], { cwd: project, stdio: 'inherit' });
   rebuild();
   let pending;
-  for (const dir of ['scripts', 'templates', 'public/levelup/src', 'public/js']) {
+  for (const dir of ['scripts', 'templates', 'public/levelup/src', 'public/js', 'public/projects', 'public/projects/dati']) {
     watch(resolve(project, dir), () => {
       clearTimeout(pending);
       pending = setTimeout(() => {
@@ -49,7 +49,9 @@ http.createServer((req, res) => {
   if (/^\/index\/?$/.test(path)) return redirect(res, '/', url.search);
   if (['/projects','/projects/','/portfolio/'].includes(path)) return redirect(res, '/portfolio', url.search);
   if (/^\/(?:portfolio|projects)\/progetto(?:\/|$)/.test(path)) {
-    res.writeHead(307, { Location: '/portfolio' + url.search }).end();
+    const id = path.split('/')[3];
+    const hash = id && /^[a-z0-9-]+$/.test(id) ? '#progetto/' + id : '';
+    res.writeHead(307, { Location: '/portfolio' + url.search + hash }).end();
     return;
   }
   if (path === '/legal/') return redirect(res, '/legal', url.search);

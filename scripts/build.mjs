@@ -1,5 +1,5 @@
 import { sharedLegal } from '../templates/legal.mjs';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { navigation, scrollCue, pageScrollTargets, glyphField, glyphAtlas } from '../templates/navigation.mjs';
 import { homeEdgeDefs, homeWordMetrics } from '../templates/home-type.mjs';
 import { PAGES } from '../templates/home-config.mjs';
@@ -16,11 +16,24 @@ import { campaignPicture, photoURL } from '../public/js/campaign-images.mjs';
 
 import { facetTexture } from '../templates/facet-texture.mjs';
 import { checkAssets } from './check-assets.mjs';
+import { filtersMarkup, tileMarkup } from '../public/projects/catalogue-markup.js';
+import { domains as portfolioDomains } from '../public/projects/catalogue.js';
 
 const root=new URL('../',import.meta.url);
 const read=file=>readFile(new URL(file,root),'utf8');
 const readJSON=async file=>JSON.parse(await read(file));
 const contact = await readJSON('templates/start.json');
+const projectDir = 'public/projects/dati/';
+const projectFiles = (await readdir(new URL(projectDir,root))).filter(name => name.endsWith('.json'));
+const portfolio = await Promise.all(projectFiles.map(async name => {
+  const project = await readJSON(projectDir + name);
+  if (name !== project.id + '.json' || !project.title || !project.gallery.length || !project.cover?.src ||
+      !project.domains.length || project.domains.some(domain => !Object.hasOwn(portfolioDomains,domain)) ||
+      !project.gallery[project.vision.index]) throw Error('Scheda Portfolio non valida: ' + name);
+  return project;
+}));
+portfolio.sort((a,b) => a.order - b.order || a.id.localeCompare(b.id));
+
 const generalLegal = sharedLegal(contact);
 const entryFiles = new Set(['robots.txt','sitemap.xml']);
 async function output(file,html) {
@@ -151,7 +164,10 @@ for(const slug of ['services','projects','levelup']) {
     }))html=populate(html,id,body);
   }
   if(slug==='projects'){
-    html=html.replace('<!--projects-cta-->',cta('projects-contact','projects-start','/start/'));
+    html=populate(html,'filters',filtersMarkup());
+    html=populate(html,'project-grid',portfolio.map((project,i) => tileMarkup(project,i<4)).join(''));
+    html=html.replace('<!--project-scroll-cue-->',scrollCue('Scorri il progetto','project-view',true))
+      .replace('<!--projects-cta-->',cta('projects-contact','projects-start','/start/'));
   }
   if(slug==='levelup'){
     const poster=experienceArt(experiences[0].id);
@@ -192,5 +208,5 @@ await output('404.html',`<!doctype html><html lang="it" data-memento-native="404
   <section class="mm-missing-card mm-tab" aria-labelledby="missing-title"><h2 class="mm-type" id="missing-title">Questa pagina non esiste.</h2>
   <p>Forse si è spostata, o il link non è più valido. Riparti da qui:</p><nav class="mm-missing-links" aria-label="Sezioni del sito">${exits}</nav></section></main></body></html>`);
 const revision = (await readJSON('package.json')).version.split('.')[0];
-const fileCount = await checkAssets(new URL('public/',root), entryFiles, site.origin);
-console.log(`Memento R${revision} · Home + ${PAGES.length} sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle · ${fileCount} file pubblici verificati.`);
+const fileCount = await checkAssets(new URL('public/',root), entryFiles, site.origin, portfolio);
+console.log(`Memento R${revision} · Home + ${PAGES.length} sezioni · ${catalogue.services.length} servizi, ${catalogue.bundles.length} bundle · ${portfolio.length} progetti · ${fileCount} file pubblici verificati.`);

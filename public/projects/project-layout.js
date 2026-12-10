@@ -1,0 +1,54 @@
+import {escapeHTML, photo} from './media.js';
+import {domainLabel} from './catalogue-markup.js';
+import {icon} from '../js/interface-icons.mjs';
+
+const labels = {
+  web: ['Avvia l’esperienza','play'], video: ['Guarda il film','play'],
+  model: ['Esplora il modello','cube'], pdf: ['Sfoglia il documento','book']
+};
+
+export function playerMarkup(project, index = 0) {
+  const media = project.players[index];
+  if (!media) return '';
+  const [start,mark] = labels[media.type];
+  const name = escapeHTML(project.title + ' · ' + media.label);
+  const tabs = project.players.length > 1 ? `<div class="media-picker" role="group" aria-label="Contenuti del progetto">${project.players.map((m,i) =>
+    `<button type="button" data-player-index="${i}" aria-pressed="${i === index}">${escapeHTML(m.label)}</button>`).join('')}</div>` : '';
+  return `<div class="experience-tools">${tabs}
+    <a class="experience-tool" href="${escapeHTML(media.url)}" target="_blank" rel="noopener noreferrer" aria-label="Apri ${name} in una nuova scheda" title="Apri in una nuova scheda">${icon('link')}</a>
+    <button class="experience-tool" type="button" data-action="experience-expand" aria-label="Espandi ${name}" title="Espandi">${icon('expand')}</button>
+  </div>
+  <dialog class="experience-dialog" role="group" aria-label="${name}">
+    <div class="experience-board cut-frame mm-tab" data-type="${media.type}" aria-label="${name}" role="group">
+      <div class="experience-poster">${photo(media.poster || project.gallery[0],{eager:true})}</div>
+      <div class="experience-stage"></div>
+      <button class="experience-start" type="button" data-action="experience-start"><span class="experience-play">${icon(mark)}</span><span class="experience-start-label">${escapeHTML(media.actionLabel || start)}</span></button>
+      <p class="experience-status" role="status" hidden></p>
+      <button class="experience-exit" type="button" data-action="experience-collapse" data-expanded-control hidden aria-label="Riduci player">${icon('collapse')}</button>
+      <button class="project-close expanded-project-close" type="button" data-action="close-project" data-expanded-control hidden aria-label="Chiudi progetto">${icon('close')}</button>
+    </div>
+  </dialog>`;
+}
+
+function galleryMarkup(project) {
+  const {gallery, title} = project;
+  const slides = gallery.map((item, index) => `<button type="button" class="gallery-slide mm-tab" aria-label="Immagine ${index+1} di ${gallery.length}" data-photo="${index}">
+    <span class="mm-slide-face cut-frame">${photo(item,{alt:item.alt, gallery:true, className:'gallery-photo'})}</span></button>`).join('');
+  const dots = gallery.length > 1 ? '<div class="gallery-dots" role="group" aria-label="Scegli un’immagine">' +
+    Array.from({length:Math.min(7,gallery.length)}, (_, i) => `<button type="button" data-dot="${i}" aria-pressed="${i===0}" aria-label="Immagine ${i+1} di ${gallery.length}"></button>`).join('') + '</div>' : '';
+  return `<section class="project-gallery" aria-label="Immagini di ${escapeHTML(title)}">
+    <div class="gallery-carousel" role="region" aria-roledescription="carosello" aria-label="Immagini del progetto"><div class="carousel-stage">${slides}</div></div>${dots}</section>`;
+}
+
+export function detailMarkup(project) {
+  const name = escapeHTML(project.title);
+  const vision = project.vision;
+  return `<header class="project-heading content-width"><p class="project-domains">${domainLabel(project)}</p>
+    <h2 id="selected-title" class="mm-type" aria-label="${name}">${name}</h2></header>
+    ${project.players.length ? `<section class="experience-section content-width" aria-label="Player di ${name}">${playerMarkup(project)}</section>` : ''}
+    ${galleryMarkup(project)}
+    <section class="vision-section content-width cut-frame mm-tab" aria-labelledby="vision-heading">
+      ${photo(project.gallery[vision.index],{className:'vision-image'})}
+      <div class="vision-body"><h3 id="vision-heading" class="mm-type">VISION</h3><p>${escapeHTML(vision.copy)}</p></div>
+    </section>`;
+}
