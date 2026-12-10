@@ -31,7 +31,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 .fitted-heading {width:100%;container-type:inline-size;font-weight:350;letter-spacing:-.055em;line-height:1.11;font-size:clamp(28px,7vw,150px);}
 #page-title {--fit-wide:11.5cqw;--fit-first:20.2cqw;--fit-last:28.45cqw;}
 #experiences-title {--fit-wide:12.5cqw;--fit-first:28.3cqw;--fit-last:23.4cqw;}
-#vision-title {--fit-wide:9.78cqw;--fit-first:17.2cqw;--fit-last:23.65cqw;}
+#vision-title {--fit-wide:9.78cqw;}
 #steps-title {--fit-wide:11.75cqw;--fit-first:19.15cqw;--fit-last:31.9cqw;}
 .fit-line {--fit-tracking:-.055;display:block;white-space:nowrap;letter-spacing:-.055em;font-size:var(--fit-wide);}
 .fit-line.line-phone {display:none;}

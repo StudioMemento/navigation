@@ -1,8 +1,5 @@
 import { readFile } from 'node:fs/promises';
 import { PAGES } from './home-config.mjs';
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
-import { GlassDock } from '../components/ui/liquid-glass.tsx';
 import { tile, TILE_COLS, TILE_ROWS, TILE_PITCH } from '../public/js/effects/glyph-tile.mjs';
 
 // The same traced alpha-vector shapes supply the masthead and the decorative margin pattern.
@@ -24,16 +21,12 @@ export function scrollCue(label, target, hidden=false) {
 
 export function navigation(slug) {
   const home=slug==='home', missing=slug==='404';
-  const icons = PAGES.map(page => ({
-    src: `/navigation/${page.id}-facet.webp`,
-    normalMap: `/navigation/${page.id}-refraction.png`,
-    alt: page.label,
-    href: `/${page.slug}${page.slug === 'portfolio' ? '' : '/'}`,
-    current: page.slug === slug ? 'page' : home && page.slug === 'studio' ? 'location' : undefined,
-  }));
-  const dock = renderToStaticMarkup(createElement(GlassDock, {
-    icons, appearance: 'navigation', filterId: 'memento-nav-glass',
-  }));
+  const links = PAGES.map(({id, slug: destination, label}) => {
+    const current = destination === slug ? 'page' : home && destination === 'studio' ? 'location' : '';
+    const href = destination === 'portfolio' ? '/portfolio' : `/${destination}/`;
+    return `<a class="mm-link" href="${href}" aria-label="${label}" title="${label}"${current ? ` aria-current="${current}"` : ''}><span class="mm-tile mm-nav-tile" aria-hidden="true"><img src="/navigation/${id}-facet.webp" class="mm-nav-symbol" width="128" height="128" alt="" draggable="false"></span></a>`;
+  }).join('');
+  const dock = `<nav class="mm-dock" aria-label="Navigazione principale">${links}</nav>`;
   const cue = pageScrollTargets[slug] ? scrollCue('Scorri la pagina', pageScrollTargets[slug]) : '';
   // The gradual blur under the logotype and over the dock: five layers a side, each twice the blur of the one before.
   const blur = '<i></i>'.repeat(5);

@@ -1,18 +1,18 @@
 import { sharpChevron } from '../../js/interface-icons.mjs';
 import { visions } from './content.js';
-import { escape, lines } from './benefit-markup.js';
-import { campaignPicture } from '../../js/campaign-images.mjs';
+import { escape } from './benefit-markup.js';
 
-function image(id, state, alt = '') {
-  return campaignPicture(`case-${id}-${state}`, `class="vision-render" alt="${escape(alt)}" loading="lazy" decoding="async" draggable="false"`);
+function plate(id, state, description) {
+  const alt = description ? ` role="img" aria-label="${escape(description)}"` : '';
+  return `<div class="vision-render"${alt} style="--shot:url('/levelup/assets/vision/${id}-${state}.webp')"></div>`;
 }
 
 export function visionMarkup() {
   return visions.map(({id, project, title, copy, alt, before, after}) => `
-    <article class="vision-card cut-frame" aria-labelledby="vision-${id}-title">
+    <article class="vision-card cut-frame" data-project="${id}" aria-labelledby="vision-${id}-title">
       <div class="comparison" data-before="${escape(before)}" data-after="${escape(after)}">
-        <div class="comparison-after">${image(id, 'after', alt)}</div>
-        <div class="comparison-before" aria-hidden="true">${image(id, 'before')}</div>
+        <div class="comparison-after">${plate(id, 'after', alt)}</div>
+        <div class="comparison-before" aria-hidden="true">${plate(id, 'before')}</div>
         <div class="comparison-control">
           <div class="comparison-divider" aria-hidden="true"><span class="comparison-grip">${sharpChevron('left', 'grip-chevron')}${sharpChevron('right', 'grip-chevron')}</span></div>
           <label class="sr-only" for="range-${id}">${escape(project)}. Confronta ${escape(before)} e ${escape(after)}.</label>
@@ -20,7 +20,7 @@ export function visionMarkup() {
         </div>
       </div>
       <div class="vision-copy">
-        <h3 class="gradient-text" id="vision-${id}-title">${lines(title)}</h3>
+        <h3 class="gradient-text" id="vision-${id}-title">${escape(title)}</h3>
         <p>${escape(copy)}</p>
       </div>
     </article>`).join('');

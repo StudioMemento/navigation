@@ -87,29 +87,6 @@ modalObserver.observe(root,{attributes:true,attributeFilter:['data-demo-expanded
 for (const name of ['fullscreenchange','webkitfullscreenchange','memento:overlay-change']) document.addEventListener(name,syncModal);
 syncModal();
 const dock=document.querySelector('.mm-dock');
-// The transmission plane stays fixed. Only the specular highlight follows the pointer.
-if (dock && matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) {
-  dock.addEventListener('pointermove', event => {
-    const lens = event.target.closest('.mm-link')?.querySelector('.lg-symbol');
-    if (!lens || event.pointerType === 'touch') return;
-    const box = lens.getBoundingClientRect();
-    const u = (event.clientX - box.left) / box.width, v = (event.clientY - box.top) / box.height;
-    lens.style.setProperty('--glint-x', `${100 * u}%`);
-    lens.style.setProperty('--glint-y', `${100 * v}%`);
-    const light = document.getElementById(lens.dataset.optics)?.querySelector('feDistantLight');
-    light?.setAttribute('azimuth', Math.round(180 + u * 90));
-    light?.setAttribute('elevation', Math.round(58 - v * 30));
-  });
-  dock.addEventListener('pointerout', event => {
-    const lens = event.target.closest('.mm-link')?.querySelector('.lg-symbol');
-    if (!lens) return;
-    lens.style.removeProperty('--glint-x');
-    lens.style.removeProperty('--glint-y');
-    const light = document.getElementById(lens.dataset.optics)?.querySelector('feDistantLight');
-    light?.setAttribute('azimuth', '225');
-    light?.setAttribute('elevation', '43');
-  });
-}
 dock?.addEventListener('keydown',event=>{
   if(event.ctrlKey||event.metaKey||event.altKey)return;
   const links=[...dock.querySelectorAll('a')],index=links.indexOf(event.target.closest('a'));

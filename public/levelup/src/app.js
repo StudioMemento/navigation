@@ -42,8 +42,8 @@ mountComparisons(visionGrid);
 const headings = [...document.querySelectorAll('[data-fit]')];
 const phone = matchMedia('(max-width:767px)');
 function fitHeading(heading, width) {
-  for (const line of heading.querySelectorAll(phone.matches ? '.line-phone' : '.line-wide')) {
-    fitInk(line, width);
+  for (const line of heading.querySelectorAll('.fit-line')) {
+    if (getComputedStyle(line).display !== 'none') fitInk(line, width);
   }
 }
 // The first paint already has its final line breaks and approximate ink widths.

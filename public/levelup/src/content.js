@@ -20,27 +20,27 @@ export const visions = [
     "project": "Auren",
     "before": "Schizzo a matita",
     "after": "Immagine di campagna",
-    "title": ["Il tuo prodotto,", "protagonista."],
+    "title": "Il tuo prodotto, protagonista.",
     "copy": "Il suo valore, nei materiali e nei dettagli.",
-    "alt": "La boccetta originale Auren in piedi sul basalto. Il confronto passa dallo sketch a matita al vetro ambrato e al tappo in metallo della campagna."
+    "alt": "La boccetta Auren in vetro ambrato, in piedi accanto al packaging e a una foglia di bergamotto. Il confronto rivela i contorni a matita bianca e il render finale."
   },
   {
     "id": "viaroma",
     "project": "Pizzeria Via Roma",
     "before": "Griglia di impaginazione",
     "after": "Menù brandizzato",
-    "title": ["La tua identità,", "ovunque."],
+    "title": "La tua identità, ovunque.",
     "copy": "Un solo stile, dalla carta allo schermo.",
-    "alt": "Il menù cartaceo aperto della Pizzeria Via Roma accanto alla sua versione mobile. Il confronto mostra le griglie della pagina e dello schermo."
+    "alt": "Il menù aperto di Pizzeria Via Roma e la sua versione su smartphone. I riquadri di impaginazione corrispondono alle aree del progetto finito."
   },
   {
     "id": "mmt",
     "project": "MementoSL · Footwear",
     "before": "Matcap",
     "after": "Showroom digitale",
-    "title": ["La tua collezione,", "da scoprire."],
+    "title": "La tua collezione, da scoprire.",
     "copy": "Esplora i prodotti prima di averli davanti.",
-    "alt": "Da sinistra, i modelli Memento SL HYQOS, NOS, LVX, MUL4 e PHONK. Il confronto passa dallo studio matcap ai materiali dello showroom."
+    "alt": "I tre modelli HYQOS, LVX e MUL4 di Memento SL visti di tre quarti. Il confronto passa dal matcap uniforme ai materiali della collezione."
   }
 ];
 

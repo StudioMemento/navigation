@@ -14,10 +14,10 @@ const host = hostIndex >= 0 ? args[hostIndex + 1] || '0.0.0.0' : '127.0.0.1';
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json', '.woff2':'font/woff2', '.gz':'application/gzip', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.gif':'image/gif', '.wasm': 'application/wasm', '.bin': 'application/octet-stream', '.glb': 'model/gltf-binary', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8' };
 
 if (args.includes('--dev')) {
-  const rebuild = () => execFileSync(process.execPath, ['--import','tsx','scripts/build.mjs'], { cwd: project, stdio: 'inherit' });
+  const rebuild = () => execFileSync(process.execPath, ['scripts/build.mjs'], { cwd: project, stdio: 'inherit' });
   rebuild();
   let pending;
-  for (const dir of ['scripts', 'templates', 'components/ui', 'styles', 'lib', 'public/levelup/src', 'public/js']) {
+  for (const dir of ['scripts', 'templates', 'public/levelup/src', 'public/js']) {
     watch(resolve(project, dir), () => {
       clearTimeout(pending);
       pending = setTimeout(() => {
