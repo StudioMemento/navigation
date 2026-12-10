@@ -2,7 +2,7 @@
 @property --mm-warm {syntax:'<number>';inherits:false;initial-value:0;}
 html[data-memento-native] {
   --mm-rail:min(320px,calc(100vw - 40px));
-  --mm-nav-plate:40px;
+  --mm-nav-plate:45px;
   --mm-nav-gap:calc((var(--mm-rail) - 5 * var(--mm-nav-plate)) / 4);
   --mm-amber:#ff7d00;
   /* At rest the site is monochrome; amber lives only where the pointer is. */
@@ -17,7 +17,7 @@ html[data-memento-native] {
   --title-gradient-warm:var(--mm-title-lit);
   --category-gradient:var(--mm-title-ink);
 }
-@media (max-width:767px) { html[data-memento-native] {--mm-rail:80vw;--mm-nav-plate:38px;} }
+@media (max-width:767px) { html[data-memento-native] {--mm-rail:80vw;--mm-nav-plate:min(42px,14vw);} }
 html[data-memento-native] body { isolation:isolate; position:relative; min-height:100vh; }
 
 /* The static tile also serves reduced motion. The two live canvases separate the wall from travelling light. */
@@ -54,13 +54,13 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 .mm-glyph {display:block;flex:none;height:11px;width:calc(11px * var(--glyph-aspect));fill:currentColor;overflow:visible;}
 /* The outer satin edges sit on the same two guides as the first and last logotype glyphs. */
 .mm-dock {
-  --plate-size:var(--mm-nav-plate);--hit-size:46px;
+  --plate-size:var(--mm-nav-plate);--hit-size:48px;
   bottom:calc(env(safe-area-inset-bottom,0px) + clamp(7px,1.25svh,15px));
   display:flex;align-items:center;justify-content:space-between;width:var(--mm-rail);
   margin:0;padding:0;pointer-events:none;
 }
 .mm-dock .mm-link {
-  display:grid;place-items:center;flex:none;width:var(--hit-size);height:var(--hit-size);margin-inline:calc((var(--plate-size) - var(--hit-size))/2);
+  position:relative;display:grid;place-items:center;flex:none;width:var(--hit-size);height:var(--hit-size);margin-inline:calc((var(--plate-size) - var(--hit-size))/2);
   padding:0;border:0;pointer-events:auto;background:transparent;color:#fff;text-decoration:none;touch-action:manipulation;
 }
 .mm-tile {
@@ -74,29 +74,6 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
   clip-path:polygon(evenodd,var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c),var(--c) 0,
     calc(var(--c) + .414px) 1px,1px calc(var(--c) + .414px),1px calc(100% - 1px),calc(100% - var(--c) - .414px) calc(100% - 1px),
     calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) 1px,calc(var(--c) + .414px) 1px);
-}
-.mm-dock .mm-nav-icon {
-  display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;
-  filter:grayscale(1) brightness(1.26);
-}
-.mm-dock .mm-tile {
-  --rim:linear-gradient(148deg,#e9e9e27a,transparent 29%,#ffffff15 73%,#d1d1cb65);
-  background:rgb(8 8 9 / 46%);
-}
-.mm-dock .mm-link {
-  filter:drop-shadow(0 0 2px rgb(230 231 229 / 18%));
-}
-.mm-dock .mm-link:is([aria-current],:focus-visible) {
-  color:var(--mm-amber);filter:drop-shadow(0 0 2px #ffae67b3) drop-shadow(0 0 7px #ff795078);
-}
-.mm-dock .mm-link:is([aria-current],:focus-visible) .mm-nav-icon {filter:none;}
-.mm-dock .mm-link[aria-current] .mm-tile {
-  background-color:rgb(6 5 4 / 78%);
-  --rim:linear-gradient(142deg,#ffdc9fb3 0%,#bc74345c 24%,transparent 60%,#ffa46896 100%);
-}
-@media (hover:hover) and (pointer:fine) {
-  .mm-dock .mm-link:hover .mm-nav-icon {filter:none;}
-  .mm-link:not([aria-current]):hover .mm-tile {--rim:linear-gradient(142deg,#e6e3daa5,#8b837774);}
 }
 @media (max-width:767px) {
   .mm-dock {--hit-size:44px;}

@@ -186,6 +186,11 @@ html[data-memento-native=levelup] #benefits [data-slider-card] :is(.card-art,.ca
 @media (max-width:767px) {
   .benefit-domain {font-size:clamp(12px,3.8cqw,20px);}
   .benefit-carousel .mm-slide-face {--domain-photo:var(--domain-phone);--domain-position:center;}
+  .benefit-carousel .caption-diffusion {
+    background:radial-gradient(ellipse at 2% 100%,rgb(9 9 9 / 48%),transparent 65%);
+    -webkit-mask-image:none;mask-image:none;
+  }
+  .benefit-carousel .caption-diffusion::before,.benefit-carousel .caption-diffusion::after {content:none;}
 }
 @media (forced-colors:active) {
   .benefit-carousel :is(.caption-diffusion,.recessed-photo) {display:none;}

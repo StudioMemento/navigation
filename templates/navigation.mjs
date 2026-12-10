@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { PAGES } from './home-config.mjs';
-import { iconTile } from './nav-icons.mjs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { GlassDock } from '../components/ui/liquid-glass.tsx';
 import { tile, TILE_COLS, TILE_ROWS, TILE_PITCH } from '../public/js/effects/glyph-tile.mjs';
 
 // The same traced alpha-vector shapes supply the masthead and the decorative margin pattern.
@@ -22,10 +24,15 @@ export function scrollCue(label, target, hidden=false) {
 
 export function navigation(slug) {
   const home=slug==='home', missing=slug==='404';
-  const items=PAGES.map(page=>{
-    const current=(page.slug===slug||home&&page.slug==='studio')?' aria-current="'+(home?'location':'page')+'"':'';
-    return `<a class="mm-link" href="/${page.slug}${page.slug==='portfolio'?'':'/'}" aria-label="${page.label}" title="${page.label}"${current}>${iconTile(page.id)}</a>`;
-  }).join('');
+  const icons = PAGES.map(page => ({
+    src: `/navigation/${page.id}-ink.svg`,
+    alt: page.label,
+    href: `/${page.slug}${page.slug === 'portfolio' ? '' : '/'}`,
+    current: page.slug === slug ? 'page' : home && page.slug === 'studio' ? 'location' : undefined,
+  }));
+  const dock = renderToStaticMarkup(createElement(GlassDock, {
+    icons, appearance: 'navigation', filterId: 'memento-nav-glass',
+  }));
   const cue = pageScrollTargets[slug] ? scrollCue('Scorri la pagina', pageScrollTargets[slug]) : '';
   // The gradual blur under the logotype and over the dock: five layers a side, each twice the blur of the one before.
   const blur = '<i></i>'.repeat(5);
@@ -33,7 +40,7 @@ export function navigation(slug) {
   <div class="mm-focus mm-focus-top" aria-hidden="true"></div><div class="mm-focus mm-focus-bottom" aria-hidden="true"></div>`;
   const field = slug === 'studio' ? '' : '<div class="mm-glyph-field" aria-hidden="true"><canvas></canvas></div>';
   return `${field}<div class="mm-site-chrome">${bands}<header class="mm-header"><a class="mm-brand" href="${home||missing||slug==='legal'?'/':'/#'+slug}" aria-label="Memento — torna alla home"><span class="mm-letter-row">${mark}</span></a></header>
-  <nav class="mm-dock" aria-label="Navigazione principale">${items}</nav></div>${cue}`;
+  ${dock}</div>${cue}`;
 }
 
 // The wall at rest: the tile of glyph-tile.mjs, in grey. The live field lights the same letters.

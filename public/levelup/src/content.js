@@ -18,29 +18,29 @@ export const visions = [
   {
     "id": "auren",
     "project": "Auren",
-    "before": "Sketch",
+    "before": "Disegno al tratto",
     "after": "Render",
     "title": "Il tuo prodotto, protagonista.",
     "copy": "Il suo valore, nei materiali e nei dettagli.",
-    "alt": "Il flacone Auren in vetro ambrato rifrange la luce accanto al cofanetto, al petalo di iris e alle mouillette. Il confronto rivela il disegno a pennarello."
+    "alt": "Il flacone Auren in vetro ambrato accanto al suo cofanetto. Trascinando il confronto si vedono i contorni dei due oggetti."
   },
   {
     "id": "viaroma",
     "project": "Pizzeria Via Roma",
-    "before": "Layout",
+    "before": "Griglia di impaginazione",
     "after": "Menù brandizzato",
     "title": "La tua identità, ovunque.",
     "copy": "Un solo stile, dalla carta allo schermo.",
-    "alt": "Il coordinato di Pizzeria Via Roma su un piano di studio. Il menù a spirale, il sito sul telefono e il biglietto di prenotazione condividono il marchio."
+    "alt": "Il menù cartaceo aperto della Pizzeria Via Roma accanto alla sua versione mobile. Il confronto mostra le griglie della pagina e dello schermo."
   },
   {
     "id": "mmt",
-    "project": "MementoSL · HYQOS, KIMBO e XTREME",
-    "before": "Wireframe",
+    "project": "MementoSL · Footwear",
+    "before": "Matcap",
     "after": "Showroom digitale",
     "title": "La tua collezione, da scoprire.",
     "copy": "Esplora i prodotti prima di averli davanti.",
-    "alt": "Tre calzature platform MementoSL, in pelle bordeaux, cognac e petrolio, con scatola, cartellino e campioni di pelle. Il confronto rivela la griglia dei modelli 3D."
+    "alt": "Cinque scarpe platform MementoSL in fila, dal cuoio cognac al panna. Il matcap mostra volumi, cuciture e suole sotto la stessa luce."
   }
 ];
 

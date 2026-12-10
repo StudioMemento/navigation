@@ -1,3 +1,5 @@
+import { build as buildStyles } from 'vite';
+import { fileURLToPath } from 'node:url';
 import { sharedLegal } from '../templates/legal.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { navigation, scrollCue, pageScrollTargets, glyphField, glyphAtlas } from '../templates/navigation.mjs';
@@ -18,6 +20,7 @@ import { facetTexture } from '../templates/facet-texture.mjs';
 import { checkAssets } from './check-assets.mjs';
 
 const root=new URL('../',import.meta.url);
+await buildStyles({ root:fileURLToPath(root), mode:'site', logLevel:'warn' });
 const read=file=>readFile(new URL(file,root),'utf8');
 const readJSON=async file=>JSON.parse(await read(file));
 const contact = await readJSON('templates/start.json');
@@ -65,7 +68,7 @@ function sharedHead(slug) {
   <meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${url}">
   <meta property="og:image" content="${escape(sharingImage)}"><meta name="twitter:card" content="summary_large_image">
   ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">
-  ${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script>`;
+  ${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><link rel="stylesheet" href="/navigation/liquid-glass.css"><script type="module" src="/js/site.mjs"></script>`;
 }
 function frame(slug,body,css,js,head='') {
   const page=meta(slug);
@@ -187,7 +190,7 @@ await output('robots.txt','User-agent: *\nAllow: /\nSitemap: '+site.origin+'/sit
 // The 404: the number written by the wall of glyphs, and a card with the way back to every section.
 const exits=[{slug:'',label:'Home'},...PAGES].map(page=>`<a href="/${page.slug?page.slug+(page.slug==='portfolio'?'':'/'):''}">${escape(page.label)}</a>`).join('');
 await output('404.html',`<!doctype html><html lang="it" data-memento-native="404"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#090909"><meta name="robots" content="noindex"><title>Pagina non trovata — Memento</title>
-  ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script><script type="module" src="/js/missing.mjs"></script></head><body>${navigation('404')}
+  ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><link rel="stylesheet" href="/navigation/liquid-glass.css"><script type="module" src="/js/site.mjs"></script><script type="module" src="/js/missing.mjs"></script></head><body>${navigation('404')}
   <main class="mm-missing" id="main"><h1 class="mm-sr">Pagina non trovata (errore 404)</h1><canvas class="mm-missing-code" aria-hidden="true"></canvas>
   <section class="mm-missing-card mm-tab" aria-labelledby="missing-title"><h2 class="mm-type" id="missing-title">Questa pagina non esiste.</h2>
   <p>Forse si è spostata, o il link non è più valido. Riparti da qui:</p><nav class="mm-missing-links" aria-label="Sezioni del sito">${exits}</nav></section></main></body></html>`);
