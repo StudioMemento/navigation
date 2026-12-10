@@ -1,29 +1,12 @@
 export function mountComparisons(grid) {
-  // At 0% the study is fully clipped. Native lazy loading may otherwise wait
-  // for the first drag before it starts downloading that layer.
-  function prepareStudy(scene) {
-    const study = scene.querySelector('.comparison-before img');
-    study.loading = 'eager';
-    study.decode?.().catch(() => {});
-  }
-  const nearby = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      nearby.unobserve(entry.target);
-      prepareStudy(entry.target);
-    }
-  }, {rootMargin:'700px 0px'}) : null;
-
   for (const range of grid.querySelectorAll('input[type="range"]')) {
     const control = range.parentElement;
     const scene = range.closest('.comparison');
-    if (nearby) nearby.observe(scene);
-    else prepareStudy(scene);
     let pointer = null;
 
     function paint(value) {
       range.value = value;
-      scene.style.setProperty('--progress', range.valueAsNumber / 100);
+      scene.style.setProperty('--split', `${range.value}%`);
       scene.dataset.view = range.value === '0' ? 'after' : range.value === '100' ? 'before' : 'split';
       range.setAttribute('aria-valuetext', `${range.value}% ${scene.dataset.before}, ${100 - range.valueAsNumber}% ${scene.dataset.after}`);
     }

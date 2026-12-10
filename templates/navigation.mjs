@@ -25,7 +25,8 @@ export function scrollCue(label, target, hidden=false) {
 export function navigation(slug) {
   const home=slug==='home', missing=slug==='404';
   const icons = PAGES.map(page => ({
-    src: `/navigation/${page.id}-ink.svg`,
+    src: `/navigation/${page.id}-facet.webp`,
+    normalMap: `/navigation/${page.id}-refraction.png`,
     alt: page.label,
     href: `/${page.slug}${page.slug === 'portfolio' ? '' : '/'}`,
     current: page.slug === slug ? 'page' : home && page.slug === 'studio' ? 'location' : undefined,

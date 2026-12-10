@@ -2,7 +2,8 @@
 export function photoURL(name, crop = 'desktop') {
   if (name.startsWith('home-')) return `/assets/home/${crop}/${name.slice(5)}.webp?v=67-cinema-glifi`;
   let revision = 74;
-  if (name.startsWith('case-') || (crop === 'mobile' && name.startsWith('domain-') && name !== 'domain-video')) revision = 80;
+  if (name.startsWith('case-')) revision = 81;
+  else if (crop === 'mobile' && name.startsWith('domain-') && name !== 'domain-video') revision = 80;
   else if (name === 'domain-video') revision = 79;
   else if (name === 'step-idea') revision = 78;
   else if (name === 'domain-design') revision = 77;
@@ -17,7 +18,7 @@ export function campaignPicture(name, imageAttributes, deferred = false, picture
   const attr = deferred ? 'data-srcset' : 'srcset';
   const home = name?.startsWith('home-');
   const source = (crop, media) => `<source data-crop="${crop}" media="${media}"${name ? ` ${attr}="${photoURL(name,crop)}"` : ''}>`;
-  const small = name?.startsWith('case-') ? `${phone}, (max-width:1023px) and (orientation:portrait)` : phone;
+  const small = name?.startsWith('case-') ? '(max-width:599px), (max-width:1023px) and (orientation:portrait)' : phone;
   const tablet = home ? source('tablet', `(min-width:600px) and ${homePortraitMedia}`) : '';
   const fallback = name ? ` ${deferred ? 'data-src' : 'src'}="${photoURL(name)}"` : '';
   return `<picture class="${pictureClass}">${tablet}${source('mobile',home ? homePortraitMedia : small)}<img${fallback} ${imageAttributes}></picture>`;

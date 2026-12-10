@@ -1,6 +1,6 @@
 import { sharpChevron } from '../../js/interface-icons.mjs';
 import { visions } from './content.js';
-import { escape } from './benefit-markup.js';
+import { escape, lines } from './benefit-markup.js';
 import { campaignPicture } from '../../js/campaign-images.mjs';
 
 function image(id, state, alt = '') {
@@ -16,11 +16,11 @@ export function visionMarkup() {
         <div class="comparison-control">
           <div class="comparison-divider" aria-hidden="true"><span class="comparison-grip">${sharpChevron('left', 'grip-chevron')}${sharpChevron('right', 'grip-chevron')}</span></div>
           <label class="sr-only" for="range-${id}">${escape(project)}. Confronta ${escape(before)} e ${escape(after)}.</label>
-          <input id="range-${id}" type="range" min="0" max="100" value="0">
+          <input id="range-${id}" type="range" min="0" max="100" value="50" aria-valuetext="50% ${escape(before)}, 50% ${escape(after)}">
         </div>
       </div>
       <div class="vision-copy">
-        <h3 class="gradient-text" id="vision-${id}-title">${escape(title)}</h3>
+        <h3 class="gradient-text" id="vision-${id}-title">${lines(title)}</h3>
         <p>${escape(copy)}</p>
       </div>
     </article>`).join('');

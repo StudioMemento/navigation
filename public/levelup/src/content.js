@@ -18,18 +18,18 @@ export const visions = [
   {
     "id": "auren",
     "project": "Auren",
-    "before": "Disegno al tratto",
-    "after": "Render",
-    "title": "Il tuo prodotto, protagonista.",
+    "before": "Schizzo a matita",
+    "after": "Immagine di campagna",
+    "title": ["Il tuo prodotto,", "protagonista."],
     "copy": "Il suo valore, nei materiali e nei dettagli.",
-    "alt": "Il flacone Auren in vetro ambrato accanto al suo cofanetto. Trascinando il confronto si vedono i contorni dei due oggetti."
+    "alt": "La boccetta originale Auren in piedi sul basalto. Il confronto passa dallo sketch a matita al vetro ambrato e al tappo in metallo della campagna."
   },
   {
     "id": "viaroma",
     "project": "Pizzeria Via Roma",
     "before": "Griglia di impaginazione",
     "after": "Menù brandizzato",
-    "title": "La tua identità, ovunque.",
+    "title": ["La tua identità,", "ovunque."],
     "copy": "Un solo stile, dalla carta allo schermo.",
     "alt": "Il menù cartaceo aperto della Pizzeria Via Roma accanto alla sua versione mobile. Il confronto mostra le griglie della pagina e dello schermo."
   },
@@ -38,9 +38,9 @@ export const visions = [
     "project": "MementoSL · Footwear",
     "before": "Matcap",
     "after": "Showroom digitale",
-    "title": "La tua collezione, da scoprire.",
+    "title": ["La tua collezione,", "da scoprire."],
     "copy": "Esplora i prodotti prima di averli davanti.",
-    "alt": "Cinque scarpe platform MementoSL in fila, dal cuoio cognac al panna. Il matcap mostra volumi, cuciture e suole sotto la stessa luce."
+    "alt": "Da sinistra, i modelli Memento SL HYQOS, NOS, LVX, MUL4 e PHONK. Il confronto passa dallo studio matcap ai materiali dello showroom."
   }
 ];
 

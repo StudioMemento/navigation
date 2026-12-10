@@ -3,7 +3,6 @@
 import React from "react";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { lensNormalMap } from "./liquid-lens";
 
 export interface GlassEffectProps {
   children: React.ReactNode;
@@ -14,11 +13,13 @@ export interface GlassEffectProps {
   filterId?: string;
   appearance?: "demo" | "navigation";
   label?: string;
+  shape?: string;
   current?: React.AriaAttributes["aria-current"];
 }
 
 export interface DockIcon {
   src: string;
+  normalMap?: string;
   alt: string;
   href?: string;
   current?: React.AriaAttributes["aria-current"];
@@ -27,16 +28,23 @@ export interface DockIcon {
 
 export function GlassEffect({
   children, className, style, href, target = "_blank", filterId = "glass-distortion",
-  appearance = "demo", label, current
+  appearance = "demo", label, current, shape
 }: GlassEffectProps) {
   const tile = appearance === "navigation";
   const glassStyle = {
     "--glass-lens": `url("#${filterId}")`,
+    "--glass-shape": shape && `url("${shape}")`,
     ...style
   } as React.CSSProperties;
-  const content = (
+  const content = tile ? (
+    <span className={cn("lg-symbol", className)} data-optics={filterId} style={glassStyle} aria-hidden="true">
+      <span className="lg-refraction" />
+      {children}
+      <span className="lg-highlight" />
+    </span>
+  ) : (
     <span
-      className={cn("lg-surface", tile ? "lg-tile" : "relative flex overflow-hidden font-semibold text-black transition-all duration-700", className)}
+      className={cn("lg-surface", "relative flex overflow-hidden font-semibold text-black transition-all duration-700", className)}
       style={glassStyle}
     >
       <span className="lg-fluid" aria-hidden="true" />
@@ -54,16 +62,24 @@ export function GlassEffect({
   );
 }
 
-export function GlassFilter({ id = "glass-distortion", beveled = false }: { id?: string; beveled?: boolean }) {
+export function GlassFilter({ id = "glass-distortion", normalMap }: { id?: string; normalMap?: string }) {
   return (
     <svg className="lg-definitions" width="0" height="0" aria-hidden="true" focusable="false">
       <defs>
-        <filter id={id} x="0%" y="0%" width="100%" height="100%"
-                filterUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
-          {beveled ? <>
-            <feImage href={lensNormalMap} x="0" y="0" width="100%" height="100%"
+        <filter id={id} x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox"
+                primitiveUnits={normalMap ? "objectBoundingBox" : "userSpaceOnUse"} colorInterpolationFilters="sRGB">
+          {normalMap ? <>
+            <feImage href={normalMap} x="0" y="0" width="1" height="1"
                      preserveAspectRatio="none" result="edgeNormals" />
-            <feDisplacementMap in="SourceGraphic" in2="edgeNormals" scale="10" xChannelSelector="R" yChannelSelector="G" />
+            <feDisplacementMap in="SourceGraphic" in2="edgeNormals" scale="0.42"
+                               xChannelSelector="R" yChannelSelector="G" result="transmission" />
+            <feColorMatrix in="edgeNormals" type="matrix" result="glassHeight"
+                           values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0" />
+            <feSpecularLighting in="glassHeight" surfaceScale="0.11" specularConstant="0.52"
+                                specularExponent="25" lightingColor="white" result="reflection">
+              <feDistantLight azimuth="225" elevation="43" />
+            </feSpecularLighting>
+            <feComposite in="transmission" in2="reflection" operator="arithmetic" k2="1" k3="0.54" />
           </> : <>
             <feTurbulence type="fractalNoise" baseFrequency="0.001 0.005" numOctaves="1" seed="17" result="turbulence" />
             <feComponentTransfer in="turbulence" result="mapped">
@@ -96,14 +112,28 @@ interface GlassDockProps {
 export function GlassDock({ icons, href, appearance = "demo", filterId = "glass-distortion" }: GlassDockProps) {
   if (appearance === "navigation") {
     return (
-      <nav className="mm-dock" aria-label="Navigazione principale">
-        <GlassFilter id={filterId} beveled />
-        {icons.map(icon => (
-          <GlassEffect key={icon.href} href={icon.href} target="_self" label={icon.alt}
-                       current={icon.current} appearance="navigation" filterId={filterId}>
-            <img className="mm-ink-icon" src={icon.src} alt="" fetchPriority="low" width="34" height="34" draggable={false} />
-          </GlassEffect>
-        ))}
+      <nav className="mm-dock" aria-label="Navigazione principale"
+           style={{ "--glass-amber": `url("#${filterId}-amber")` } as React.CSSProperties}>
+        <svg className="lg-definitions" width="0" height="0" aria-hidden="true" focusable="false">
+          <defs><filter id={`${filterId}-amber`} colorInterpolationFilters="sRGB">
+            <feColorMatrix type="saturate" values="0" />
+            <feComponentTransfer>
+              <feFuncR type="table" tableValues=".18 .76 1 1 1" />
+              <feFuncG type="table" tableValues=".035 .17 .32 .48 .78" />
+              <feFuncB type="table" tableValues=".01 .055 .12 .31 .58" />
+            </feComponentTransfer>
+          </filter></defs>
+        </svg>
+        {icons.map((icon, index) => {
+          const id = `${filterId}-${index}`;
+          return <React.Fragment key={icon.href ?? icon.src}>
+            <GlassFilter id={id} normalMap={icon.normalMap} />
+            <GlassEffect href={icon.href} target="_self" label={icon.alt} shape={icon.src}
+                         current={icon.current} appearance="navigation" filterId={id}>
+              <img className="lg-facets" src={icon.src} alt="" width="48" height="48" draggable={false} />
+            </GlassEffect>
+          </React.Fragment>;
+        })}
       </nav>
     );
   }

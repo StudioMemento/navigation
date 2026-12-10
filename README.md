@@ -1,4 +1,4 @@
-# Memento Design Studio · R80
+# Memento Design Studio · R81
 
 Il progetto contiene il sito statico per Vercel. La cartella `public/` è già pronta per la distribuzione.
 
@@ -18,15 +18,15 @@ Apri `http://localhost:5173/levelup/`. Con `npm run build` TypeScript controlla 
 | Elemento | Percorso |
 | --- | --- |
 | Componente React e tipi | `components/ui/liquid-glass.tsx` |
-| Mappa di rifrazione e riflessi del bordo | `components/ui/liquid-lens.ts`, `components/ui/liquid-rim.webp` |
+| Mappe di rifrazione delle cinque sagome | `public/navigation/*-refraction.png` |
 | Stili condivisi Tailwind CSS 4 e vetro | `styles/globals.css` |
 | Variante Memento e destinazioni | `templates/navigation.mjs`, `templates/home-config.mjs` |
-| Sagome nere della navbar | `public/navigation/*-ink.svg` |
+| Icone sfaccettate con canale alfa | `public/navigation/*-facet.webp` |
 | Demo React | `examples/liquid-glass/demo.tsx` |
 
 La cartella `components/ui/` si trova nella radice di questo progetto. L’alias `@/components/ui` punta lì in TypeScript, Vite e `components.json`, così gli import e i componenti aggiunti dalla CLI shadcn condividono la stessa destinazione. Gli stili preesistenti delle pagine sono in `public/`.
 
-Il template passa a `GlassDock` cinque elementi con `src`, `alt`, `href` e, per la pagina aperta, `current`. La variante `appearance="navigation"` usa una lente per ciascun simbolo e un filtro SVG condiviso. La navbar viene generata in HTML durante la build. Il browser gestisce i link, il focus e la rifrazione sul contenuto della pagina. I browser con supporto limitato al filtro SVG usano la traslucenza, la sfocatura disponibile e i bordi in CSS.
+Il template passa a `GlassDock` cinque icone con `src`, `normalMap`, `alt`, `href` e lo stato `current`. Ogni simbolo applica al contenuto sottostante una propria mappa di spostamento, con le coordinate normalizzate sulla sagoma alfa. Le faccette e il riflesso seguono la stessa maschera. Lo stato `aria-current` attiva il glow arancione. Dove il motore supporta solo i filtri di sfondo di base, il vetro usa la traslucenza e la sfocatura disponibili.
 
 Per la demo, esegui `npm run demo` e apri `/examples/liquid-glass/` all’indirizzo indicato da Vite. La demo monta `Component` con React, usa `useId` per il filtro e accetta le proprietà opzionali `icons` e `backgroundImage`. Ogni icona può specificare un link o una funzione `onClick`. La pagina usa lo stato nativo dei link e può essere montata direttamente, senza un provider. Gli asset sono inclusi. La fotografia del lago proviene da Unsplash, le icone delle app dal componente di esempio e la freccia da Lucide React. [Fotografia del lago](https://images.unsplash.com/photo-1470770841072-f978cf4d019e)
 
