@@ -6,6 +6,7 @@ import {Slider} from '../js/slider.mjs';
 import {fitProjectTitle} from './title-fit.js';
 import {ExperiencePlayer} from './experience.js';
 import { MEDIA } from '../js/media.mjs';
+import { fitInk, fitOnResize } from '../js/fit-ink.mjs';
 
 const view = document.querySelector('#project-view'), stack = view.querySelector('.project-stack');
 const siteChrome = document.querySelector('.mm-site-chrome');
@@ -80,6 +81,7 @@ function openProject(project) {
       if (moveFocus) controls[index].focus({preventScroll:true});
     }
     gallery = new Slider(strip,{active:selected,threeVisible:true,onSettle:sync,onOpen:()=>gallery.step(1)});
+    for (const arrow of strip.parentElement.querySelectorAll('.gallery-arrow')) arrow.addEventListener('click',()=>gallery.step(Number(arrow.dataset.step)));
     dots?.addEventListener('click',event => {
       const button = event.target.closest('[data-dot]');
       if (button) gallery.select(Number(button.dataset.dot));
@@ -270,3 +272,7 @@ const saved = history.state?.mementoCatalogue;
 if (saved?.domain) updateCatalogue(saved.domain);
 route();
 document.fonts?.ready.then(checkTitle);
+
+// PORTFOLIO runs edge to edge across the content padding, at every width.
+const catalogueTitle = document.querySelector('#catalogue-title'), catalogueHeading = catalogueTitle?.parentElement;
+if (catalogueTitle) document.fonts.ready.then(() => fitOnResize([catalogueHeading], (_, width) => fitInk(catalogueTitle, width)));

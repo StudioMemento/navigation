@@ -1,6 +1,6 @@
 import { t, isEnglish } from '../js/lang.mjs';
 import {escapeHTML, photo} from './media.js';
-import {icon} from '../js/interface-icons.mjs';
+import {icon, chevronMark} from '../js/interface-icons.mjs';
 
 const labels = {
   web: [t('Avvia l’esperienza'),'play'], video: [t('Guarda il film'),'play'],
@@ -41,7 +41,7 @@ function galleryMarkup({gallery, title}) {
     return `<button type="button" class="gallery-slide mm-tab" aria-label="${isEnglish ? `Image ${index+1} of ${count}` : `Immagine ${index+1} di ${count}`}" data-photo="${index}" style="--art-width:${(Math.min(1,relative)*100).toFixed(3)}%;--art-height:${(Math.min(1,1/relative)*100).toFixed(3)}%"><span class="mm-slide-face cut-frame">${fill}${photo(item,{alt:item.alt,gallery:true,className:item.alpha?'gallery-photo art-alpha':'gallery-photo'})}</span></button>`;
   }).join('');
   const dots = count>1 ? `<div class="gallery-dots" style="--dot-count:${count}" role="group" aria-label="${t('Scegli un’immagine')}">${gallery.map((_,i)=>`<button type="button" data-dot="${i}" tabindex="${i===0?0:-1}" aria-pressed="${i===0}" aria-label="Immagine ${i+1} di ${count}"></button>`).join('')}</div>` : '';
-  return `<section class="project-gallery" style="--gallery-aspect:${aspect.toFixed(5)}" aria-label="${t('Immagini di')} ${escapeHTML(title)}"><div class="gallery-carousel" data-direct-drag role="region" aria-roledescription="${t('carosello')}" aria-label="${t('Immagini del progetto')}"><div class="carousel-stage">${slides}</div></div>${dots}</section>`;
+  return `<section class="project-gallery" style="--gallery-aspect:${aspect.toFixed(5)}" aria-label="${t('Immagini di')} ${escapeHTML(title)}"><div class="gallery-carousel" data-direct-drag role="region" aria-roledescription="${t('carosello')}" aria-label="${t('Immagini del progetto')}"><div class="carousel-stage">${slides}</div></div>${count>1?[[-1,'left',t('Immagine precedente')],[1,'right',t('Immagine successiva')]].map(([step,side,label])=>`<button class="gallery-arrow" type="button" data-step="${step}" data-no-swipe aria-label="${label}">${chevronMark(side,'gallery-chevron')}</button>`).join(''):''}${dots}</section>`;
 }
 
 export function detailMarkup(project) {

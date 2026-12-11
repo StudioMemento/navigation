@@ -27,8 +27,12 @@ export function sharpChevron(direction, className = '') {
   return `<svg class="${className}" viewBox="${viewBox}" fill="currentColor" aria-hidden="true" focusable="false"><path transform="${transform}" d="${sharpChevronPath}"/></svg>`;
 }
 
+// A corner chevron has an amber halo underneath: a separate, unmasked sibling with the same
+// size and place, because a mask would also cut away any glow drawn on the chevron itself.
+export const chevronGlow = className => `<span class="mm-chevron-glow ${className}" aria-hidden="true"><i></i></span>`;
 export function chevronMark(direction, className) {
-  return `<span class="mm-chevron mm-ink-mark ${className}" data-chevron="${direction}" aria-hidden="true"></span>`;
+  const mark = `<span class="mm-chevron mm-ink-mark ${className}" data-chevron="${direction}" aria-hidden="true"></span>`;
+  return direction === 'diagonal' ? chevronGlow(className) + mark : mark;
 }
 
 export const readyChevron = () => chevronMark('diagonal','mm-ready-corner');

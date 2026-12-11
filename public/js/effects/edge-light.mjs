@@ -113,7 +113,7 @@ function align(edge, box) {
 }
 
 export function edgeLight(cards) {
-  const hintRange = document.documentElement.dataset.mementoNative === 'home' ? 64 : 220;
+  const hintRange = document.documentElement.dataset.mementoNative === 'home' ? 64 : 260;
   const live = new Map();
   function drop(edge) {
     clearTimeout(edge.timer);
@@ -182,7 +182,8 @@ export function edgeLight(cards) {
       choices.sort((a,b) => Number(b.card===primary)-Number(a.card===primary) || a.distance-b.distance);
       for (const {card,box,distance} of choices.slice(0,3)) {
         next.add(card);
-        paint(card,point,box,card === primary ? 1 : .32*(1-distance/hintRange)**2);
+        // Proximity: the rim nearest the cursor starts to glow before the pointer arrives.
+        paint(card,point,box,card === primary ? 1 : .58*(1-distance/hintRange)**1.6);
       }
     }
     finishTargets(next);

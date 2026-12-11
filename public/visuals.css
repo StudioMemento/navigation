@@ -2,7 +2,7 @@
 @property --mm-warm {syntax:'<number>';inherits:false;initial-value:0;}
 html[data-memento-native] {
   --mm-rail:min(320px,calc(100vw - 40px));
-  --mm-nav-plate:45px;
+  --mm-nav-plate:40px;
   --mm-nav-gap:calc((var(--mm-rail) - 5 * var(--mm-nav-plate)) / 4);
   --mm-amber:var(--accent);
   /* At rest the site is monochrome; amber lives only where the pointer is. */
@@ -17,7 +17,7 @@ html[data-memento-native] {
   --title-gradient-warm:var(--mm-title-lit);
   --category-gradient:var(--mm-title-ink);
 }
-@media (--phone) { html[data-memento-native] {--mm-rail:80vw;--mm-nav-plate:min(42px,14vw);} }
+@media (--phone) { html[data-memento-native] {--mm-rail:80vw;--mm-nav-plate:min(37px,12.5vw);} }
 html[data-memento-native] body { isolation:isolate; position:relative; min-height:100vh; }
 
 /* The static tile also serves reduced motion. The two live canvases separate the wall from travelling light. */
@@ -46,29 +46,33 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 .mm-site-chrome {display:contents;}
 .mm-header,.mm-dock {position:fixed;left:50%;transform:translateX(-50%);z-index:var(--z-chrome);box-sizing:border-box;}
 .mm-header {top:max(16px,env(safe-area-inset-top,0px));width:var(--mm-rail);}
-/* Language switch: a quiet IT / EN pair in the top-right corner, outside the rail. */
+/* Language switch: a small cut plate centred under the logotype, at the top of every page.
+   It is not sticky: site.mjs lifts it away with the first scroll of the page. */
 .mm-lang {
-  position:fixed;z-index:var(--z-chrome-top);top:max(12px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));
-  display:flex;align-items:center;gap:2px;margin:0;padding:2px;border:1px solid color-mix(in srgb,var(--color-ink) 14%,transparent);border-radius:999px;
-  background:color-mix(in srgb,var(--color-ground) 55%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  --c:6px;--lang-cut:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));
+  position:fixed;z-index:var(--z-chrome-top);top:calc(max(16px,env(safe-area-inset-top,0px)) + 24px);left:50%;
+  transform:translate(-50%,var(--lang-shift,0px));opacity:var(--lang-fade,1);
+  display:flex;align-items:center;gap:2px;margin:0;padding:2px;clip-path:var(--lang-cut);
+  background:color-mix(in srgb,var(--color-ground) 72%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
 }
+.mm-lang::before {
+  content:'';position:absolute;inset:0;pointer-events:none;background:var(--frame-gradient);
+  clip-path:polygon(evenodd,var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c),var(--c) 0,
+    calc(var(--c) + .414px) 1px,1px calc(var(--c) + .414px),1px calc(100% - 1px),calc(100% - var(--c) - .414px) calc(100% - 1px),
+    calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) 1px,calc(var(--c) + .414px) 1px);
+}
+.mm-lang[data-away] {visibility:hidden;pointer-events:none;}
 .mm-lang-link {
-  display:grid;place-items:center;min-width:34px;height:26px;padding:0 6px;border-radius:999px;box-sizing:border-box;
-  font:var(--weight-medium) 10px/1 var(--mm-font,inherit);letter-spacing:.24em;text-indent:.24em;color:color-mix(in srgb,var(--color-ink) 50%,transparent);text-decoration:none;
+  --c:4px;position:relative;display:grid;place-items:center;min-width:30px;height:20px;padding:0 5px;box-sizing:border-box;
+  clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));
+  font:var(--weight-medium) 9.5px/1 var(--mm-font,inherit);letter-spacing:.24em;text-indent:.24em;color:color-mix(in srgb,var(--color-ink) 48%,transparent);text-decoration:none;
   transition:color var(--dur-fast) ease,background-color var(--dur-fast) ease;touch-action:manipulation;
 }
-.mm-lang-link:hover {color:var(--color-ink);}
-.mm-lang-link[aria-current] {color:var(--color-ground);background:var(--color-ink);}
-.mm-lang-link:focus-visible {outline:1px solid var(--color-ink);outline-offset:2px;}
+.mm-lang-link:hover {color:var(--accent-hover);}
+.mm-lang-link[aria-current] {color:var(--accent-active);background:color-mix(in oklab,var(--amber-500) 22%,var(--color-surface-2));}
+.mm-lang-link:focus-visible {outline:1px solid var(--accent-focus);outline-offset:-1px;}
 .mm-lang-divider {display:none;}
-@media (--phone) {
-  /* Beside the logotype the margin is narrow: the pair stacks. */
-  .mm-lang {top:max(10px,env(safe-area-inset-top,0px));right:max(3px,env(safe-area-inset-right,0px));flex-direction:column;gap:1px;padding:1px;}
-  .mm-lang-link {min-width:28px;height:26px;padding:0 2px;font-size:var(--text-xs);letter-spacing:var(--tracking-caps);text-indent:.1em;}
-}
-/* An open project has its own round close button in the same corner. */
-html:has(.project-view[open]) .mm-lang {right:calc(max(15px,env(safe-area-inset-right,0px)) + 56px);top:max(18px,env(safe-area-inset-top,0px));}
-@media (--phone) { html:has(.project-view[open]) .mm-lang {visibility:hidden;} }
+@media (--reduced-motion) { .mm-lang {transform:translateX(-50%);} }
 @media print {.mm-lang {display:none;}}
 .mm-brand {
   display:flex;align-items:flex-start;box-sizing:border-box;min-height:44px;width:100%;padding:3px 0 0;
@@ -79,7 +83,8 @@ html:has(.project-view[open]) .mm-lang {right:calc(max(15px,env(safe-area-inset-
 /* The outer satin edges sit on the same two guides as the first and last logotype glyphs. */
 .mm-dock {
   --plate-size:var(--mm-nav-plate);--hit-size:48px;
-  bottom:calc(env(safe-area-inset-bottom,0px) + clamp(7px,1.25svh,15px));
+  /* Room underneath for the names, which sit below the plates. */
+  bottom:calc(env(safe-area-inset-bottom,0px) + clamp(7px,1.25svh,15px) + 11px);
   display:flex;align-items:center;justify-content:space-between;width:var(--mm-rail);
   margin:0;padding:0;pointer-events:none;
 }
@@ -121,8 +126,12 @@ html:has(.project-view[open]) .mm-lang {right:calc(max(15px,env(safe-area-inset-
   box-shadow:inset 0 0 4px 1px #211209b8;
 }
 .mm-link[aria-current] .mm-nav-symbol {
-  filter:grayscale(1) sepia(.96) saturate(2.9) hue-rotate(342deg) brightness(1.18)
-    drop-shadow(0 0 1px #ffa05f) drop-shadow(0 0 3px #ff821080);
+  filter:grayscale(1) contrast(1.05) brightness(1.32) drop-shadow(0 0 1px var(--amber-400)) drop-shadow(0 0 3px color-mix(in oklab,var(--amber-500) 50%,transparent));
+}
+/* The lit plate takes the hue of the ramp exactly: a colour blend keeps the metal's light and shade. */
+.mm-link[aria-current] .mm-nav-tile::after {
+  content:'';position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:color;
+  background:linear-gradient(150deg,var(--amber-300),var(--amber-500) 45%,var(--amber-700));
 }
 @media (hover:hover) {
   .mm-link:hover:not([aria-current]) .mm-nav-symbol {filter:grayscale(1) contrast(.94) brightness(1.52) drop-shadow(0 1px 1px #000b);}
@@ -133,11 +142,11 @@ html:has(.project-view[open]) .mm-lang {right:calc(max(15px,env(safe-area-inset-
 /* Section names: always under the lit tile; on hover or focus with a mouse,
    and always (softer) on touch screens, where hover does not exist. */
 .mm-nav-label {
-  position:absolute;bottom:calc(100% + 1px);left:50%;transform:translateX(-50%);
+  position:absolute;top:calc(50% + var(--plate-size) / 2 + 3px);left:50%;transform:translateX(-50%);
   font:var(--weight-medium) var(--text-xs)/1 var(--font-sans);letter-spacing:.02em;white-space:nowrap;color:var(--color-ink);
   text-shadow:0 1px 3px #000,0 0 8px #000;opacity:0;transition:opacity var(--dur-fast) ease;pointer-events:none;
 }
-.mm-link[aria-current] .mm-nav-label {opacity:.95;color:var(--accent-active);}
+.mm-link[aria-current] .mm-nav-label {opacity:1;color:var(--accent-text);}
 .mm-link:is(:hover,:focus-visible) .mm-nav-label {opacity:1;}
 @media (--no-hover) { .mm-nav-label {opacity:.62;} }
 .mm-brand:focus-visible,.mm-link:focus-visible {outline:1px solid var(--color-white);outline-offset:3px;border-radius:4px;}
@@ -426,3 +435,25 @@ html[data-memento-native] :focus:not(.cut-frame) {outline-offset:0;}
 .mm-spread-line > span {flex:0 0 auto;}
 @media (--phone) {.mm-section-title {--spread-min:34px;}}
 @media (--forced-colors) {.mm-section-title {background:none;color:CanvasText;-webkit-text-fill-color:CanvasText;}}
+
+/* Outer glow of the chevrons. Corner chevrons get an amber halo sibling (see chevronMark);
+   the arrow buttons glow as a whole, since they hold nothing but the chevron. */
+html[data-memento-native] .mm-chevron-glow {
+  pointer-events:none;aspect-ratio:1;background:none!important;-webkit-mask:none!important;mask:none!important;clip-path:none!important;
+  filter:blur(var(--chevron-glow-blur,5px));color:inherit;
+}
+.mm-chevron-glow>i {
+  display:block;width:100%;height:100%;background:var(--amber-500);opacity:.16;
+  -webkit-mask:url('/start/icons/chevron-uscita.svg') center/contain no-repeat;mask:url('/start/icons/chevron-uscita.svg') center/contain no-repeat;
+  transition:opacity var(--dur-base) var(--ease-out);
+}
+:is(a,button,summary,.mm-tab):is(:hover,:focus-visible,[data-mm-hover]) .mm-chevron-glow>i,
+[aria-current] .mm-chevron-glow>i {opacity:.9;}
+:is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next) {
+  filter:drop-shadow(0 0 3px color-mix(in oklab,var(--amber-500) 18%,transparent));
+  transition:filter var(--dur-base) var(--ease-out);
+}
+:is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next):is(:hover,:focus-visible) {
+  filter:drop-shadow(0 0 4px color-mix(in oklab,var(--amber-500) 75%,transparent)) drop-shadow(0 0 12px color-mix(in oklab,var(--amber-500) 35%,transparent));
+}
+@media (forced-colors:active) { .mm-chevron-glow {display:none;} :is(.rail-arrow,.gallery-arrow,.rail-prev,.rail-next) {filter:none;} }

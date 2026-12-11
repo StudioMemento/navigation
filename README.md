@@ -84,3 +84,10 @@ Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con 
 - **Ruoli**: `--accent` (500, glow e VFX), `--accent-strong` (600), `--accent-text` (400, eyebrow e link), `--accent-hover` (300, unico hover), `--accent-active` (200, voce attiva), `--accent-quiet-bg`/`--accent-quiet-ink` (800/50, chip attivi), `--accent-focus` (400). Usa i ruoli, non i gradini.
 - Gli effetti (edge glow, glyph, filamento Ready, shader) usano gli stessi valori della rampa; lo shader del Ready legge `--memento-orange`.
 - Restano fuori: carta e inchiostro della FAQ di Start e i materiali delle scene dello Studio 3D.
+
+## DEF8
+
+- **Sfondo a glifi in profondità**: `public/js/effects/neon-depth.mjs`, un canvas dietro al muro di lettere. Tre livelli (lontano, medio, vicino) che avanzano piano verso chi guarda, con scie, alone, sfarfallio e lettere che cambiano. Il puntatore accende di più i livelli sotto, il click o il tocco manda un anello attraverso tutti i livelli, un'onda lenta attraversa il campo. Easter egg: scrivere "memento" sulla tastiera, o cinque tocchi rapidi, tira avanti tutto il campo. Si ferma con riduzione del movimento, risparmio dati e pagina nascosta.
+- **Ready to start**: `.mm-ready-sweep`, fascia di quadratini ambra che attraversa la card in loop a riposo; sparisce sotto il puntatore.
+- **Chevron**: `chevronMark('diagonal', …)` aggiunge un alone ambra (`.mm-chevron-glow`) accanto alla chevron mascherata; i pulsanti freccia hanno un drop-shadow.
+- **Lingua**: piastra con tagli sotto il logotipo; `site.mjs` la fa salire e sparire al primo scroll della pagina.

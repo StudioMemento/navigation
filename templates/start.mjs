@@ -1,6 +1,7 @@
 const escape = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const external = ' target="_blank" rel="noopener noreferrer"';
-const corner = '<span class="open-chevron mm-ink-mark" aria-hidden="true"></span>';
+import { chevronGlow } from '../public/js/interface-icons.mjs';
+const corner = chevronGlow('open-chevron') + '<span class="open-chevron mm-ink-mark" aria-hidden="true"></span>';
 const disclosure = '<span class="faq-chevron mm-ink-mark" aria-hidden="true"></span>';
 const photos = '/start/assets';
 const sizes = {

@@ -350,3 +350,19 @@ html[data-memento-native] .mm-ready-section .mm-ready:is(:hover,:focus-visible,:
 .mm-button.is-quiet {color:var(--color-ink);background:var(--color-surface-3);}
 .mm-button.is-quiet:is(:hover,:focus-visible) {color:var(--accent-hover);background:var(--color-gray-300);}
 @media (--forced-colors) {.mm-button {border:1px solid ButtonText;clip-path:none;}}
+/* Ready to start, at rest: a diagonal sheen of small amber squares crosses the photograph on a loop.
+   Under the pointer the electric rim takes over and the sheen steps aside. */
+.mm-ready-sweep {
+  --px:clamp(5px,.62cqw,10px);--gap:max(1px,calc(var(--px) * .18));
+  position:absolute;inset:0;z-index:-1;pointer-events:none;display:none;mix-blend-mode:screen;opacity:.62;
+  background:linear-gradient(112deg,transparent 45%,color-mix(in oklab,var(--amber-500) 45%,transparent) 47%,var(--amber-200) 49.2%,var(--amber-50) 50%,var(--amber-200) 50.8%,color-mix(in oklab,var(--amber-500) 45%,transparent) 53%,transparent 55%) 86% 0/320% 100% no-repeat;
+  --cols:repeating-linear-gradient(90deg,#000 0 calc(var(--px) - var(--gap)),transparent 0 var(--px));
+  --rows:repeating-linear-gradient(0deg,#000 0 calc(var(--px) - var(--gap)),transparent 0 var(--px));
+  -webkit-mask:var(--cols),var(--rows);-webkit-mask-composite:source-in;mask:var(--cols),var(--rows);mask-composite:intersect;
+  transition:opacity var(--dur-base) ease;
+}
+@keyframes mm-ready-sweep {0% {background-position:86% 0;} 46%,100% {background-position:14% 0;}}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .mm-ready-sweep {display:block;animation:mm-ready-sweep 3.4s cubic-bezier(.45,.05,.4,1) infinite;}
+  .mm-ready:is(:hover,:focus-visible) .mm-ready-sweep {opacity:0;}
+}

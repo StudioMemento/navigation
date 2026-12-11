@@ -31,6 +31,7 @@ document.addEventListener('memento:view-change',watchReady);
 document.fonts?.ready.then(()=>{for(const action of readyWidths.keys())readyWidths.set(action,0);watchReady();});
 const layer = document.querySelector('.mm-glyph-field');
 export const field = layer ? mountGlyphField(layer) : null;
+if (field) import('./effects/neon-depth.mjs').then(({mountNeonDepth}) => mountNeonDepth(field, layer));
 
 if (root.dataset.mementoNative !== 'home') {
   const {mountSurfaces} = await import('./effects/surfaces.mjs');
@@ -112,4 +113,21 @@ if(languageLinks.length){
   // pushState/replaceState do not fire hashchange: refresh right before leaving.
   for(const link of languageLinks) link.addEventListener('pointerdown',syncLanguageLinks);
   for(const link of languageLinks) link.addEventListener('focus',syncLanguageLinks);
+}
+
+// The language plate belongs to the top of the page: the first scroll of the page lifts it away.
+const languagePlate=document.querySelector('.mm-lang');
+if (languagePlate) {
+  const place=scroller=>{
+    const y=Math.max(0,scroller.scrollTop);
+    languagePlate.style.setProperty('--lang-shift',-Math.min(y,48)+'px');
+    languagePlate.style.setProperty('--lang-fade',String(Math.max(0,1-y/40)));
+    languagePlate.toggleAttribute('data-away',y>40);
+  };
+  document.addEventListener('scroll',event=>{
+    const target=event.target===document?document.scrollingElement:event.target;
+    // Only the page's own vertical scroll counts, not sliders or panels inside it.
+    if(!(target instanceof Element) || target.scrollHeight<=target.clientHeight+1 || target.clientHeight<innerHeight*.6) return;
+    place(target);
+  },{capture:true,passive:true});
 }
