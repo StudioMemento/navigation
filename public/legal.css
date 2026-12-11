@@ -45,7 +45,7 @@
 .legal-block ul {list-style:none;padding:0;}
 .legal-contacts li+li {margin-top:.4em;}
 .legal-page a {color:var(--memento-orange);text-decoration:none;overflow-wrap:anywhere;}
-.legal-page a:is(:hover,:focus-visible) {color:var(--color-accent-soft);}
+.legal-page a:is(:hover,:focus-visible) {color:var(--accent-hover);}
 #partite-iva {
   display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;
   gap:clamp(16px,2.1vw,36px);padding-block:var(--legal-pad);

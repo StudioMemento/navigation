@@ -30,7 +30,7 @@ export class GlyphDistortion {
     const ink = this.letters.getContext('2d');
     ink.drawImage(sprites, 0, TONE.light * slot, slot * 5, slot, 0, 0, slot * 5, slot);
     ink.globalCompositeOperation = 'source-in';
-    ink.fillStyle = '#ff7950';
+    ink.fillStyle = '#ff8210';
     ink.fillRect(0, 0, slot * 5, slot);
 
     // A faint scanline also marks a click in an empty patch of the grid.
@@ -40,7 +40,7 @@ export class GlyphDistortion {
     const line = this.scanline.getContext('2d');
     const gradient = line.createLinearGradient(0, 0, 64, 0);
     gradient.addColorStop(0, 'transparent');
-    gradient.addColorStop(.54, '#ff7950');
+    gradient.addColorStop(.54, '#ff8210');
     gradient.addColorStop(1, 'transparent');
     line.fillStyle = gradient;
     line.fillRect(0, 0, 64, 1);

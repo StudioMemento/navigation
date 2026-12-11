@@ -54,7 +54,7 @@ export function glyphField(fill=2/3) {
 // two warm rows for what the pointer touches, two greys for the wall on its own.
 export function glyphAtlas(coverage=2/3) {
   const size=12*coverage, inset=(12-size)/2;
-  const rows = ['#ff7950', '#ffa074', '#9c958c', '#ebe6de'].map((fill, row) => {
+  const rows = ['#ff8210', '#ffa05f', '#9c958c', '#ebe6de'].map((fill, row) => {
     const shapes = [...glyphs.keys()].map((key, index) => `<use href="#letter-${key}" x="${index*12+inset}" y="${row*12+inset}" width="${size}" height="${size}"/>`);
     return `<g fill="${fill}">${shapes.join('')}</g>`;
   });

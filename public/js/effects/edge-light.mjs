@@ -29,7 +29,7 @@ function makeEdge(card, band) {
   const root = svg('svg', {class:'mm-edge','aria-hidden':'true',focusable:'false',preserveAspectRatio:'none'});
   const defs = svg('defs'), shape = svg('path',{id});
   const radial = svg('radialGradient',{id:id+'-spot',gradientUnits:'userSpaceOnUse'});
-  for (const [offset,color,opacity] of [[0,'#ffcc9f',1],[.22,'#ffae79',.94],[.56,'#ff8b5a',.54],[.82,'#ff7950',.15],[1,'#ff7950',0]]) {
+  for (const [offset,color,opacity] of [[0,'#ffd0b0',1],[.22,'#ffb98a',.94],[.56,'#ffa05f',.54],[.82,'#ff8210',.15],[1,'#ff8210',0]]) {
     radial.append(svg('stop',{offset,'stop-color':color,'stop-opacity':opacity}));
   }
   const gradient = band ? svg('linearGradient',{id:id+'-band',gradientUnits:'userSpaceOnUse',x1:0,x2:0}) : radial;
@@ -39,7 +39,7 @@ function makeEdge(card, band) {
   const stroke = (width,opacity) => svg('use',{href:'#'+id,fill:'none','stroke-linejoin':home?'miter':'round','stroke-width':width,opacity});
   if (band) {
     for (const [offset,opacity] of [[0,0],[.18,.13],[.38,.75],[.5,1],[.62,.75],[.82,.13],[1,0]]) {
-      gradient.append(svg('stop',{offset,'stop-color':'#ffaf86','stop-opacity':opacity}));
+      gradient.append(svg('stop',{offset,'stop-color':'#ffb98a','stop-opacity':opacity}));
     }
     defs.append(gradient);
   }
@@ -80,13 +80,18 @@ function align(edge, box) {
     const parent = holder.offsetParent;
     if (!parent) return false;
     const origin = parent.getBoundingClientRect();
-    const x = box.left-origin.left-parent.clientLeft+parent.scrollLeft;
-    const y = box.top-origin.top-parent.clientTop+parent.scrollTop;
+    // A scaled container (LevelUp's stacked steps) scales the holder too: measure in
+    // its own pixels, or the outline is shrunk twice and drifts from the border.
+    const sx = parent.offsetWidth ? origin.width / parent.offsetWidth : 1;
+    const sy = parent.offsetHeight ? origin.height / parent.offsetHeight : 1;
+    const x = (box.left-origin.left)/sx-parent.clientLeft+parent.scrollLeft;
+    const y = (box.top-origin.top)/sy-parent.clientTop+parent.scrollTop;
+    edge.localWidth = box.width/sx; edge.localHeight = box.height/sy;
     holder.style.transform = 'translate('+x+'px,'+y+'px)';
-    holder.style.width = box.width+'px';
-    holder.style.height = box.height+'px';
+    holder.style.width = edge.localWidth+'px';
+    holder.style.height = edge.localHeight+'px';
   }
-  const width = holder ? box.width : face.offsetWidth, height = holder ? box.height : face.offsetHeight;
+  const width = holder ? edge.localWidth : face.offsetWidth, height = holder ? edge.localHeight : face.offsetHeight;
   if (!width || !height) return false;
   const clip = getComputedStyle(face).clipPath, key = [width,height,clip].join('/');
   if (key !== edge.key) {

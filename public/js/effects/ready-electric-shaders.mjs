@@ -197,10 +197,10 @@ void main() {
   float hot = smoothstep(0.38, 0.85, 0.66 * wave + 0.34 * drift + heat * 0.22);
   float seam = smoothstep(0.10, 1.5, energy);
   float core = smoothstep(1.35, 2.9, energy);
-  vec3 metal = mix(vec3(0.58,0.38,0.28), vec3(0.97,0.84,0.72), seam);
-  vec3 amber = mix(uBrand, vec3(1.0,0.68,0.31), 0.42);
-  vec3 ember = mix(vec3(0.70,0.25,0.09), amber, seam);
-  ember = mix(ember, vec3(1.0,0.94,0.78), core);
+  vec3 metal = mix(vec3(0.588,0.255,0.004), vec3(1.0,0.816,0.69), seam);
+  vec3 amber = mix(uBrand, vec3(1.0,0.627,0.373), 0.42);
+  vec3 ember = mix(vec3(0.765,0.345,0.0), amber, seam);
+  ember = mix(ember, vec3(1.0,0.902,0.831), core);
   vec3 filament = mix(metal, ember, hot);
   float gain = uIntensity * mix(0.86, 1.64, hot) * (1.0 + heat * 0.2) * fadeAtCanvasEdge;
   float alpha = (1.0 - exp(-energy * gain)) * mix(0.83, 1.0, hot);

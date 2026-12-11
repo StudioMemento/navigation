@@ -1,5 +1,5 @@
 :root {
-  --ink:var(--color-ink);--muted:var(--color-ink-muted);--amber:var(--color-accent);--ease:var(--ease-out);
+  --ink:var(--color-ink);--muted:var(--color-ink-muted);--amber:var(--accent-focus);--ease:var(--ease-out);
   --gutter:max(0px,calc((100vw - var(--content-width))/2));--safe-left:max(var(--gutter),env(safe-area-inset-left));
   --safe-right:max(var(--gutter),env(safe-area-inset-right));--page-content:calc(100vw - var(--safe-left) - var(--safe-right));
   --layout-wide:1;--board-ratio:2;--corner-cut:var(--radius-cut);

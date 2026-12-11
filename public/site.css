@@ -22,8 +22,12 @@
   --color-gray-600:#8f887f;--color-gray-650:#99958f;--color-gray-700:#aaa69f;
   --color-ink-muted:#b7b2ac;--color-ink-dim:#c5c1bc;--color-ink-soft:#d5d2cd;--color-ink-2:#e0ddd7;--color-ink-1:#eeeae3;--color-ink:#f3f0ea;--color-ink-warm:#fff4ea;
   --color-line:#ffffff1c;
-  --color-accent-bronze:#9c694a;--color-accent-copper:#bb805a;--color-accent-warm:#ff7950;--color-accent-deep:#ff7d00;--color-accent:#ffa23d;
-  --color-accent-soft:#ffac84;--color-accent-light:#ffcf96;--color-accent-pale:#ffd4ae;--color-accent-mist:#ffe4ce;--color-sand:#e1d3bc;--color-tan:#a49382;
+  /* Colour: one amber-orange ramp (OKLCH hue 48-58deg, max chroma), and the roles every accent goes through. */
+  --amber-50:#fef5ee;--amber-100:#ffe6d4;--amber-200:#ffd0b0;--amber-300:#ffb98a;--amber-400:#ffa05f;--amber-500:#ff8210;
+  --amber-600:#e66f03;--amber-700:#c35800;--amber-800:#964101;--amber-900:#682b01;--amber-950:#3e1700;
+  --accent:var(--amber-500);--accent-strong:var(--amber-600);--accent-text:var(--amber-400);--accent-hover:var(--amber-300);
+  --accent-active:var(--amber-200);--accent-quiet-bg:var(--amber-800);--accent-quiet-ink:var(--amber-50);--accent-focus:var(--amber-400);
+  --color-sand:#e1d3bc;
   --radius-cut:clamp(16px,1.5vw,24px);
   /* Type: weights of Inter Variable and tracking, by role. */
   --weight-thin:170;--weight-light:350;--weight-book:380;--weight-medium:500;
@@ -34,7 +38,7 @@
   /* Layers shared by every page; numbers below 20 are local to a component. */
   --z-raised:8;--z-effects:640;--z-blur:880;--z-blur-top:900;--z-player:905;--z-scrollbar:950;
   --z-chrome:1000;--z-chrome-top:1001;--z-skip:1010;--z-overlay:1100;--z-top:2147483647;
-  color-scheme:dark;--memento-orange:var(--color-accent-warm);--ground:var(--color-ground);--paper:var(--color-ink);--accent:var(--color-accent-warm);
+  color-scheme:dark;--memento-orange:var(--accent);--ground:var(--color-ground);--paper:var(--color-ink);
   --memento-safe-top:max(76px, calc(env(safe-area-inset-top, 0px) + 60px));
   --memento-safe-bottom:max(88px, calc(env(safe-area-inset-bottom, 0px) + 72px));
 }
@@ -46,7 +50,7 @@ html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td
 html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td,th,blockquote,label,figcaption,.mm-selectable):not(a *,button *,[data-slider-card] *,.mm-dock *,.mm-header *) *,
 html[data-memento-native] :is(input,textarea,[contenteditable=true]) {-webkit-user-select:text!important;user-select:text!important;}
 html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td,th,blockquote,label,figcaption,.mm-selectable,input,textarea) ::selection,
-html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td,th,blockquote,label,figcaption,.mm-selectable,input,textarea)::selection {background:color-mix(in srgb,var(--color-accent-warm) 38%,transparent);color:var(--color-white);}
+html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td,th,blockquote,label,figcaption,.mm-selectable,input,textarea)::selection {background:color-mix(in srgb,var(--accent) 38%,transparent);color:var(--color-white);}
 /* A long press on a link offers the system menu: open in a new tab, copy, share. */
 html[data-memento-native] a[href] {-webkit-touch-callout:default;}
 html[data-memento-native] :is(img,a,svg) {-webkit-user-drag:none;}
@@ -66,7 +70,7 @@ html[data-memento-native] {
 }
 html[data-memento-native] body {margin:0;background-color:var(--ground);color:var(--paper);font-family:var(--font-sans);}
 .mm-sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;}
-html[data-memento-native] :where(a,button,summary,input,select):focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
+html[data-memento-native] :where(a,button,summary,input,select):focus-visible {outline:2px solid var(--accent-focus);outline-offset:2px;}
 .skip-link {position:fixed;top:20px;left:20px;z-index:var(--z-skip);padding:14px 20px;background:var(--color-ink);color:var(--color-ground);font-size:var(--text-base);text-decoration:none;transform:translateY(calc(-100% - 40px));transition:transform var(--dur-fast) var(--ease-out);}
 .skip-link:focus {transform:none;}
 html[data-memento-native=start] .content-width {width:var(--content-width);max-width:none;}
@@ -134,7 +138,7 @@ html[data-memento-native] .mm-ready.mm-tab .mm-ready-art {filter:none;}
   clip-path:polygon(var(--chip) 0,100% 0,100% calc(100% - var(--chip)),calc(100% - var(--chip)) 100%,0 100%,0 var(--chip));
   transition:color var(--dur-base) ease-out,background-color var(--dur-base) ease-out;
 }
-.mm-missing-links a:hover {color:var(--color-accent);background:color-mix(in srgb,var(--color-accent-deep) 11%,transparent);}
+.mm-missing-links a:hover {color:var(--accent-hover);background:color-mix(in srgb,var(--accent) 11%,transparent);}
 .mm-missing-links a:focus-visible {outline-offset:-2px;}
 html[data-memento-native=projects] #catalogue,html[data-memento-native=projects] #project-view .project-station {padding-top:0;}
 
@@ -212,7 +216,7 @@ html[data-memento-native]:has(.legal-foot) .mm-blur-bottom {max-height:var(--foo
   content:"";position:absolute;left:0;top:50%;width:1px;height:1.05em;
   background:var(--color-gray-300);transform:translateY(-50%);pointer-events:none;
 }
-.legal-row a:is(:hover,:focus-visible) {color:var(--memento-orange);}
+.legal-row a:is(:hover,:focus-visible) {color:var(--accent-hover);}
 .professional-box {
   justify-content:space-between;gap:.45em;min-height:31px;padding:.45em clamp(10px,4.2cqw,16px);
   text-decoration:none;font-variant-numeric:tabular-nums;
@@ -283,12 +287,12 @@ html[data-memento-native] .mm-ready-section .mm-ready.mm-tab .mm-ready-art {filt
 .mm-ready-section .mm-ready {transition:--heat-x var(--dur-base) ease-out,--heat-y var(--dur-base) ease-out;}
 @property --filament-angle {syntax:'<angle>';inherits:false;initial-value:25deg;}
 .mm-ready-section .mm-ready-face::after {
-  background:conic-gradient(from var(--filament-angle,25deg),#b18269,#f6d9ac 9%,#b66036 16%,#906c56 25%,#ebc6a5 38%,#ffb076 46%,#886958 57%,#d1ac8d 70%,#ffe4b9 77%,#c97c50 85%,#b18269);
+  background:conic-gradient(from var(--filament-angle,25deg),#c35800,#ffe6d4 9%,#c35800 16%,#682b01 25%,#ffd0b0 38%,#ffb98a 46%,#964101 57%,#ffa05f 70%,#fef5ee 77%,#e66f03 85%,#c35800);
 }
 @keyframes filament-turn {from {--filament-angle:25deg;} to {--filament-angle:385deg;}}
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
   .mm-ready[data-glowing]:not([data-electric]) .mm-ready-face::after {animation:filament-turn 7s linear infinite;}
-  .mm-ready[data-glowing]:not([data-electric]) {filter:drop-shadow(0 0 3px #be784985);}
+  .mm-ready[data-glowing]:not([data-electric]) {filter:drop-shadow(0 0 3px #e66f0385);}
 }
 .mm-ready-section .mm-ready-media {isolation:isolate;}
 html[data-memento-native] .mm-ready-section .mm-tab .mm-ready-embers {
@@ -300,7 +304,7 @@ html[data-memento-native] .mm-ready-section .mm-tab .mm-ready-embers {
 }
 .mm-ready-section .mm-ready-media::after {
   content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;
-  background:radial-gradient(ellipse 50% 64% at var(--heat-x,66%) var(--heat-y,53%),#ebd0b93b 0%,#b2806324 46%,transparent 100%);
+  background:radial-gradient(ellipse 50% 64% at var(--heat-x,66%) var(--heat-y,53%),#ebd0b93b 0%,#e66f0324 46%,transparent 100%);
   opacity:.18;transition:opacity .85s ease;
 }
 html[data-memento-native] .mm-ready-section .mm-ready[data-glowing] .mm-ready-embers {opacity:.23;}
@@ -333,7 +337,7 @@ html[data-memento-native] .mm-ready-section .mm-ready:is(:hover,:focus-visible,:
 
 /* Shared components (DEF5) ------------------------------------------------ */
 /* Eyebrow: the small capitals above a title (service, project, LevelUp form). */
-.mm-eyebrow {margin:0;font-size:var(--text-sm);font-weight:var(--weight-book);line-height:1.4;letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--eyebrow-color,var(--color-accent));}
+.mm-eyebrow {margin:0;font-size:var(--text-sm);font-weight:var(--weight-book);line-height:1.4;letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--eyebrow-color,var(--accent-text));}
 /* Button: one cut shape for every call to action; .is-quiet on dark panels. */
 .mm-button {
   --cut:10px;display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:44px;padding:0 20px;box-sizing:border-box;
@@ -342,7 +346,7 @@ html[data-memento-native] .mm-ready-section .mm-ready:is(:hover,:focus-visible,:
   clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
   transition:background-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out);
 }
-.mm-button:is(:hover,:focus-visible) {background:var(--color-accent);}
+.mm-button:is(:hover,:focus-visible) {background:var(--accent-text);}
 .mm-button.is-quiet {color:var(--color-ink);background:var(--color-surface-3);}
-.mm-button.is-quiet:is(:hover,:focus-visible) {color:var(--color-accent-pale);background:var(--color-gray-300);}
+.mm-button.is-quiet:is(:hover,:focus-visible) {color:var(--accent-hover);background:var(--color-gray-300);}
 @media (--forced-colors) {.mm-button {border:1px solid ButtonText;clip-path:none;}}

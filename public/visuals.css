@@ -4,13 +4,13 @@ html[data-memento-native] {
   --mm-rail:min(320px,calc(100vw - 40px));
   --mm-nav-plate:45px;
   --mm-nav-gap:calc((var(--mm-rail) - 5 * var(--mm-nav-plate)) / 4);
-  --mm-amber:var(--color-accent-deep);
+  --mm-amber:var(--accent);
   /* At rest the site is monochrome; amber lives only where the pointer is. */
   --mm-mark:var(--color-ink-1);
   --mm-mark-soft:color-mix(in srgb,var(--color-ink-1) 20%,transparent);
   --mm-facets:url("/navigation/type-facets.svg");
   --mm-title-ink:linear-gradient(to top,#6f6b66 0%,#8c8781 14%,#b9b4ad 30%,#ddd9d3 46%,#f0ede8 62%,#f0ede8 100%);
-  --mm-title-lit:linear-gradient(to top,#e2621a 0%,#ff7d00 14%,#ffa84c 30%,#ffd2a0 46%,#ffecd8 62%,#ffecd8 100%);
+  --mm-title-lit:linear-gradient(to top,var(--amber-700) 0%,var(--amber-500) 14%,var(--amber-400) 30%,var(--amber-200) 46%,var(--amber-100) 62%,var(--amber-100) 100%);
   /* Every cut frame is neutral at rest and takes its amber corner under the pointer. */
   --frame-gradient:linear-gradient(142deg,#959595 0%,#666 9%,#3c3c3c 27%,#262626 45%,#151515 60%,#323232 80%,#6c6c6c 96%,#858585 100%);
   --title-gradient:var(--mm-title-ink);
@@ -112,17 +112,17 @@ html:has(.project-view[open]) .mm-lang {right:calc(max(15px,env(safe-area-inset-
   filter:grayscale(1) contrast(.89) brightness(1.28) drop-shadow(0 1px 1px #000b);
 }
 .mm-dock .mm-link[aria-current] {
-  filter:drop-shadow(0 0 4px #ff8a284d) drop-shadow(0 1px 7px #f176251e);
+  filter:drop-shadow(0 0 4px #ff82104d) drop-shadow(0 1px 7px #e66f031e);
 }
 .mm-link[aria-current] .mm-nav-tile {
-  --rim:linear-gradient(139deg,#ffdfa4 0%,#c68846 18%,#63412c 43%,#4a2d15 59%,#de944d 87%,#ffb765);
+  --rim:linear-gradient(139deg,#ffe6d4 0%,#e66f03 18%,#682b01 43%,#3e1700 59%,#ff8210 87%,#ffb98a);
   background:radial-gradient(ellipse at 44% 6%,#6a452d 0%,#382417 39%,transparent 72%),
-    linear-gradient(143deg,#302016 0%,#1d150f 66%,#65401b 100%);
+    linear-gradient(143deg,#302016 0%,#1d150f 66%,#682b01 100%);
   box-shadow:inset 0 0 4px 1px #211209b8;
 }
 .mm-link[aria-current] .mm-nav-symbol {
   filter:grayscale(1) sepia(.96) saturate(2.9) hue-rotate(342deg) brightness(1.18)
-    drop-shadow(0 0 1px #ffae5d) drop-shadow(0 0 3px #f28a3280);
+    drop-shadow(0 0 1px #ffa05f) drop-shadow(0 0 3px #ff821080);
 }
 @media (hover:hover) {
   .mm-link:hover:not([aria-current]) .mm-nav-symbol {filter:grayscale(1) contrast(.94) brightness(1.52) drop-shadow(0 1px 1px #000b);}
@@ -137,7 +137,7 @@ html:has(.project-view[open]) .mm-lang {right:calc(max(15px,env(safe-area-inset-
   font:var(--weight-medium) var(--text-xs)/1 var(--font-sans);letter-spacing:.02em;white-space:nowrap;color:var(--color-ink);
   text-shadow:0 1px 3px #000,0 0 8px #000;opacity:0;transition:opacity var(--dur-fast) ease;pointer-events:none;
 }
-.mm-link[aria-current] .mm-nav-label {opacity:.95;color:var(--color-accent-light);}
+.mm-link[aria-current] .mm-nav-label {opacity:.95;color:var(--accent-active);}
 .mm-link:is(:hover,:focus-visible) .mm-nav-label {opacity:1;}
 @media (--no-hover) { .mm-nav-label {opacity:.62;} }
 .mm-brand:focus-visible,.mm-link:focus-visible {outline:1px solid var(--color-white);outline-offset:3px;border-radius:4px;}
@@ -218,7 +218,7 @@ html[data-memento-native=services] dialog[open]::backdrop {background:color-mix(
     background-image:var(--ink-cover),var(--lens),var(--mm-facets),var(--mm-title-lit);
     background-size:100% 100%,100% 100%,var(--ink-tile) var(--ink-tile),100% 100%;
     background-repeat:no-repeat,no-repeat,repeat,no-repeat;
-    filter:drop-shadow(0 0 .026em rgb(255 140 40 / calc(var(--mm-warm) * .19)));
+    filter:drop-shadow(0 0 .026em rgb(255 130 16 / calc(var(--mm-warm) * .19)));
     transition:--mm-warm var(--dur-fast) ease-out;
   }
 }
@@ -308,7 +308,7 @@ svg.mm-edge {
 }
 /* The copy of a hovered surface takes a little of its warmth, as light, never as ink. */
 .mm-tab :is(p,li,dd,dt,address,small,time,.tile-domains):not(.mm-type,.mm-type *) {transition:text-shadow var(--dur-slow) ease-out;}
-.mm-tab[data-mm-hover] :is(p,li,dd,dt,address,small,time,.tile-domains):not(.mm-type,.mm-type *) {text-shadow:0 0 12px rgba(255,140,40,.3);}
+.mm-tab[data-mm-hover] :is(p,li,dd,dt,address,small,time,.tile-domains):not(.mm-type,.mm-type *) {text-shadow:0 0 12px rgba(255,130,16,.3);}
 
 /* Opening a page: surfaces wait for the front of glyphs, only on the first page of a visit.
    The gate opens by itself if the script never runs. */
@@ -332,9 +332,9 @@ svg.mm-edge {
 .mm-scrollbar[hidden] {display:none!important;}
 .mm-scrollbar-thumb {
   position:absolute;top:0;right:0;width:2px;height:100%;pointer-events:none;transform:scaleY(0);transform-origin:top;
-  background:linear-gradient(to bottom,transparent,#bca58c32 42%,#c8915c88 82%,#ffc183);
+  background:linear-gradient(to bottom,transparent,#bca58c32 42%,#e66f0388 82%,#ffb98a);
 }
-.mm-scrollbar:is(:hover,:focus-visible,.is-dragging) .mm-scrollbar-thumb {background:linear-gradient(to bottom,transparent,#d69c6938 42%,#ee975493 82%,#ffd1a1);}
+.mm-scrollbar:is(:hover,:focus-visible,.is-dragging) .mm-scrollbar-thumb {background:linear-gradient(to bottom,transparent,#ff821038 42%,#ffa05f93 82%,#ffd0b0);}
 /* Also paints a restored document position while the input module is loading. */
 @supports (animation-timeline:scroll(root block)) {
   @keyframes mm-document-progress {from {transform:scaleY(0)} to {transform:scaleY(1)}}
@@ -348,7 +348,7 @@ svg.mm-edge {
   html[data-mm-scroll-cue]::-webkit-scrollbar {display:revert;width:revert;height:revert;}
   .mm-scrollbar {display:none;}
 }
-.mm-scrollbar:focus-visible {outline:1px solid #ffb56d;outline-offset:-2px;}
+.mm-scrollbar:focus-visible {outline:1px solid #ffb98a;outline-offset:-2px;}
 @media (--coarse) { .mm-scrollbar {width:2px;pointer-events:none;} }
 @media (--forced-colors) {
   .mm-glyph-field,.mm-blur,.mm-focus,.mm-glyph-surface,.mm-edge,.mm-static-edge,.mm-scrollbar,.mm-tile::before {display:none;}
@@ -386,7 +386,7 @@ html[data-memento-native] :focus:not(.cut-frame) {outline-offset:0;}
 .mm-key-cue {
   position:fixed;inset:0 auto auto 0;z-index:var(--z-top);
   width:9px;height:9px;pointer-events:none;
-  background:var(--color-accent-soft);clip-path:polygon(0 0,100% 50%,0 100%);
+  background:var(--accent-hover);clip-path:polygon(0 0,100% 50%,0 100%);
 }
 .mm-key-cue[hidden] {display:none!important;}
 @media (--forced-colors) {.mm-key-cue {forced-color-adjust:none;background:Highlight;}}
@@ -402,7 +402,7 @@ html[data-memento-native] :focus:not(.cut-frame) {outline-offset:0;}
 }
 @media (forced-colors:none) and (hover:none), (forced-colors:none) and (pointer:coarse) {
   html[data-memento-native] :is(.project-tile[data-phone-focus],.mm-tab[data-mm-hover],button:active,summary:active) .mm-ink-mark:not(svg) {
-    background-image:linear-gradient(155deg,#fff3de 10%,#f1c9a2 64%,#b68662 100%)!important;
+    background-image:linear-gradient(155deg,#fff3de 10%,#f1c9a2 64%,#e66f03 100%)!important;
   }
   /* Match the vectors used by the desktop masks without repainting a mask while the page scrolls. */
   html[data-memento-native] :is(.mm-chevron[data-chevron],.open-chevron.mm-ink-mark,.faq-chevron.mm-ink-mark) {-webkit-mask:none;mask:none;clip-path:var(--touch-chevron);}

@@ -65,7 +65,7 @@
   stroke-linecap:round;
   stroke-linejoin:round;
 }
-.demo-actions :is(a,button):is(:hover,:focus-visible) {color:var(--color-accent-pale);}
+.demo-actions :is(a,button):is(:hover,:focus-visible) {color:var(--accent-hover);}
 .demo-screen {position:relative;isolation:isolate;min-width:0;min-height:0;overflow:hidden;background:var(--color-ground);}
 /* Keep the live iframe rectangular. Masks and crossfades belong to its poster. */
 #frame-mount {position:absolute;inset:0;}
@@ -129,8 +129,8 @@
 }
 #play-demo > span {position:relative;z-index:1;display:grid;place-items:center;width:100%;height:100%;transition:transform var(--dur-base) ease,color var(--dur-base) ease;}
 #play-demo svg {display:block;width:100%;height:100%;fill:currentColor;filter:drop-shadow(0 2px 6px #0005);transform:translateX(-4%);}
-#play-demo:is(:hover,:focus-visible) > span {color:var(--color-accent-pale);transform:scale(1.055);}
-#play-demo:focus-visible svg {filter:drop-shadow(0 0 7px #ff7950);}
+#play-demo:is(:hover,:focus-visible) > span {color:var(--accent-hover);transform:scale(1.055);}
+#play-demo:focus-visible svg {filter:drop-shadow(0 0 7px #ff8210);}
 .demo-actions svg {width:15px;height:15px;}
 .demo-picker {
   --tile-size:clamp(58px,6.1vw,78px);--arrow-width:clamp(28px,3vw,40px);

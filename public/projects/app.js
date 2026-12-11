@@ -79,7 +79,7 @@ function openProject(project) {
       last = index;
       if (moveFocus) controls[index].focus({preventScroll:true});
     }
-    gallery = new Slider(strip,{active:selected,onSettle:sync,onOpen:()=>gallery.step(1)});
+    gallery = new Slider(strip,{active:selected,threeVisible:true,onSettle:sync,onOpen:()=>gallery.step(1)});
     dots?.addEventListener('click',event => {
       const button = event.target.closest('[data-dot]');
       if (button) gallery.select(Number(button.dataset.dot));

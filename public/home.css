@@ -62,7 +62,7 @@ html[data-memento-native=home] .mm-focus {display:none;}
 }
 .home-code {
   display:none;position:absolute;left:var(--code-x);top:var(--code-y);
-  width:clamp(16px,2.7%,28px);height:auto;fill:var(--code-ink,#df9b6b);pointer-events:none;
+  width:clamp(16px,2.7%,28px);height:auto;fill:var(--code-ink,#ff8210);pointer-events:none;
 }
 @media (prefers-reduced-motion:no-preference) {
   .home-card[data-active=true] .home-code {display:block;}
@@ -75,7 +75,7 @@ html[data-memento-native=home] .mm-focus {display:none;}
 }
 .home-light {
   mix-blend-mode:soft-light;opacity:.16;
-  background:radial-gradient(ellipse 52% 66% at var(--key),rgb(255 179 110 / .72),rgb(252 153 85 / .32) 45%,transparent 100%),
+  background:radial-gradient(ellipse 52% 66% at var(--key),rgb(255 185 138 / .72),rgb(255 160 95 / .32) 45%,transparent 100%),
     radial-gradient(ellipse 73% 80% at var(--fill),rgb(102 161 188 / .53),transparent 90%);
 }
 .home-film::before {
@@ -136,9 +136,9 @@ html[data-memento-native=home] .mm-focus {display:none;}
 .home-type > :first-child {margin-inline-start:var(--ink-start);}
 .home-type > :last-child {margin-inline-end:var(--ink-end);}
 html[data-memento-native=home] .mm-brand .mm-glyph {transition:color var(--dur-base) ease-out,filter var(--dur-base) ease-out;}
-html[data-memento-native=home] .mm-brand:focus-visible .mm-glyph {color:var(--color-accent-pale);}
+html[data-memento-native=home] .mm-brand:focus-visible .mm-glyph {color:var(--accent-hover);}
 @media (--fine-hover) {
-  html[data-memento-native=home] .mm-brand:hover .mm-glyph {color:var(--color-accent-pale);filter:drop-shadow(0 0 2px #ff795075);}
+  html[data-memento-native=home] .mm-brand:hover .mm-glyph {color:var(--accent-hover);filter:drop-shadow(0 0 2px #ff821075);}
 }
 .home-arrow {
   position:absolute;z-index:12;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;

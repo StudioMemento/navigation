@@ -22,9 +22,9 @@ html[data-memento-native] .mm-detail-dialog::backdrop {
 .detail-heading {width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
 .detail-close {order:2;flex:0 0 44px;display:grid;place-items:center;width:44px;height:44px;margin:-12px -12px 0 0;padding:0;border:0;background:transparent;color:var(--ink);}
 .detail-close:focus {outline:none;}
-.detail-close:focus-visible svg {stroke-width:1.8;filter:drop-shadow(0 0 3px #ffd19f80);}
+.detail-close:focus-visible svg {stroke-width:1.8;filter:drop-shadow(0 0 3px #ffd0b080);}
 .detail-close svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.25;}
-.detail-close:is(:hover,:focus-visible) {color:var(--memento-amber);}
+.detail-close:is(:hover,:focus-visible) {color:var(--accent-hover);}
 .mm-detail-dialog .detail-question {
   width:fit-content;max-width:100%;padding-inline-end:.15em;margin:0;
   font-size:clamp(23px,min(5.6cqw,5.9dvh),74px);font-weight:var(--weight-book);letter-spacing:var(--tracking-display);line-height:1.1;
