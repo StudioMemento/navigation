@@ -12,7 +12,17 @@
       "permanent": true
     },
     {
+      "source": "/projects/",
+      "destination": "/portfolio/",
+      "permanent": true
+    },
+    {
       "source": "/en/projects",
+      "destination": "/en/portfolio/",
+      "permanent": true
+    },
+    {
+      "source": "/en/projects/",
       "destination": "/en/portfolio/",
       "permanent": true
     },
@@ -22,7 +32,17 @@
       "permanent": true
     },
     {
+      "source": "/memento/",
+      "destination": "/studio/",
+      "permanent": true
+    },
+    {
       "source": "/en/memento",
+      "destination": "/en/studio/",
+      "permanent": true
+    },
+    {
+      "source": "/en/memento/",
       "destination": "/en/studio/",
       "permanent": true
     },
@@ -32,7 +52,17 @@
       "permanent": true
     },
     {
+      "source": "/index/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/en/index",
+      "destination": "/en/",
+      "permanent": true
+    },
+    {
+      "source": "/en/index/",
       "destination": "/en/",
       "permanent": true
     },
@@ -42,7 +72,17 @@
       "permanent": true
     },
     {
+      "source": "/projects/progetto/:id/",
+      "destination": "/portfolio/:id/",
+      "permanent": true
+    },
+    {
       "source": "/en/projects/progetto/:id",
+      "destination": "/en/portfolio/:id/",
+      "permanent": true
+    },
+    {
+      "source": "/en/projects/progetto/:id/",
       "destination": "/en/portfolio/:id/",
       "permanent": true
     },
@@ -52,7 +92,17 @@
       "permanent": true
     },
     {
+      "source": "/portfolio/progetto/:id/",
+      "destination": "/portfolio/:id/",
+      "permanent": true
+    },
+    {
       "source": "/en/portfolio/progetto/:id",
+      "destination": "/en/portfolio/:id/",
+      "permanent": true
+    },
+    {
+      "source": "/en/portfolio/progetto/:id/",
       "destination": "/en/portfolio/:id/",
       "permanent": true
     }

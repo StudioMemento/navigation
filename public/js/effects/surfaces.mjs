@@ -2,11 +2,12 @@ import { edgeLight } from './edge-light.mjs';
 import { typeLight, phoneLightBand } from './type-light.mjs';
 import { glyphSurfaces } from './glyph-surfaces.mjs';
 import { acceptsLight, faceOf, surfaceIndex } from './surface-targets.mjs';
+import { MEDIA } from '../media.mjs';
 
 export function mountSurfaces(field) {
-  const forced = matchMedia('(forced-colors:active)');
-  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
-  const touch = matchMedia('(hover:none) and (pointer:coarse)');
+  const forced = matchMedia(MEDIA.forcedColors);
+  const reduced = matchMedia(MEDIA.reducedMotion);
+  const touch = matchMedia(MEDIA.touch);
   const {cards,titles} = surfaceIndex(changed);
   const edges = edgeLight(cards), ink = typeLight(titles);
   const glyphs = field && glyphSurfaces(field,{cards,feed:edges.feed});

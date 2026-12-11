@@ -4,10 +4,10 @@ html[data-memento-native] {
   --mm-rail:min(320px,calc(100vw - 40px));
   --mm-nav-plate:45px;
   --mm-nav-gap:calc((var(--mm-rail) - 5 * var(--mm-nav-plate)) / 4);
-  --mm-amber:#ff7d00;
+  --mm-amber:var(--color-accent-deep);
   /* At rest the site is monochrome; amber lives only where the pointer is. */
-  --mm-mark:#ece7df;
-  --mm-mark-soft:#ece7df33;
+  --mm-mark:var(--color-ink-1);
+  --mm-mark-soft:color-mix(in srgb,var(--color-ink-1) 20%,transparent);
   --mm-facets:url("/navigation/type-facets.svg");
   --mm-title-ink:linear-gradient(to top,#6f6b66 0%,#8c8781 14%,#b9b4ad 30%,#ddd9d3 46%,#f0ede8 62%,#f0ede8 100%);
   --mm-title-lit:linear-gradient(to top,#e2621a 0%,#ff7d00 14%,#ffa84c 30%,#ffd2a0 46%,#ffecd8 62%,#ffecd8 100%);
@@ -17,7 +17,7 @@ html[data-memento-native] {
   --title-gradient-warm:var(--mm-title-lit);
   --category-gradient:var(--mm-title-ink);
 }
-@media (max-width:767px) { html[data-memento-native] {--mm-rail:80vw;--mm-nav-plate:min(42px,14vw);} }
+@media (--phone) { html[data-memento-native] {--mm-rail:80vw;--mm-nav-plate:min(42px,14vw);} }
 html[data-memento-native] body { isolation:isolate; position:relative; min-height:100vh; }
 
 /* The static tile also serves reduced motion. The two live canvases separate the wall from travelling light. */
@@ -40,7 +40,7 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 .mm-glyph-field[data-live]::before {opacity:0;animation:none;}
 @keyframes mm-wall-in {from {opacity:0;}}
 @media (prefers-reduced-motion:no-preference) { .mm-glyph-field::before {animation:mm-wall-in .9s ease-out both;} }
-@media (prefers-reduced-motion:reduce) { .mm-glyph-field canvas {visibility:hidden;} }
+@media (--reduced-motion) { .mm-glyph-field canvas {visibility:hidden;} }
 
 /* The logotype and the dock share one rail, centred. */
 .mm-site-chrome {display:contents;}
@@ -49,30 +49,30 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 /* Language switch: a quiet IT / EN pair in the top-right corner, outside the rail. */
 .mm-lang {
   position:fixed;z-index:var(--z-chrome-top);top:max(12px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));
-  display:flex;align-items:center;gap:2px;margin:0;padding:2px;border:1px solid rgb(245 244 242 / .14);border-radius:999px;
-  background:rgb(12 12 12 / .55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  display:flex;align-items:center;gap:2px;margin:0;padding:2px;border:1px solid color-mix(in srgb,var(--color-ink) 14%,transparent);border-radius:999px;
+  background:color-mix(in srgb,var(--color-ground) 55%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
 }
 .mm-lang-link {
   display:grid;place-items:center;min-width:34px;height:26px;padding:0 6px;border-radius:999px;box-sizing:border-box;
-  font:500 10px/1 var(--mm-font,inherit);letter-spacing:.24em;text-indent:.24em;color:rgb(245 244 242 / .5);text-decoration:none;
-  transition:color .2s ease,background-color .2s ease;touch-action:manipulation;
+  font:var(--weight-medium) 10px/1 var(--mm-font,inherit);letter-spacing:.24em;text-indent:.24em;color:color-mix(in srgb,var(--color-ink) 50%,transparent);text-decoration:none;
+  transition:color var(--dur-fast) ease,background-color var(--dur-fast) ease;touch-action:manipulation;
 }
-.mm-lang-link:hover {color:#f5f4f2;}
-.mm-lang-link[aria-current] {color:#0c0c0c;background:#f5f4f2;}
-.mm-lang-link:focus-visible {outline:1px solid #f5f4f2;outline-offset:2px;}
+.mm-lang-link:hover {color:var(--color-ink);}
+.mm-lang-link[aria-current] {color:var(--color-ground);background:var(--color-ink);}
+.mm-lang-link:focus-visible {outline:1px solid var(--color-ink);outline-offset:2px;}
 .mm-lang-divider {display:none;}
-@media (max-width:767px) {
+@media (--phone) {
   /* Beside the logotype the margin is narrow: the pair stacks. */
   .mm-lang {top:max(10px,env(safe-area-inset-top,0px));right:max(3px,env(safe-area-inset-right,0px));flex-direction:column;gap:1px;padding:1px;}
-  .mm-lang-link {min-width:28px;height:26px;padding:0 2px;font-size:11px;letter-spacing:.1em;text-indent:.1em;}
+  .mm-lang-link {min-width:28px;height:26px;padding:0 2px;font-size:var(--text-xs);letter-spacing:var(--tracking-caps);text-indent:.1em;}
 }
 /* An open project has its own round close button in the same corner. */
 html:has(.project-view[open]) .mm-lang {right:calc(max(15px,env(safe-area-inset-right,0px)) + 56px);top:max(18px,env(safe-area-inset-top,0px));}
-@media (max-width:767px) { html:has(.project-view[open]) .mm-lang {visibility:hidden;} }
+@media (--phone) { html:has(.project-view[open]) .mm-lang {visibility:hidden;} }
 @media print {.mm-lang {display:none;}}
 .mm-brand {
   display:flex;align-items:flex-start;box-sizing:border-box;min-height:44px;width:100%;padding:3px 0 0;
-  color:#f5f4f2;text-decoration:none;background:transparent;touch-action:manipulation;
+  color:var(--color-ink);text-decoration:none;background:transparent;touch-action:manipulation;
 }
 .mm-letter-row {display:flex;align-items:center;justify-content:space-between;width:100%;height:11px;}
 .mm-glyph {display:block;flex:none;height:11px;width:calc(11px * var(--glyph-aspect));fill:currentColor;overflow:visible;}
@@ -85,13 +85,13 @@ html:has(.project-view[open]) .mm-lang {right:calc(max(15px,env(safe-area-inset-
 }
 .mm-dock .mm-link {
   position:relative;display:grid;place-items:center;flex:none;width:var(--hit-size);height:var(--hit-size);margin-inline:calc((var(--plate-size) - var(--hit-size))/2);
-  padding:0;border:0;pointer-events:auto;background:transparent;color:#fff;text-decoration:none;touch-action:manipulation;
+  padding:0;border:0;pointer-events:auto;background:transparent;color:var(--color-white);text-decoration:none;touch-action:manipulation;
 }
 .mm-tile {
   --c:8px;--cut:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));
   --rim:var(--frame-gradient);
   position:relative;isolation:isolate;display:grid;place-items:center;width:var(--plate-size);height:var(--plate-size);
-  clip-path:var(--cut);background:#262523;
+  clip-path:var(--cut);background:var(--color-surface-3);
 }
 .mm-tile::before {
   content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--rim);
@@ -127,23 +127,23 @@ html:has(.project-view[open]) .mm-lang {right:calc(max(15px,env(safe-area-inset-
 @media (hover:hover) {
   .mm-link:hover:not([aria-current]) .mm-nav-symbol {filter:grayscale(1) contrast(.94) brightness(1.52) drop-shadow(0 1px 1px #000b);}
 }
-@media (max-width:767px) {
+@media (--phone) {
   .mm-dock {--hit-size:44px;}
 }
 /* Section names: always under the lit tile; on hover or focus with a mouse,
    and always (softer) on touch screens, where hover does not exist. */
 .mm-nav-label {
   position:absolute;bottom:calc(100% + 1px);left:50%;transform:translateX(-50%);
-  font:450 12px/1 var(--font-sans);letter-spacing:.02em;white-space:nowrap;color:#f5f4f2;
-  text-shadow:0 1px 3px #000,0 0 8px #000;opacity:0;transition:opacity .18s ease;pointer-events:none;
+  font:var(--weight-medium) var(--text-xs)/1 var(--font-sans);letter-spacing:.02em;white-space:nowrap;color:var(--color-ink);
+  text-shadow:0 1px 3px #000,0 0 8px #000;opacity:0;transition:opacity var(--dur-fast) ease;pointer-events:none;
 }
-.mm-link[aria-current] .mm-nav-label {opacity:.95;color:#ffcf96;}
+.mm-link[aria-current] .mm-nav-label {opacity:.95;color:var(--color-accent-light);}
 .mm-link:is(:hover,:focus-visible) .mm-nav-label {opacity:1;}
-@media (hover:none) { .mm-nav-label {opacity:.62;} }
-.mm-brand:focus-visible,.mm-link:focus-visible {outline:1px solid #fff;outline-offset:3px;border-radius:4px;}
+@media (--no-hover) { .mm-nav-label {opacity:.62;} }
+.mm-brand:focus-visible,.mm-link:focus-visible {outline:1px solid var(--color-white);outline-offset:3px;border-radius:4px;}
 
 /* Overlapping ramps put most of the diffusion right at the viewport edge. */
-.mm-blur {position:fixed;left:0;right:0;z-index:900;pointer-events:none;height:var(--band);}
+.mm-blur {position:fixed;left:0;right:0;z-index:var(--z-blur-top);pointer-events:none;height:var(--band);}
 .mm-blur i {
   position:absolute;left:0;right:0;height:calc((var(--hi) - var(--lo)) * 100%);
   --ramp:linear-gradient(var(--toward-edge),transparent,#000 44%,#000 72%,transparent);
@@ -159,7 +159,7 @@ html:has(.project-view[open]) .mm-lang {right:calc(max(15px,env(safe-area-inset-
 .mm-blur-top i {top:calc((1 - var(--hi)) * 100%);}
 .mm-blur-bottom {bottom:-1px;--band:clamp(88px,16svh,160px);--toward-edge:to bottom;}
 .mm-blur-bottom i {bottom:calc((1 - var(--hi)) * 100%);}
-@media (max-width:767px) {
+@media (--phone) {
   .mm-blur-top {--band:clamp(74px,14svh,116px);}
   .mm-blur-bottom {--band:clamp(78px,15svh,124px);}
 }
@@ -170,10 +170,10 @@ html[data-experiences-in-view] .mm-blur {--band:9dvh;}
 /* On a phone the square at the centre of the screen is in colour; above and below, colour fades out gradually.
    Only saturation changes: the content stays as bright and readable as it is. */
 .mm-focus {display:none;}
-@media (hover:none) and (pointer:coarse) {
+@media (--touch) {
   .mm-focus {
     --fade:linear-gradient(var(--toward-edge),transparent 0%,rgba(0,0,0,.18) 22%,rgba(0,0,0,.5) 48%,rgba(0,0,0,.82) 74%,#000 100%);
-    display:block;position:fixed;left:0;right:0;z-index:880;pointer-events:none;
+    display:block;position:fixed;left:0;right:0;z-index:var(--z-blur);pointer-events:none;
     height:calc((100svh - min(100vw, 62svh)) / 2 + 56px);
     -webkit-backdrop-filter:grayscale(1);backdrop-filter:grayscale(1);
     -webkit-mask-image:var(--fade);mask-image:var(--fade);
@@ -182,12 +182,12 @@ html[data-experiences-in-view] .mm-blur {--band:9dvh;}
   .mm-focus-bottom {bottom:0;--toward-edge:to bottom;}
 }
 
-html[data-memento-native] dialog[open]::backdrop {background:rgba(9,9,9,.68);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);}
-html[data-memento-native=services] dialog[open]::backdrop {background:rgba(9,9,9,.82);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);}
+html[data-memento-native] dialog[open]::backdrop {background:color-mix(in srgb,var(--color-ground) 68%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);}
+html[data-memento-native=services] dialog[open]::backdrop {background:color-mix(in srgb,var(--color-ground) 82%,transparent);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
   html[data-mm-modal] [data-mm-modal-behind] {filter:blur(18px);}
-  html[data-memento-native] dialog[open]::backdrop {background:rgba(9,9,9,.76);}
-  html[data-memento-native=services] dialog[open]::backdrop {background:rgba(9,9,9,.88);}
+  html[data-memento-native] dialog[open]::backdrop {background:color-mix(in srgb,var(--color-ground) 76%,transparent);}
+  html[data-memento-native=services] dialog[open]::backdrop {background:color-mix(in srgb,var(--color-ground) 88%,transparent);}
 }
 
 /* Text and chevrons sample the same pigment and pointer-driven facets. */
@@ -199,9 +199,9 @@ html[data-memento-native=services] dialog[open]::backdrop {background:rgba(9,9,9
 .mm-chevron[data-chevron=right] {--chevron-shape:url('/start/icons/chevron-destra.svg');aspect-ratio:1/2;}
 .mm-chevron[data-chevron=left] {--chevron-shape:url('/start/icons/chevron-sinistra.svg');aspect-ratio:1/2;}
 .mm-chevron[data-chevron=diagonal] {--chevron-shape:url('/start/icons/chevron-uscita.svg');aspect-ratio:1;}
-@media (forced-colors:active) {html[data-memento-native] .mm-chevron {background:ButtonText;forced-color-adjust:none;}}
+@media (--forced-colors) {html[data-memento-native] .mm-chevron {background:ButtonText;forced-color-adjust:none;}}
 /* The actual glyphs carry the pigment and the light, including inside transformed slides. */
-.home-card h2,#catalogue-title {font-weight:360;letter-spacing:-.052em;line-height:1.04;}
+.home-card h2,#catalogue-title {font-weight:var(--weight-light);letter-spacing:var(--tracking-display);line-height:1.04;}
 @supports ((background-clip:text) or (-webkit-background-clip:text)) {
   html[data-memento-native] .mm-type {
     background:var(--mm-title-ink) 0 0/100% 100% no-repeat;
@@ -219,7 +219,7 @@ html[data-memento-native=services] dialog[open]::backdrop {background:rgba(9,9,9
     background-size:100% 100%,100% 100%,var(--ink-tile) var(--ink-tile),100% 100%;
     background-repeat:no-repeat,no-repeat,repeat,no-repeat;
     filter:drop-shadow(0 0 .026em rgb(255 140 40 / calc(var(--mm-warm) * .19)));
-    transition:--mm-warm .14s ease-out;
+    transition:--mm-warm var(--dur-fast) ease-out;
   }
 }
 
@@ -262,7 +262,7 @@ html[data-memento-native] .carousel:is(.bundle-carousel,.service-carousel)[data-
 .carousel:is(.bundle-carousel,.service-carousel)[data-mm-slider=x] .carousel-stage {-webkit-mask:var(--rail-mask);mask:var(--rail-mask);}
 html[data-memento-native] .carousel:is(.bundle-carousel,.service-carousel) [data-depth-side] > .mm-slide-face::after {content:none;}
 html[data-memento-native] .carousel:is(.bundle-carousel,.service-carousel) [data-slider-card] > .mm-slide-face {box-shadow:none;}
-@media (forced-colors:active) {[data-depth-side]>.mm-slide-face::after {content:none;}}
+@media (--forced-colors) {[data-depth-side]>.mm-slide-face::after {content:none;}}
 /* Two static, masked samples of the same photograph diffuse the lower band.
    They travel with the opaque face. The player and the page behind it are never sampled. */
 .mm-slide-blur {
@@ -283,7 +283,7 @@ html[data-memento-native] .carousel:is(.bundle-carousel,.service-carousel) [data
   --blur-ramp:linear-gradient(transparent var(--blur-deep,66%),black 100%);
   filter:blur(var(--blur-soft,2.5px));
 }
-@media (forced-colors:active) {.mm-slide-blur {display:none;}}
+@media (--forced-colors) {.mm-slide-blur {display:none;}}
 .showcase-card[data-slide],.gallery-slide {pointer-events:none;}
 .showcase-card[data-slide]>.mm-slide-face,.gallery-slide>.mm-slide-face {pointer-events:auto;}
 .mm-static-edge {position:absolute;left:0;top:0;pointer-events:none;z-index:7;}
@@ -291,22 +291,23 @@ svg.mm-edge {
   position:absolute;inset:0;z-index:12;display:block;box-sizing:border-box;width:100%;height:100%;max-width:none;
   overflow:visible;pointer-events:none;fill:none;stroke:none;
 }
-.mm-edge-base {opacity:0;transition:opacity .13s ease-out;}
-.mm-glyph-surface {position:fixed;inset:0;z-index:640;pointer-events:none;overflow:hidden;}
+.mm-edge-base {opacity:0;transition:opacity var(--dur-fast) ease-out;}
+.mm-glyph-surface {position:fixed;inset:0;z-index:var(--z-effects);pointer-events:none;overflow:hidden;}
 .mm-glyph-surface canvas {position:absolute;left:0;top:0;display:block;width:100%;}
-@media (prefers-reduced-motion:reduce) {
+@media (--reduced-motion) {
   .mm-glyph-surface {display:none;}
   html[data-memento-native] :is(.mm-type[data-lit],.mm-ink-mark),.mm-edge-base {transition:none;}
 }
 
-/* Surfaces at rest are black and white on a desk; the one under the pointer shows its colour. On a phone the square
+/* Surfaces at rest are black and white on a desk, on every page (Contatti included since DEF5);
+   the one under the pointer shows its colour. .mm-true-colour keeps a picture as it is (the FAQ paper). On a phone the square
    of focus does the same with one gradient of saturation (.mm-focus). */
-@media (hover:hover) and (pointer:fine) {
-  html[data-memento-native]:not([data-memento-native=start]) .mm-tab :is(img,video,.mm-slide-blur):where(:not(.mm-ready-embers)) {filter:grayscale(1);transition:filter .45s ease-out;}
-  html[data-memento-native]:not([data-memento-native=start]) .mm-tab[data-mm-hover] :is(img,video,.mm-slide-blur):where(:not(.mm-ready-embers)) {filter:grayscale(0);}
+@media (--fine-hover) {
+  html[data-memento-native] .mm-tab :is(img,video,.mm-slide-blur):where(:not(.mm-ready-embers,.mm-true-colour)) {filter:grayscale(1);transition:filter var(--dur-slow) ease-out;}
+  html[data-memento-native] .mm-tab[data-mm-hover] :is(img,video,.mm-slide-blur):where(:not(.mm-ready-embers,.mm-true-colour)) {filter:grayscale(0);}
 }
 /* The copy of a hovered surface takes a little of its warmth, as light, never as ink. */
-.mm-tab :is(p,li,dd,dt,address,small,time,.tile-domains):not(.mm-type,.mm-type *) {transition:text-shadow .4s ease-out;}
+.mm-tab :is(p,li,dd,dt,address,small,time,.tile-domains):not(.mm-type,.mm-type *) {transition:text-shadow var(--dur-slow) ease-out;}
 .mm-tab[data-mm-hover] :is(p,li,dd,dt,address,small,time,.tile-domains):not(.mm-type,.mm-type *) {text-shadow:0 0 12px rgba(255,140,40,.3);}
 
 /* Opening a page: surfaces wait for the front of glyphs, only on the first page of a visit.
@@ -317,9 +318,9 @@ svg.mm-edge {
   html[data-mm-intro=""] .mm-tab:not(.mm-dock *,.mm-header *,dialog *) {animation:mm-intro-gate 1.2s step-end both;}
 }
 
-@media (hover:hover) and (pointer:fine) {
-  html[data-memento-native] [data-mm-slider] .mm-tab :is(img,.mm-slide-blur) {transition:filter .16s ease-out;}
-  html[data-memento-native]:not([data-memento-native=start]) [data-mm-slider] .mm-tab[data-active=true]:hover :is(img,.mm-slide-blur) {filter:grayscale(0);}
+@media (--fine-hover) {
+  html[data-memento-native] [data-mm-slider] .mm-tab :is(img,.mm-slide-blur) {transition:filter var(--dur-fast) ease-out;}
+  html[data-memento-native] [data-mm-slider] .mm-tab[data-active=true]:hover :is(img,.mm-slide-blur) {filter:grayscale(0);}
 }
 
 /* The document keeps native scrolling; the overlay exposes its position and accepts optional desktop input. */
@@ -327,7 +328,7 @@ svg.mm-edge {
   html[data-mm-scroll-cue] {scrollbar-width:none;}
   html[data-mm-scroll-cue]::-webkit-scrollbar {display:none;width:0;height:0;}
 }
-.mm-scrollbar {position:fixed;top:0;right:0;bottom:0;z-index:950;width:12px;touch-action:none;}
+.mm-scrollbar {position:fixed;top:0;right:0;bottom:0;z-index:var(--z-scrollbar);width:12px;touch-action:none;}
 .mm-scrollbar[hidden] {display:none!important;}
 .mm-scrollbar-thumb {
   position:absolute;top:0;right:0;width:2px;height:100%;pointer-events:none;transform:scaleY(0);transform-origin:top;
@@ -348,8 +349,8 @@ svg.mm-edge {
   .mm-scrollbar {display:none;}
 }
 .mm-scrollbar:focus-visible {outline:1px solid #ffb56d;outline-offset:-2px;}
-@media (pointer:coarse) { .mm-scrollbar {width:2px;pointer-events:none;} }
-@media (forced-colors:active) {
+@media (--coarse) { .mm-scrollbar {width:2px;pointer-events:none;} }
+@media (--forced-colors) {
   .mm-glyph-field,.mm-blur,.mm-focus,.mm-glyph-surface,.mm-edge,.mm-static-edge,.mm-scrollbar,.mm-tile::before {display:none;}
   .mm-tile {background:Canvas;-webkit-backdrop-filter:none;backdrop-filter:none;}
   .mm-dock .mm-link {color:LinkText;}
@@ -370,31 +371,31 @@ html[data-memento-native] [data-slider-card]>.mm-slide-face {box-shadow:inset 0 
 html[data-memento-native] [data-slider-card]::after {opacity:1;}
 [data-slider-card]>.mm-slide-face {isolation:isolate;}
 
-@media (hover:hover) and (pointer:fine) {
-  html[data-memento-native]:not([data-memento-native=start],[data-memento-native=home]) [data-mm-slider]:is(:has([data-slider-card]:hover),:focus-within,.is-moving) [data-slider-card] :is(img[data-slider-art],.mm-slide-blur) {filter:grayscale(calc(1 - var(--slide-focus,0)));transition:filter .10s linear;}
+@media (--fine-hover) {
+  html[data-memento-native]:not([data-memento-native=start],[data-memento-native=home]) [data-mm-slider]:is(:has([data-slider-card]:hover),:focus-within,.is-moving) [data-slider-card] :is(img[data-slider-art],.mm-slide-blur) {filter:grayscale(calc(1 - var(--slide-focus,0)));transition:filter var(--dur-fast) linear;}
 }
 html[data-memento-native] [data-slider-card] .mm-slide-blur::before {filter:grayscale(.88) brightness(.69) blur(var(--blur-fine,.9px));}
 html[data-memento-native] [data-slider-card] .mm-slide-blur::after {filter:grayscale(.96) brightness(.62) blur(var(--blur-soft,2px));}
 [data-slider-card] .mm-slide-face::after {background-blend-mode:normal;}
-@media(prefers-reduced-motion:reduce){.home-projection {display:none;}}
+@media (--reduced-motion) {.home-projection {display:none;}}
 
 /* Input modality is tracked before sliders or dialogs move DOM focus.
    A single keyboard cue follows the focused control, including in the top layer. */
 html[data-memento-native] :focus {outline:none!important;}
 html[data-memento-native] :focus:not(.cut-frame) {outline-offset:0;}
 .mm-key-cue {
-  position:fixed;inset:0 auto auto 0;z-index:2147483647;
+  position:fixed;inset:0 auto auto 0;z-index:var(--z-top);
   width:9px;height:9px;pointer-events:none;
-  background:#ffad80;clip-path:polygon(0 0,100% 50%,0 100%);
+  background:var(--color-accent-soft);clip-path:polygon(0 0,100% 50%,0 100%);
 }
 .mm-key-cue[hidden] {display:none!important;}
-@media (forced-colors:active) {.mm-key-cue {forced-color-adjust:none;background:Highlight;}}
+@media (--forced-colors) {.mm-key-cue {forced-color-adjust:none;background:Highlight;}}
 @media print {.mm-key-cue {display:none;}}
 
 /* Keep the small masked silhouettes on one paint layer during touch scrolling. */
 @media (forced-colors:none) and (hover:none), (forced-colors:none) and (pointer:coarse) {
   html[data-memento-native] .mm-ink-mark:not(svg) {
-    background-color:#d6d1ca!important;background-image:linear-gradient(155deg,#fff8ed 10%,#d1cbc3 62%,#8d8882 100%)!important;
+    background-color:var(--color-ink-soft)!important;background-image:linear-gradient(155deg,#fff8ed 10%,#d1cbc3 62%,#8d8882 100%)!important;
     background-size:100% 100%!important;background-repeat:no-repeat!important;
     filter:none!important;backface-visibility:hidden;
   }
@@ -410,3 +411,18 @@ html[data-memento-native] :focus:not(.cut-frame) {outline-offset:0;}
   [data-chevron=left] {--touch-chevron:polygon(100% 100%,0 50%,100% 0,82.8125% 15.625%,20.3125% 50%,82.8125% 84.375%);}
   html[data-memento-native] .explore-link>.explore-chevron {inset:auto auto 0 50%;width:var(--arrow-size);height:calc(var(--arrow-size) * .5);transform:translateX(-50%);-webkit-mask:none;mask:none;clip-path:polygon(0 0,50% 100%,100% 0,84.375% 17.1875%,50% 79.6875%,15.625% 17.1875%);background:linear-gradient(155deg,#fff8ed,#aba59e);}
 }
+
+/* Section title (DEF5): one style for every page section. Thin spaced capitals,
+   the same gradient as the page titles; js/section-title.mjs sets size and lines. */
+.mm-section-heading {width:var(--section-width,100%);margin-inline:auto;container-type:inline-size;}
+.mm-section-title {
+  display:block;width:100%;margin:0 0 calc(var(--section-title-gap,clamp(12px,1.2vw,24px)) - .336em);padding-block:.04em .12em;
+  font-size:min(var(--section-title-size,14.5cqw),calc(100cqw / var(--title-units,8)),190px);font-weight:var(--weight-thin);
+  letter-spacing:.12em;line-height:1.16;text-transform:uppercase;text-align:center;
+  background:var(--title-gradient);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+}
+.mm-section-title[data-spread-lines] {text-align:start;letter-spacing:normal;}
+.mm-spread-line {display:flex;justify-content:space-between;width:100%;}
+.mm-spread-line > span {flex:0 0 auto;}
+@media (--phone) {.mm-section-title {--spread-min:34px;}}
+@media (--forced-colors) {.mm-section-title {background:none;color:CanvasText;-webkit-text-fill-color:CanvasText;}}

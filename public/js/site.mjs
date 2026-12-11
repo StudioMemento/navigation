@@ -1,11 +1,12 @@
 import { mountGlyphField } from './effects/glyph-field.mjs';
 import { fitInk } from './fit-ink.mjs';
 import { playIntro } from './effects/surface-intro.mjs';
+import { MEDIA } from './media.mjs';
 
 const root=document.documentElement;
 const readyWidths=new Map();
 function fitReady(action) {
-  if (matchMedia('(max-width:767px)').matches) {
+  if (matchMedia(MEDIA.phone).matches) {
     const mobileLabel=action.querySelector('.mm-type');
     for (const prop of ['font-size','letter-spacing','margin-inline-start','transform','width']) mobileLabel.style.removeProperty(prop);
     readyWidths.delete(action);

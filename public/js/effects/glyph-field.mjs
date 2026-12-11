@@ -2,6 +2,7 @@ import { CellField, PITCH, WORD, TONE, range, clamp, hash, noise } from './glyph
 
 import { GlyphDistortion } from './glyph-distortion.mjs';
 import { homeFold } from './home-glyph-motion.mjs';
+import { MEDIA } from '../media.mjs';
 
 function marginOpacity(distance, margin) {
   const start = margin * .4, end = Math.max(margin + 20, margin * 1.3);
@@ -273,8 +274,8 @@ class Backdrop {
 }
 
 export function mountGlyphField(layer) {
-  const motion = matchMedia('(prefers-reduced-motion: reduce)'), forced = matchMedia('(forced-colors: active)');
-  const coarse = matchMedia('(pointer:coarse)'), saveData = navigator.connection?.saveData;
+  const motion = matchMedia(MEDIA.reducedMotion), forced = matchMedia(MEDIA.forcedColors);
+  const coarse = matchMedia(MEDIA.coarse), saveData = navigator.connection?.saveData;
   const atlas = new Image();
   const field = new CellField(atlas);
   const home = document.documentElement.dataset.mementoNative === 'home';

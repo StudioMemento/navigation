@@ -42,7 +42,7 @@ export function cover(item, index) {
     <ul class="bundle-includes" aria-label="${t('Servizi compresi')}">${item.slides[1].components.map(({id}) => `<li>${escape(getItem(id).title)}</li>`).join('')}</ul></div>` : '';
   const content = `${included}<div class="slide-caption"><${titleTag} class="slide-title mm-type">${escape(item.title)}</${titleTag}>
     ${copyLines(item.slides[0].copy,'slide-description')}</div>${cardChevron}`;
-  const base = `assets/${bundle ? 'bundles' : 'details'}/${item.id}/slider`;
+  const base = `/services/assets/${bundle ? 'bundles' : 'details'}/${item.id}/slider`;
   return `<a ${bundle ? `id="percorso-${item.id}"` : ''} href="${prefix}/services/${bundle ? 'bundle' : 'servizio'}/${item.id}/" draggable="false" class="carousel-card showcase-card mm-tab${bundle ? ' bundle-board' : ''}" data-slide="${index}" data-item="${item.id}" aria-label="${bundle ? t('Scopri il bundle') : t('Scopri')} ${escape(item.title)}" aria-haspopup="dialog" aria-controls="service-detail" tabindex="${index === 0 ? 0 : -1}"><div class="mm-slide-face" style="--wide-light:url('${base}-wide.webp');--square-light:url('${base}-square.webp')">
     ${photo}<span class="caption-diffusion" aria-hidden="true"></span><span class="recessed-photo" aria-hidden="true"></span>${content}</div></a>`;
 }
@@ -53,8 +53,8 @@ export function boards(items, id) {
     arrow(-1, 'left', t('precedente')) + arrow(1, 'right', t('successivo'));
 }
 function spreadHeading(id, label) {
-  const letters = Array.from(label, letter => `<span aria-hidden="true">${letter === ' ' ? '&nbsp;' : escape(letter)}</span>`).join('');
-  return `<div class="category-heading"><h2 id="${id}" class="spread-title mm-type" aria-label="${escape(label)}">${letters}</h2></div>`;
+  // Shared section title (js/section-title.mjs lays out the letters).
+  return `<div class="category-heading mm-section-heading"><h2 id="${id}" class="mm-section-title mm-type">${escape(label)}</h2></div>`;
 }
 export function categories() {
   return catalogue.categories
@@ -82,16 +82,16 @@ export function grid(medium) {
   const label = medium === 'digital' ? t('Servizi digitali') : t('Servizi fisici');
   const tiles = matching.map(item => serviceTile(item)).join('') + serviceTile(getItem('custom-' + medium), true);
   const titleUnits = medium === 'digital' ? 10 : 8.5;
-  const html = `<section class="catalogue-group" style="--title-units:${titleUnits}" aria-labelledby="group-${medium}">${spreadHeading('group-' + medium, label.toUpperCase())}<div class="catalogue-page"><div class="service-grid">${tiles}</div></div></section>`;
+  const html = `<section class="catalogue-group" style="--title-units:${titleUnits}" aria-labelledby="group-${medium}">${spreadHeading('group-' + medium, label)}<div class="catalogue-page"><div class="service-grid">${tiles}</div></div></section>`;
   return { html, announcement: `${label}: ${matching.length + 1} ${t('servizi')}` };
 }
 function detailArt(art, first=false) {
   const photo = media(art);
-  const wide = `assets/${art}-wide`;
+  const wide = `/services/assets/${art}-wide`;
   const landscape = '(min-aspect-ratio:4/3)';
   const source = `<source media="${landscape}" srcset="${wide}-768.webp 768w, ${wide}-1536.webp 1536w" sizes="${sizes.detail}" width="1536" height="512">`;
   return `<picture class="answer-media">${source}${image(photo, 'detail', {deferred:false, eager:first, className:'answer-photo'})}</picture>`
-    + `<picture class="answer-media" aria-hidden="true"><source media="${landscape}" srcset="${wide}-diffuse.webp" width="432" height="144"><img class="answer-diffusion" src="assets/${art}-diffuse.webp" width="${photo.width}" height="${photo.height}" alt="" decoding="async" draggable="false"></picture>`;
+    + `<picture class="answer-media" aria-hidden="true"><source media="${landscape}" srcset="${wide}-diffuse.webp" width="432" height="144"><img class="answer-diffusion" src="/services/assets/${art}-diffuse.webp" width="${photo.width}" height="${photo.height}" alt="" decoding="async" draggable="false"></picture>`;
 }
 export function detail(item) {
   const [result,outputs,start]=item.slides;

@@ -1,8 +1,10 @@
 import { measureInk, fitOnResize } from '../../js/fit-ink.mjs';
+import { mountSectionTitles } from '../../js/section-title.mjs';
 import { catalogue } from './content.js';
 import { getItem, boards, categories, grid, dots } from './render.js';
-import { Slider, bindDots } from '/js/slider.mjs';
+import { Slider, bindDots } from '../../js/slider.mjs';
 import { createDialogs } from './dialogs.js';
+import { MEDIA } from '../../js/media.mjs';
 
 const $ = (selector) => document.querySelector(selector);
 const announce = (text) => {
@@ -71,7 +73,7 @@ function fitSlideTitles() {
   }
 }
 
-const desktopGrid=matchMedia('(min-width:1024px)');
+const desktopGrid=matchMedia(MEDIA.desktop);
 function sizeLabels() {
   if(!desktopGrid.matches) return;
   for(const label of document.querySelectorAll('.service-title')) {
@@ -105,13 +107,6 @@ fitOnResize([$('#catalogo')], () => {
   sizeLabels();
 });
 desktopGrid.addEventListener('change',sizeLabels);
-fitOnResize(document.querySelectorAll('.category-heading'),header=>{
-  const parts=header.querySelector('.spread-title').children;
-  for(const [child,first] of [[parts[0],true],[parts[parts.length-1],false]]) {
-    const css=getComputedStyle(child);
-    const m=measureInk(child.textContent,parseFloat(css.fontSize),css.fontWeight,css.fontFamily);
-    if(m)child.style[first?'marginInlineStart':'marginInlineEnd']=((first?m.left:m.right-m.advance)+.5).toFixed(2)+'px';
-  }
-});
+mountSectionTitles();
 $('#start-link').href = catalogue.config.startUrl;
 dialogs.route();

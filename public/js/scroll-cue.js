@@ -1,8 +1,9 @@
 // A document, a modal and an embedded page reader share the same progress indicator.
+import { MEDIA } from './media.mjs';
 export function bindScrollCue(rail, {viewport=rail.closest('dialog') || window, content, signal}={}) {
   const root=document.documentElement, page=viewport===window;
   const dialog=viewport instanceof HTMLDialogElement ? viewport : null;
-  const thumb=rail.firstElementChild, forced=matchMedia('(forced-colors:active)');
+  const thumb=rail.firstElementChild, forced=matchMedia(MEDIA.forcedColors);
   const top=()=>page ? window.scrollY : viewport.scrollTop;
   let frame=0,dirty=true,range=0,height=0,grip=null,previousProgress=-1,previousPercent=-1;
   function paint() {

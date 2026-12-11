@@ -1,11 +1,12 @@
 // Opening a page: one front of grey glyphs leaves the logotype and every surface on screen appears as it is reached.
 // The document holds the surfaces back with a CSS gate that releases on its own, so nothing stays hidden.
+import { MEDIA } from '../media.mjs';
 const FRONT = 1150, FADE = 420, WAIT = 250;
 
 export function playIntro(field) {
   const root = document.documentElement;
   const open = () => root.setAttribute('data-mm-intro', 'done');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('animate' in Element.prototype)) {open(); return;}
+  if (matchMedia(MEDIA.reducedMotion).matches || !('animate' in Element.prototype)) {open(); return;}
   const started = performance.now();
   function run() {
     const brand = document.querySelector('.mm-brand')?.getBoundingClientRect();

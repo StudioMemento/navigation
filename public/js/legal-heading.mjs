@@ -1,7 +1,8 @@
 import { fitInk, fitOnResize } from './fit-ink.mjs';
+import { MEDIA } from './media.mjs';
 
 const head = document.querySelector('.legal-page-head');
-const phone = matchMedia('(max-width:599px)');
+const phone = matchMedia(MEDIA.smallPhone);
 function fitTitle() {
   const width = head.getBoundingClientRect().width;
   for (const line of head.querySelectorAll(phone.matches ? '.legal-phone' : '.legal-wide')) fitInk(line,width);

@@ -93,9 +93,21 @@ export async function fingerprint(publicDir, distDir) {
       return path && renamed.has(path) ? lead + reference(raw, renamed.get(path)) : whole;
     });
 
+  // @custom-media (site.css) is not understood by browsers yet: expand it.
+  const customMedia = new Map();
+  for (const file of code.filter(name => name.endsWith('.css')))
+    for (const [, name, query] of source.get(file).matchAll(/@custom-media\s+(--[\w-]+)\s+([^;]+);/g)) customMedia.set(name, query.trim());
+  const expandMedia = text => text
+    .replace(/@custom-media\s+--[\w-]+\s+[^;]+;\n?/g, '')
+    .replace(/@media([^{]+)\{/g, (whole, prelude) => '@media' + prelude.replace(/\((--[\w-]+)\)/g, (m, name) => {
+      if (!customMedia.has(name)) throw Error(`@custom-media ${name} non definito`);
+      return customMedia.get(name);
+    }) + '{');
+
   for (const file of code) {
     const dir = posix.dirname(file) === '.' ? '' : posix.dirname(file);
-    const text = rewrite(source.get(file), dir, true);
+    let text = rewrite(source.get(file), dir, true);
+    if (file.endsWith('.css')) text = expandMedia(text);
     const out = renamed.get(file) || file;
     await writeFile(new URL(out, distDir), text);
     if (out !== file) await rm(new URL(file, distDir));

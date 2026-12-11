@@ -4,8 +4,10 @@ import { escape, benefitMarkup, benefitArrows } from './benefit-markup.js';
 import { benefits, experiences, contactUrl } from './content.js';
 import { mountComparisons } from './comparison.js';
 import { visionMarkup } from './vision-markup.js';
-import { Slider, bindDots } from '/js/slider.mjs';
+import { Slider, bindDots } from '../../js/slider.mjs';
+import { mountSectionTitles } from '../../js/section-title.mjs';
 import { mountExperiencePlayer } from './player.js';
+import { MEDIA } from '../../js/media.mjs';
 
 const $ = selector => document.querySelector(selector);
 const initialBenefits = $('#benefits .carousel-stage');
@@ -39,8 +41,9 @@ mountExperiencePlayer($('.experience-player'), experiences, item => {
 
 mountComparisons(visionGrid);
 
+mountSectionTitles();
 const headings = [...document.querySelectorAll('[data-fit]')];
-const phone = matchMedia('(max-width:767px)');
+const phone = matchMedia(MEDIA.phone);
 function fitHeading(heading, width) {
   for (const line of heading.querySelectorAll('.fit-line')) {
     if (getComputedStyle(line).display !== 'none') fitInk(line, width);

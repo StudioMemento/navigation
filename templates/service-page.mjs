@@ -100,7 +100,7 @@ export function servicePage(item, {navigation, footer}) {
   <main id="servizio" class="mm-service-page">
     <nav class="service-page-crumbs" aria-label="Percorso"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/services/">Servizi</a><span aria-hidden="true">/</span><span aria-current="page">${escape(item.title)}</span></nav>
     <header class="service-page-head">
-      <p class="service-page-kicker">${escape(kicker)}</p>
+      <p class="mm-eyebrow">${escape(kicker)}</p>
       <h1 class="service-page-title mm-type">${escape(item.title)}</h1>
     </header>
     <div class="mm-detail-dialog service-page-detail"><div class="detail-stack">${panels}</div></div>

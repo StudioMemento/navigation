@@ -1,4 +1,5 @@
 import { t } from '../js/lang.mjs';
+import { mountSectionTitles } from '../js/section-title.mjs';
 import { fitInk, fitOnResize } from '../js/fit-ink.mjs';
 
 // Keep the enquiry associated with the experience or service that led here.
@@ -28,8 +29,9 @@ for (const question of questions) {
   });
 }
 
-fitOnResize(document.querySelectorAll('.location-section, .explore-words'), (parent, width) => {
-  for (const line of parent.querySelectorAll('.fit-heading, .explore-line')) fitInk(line,width);
+mountSectionTitles();
+fitOnResize(document.querySelectorAll('.explore-words'), (parent, width) => {
+  for (const line of parent.querySelectorAll('.explore-line')) fitInk(line,width);
 });
 
 // Keep one type size on all four lines; distribute only the missing width

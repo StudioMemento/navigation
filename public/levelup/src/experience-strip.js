@@ -1,5 +1,6 @@
 import { experienceArt } from './content.js';
 import { chevronMark } from '../../js/interface-icons.mjs';
+import { MEDIA } from '../../js/media.mjs';
 
 function appTile(item,index,copy) {
   const tile = document.createElement(copy ? 'span' : 'button');
@@ -37,7 +38,7 @@ export function mountExperienceStrip(bar, items, onSelect, onPlay) {
   rail.replaceChildren(...copies(), ...buttons, ...copies());
 
   const tiles = Array.from(rail.children);
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = matchMedia(MEDIA.reducedMotion);
   const wrap = slot => (slot % count + count) % count;
   const stride = () => buttons[0].getBoundingClientRect().width;
   const center = () => (rail.scrollLeft + rail.clientWidth / 2) / stride() - .5;

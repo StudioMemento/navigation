@@ -48,7 +48,7 @@ export function localizeText(html, t, missing) {
 export function localizeLinks(html, file) {
   const base = html.match(/<base href="([^"]+)"/)?.[1];
   const pageDir = '/' + file.replace(/index\.html$/, '').replace(/[^/]+\.html$/, '');
-  // <base> keeps the shared asset folder: relative images resolve the same in both languages.
+  // Pages carry full asset addresses (no <base> since DEF5); only page links change language.
   html = html.replace(/(<base)?(\s(?:href|data-destination)=)"([^"]*)"/g, (whole, tag, name, value) => {
     if (tag) return whole;
     const raw = decode(value);

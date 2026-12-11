@@ -5,6 +5,7 @@ import {detailMarkup, playerMarkup} from './project-layout.js';
 import {Slider} from '../js/slider.mjs';
 import {fitProjectTitle} from './title-fit.js';
 import {ExperiencePlayer} from './experience.js';
+import { MEDIA } from '../js/media.mjs';
 
 const view = document.querySelector('#project-view'), stack = view.querySelector('.project-stack');
 const siteChrome = document.querySelector('.mm-site-chrome');
@@ -192,7 +193,7 @@ grid.addEventListener('click', event => {
   route();
 });
 // On touch the row under the middle of the screen receives the same labels as a desktop hover.
-const touchCards = matchMedia('(hover:none), (pointer:coarse)');
+const touchCards = matchMedia(MEDIA.touchAny);
 let tileObserver, bandHeight = -1;
 function measureFocusBand() {
   const height = document.documentElement.clientHeight;
@@ -223,7 +224,7 @@ function syncRail() {
   rail.toggleAttribute('data-next',!next.hidden);
 }
 for (const [button,sign] of [[prev,-1],[next,1]]) {
-  button.addEventListener('click',()=>filters.scrollBy({left:sign*filters.clientWidth*.68,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
+  button.addEventListener('click',()=>filters.scrollBy({left:sign*filters.clientWidth*.68,behavior:matchMedia(MEDIA.reducedMotion).matches?'instant':'smooth'}));
 }
 filters.addEventListener('scroll',syncRail,{passive:true});
 new ResizeObserver(syncRail).observe(filters);

@@ -1,4 +1,5 @@
 import { t } from '../../js/lang.mjs';
+import { MEDIA } from '../../js/media.mjs';
 const mount = document.querySelector('#viewer');
 const status = document.querySelector('#status');
 const id = location.hash.slice(1);
@@ -43,7 +44,7 @@ async function openModel() {
     viewer.setAttribute('camera-orbit',data.orbit);
     viewer.setAttribute('shadow-intensity','0.6');
     viewer.setAttribute('interaction-prompt','none');
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) viewer.setAttribute('auto-rotate','');
+    if (!matchMedia(MEDIA.reducedMotion).matches) viewer.setAttribute('auto-rotate','');
     viewer.poster = project.gallery[0].src;
     viewer.addEventListener('load',() => {status.hidden = true;},{once:true});
     viewer.addEventListener('error',turntable,{once:true});

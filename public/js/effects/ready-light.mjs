@@ -1,7 +1,8 @@
 import './ready-electric.mjs';
+import { MEDIA } from '../media.mjs';
 
 const cards = document.querySelectorAll('.mm-ready-section .mm-ready');
-const still = matchMedia('(prefers-reduced-motion: reduce)');
+const still = matchMedia(MEDIA.reducedMotion);
 const observer = new IntersectionObserver(entries => {
   for (const entry of entries) entry.target.toggleAttribute('data-glowing', entry.isIntersecting);
 }, {threshold:.28});

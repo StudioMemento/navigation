@@ -11,7 +11,7 @@ body {
 }
 main,section {background:transparent;}
 h1,h2,h3,p {margin:0;}
-h1,h2,h3 {font-weight:380;}
+h1,h2,h3 {font-weight:var(--weight-book);}
 button,input {font:inherit;}
 button,a {-webkit-tap-highlight-color:transparent;}
 button {color:inherit;background:none;border:0;cursor:pointer;}
@@ -21,23 +21,18 @@ button img,a img {pointer-events:none;}
 button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible {outline:2px solid var(--amber);outline-offset:-5px;}
 [hidden] {display:none!important;}
 .sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;}
-.skip-link {position:fixed;top:-100px;left:20px;background:var(--ink);color:var(--ground);padding:14px 20px;z-index:1001;}
-.skip-link:focus {top:20px;}
 .page-width {width:var(--page-content);margin-left:var(--safe-left);margin-right:var(--safe-right);container-type:inline-size;}
 .gradient-text {
   background:var(--title-gradient);background-clip:text;-webkit-background-clip:text;color:transparent;padding-bottom:.13em;
   margin-bottom:-.13em;
 }
-.fitted-heading {width:100%;container-type:inline-size;font-weight:350;letter-spacing:-.055em;line-height:1.11;font-size:clamp(28px,7vw,150px);}
+.fitted-heading {width:100%;container-type:inline-size;font-weight:var(--weight-light);letter-spacing:var(--tracking-display);line-height:1.11;font-size:clamp(28px,7vw,150px);}
 #page-title,#page-title-phone {--fit-wide:11.5cqw;--fit-first:20.2cqw;--fit-last:28.45cqw;}
-#experiences-title {--fit-wide:12.5cqw;--fit-first:28.3cqw;--fit-last:23.4cqw;}
-#vision-title {--fit-wide:9.78cqw;}
-#steps-title {--fit-wide:11.75cqw;--fit-first:19.15cqw;--fit-last:31.9cqw;}
-.fit-line {--fit-tracking:-.055;display:block;white-space:nowrap;letter-spacing:-.055em;font-size:var(--fit-wide);}
+.fit-line {--fit-tracking:-.055;display:block;white-space:nowrap;letter-spacing:var(--tracking-display);font-size:var(--fit-wide);}
 .fit-line.line-phone {display:none;}
 /* The h1 holds the text once; the two-line phone version is a decorative copy. */
 .fitted-phone {display:none;margin:0;}
-@media (max-width:767px) {
+@media (--phone) {
   .fit-line.line-wide {display:none;}
   .fit-line.line-phone {display:block;font-size:var(--fit-first);}
   .fit-line.line-phone + .line-phone {font-size:var(--fit-last);}
@@ -47,7 +42,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 }
 .opening {padding-top:calc(clamp(72px,8vw,160px) + env(safe-area-inset-top));padding-bottom:clamp(50px,6vw,96px);}
 .opening-heading {position:relative;z-index:2;margin-bottom:calc(clamp(20px,2vw,32px) - var(--carousel-bleed-top,5px));}
-.section-heading {margin-bottom:clamp(24px,3vw,48px);}
+.section-heading {margin-bottom:clamp(24px,3vw,48px);--section-title-gap:0px;}
 .vision-section,.steps-section {padding-block:clamp(58px,7vw,120px);}
 .cut-frame {
   position:relative;
@@ -86,12 +81,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 }
 .benefit-copy h2 {
   width:fit-content;max-width:100%;font-size:clamp(24px,4.85cqw,76px);
-  font-weight:380;line-height:1.02;letter-spacing:-.055em;
+  font-weight:var(--weight-book);line-height:1.02;letter-spacing:var(--tracking-display);
 }
 .benefit-copy :is(h2,p) > span {display:block;white-space:nowrap;}
 .benefit-copy p {
   max-width:100%;font-size:clamp(12px,1.65cqw,23px);
-  line-height:1.35;color:#e3dfd8;
+  line-height:1.35;color:var(--color-ink-2);
 }
 .carousel-controls {display:flex;justify-content:center;align-items:center;width:max-content;max-width:var(--page-content);min-height:44px;margin:max(0px,calc(var(--card-inset) - 22px)) auto 0;position:relative;z-index:2;}
 .carousel-controls button {width:32px;height:44px;display:grid;place-items:center;padding:0;flex:0 1 auto;}
@@ -99,16 +94,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 .carousel-controls button[aria-current=true] span {width:4px;height:4px;background:var(--mm-mark);opacity:1;}
 .carousel-controls button:hover span {opacity:1;}
 .steps-grid {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(12px,1.4vw,22px);}
-.step-card {container-type:inline-size;isolation:isolate;overflow:hidden;aspect-ratio:21/9;background:#101010;}
+.step-card {container-type:inline-size;isolation:isolate;overflow:hidden;aspect-ratio:21/9;background:var(--color-surface);}
 .step-photo,.step-card::after {position:absolute;inset:0;width:100%;height:100%;}
 .step-photo {object-fit:cover;pointer-events:none;}
 .step-card::after {content:'';pointer-events:none;background:linear-gradient(110deg,#090909b8,transparent 70%),linear-gradient(180deg,#0909099e,transparent 62%);}
 .step-copy {position:absolute;z-index:1;left:clamp(15px,3cqw,44px);top:clamp(14px,2.7cqw,40px);max-width:65%;display:grid;justify-items:start;gap:clamp(4px,.6cqw,8px);pointer-events:none;}
-.step-copy h3 {font-size:clamp(20px,3.3cqw,48px);font-weight:380;line-height:1.08;letter-spacing:-.052em;}
-.step-copy p {font-size:clamp(13px,1.45cqw,19px);line-height:1.34;white-space:pre-line;color:#e4e0da;}
+.step-copy h3 {font-size:clamp(20px,3.3cqw,48px);font-weight:var(--weight-book);line-height:1.08;letter-spacing:var(--tracking-display);}
+.step-copy p {font-size:clamp(13px,1.45cqw,19px);line-height:1.34;white-space:pre-line;color:var(--color-ink-2);}
 
 .no-script {padding:30px;}
-@media (max-width:767px) {
+@media (--phone) {
   :root {--corner-cut:16px;}
   .opening {padding-bottom:44px;}
   .opening-heading {margin-bottom:calc(20px - var(--carousel-bleed-top,5px));}
@@ -125,11 +120,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
   .step-copy p {font-size:clamp(12px,3.3cqw,17px);}
 }
 
-@media (prefers-reduced-motion:reduce) {
+@media (--reduced-motion) {
   *,*:before,*:after {scroll-behavior:auto!important;}
   .showcase-card {will-change:auto;}
 }
-@media (forced-colors:active) {
+@media (--forced-colors) {
   .gradient-text {background:none;color:CanvasText;}
   .cut-frame {clip-path:none;border:1px solid CanvasText;}
   .cut-frame:before {display:none;}
@@ -139,7 +134,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 }
 .benefit-domain {
   position:absolute;top:var(--card-inset);left:var(--card-inset);z-index:3;
-  font-size:clamp(13px,2.5cqw,37px);font-weight:350;letter-spacing:.105em;line-height:1;opacity:var(--slide-focus,1);
+  font-size:clamp(13px,2.5cqw,37px);font-weight:var(--weight-book);letter-spacing:var(--tracking-caps);line-height:1;opacity:var(--slide-focus,1);
 }
 .benefit-carousel .mm-slide-face {container-type:inline-size;--domain-photo:var(--domain-wide);--domain-position:center;}
 .benefit-carousel .card-art {inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--domain-position);}
@@ -181,14 +176,14 @@ html[data-memento-native=levelup] #benefits [data-slider-card] :is(.card-art,.ca
 .benefit-carousel .rail-arrow {
   --space:calc(var(--safe-left) - env(safe-area-inset-left,0px));--distance:min(72px,calc(var(--space)/2));
   position:absolute;z-index:8;top:50%;left:calc(var(--safe-left) - var(--distance));transform:translate(-50%,-50%);
-  display:grid;place-items:center;width:min(56px,var(--space));height:clamp(48px,5vw,68px);padding:0;color:#eeeae3;touch-action:manipulation;
+  display:grid;place-items:center;width:min(56px,var(--space));height:clamp(48px,5vw,68px);padding:0;color:var(--color-ink-1);touch-action:manipulation;
 }
 .benefit-carousel .rail-arrow[data-step="1"] {
   --space:calc(var(--safe-right) - env(safe-area-inset-right,0px));left:auto;
   right:calc(var(--safe-right) - var(--distance));transform:translate(50%,-50%);
 }
 .benefit-carousel .rail-chevron {display:block;width:auto;height:clamp(23px,2.7vw,41px);pointer-events:none;}
-@media (max-width:767px) {
+@media (--phone) {
   .benefit-domain {font-size:clamp(12px,3.8cqw,20px);}
   .benefit-carousel .mm-slide-face {--domain-photo:var(--domain-phone);--domain-position:center;}
   .benefit-carousel .caption-diffusion {
@@ -197,7 +192,7 @@ html[data-memento-native=levelup] #benefits [data-slider-card] :is(.card-art,.ca
   }
   .benefit-carousel .caption-diffusion::before,.benefit-carousel .caption-diffusion::after {content:none;}
 }
-@media (forced-colors:active) {
+@media (--forced-colors) {
   .benefit-carousel :is(.caption-diffusion,.recessed-photo) {display:none;}
   #benefits[data-mm-slider=x] .carousel-stage {-webkit-mask:none;mask:none;}
   .step-number {color:CanvasText;}

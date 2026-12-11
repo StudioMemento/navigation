@@ -1,5 +1,6 @@
 import { clamp, EDGE, deckGeometry, deckPose, deckTransform } from './effects/deck-pose.mjs';
 import { setDeckMoving } from './effects/surface-targets.mjs';
+import { MEDIA } from './media.mjs';
 
 const wrap = (value, length) => ((value % length) + length) % length;
 const shortest = (value, length) => wrap(value + length / 2, length) - length / 2;
@@ -70,7 +71,7 @@ export class Slider {
     this.suppressClick = false;
     this.motion = this.pointer = this.wheelInput = null;
     this.suspended = this.focusAfterSettle = false;
-    this.reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    this.reduced = matchMedia(MEDIA.reducedMotion);
     this.saveData = !!navigator.connection?.saveData;
     this.controller = new AbortController();
     this.visible = new Set();

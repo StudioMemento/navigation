@@ -47,7 +47,7 @@ export function startPage(data, footer) {
     {id:'mm-instagram-link',image:'instagram',url:data.instagramUrl,label:'Instagram',access:'Apri il profilo Instagram di Memento Studio'},
     {id:'mm-fiverr-link',image:'fiverr',url:data.fiverrUrl,label:'Fiverr',access:'Apri il profilo Fiverr di Memento Studio'}
   ];
-  const faqPhotos = data.questions.map((q,i) => `<img class="faq-photo${i===0?' is-active':''}" data-question="${escape(q.id)}" src="${photo('faq/sketch-'+q.image,512)}" srcset="${srcset('faq/sketch-'+q.image,[512,1080])}" sizes="${sizes.faq}" width="1080" height="1080" alt="" loading="lazy" decoding="async">`).join('');
+  const faqPhotos = data.questions.map((q,i) => `<img class="faq-photo mm-true-colour${i===0?' is-active':''}" data-question="${escape(q.id)}" src="${photo('faq/sketch-'+q.image,512)}" srcset="${srcset('faq/sketch-'+q.image,[512,1080])}" sizes="${sizes.faq}" width="1080" height="1080" alt="" loading="lazy" decoding="async">`).join('');
   const questions = data.questions.map((q,i) => `<details class="faq-item" name="faq" id="faq-${escape(q.id)}"${i===0?' open':''}>
     <summary>${disclosure}<span>${escape(q.q)}</span></summary><p class="faq-answer">${escape(q.a)}</p></details>`).join('');
   // The overlapping answer measures keep native disclosures steady at any font size, including before scripts load.
@@ -60,7 +60,7 @@ export function startPage(data, footer) {
       <section class="contact-section content-width" id="contatti" tabindex="-1" aria-labelledby="contact-title"><h2 class="mm-sr" id="contact-title">Contatti</h2>
         <div class="email-grid">${primary.map(contactCard).join('')}</div><nav class="channels" aria-label="Altri modi per contattarci">${channels.map(contactCard).join('')}</nav>
       </section>
-      <section class="location-section content-width" aria-labelledby="location-title"><h2 class="fit-heading mm-type" id="location-title">SIAMO QUI</h2>${entrance(data)}</section>
+      <section class="location-section content-width" aria-labelledby="location-title"><div class="mm-section-heading"><h2 class="mm-section-title mm-type" id="location-title">Siamo qui</h2></div>${entrance(data)}</section>
       <section class="faq-section content-width" id="faq" aria-labelledby="faq-title"><div class="faq-panel cut-frame mm-tab">
         <div class="faq-visual" aria-hidden="true">${faqPhotos}</div><h2 class="faq-title mm-type" id="faq-title">Domande frequenti</h2><div class="faq-list"><div class="faq-items">${questions}</div>${faqMeasure}</div>
       </div></section>

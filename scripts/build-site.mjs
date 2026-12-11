@@ -1,6 +1,6 @@
 import { sharedLegal } from '../templates/legal.mjs';
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
-import { navigation, scrollCue, pageScrollTargets, glyphField, glyphAtlas } from '../templates/navigation.mjs';
+import { navigation, scrollCue, pageScrollTargets, glyphField, glyphAtlas, navigationLabel } from '../templates/navigation.mjs';
 import { homeEdgeDefs, homeWordMetrics } from '../templates/home-type.mjs';
 import { PAGES } from '../templates/home-config.mjs';
 import { readyCard, contactEnding } from '../templates/ready-card.mjs';
@@ -19,6 +19,7 @@ import { campaignPicture, photoURL } from '../public/js/campaign-images.mjs';
 import { facetTexture } from '../templates/facet-texture.mjs';
 import { isEnglish, translator } from '../public/js/lang.mjs';
 import { modulePreloads } from './module-preload.mjs';
+import { absoluteURLs } from './absolute-urls.mjs';
 import { localizeText, localizeLinks, localizeStructuredData, languageLinks } from './page-i18n.mjs';
 import { organization, website, breadcrumbs, webPage, faq, jsonLd } from '../templates/structured-data.mjs';
 import { servicePage, servicePath } from '../templates/service-page.mjs';
@@ -81,6 +82,22 @@ portfolio.sort((a,b) => a.order - b.order || a.id.localeCompare(b.id));
 
 const generalLegal = sharedLegal(contact);
 const entryFiles = new Set();
+// Template slots (<!--name-->) and anchors must exist: a template edited by hand
+// that loses one stops the build instead of publishing a page without that part.
+function fill(html, slots, where = '') {
+  for (const [name, value] of Object.entries(slots)) {
+    const tag = '<!--' + name + '-->';
+    if (!html.includes(tag)) throw Error(`Slot ${tag} mancante${where ? ' in ' + where : ''}`);
+    html = html.split(tag).join(value);
+  }
+  return html;
+}
+function insert(html, anchor, markup, where = '', after = false) {
+  const at = html.indexOf(anchor);
+  if (at < 0) throw Error(`Punto di inserimento ${anchor} mancante${where ? ' in ' + where : ''}`);
+  const cut = after ? at + anchor.length : at;
+  return html.slice(0, cut) + markup + html.slice(cut);
+}
 async function output(file,html) {
   // Shared assets are written once, by the Italian build.
   if (isEnglish && (!file.endsWith('.html') || file === '404.html')) return;
@@ -88,13 +105,14 @@ async function output(file,html) {
   await mkdir(new URL('./',target),{recursive:true});
   const slug = file.split('/')[0].replace(/\.html$/, '');
   if ((file === slug+'/index.html' || file === slug+'.html') && pageScrollTargets[slug]) {
-    html = html.replace('<html ', '<html data-mm-scroll-cue ')
-      .replace('</head>', '<script type="module" src="/js/scroll-cue.js"></script></head>');
+    html = insert(html, '<html ', 'data-mm-scroll-cue ', file, true);
+    html = insert(html, '</head>', '<script type="module" src="/js/scroll-cue.js"></script>', file);
   }
-  if (['services/index.html','start/index.html','levelup/index.html'].includes(file)) html=html.replace('<head>','<head><base href="/'+file.split('/')[0]+'/">');
-  if (file === '404.html') html=html.replace('</body>',generalLegal.footer+'</body>');
+  // Pages written with folder-relative addresses get them in full (no <base>).
+  if (['services/index.html','start/index.html','levelup/index.html'].includes(file)) html=absoluteURLs(html,'/'+file.split('/')[0]+'/');
+  if (file === '404.html') html=insert(html,'</body>',generalLegal.footer,file);
   if (html.includes('class="mm-ready-embers"')) {
-    html=html.replace('</head>','<script type="module" src="/js/effects/ready-light.mjs"></script></head>');
+    html=insert(html,'</head>','<script type="module" src="/js/effects/ready-light.mjs"></script>',file);
   }
   if (file.endsWith('.html')) {
     if (isEnglish) {
@@ -177,7 +195,7 @@ function homeCard(page,i) {
     `data-slider-art alt="${escape(page.alt)}" width="1440" height="720" decoding="async" draggable="false"${i ? '' : ' fetchpriority="high"'}`,i !== 0);
   const letters = Array.from(page.title, letter => `<span aria-hidden="true">${escape(letter)}</span>`).join('');
   const gradients = ['rim','echo'].map(id => `<radialGradient id="${id}-${page.slug}" data-light="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" href="#home-edge-light"/>`).join('');
-  return `<a class="home-card mm-tab" href="/${page.slug}/" draggable="false" aria-label="Apri ${page.label}" data-page="${page.slug}"${i?' hidden':''}>
+  return `<a class="home-card mm-tab" href="/${page.slug}/" draggable="false" aria-label="Apri ${navigationLabel(page.slug,page.label)}" data-page="${page.slug}"${i?' hidden':''}>
     <span class="mm-slide-face">
       <span class="home-photo">
         <span class="home-exposure">${photo}${homeCode(i)}<span class="mm-slide-blur home-diffusion" aria-hidden="true"></span></span>
@@ -210,7 +228,7 @@ ${homeEdgeDefs()}<div id="home-viewport"><div id="scene">${PAGES.map(homeCard).j
 const studioAssets = '/studio/app';
 // A photograph of the studio stands in while the model loads (or until a phone asks for it).
 const studioPoster = campaignPicture('home-studio','class="studio-poster-img" alt="" decoding="async" fetchpriority="high"','','studio-poster');
-const studioBody = (await read('templates/studio.html')).replaceAll('<!--studio-assets-->',studioAssets).replace('<!--studio-poster-->',studioPoster);
+const studioBody = fill(await read('templates/studio.html'),{'studio-assets':studioAssets,'studio-poster':studioPoster},'studio.html');
 // The 4.9 MB model is fetched early only on large screens with a mouse: phones wait for a tap.
 const studioPreload = `<link rel="preload" as="fetch" crossorigin fetchpriority="high" media="(min-width:768px) and (pointer:fine)" href="${studioAssets}/studio-room.glb.gz">`;
 await output('studio/index.html',frame('studio',studioBody,studioAssets+'/studio.css',studioAssets+'/studio.mjs',studioPreload));
@@ -229,11 +247,11 @@ for(const slug of ['services','projects','levelup']) {
   const own=meta(slug==='projects'?'portfolio':slug);
   let html=(await read('templates/'+slug+'.html')).replace(/<title>[\s\S]*?<\/title>/,'<title>'+escape(own.title)+'</title>')
     .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,'<meta name="description" content="'+escape(own.description)+'">')
-    .replace('<!--global-head-->',sharedHead(slug)).replace('<!--navigation-->',navigation(slug==='projects'?'portfolio':slug))
     .replace(`data-memento-native="${slug}">`,`data-memento-native="${slug}"${introOf(slug)}>`);
+  html=fill(html,{'global-head':sharedHead(slug),'navigation':navigation(slug==='projects'?'portfolio':slug)},slug+'.html');
   if(slug==='services'){
-    html=html.replace('<!--detail-scroll-cue-->',scrollCue('Scorri il dettaglio','service-detail',true))
-      .replace('<!--services-ending-->',contactEnding({section:'finale',id:'start-link',href:catalogue.config.startUrl,footer:generalLegal.footer}));
+    html=fill(html,{'detail-scroll-cue':scrollCue('Scorri il dettaglio','service-detail',true),
+      'services-ending':contactEnding({section:'finale',id:'start-link',href:catalogue.config.startUrl,footer:generalLegal.footer})},'services.html');
     for(const [id,body] of Object.entries({
       'bundle-boards':boards(catalogue.bundles,'bundle-boards'),
       'bundle-controls':dots(catalogue.bundles.map(item=>item.title)),
@@ -243,21 +261,16 @@ for(const slug of ['services','projects','levelup']) {
   if(slug==='projects'){
     html=populate(html,'filters',filtersMarkup());
     html=populate(html,'project-grid',portfolio.map((project,i) => tileMarkup(project,i<4)).join(''));
-    html=html.replace('<!--project-scroll-cue-->',scrollCue('Scorri il progetto','project-view',true))
-      .replace('<!--projects-cta-->',cta('projects-contact','projects-start','/start/'));
+    html=fill(html,{'project-scroll-cue':scrollCue('Scorri il progetto','project-view',true),'projects-cta':cta('projects-contact','projects-start','/start/')},'projects.html');
   }
   if(slug==='levelup'){
     const poster=experienceArt(experiences[0].id);
-    html=html.replace('<!--domain-desktop-->',photoURL(benefits[0].asset))
-      .replace('<!--domain-mobile-->',photoURL(benefits[0].asset,'mobile'))
-      .replaceAll('<!--demo-title-->',escape(experiences[0].title))
-      .replace('<!--demo-url-->',escape(experiences[0].url))
-      .replaceAll('<!--demo-photo-->',poster.source)
-      .replaceAll('<!--demo-srcset-->',poster.srcset)
-      .replace('<div class="carousel-stage"></div>','<div class="carousel-stage">'+benefitMarkup()+'</div>')
-      .replace('<!--levelup-visions-->',visionMarkup())
-      .replace('<!--levelup-steps-->',stepMarkup())
-      .replace('<!--levelup-cta-->',contactEnding({section:'contatto',id:'contact-link',href:'/start/?from=levelup',footer:generalLegal.footer}));
+    html=fill(html,{'domain-desktop':photoURL(benefits[0].asset),'domain-mobile':photoURL(benefits[0].asset,'mobile'),
+      'demo-title':escape(experiences[0].title),'demo-url':escape(experiences[0].url),'demo-photo':poster.source,'demo-srcset':poster.srcset,
+      'levelup-visions':visionMarkup(),'levelup-steps':stepMarkup(),
+      'levelup-cta':contactEnding({section:'contatto',id:'contact-link',href:'/start/?from=levelup',footer:generalLegal.footer})},'levelup.html');
+    html=insert(html,'<div class="carousel-stage"></div>','',slug);
+    html=html.replace('<div class="carousel-stage"></div>','<div class="carousel-stage">'+benefitMarkup()+'</div>');
   }
   await output((slug==='projects'?'portfolio':slug)+'/index.html',html);
 }
@@ -290,7 +303,7 @@ for(const path of oldPaths) {
   await output(path+'/index.html',`<!doctype html><html lang="it" data-memento-native="redirect"><head><meta charset="utf-8"><meta name="theme-color" content="#090909"><link rel="stylesheet" href="/site.css"><title>Memento</title>${favicon}<link rel="canonical" href="${site.origin+dest}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${dest}">${documentInput}<script src="/js/redirect.js" data-destination="${dest}"></script></head><body><a href="${dest}">Apri la pagina</a></body></html>`);
 }
 // The 404: the number written by the wall of glyphs, and a card with the way back to every section.
-const exits=[{slug:'',label:'Home'},...PAGES].map(page=>`<a href="/${page.slug?page.slug+'/':''}">${escape(page.label)}</a>`).join('');
+const exits=[{slug:'',label:'Home'},...PAGES].map(page=>`<a href="/${page.slug?page.slug+'/':''}">${escape(navigationLabel(page.slug,page.label))}</a>`).join('');
 await output('404.html',`<!doctype html><html lang="it" data-memento-native="404"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#090909"><meta name="robots" content="noindex"><title>Pagina non trovata — Memento</title>
   ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable-61fb6b13d8.woff2">${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script><script type="module" src="/js/missing.mjs"></script></head><body>${navigation('404')}
   <main class="mm-missing" id="main"><h1 class="mm-sr">Pagina non trovata (errore 404)</h1><canvas class="mm-missing-code" aria-hidden="true"></canvas>

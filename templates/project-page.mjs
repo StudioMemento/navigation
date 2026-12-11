@@ -63,16 +63,16 @@ export function projectPage(project, {navigation, footer, head, og}) {
   <main id="progetto" class="mm-service-page project-page">
     <nav class="service-page-crumbs" aria-label="Percorso"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/portfolio/">Portfolio</a><span aria-hidden="true">/</span><span aria-current="page">${escape(project.title)}</span></nav>
     <header class="service-page-head">
-      <p class="service-page-kicker">${escape(kicker)}</p>
+      <p class="mm-eyebrow">${escape(kicker)}</p>
       <h1 class="service-page-title mm-type">${escape(project.title)}</h1>
       ${project.vision?.copy ? `<p class="service-page-lead">${escape(project.vision.copy)}</p>` : ''}
-      <p class="project-page-actions"><a class="project-page-open" href="/portfolio/#progetto/${escape(project.id)}">Esplora il progetto interattivo</a></p>
+      <p class="project-page-actions"><a class="mm-button" href="/portfolio/#progetto/${escape(project.id)}">Esplora il progetto interattivo</a></p>
     </header>
     ${story}
     <section class="project-page-gallery" aria-label="Immagini del progetto">${gallery}</section>
     ${links ? `<section class="service-page-related"><h2 class="service-page-subtitle mm-type">Il progetto online</h2><ul class="service-page-list">${links}</ul></section>` : ''}
     ${related.length ? `<section class="service-page-related"><h2 class="service-page-subtitle mm-type">Servizi collegati</h2><ul class="service-page-list">${related.map(s => `<li><a class="service-page-link mm-tab" href="${servicePath(s)}"><span class="service-page-link-title">${escape(s.title)}</span></a></li>`).join('')}</ul></section>` : ''}
-    <section class="service-page-related project-page-contact"><h2 class="service-page-subtitle mm-type">Hai un progetto simile?</h2><p><a class="project-page-open" href="/start/">Scrivici per un preventivo</a></p></section>
+    <section class="service-page-related project-page-contact"><h2 class="service-page-subtitle mm-type">Hai un progetto simile?</h2><p><a class="mm-button" href="/start/">Scrivici per un preventivo</a></p></section>
     <p class="service-page-back"><a href="/portfolio/">Vedi tutto il Portfolio</a></p>
   </main>
   ${footer}

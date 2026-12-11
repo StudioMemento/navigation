@@ -1,3 +1,4 @@
+import { MEDIA } from '../../js/media.mjs';
 // Lay out an opaque card one scroll interval below the previous one. At its
 // pin it stops moving, then gently recedes as the next card slides over it.
 export function mountScrollStack(list) {
@@ -6,7 +7,7 @@ export function mountScrollStack(list) {
   const heading = stage.querySelector('.section-heading');
   const cards = [...list.children];
   if (cards.length < 2 || !CSS.supports('position','sticky') || !window.ResizeObserver || !window.IntersectionObserver) return;
-  const still = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
+  const still = matchMedia(MEDIA.still);
   const last = cards.length - 1;
   const hold = .42;
   section.style.setProperty('--transitions', last);

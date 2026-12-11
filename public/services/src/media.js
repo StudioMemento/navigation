@@ -1,7 +1,7 @@
 export function media(name) {
   const bundle = name.startsWith('bundles/');
   const widths = bundle ? [320, 640, 1536] : name.endsWith('/cosa-facciamo') ? [768, 1536, 1920] : [768, 1536];
-  const variant = width => `assets/${name}-${width}.webp`;
+  const variant = width => `/services/assets/${name}-${width}.webp`;
   return {
     src: variant(1536),
     preview: variant(widths[0]),
@@ -12,7 +12,7 @@ export function media(name) {
 }
 
 export function serviceThumbnail(id) {
-  const base = `assets/details/${id}/thumb`;
+  const base = `/services/assets/details/${id}/thumb`;
   return {
     src: `${base}-1254.webp`,
     srcset: [320, 640, 1254].map(width => `${base}-${width}.webp ${width}w`).join(', '),

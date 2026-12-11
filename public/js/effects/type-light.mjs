@@ -1,7 +1,8 @@
 import { acceptsLight, boxDistance } from './surface-targets.mjs';
+import { MEDIA } from '../media.mjs';
 
 const MAX_REACH = 180;
-const touchMarks = matchMedia('(hover:none), (pointer:coarse)');
+const touchMarks = matchMedia(MEDIA.touchAny);
 const smooth = t => t*t*(3-2*t);
 
 export function phoneLightBand() {

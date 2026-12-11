@@ -1,5 +1,6 @@
 import { typeLight, phoneLightBand } from './type-light.mjs';
 import { available } from './surface-targets.mjs';
+import { MEDIA } from '../media.mjs';
 
 // The outline and the slider use the same local coordinates. Project the six
 // bevel vertices with the rail's camera; pointer input never measures a moving DOM node.
@@ -30,8 +31,8 @@ export function homeLighting(hub,cards) {
     main:card.querySelector('[data-light=rim]'), echo:card.querySelector('[data-light=echo]'),
     points:[], level:0, flatScale:1, lastAim:null
   }]));
-  const forced=matchMedia('(forced-colors:active)');
-  const coarse=matchMedia('(hover:none) and (pointer:coarse)');
+  const forced=matchMedia(MEDIA.forcedColors);
+  const coarse=matchMedia(MEDIA.touch);
   const ink=typeLight(cards.map(card=>card.querySelector('.home-type')));
   const arrowInk=typeLight(hub.querySelectorAll('.home-arrow-mark'),available);
   // Sample the browser-selected crop, including after a change of orientation.
@@ -176,7 +177,7 @@ export function homeLighting(hub,cards) {
   }
   function clear(){finger=pointer=keyboard=null;clearTimeout(touchTimer);request();}
   // With reduced motion the light stays put instead of following the pointer.
-  const still=matchMedia('(prefers-reduced-motion: reduce)');
+  const still=matchMedia(MEDIA.reducedMotion);
   document.addEventListener('pointermove',event=>{ if(!still.matches) aimAt(event); },{passive:true});
   document.addEventListener('pointerdown',e=>{
     if(e.isPrimary===false)return;

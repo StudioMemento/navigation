@@ -1,10 +1,11 @@
 import { outlinePoints } from './surface-targets.mjs';
 import { vertexShader, fragmentShader } from './ready-electric-shaders.mjs';
+import { MEDIA } from '../media.mjs';
 
 const speed = 0.76;
 const bleed = 28;
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const forced = matchMedia('(forced-colors: active)');
+const reduced = matchMedia(MEDIA.reducedMotion);
+const forced = matchMedia(MEDIA.forcedColors);
 
 function createRenderer(canvas, face) {
   const gl = canvas.getContext('webgl2', {alpha:true, antialias:false, depth:false, stencil:false, powerPreference:'low-power'});
