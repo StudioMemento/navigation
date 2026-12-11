@@ -7,7 +7,8 @@ import { experiences, experienceArt } from '../public/levelup/src/content.js';
 
 // Start from the published routes. The two views built after interaction are
 // rendered by the same functions used on the site, including every srcset.
-export async function checkAssets(root, routes, origin, portfolio) {
+export async function checkAssets(root, routes, origin, portfolio, renamed = new Map()) {
+  const original = new Map([...renamed].map(([from, to]) => [to, from]));
   const files = new Set(await listFiles(root));
   const required = new Set(routes);
   const missing = new Set();
@@ -16,6 +17,8 @@ export async function checkAssets(root, routes, origin, portfolio) {
     'assets/fonts/InterVariable-61fb6b13d8.woff2': 'assets/fonts/Inter-OFL.txt',
     'studio/app/studio.mjs': 'studio/app/THIRD-PARTY-LICENSES.txt',
   };
+  // Hashed names (dist/) are looked up by the name they have in public/.
+  const named = file => original.get(file) || file;
   function add(raw, from) {
     if (!raw || raw.startsWith('#') || raw.includes('${')) return;
     const url = new URL(raw, new URL(from, origin));
@@ -70,7 +73,7 @@ export async function checkAssets(root, routes, origin, portfolio) {
     }
   }
   for (const file of required) {
-    if (notices[file]) add('/'+notices[file], file);
+    if (notices[named(file)]) add('/'+notices[named(file)], file);
     if (!/\.(?:html|svg|css|js|mjs|json)$/i.test(file)) continue;
     const text = await readFile(new URL(file, root),'utf8');
     if (/\.(?:html|svg)$/i.test(file)) {
@@ -85,7 +88,7 @@ export async function checkAssets(root, routes, origin, portfolio) {
       // filename painted on the studio's virtual monitors is ordinary text.
       for (const [,value] of text.matchAll(/["'`]((?:\/(?!\/)|(?:\.\.?\/)+)[\w./%+@-]+(?:[?#][\w&%=./-]+)?)["'`]/gi)) add(value,file);
       for (const [,value] of text.matchAll(/\b(?:new URL|new Worker|fetch|import|importScripts)\(\s*["'`]([^"'`$\n]+)["'`]/g)) add(value,file);
-      if (file === 'studio/app/studio-texture-sources.mjs') {
+      if (named(file) === 'studio/app/studio-texture-sources.mjs') {
         const {sources: scenes} = await import(new URL(file,root));
         for (const images of Object.values(scenes)) {
           for (const [filename,,,lighter] of Object.values(images)) { add(filename,file); if (lighter) add(lighter,file); }

@@ -1,12 +1,12 @@
 /* Embedded Inter 350, opsz 14, limited to the two hero lines for the first paint. */
 @font-face {font-family:'Memento Start Title';font-style:normal;font-weight:350;font-display:block;src:url(data:font/woff2;base64,d09GMgABAAAAAAWkAA4AAAAACiwAAAVOAAQAQgAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbgwYcKgZgP1NUQVRMAGwKhwCFegE2AiQDNAscAAQgBYNuByAbkwhRVHI6kP1IyNy80SxEVBEclWIyrhAv838Gj3P+vTSBimGeWTHzwkxCMSkbQabWScc3YSLi4QH+cu/fEj4P0zCweA+QSRBmk2gRbq0G+Gf/Ps/9TBel0VRttDfxYVVYROLmI99FNJ2W+PnXEzgAPt9et2L+qHnI5UtFJ4YF/kgQgBwAABSCkCIIQCrKAHQ5JasI9m2+sRqafiNXBc1ksL4WGjQAgiAgWTtAjbnGWigfZmuLDACglezvwsRXFDFCjLJUAljvTsYUxAk7SSJMhxX2QVTYhvAK0oWDwkKESF7hs3gszAFzE5ZB9DAKAzBhiqCJSUiJaDMRKiPNH1aLovFCLYP2nNlF2DNDV7MCDA03lFE560jbAZxPp6VkABhgiskJwO8RD3XRHv3zQ0wMgEJvgMCxBZXsQuzG5namu3/mcA+Hl/g96RpzFsCSIz1+mwhgiQJ4oeb1Ta3EA0b0y/WEgPxi5CDe9rHULiYFSoAIhQo+AJtpUGAnKEIiNK00aE4tvAsrWZosuYqU5HaCQBWdKhNWAMQubG9bW9rUhtbtLQhQCAUue4CK0Hcge5jprXKelf2wUit2dwIXyN3kUlPaRK22pQPFGlrWZgYlrfK28VPvXiVjrt2TTbsAdLH0YoN06vnLGH3lQnnbpUskWU5UGH35tny7jDZjZLyUUdM67aVtUaFOprdsIYpLi2lVawn/cYk35bhzRSWmnXbpWnHhqr2tbYppFy5g9PnzUjlJuS5dImMuXuTmVZWyipqpPq3sAswyyqbVerJIlin6Jdsrj6Dzsp0tvdhTGdizjVhAzkvbFK0yvu+6S1gtacsCLdJWkzLZc4ta2gbK+u0Ac5Y3nmO6jF1mN43wZy0PuG1doH363PuInlt3thxL+3t82RrzsmWWaVktNb2n+RVPvT5ztHr/3jGqW4ZZ4w811JwxeBydE2HY9oe5qhOWCgtnus9cGN16tftq+G6jVgclcx2V/LQDT6+MWDjLcZ8HfR6h0qiC4PvdA4lulJtojNKxYGK2GeF32nKnZsuSkqfPvC2arTt39tq6uOTZU29bry07fpt2Y+YY9d79niwiTZt+00Dat3eMSqn6T7xdcE1ffXz8+OojV+sXdhoNzXPTUib0658yxZg5PBFM7Mbyf7bV/IOpdn89LBu7ScwvNS0e0vhXeP/KBckDO4rScwZMitXarglYF7h32+z2cVvuls2Yda1s1Fq6vkvWtHXc9KGdCYX6jJx+QyZEnvnVPd7cENHRL3vKEL5j9/N6mDTHGAuMF8DEDOBaOGU37+xSVdcm8xTW4DJXkW2lzA536G4wS1Gd27RLtY4S7mZg5yqzbUDq53dtWma34Ox+ddMx274+Z60m9LDCM9LjpGOZeugx0uK5d/f1u+8HAKMeCICWsDswb85AVdRXLBIDAO5VjQEAPCrNO4+Q/0PTX5mHABEKABD4BuhuDEroOjFwkiKNI2n0ETvSD0amryJqKnYkE+yZbRHsKNsU2lKWThs4kQhdURwAAlAIJAIABC6S6xQjiQRAHmQsQiOPRVEazhLxMH6R5lmMECuZJgLcryIE8mC9YXmwDd1ZnsQhguVNHhLex4c05CBRnXq8RhV0yumxAvjxF4JVVAFzd01XS4/TiJWnUZ1KnKHCu8VrpleuTqMm2Tg1uNNedViF9AZrFKGLVOxdjVOAo9Osmh4h1x4Hj3t5CxTMjxbXwt4V6tRiBfHh19NgJJ0w7y1cwJvmbwhu42ECbY/qDahEOxdbctXTqzAUSavGKsy34hRtylvopdNvFCzACtSpMVgtEQDAz60FAA==) format('woff2');}
 :root {
-  --ink:#f3f0ea; --muted:#c9c5bf; --cut:clamp(12px,1.5vw,24px);
+  --ink:var(--color-ink); --muted:var(--color-ink-muted); --cut:var(--radius-cut);
   --memento-content-edge-space:clamp(180px,26svh,300px);
 }
 * {box-sizing:border-box;}
 html {background:var(--ground);scroll-behavior:smooth;}
-body {margin:0;color:var(--ink);font:400 16px/1.45 Inter,Arial,sans-serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;}
+body {margin:0;color:var(--ink);font:400 16px/1.45 var(--font-sans);font-optical-sizing:auto;-webkit-font-smoothing:antialiased;}
 button {font:inherit;color:inherit;cursor:pointer;}
 a {color:inherit;text-decoration:none;}
 h1,h2,p {margin:0;}
@@ -27,7 +27,7 @@ main {position:relative;isolation:isolate;overflow:clip;}
 
 .hero {padding-top:max(calc(var(--memento-content-edge-space) * .85),var(--memento-safe-top));padding-bottom:clamp(38px,4vw,64px);}
 .hero-title,.explore-words {display:block;width:100%;font-weight:350;--fit-tracking:-.045;}
-.hero-title {font-family:'Memento Start Title',Inter,sans-serif;font-kerning:normal;font-optical-sizing:none;}
+.hero-title {margin:0;font-family:'Memento Start Title',var(--font-sans);font-kerning:normal;font-optical-sizing:none;}
 .hero-line,.explore-line {display:block;width:100%;white-space:nowrap;line-height:1.04;font-size:18cqw;letter-spacing:-.045em;}
 /* Ink widths in em include kerning, tracking and the outer side bearings. */
 .hero-line {font-size:calc((100cqw - 1px) / 5.483262);text-indent:calc(.5px - .092123em);}
@@ -82,7 +82,7 @@ main {position:relative;isolation:isolate;overflow:clip;}
 .location-details {
   position:absolute;z-index:1;bottom:var(--panel-pad);inset-inline:var(--panel-pad);
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:clamp(8px,2.4cqw,32px);
-  color:#faf7f3;font:395 clamp(11.5px,2.85cqw,38px)/1.23 Inter,Arial,sans-serif;font-variant-numeric:tabular-nums;
+  color:#faf7f3;font:395 clamp(11.5px,2.85cqw,38px)/1.23 var(--font-sans);font-variant-numeric:tabular-nums;
 }
 .location-fact {display:grid;min-width:0;justify-items:start;gap:clamp(2px,.4cqw,6px);}
 .location-fact:last-child {justify-items:end;text-align:right;}

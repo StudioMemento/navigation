@@ -5,6 +5,7 @@ import { catalogue } from '../public/services/src/content.js';
 import { detail, getItem } from '../public/services/src/render.js';
 import { media } from '../public/services/src/media.js';
 import { t, prefix } from '../public/js/lang.mjs';
+import { sharingMeta, sharingImage } from './sharing.mjs';
 import { ORIGIN, ORG_ID, organization, breadcrumbs, webPage, jsonLd } from './structured-data.mjs';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -48,7 +49,7 @@ export function servicePage(item, {navigation, footer}) {
   const title = item.title + (bundle ? ' · Bundle' : '') + ' · Memento Design Studio';
   const description = metaDescription(item);
   const cover = media(item.cover);
-  const image = ORIGIN + '/services/' + cover.src;
+  const image = sharingImage((bundle ? 'bundle:' : 'service:') + item.id);
   const {lead} = serviceSummary(item);
   const kicker = bundle ? 'Bundle · ' + item.includes : 'Servizio · ' + categoryName;
 
@@ -89,8 +90,7 @@ export function servicePage(item, {navigation, footer}) {
   <title>${escape(title)}</title><meta name="description" content="${escape(description)}">
   <link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Memento Design Studio"><meta property="og:locale" content="it_IT">
   <meta property="og:title" content="${escape(item.title + ' · Memento')}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${url}">
-  <meta property="og:image" content="${escape(image)}"><meta property="og:image:width" content="${cover.width}"><meta property="og:image:height" content="${cover.height}"><meta property="og:image:alt" content="${escape(item.title + ' · Memento Design Studio')}">
-  <meta name="twitter:card" content="summary_large_image">
+  ${sharingMeta((bundle ? 'bundle:' : 'service:') + item.id, {title: item.title + ' · Memento', description, alt: item.title + ' · Memento Design Studio'})}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable-61fb6b13d8.woff2">
   <link rel="stylesheet" href="/services/styles.css"><link rel="stylesheet" href="/detail-dialog.css"><link rel="stylesheet" href="/services/service-page.css">
   <script src="/js/document-input.js" defer></script><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script>

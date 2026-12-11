@@ -1,6 +1,14 @@
 @font-face {font-family:Inter;src:url("/assets/fonts/InterVariable-61fb6b13d8.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap;}
 :root {
-  color-scheme:dark;--memento-orange:#ff7950;--ground:#090909;--paper:#f3f0ea;--accent:#ff9854;
+  /* Design tokens shared by every page. Page stylesheets alias their older names to these. */
+  --font-sans:Inter,'Helvetica Neue',Arial,sans-serif;
+  --color-ground:#090909;--color-ink:#f3f0ea;--color-ink-muted:#b7b2ac;--color-line:#ffffff1c;
+  --color-accent:#ffa23d;--color-accent-deep:#ff7d00;--color-accent-warm:#ff7950;
+  --radius-cut:clamp(16px,1.5vw,24px);
+  --ease-out:cubic-bezier(.22,1,.36,1);--dur-fast:.16s;--dur-base:.26s;--dur-slow:.42s;
+  /* Stacking: page content < sticky controls < site chrome (logotype, dock) < language switch < full-screen views. */
+  --z-raised:8;--z-chrome:1000;--z-chrome-top:1001;--z-overlay:1100;
+  color-scheme:dark;--memento-orange:var(--color-accent-warm);--ground:var(--color-ground);--paper:var(--color-ink);--accent:var(--color-accent-warm);
   --memento-safe-top:max(76px, calc(env(safe-area-inset-top, 0px) + 60px));
   --memento-safe-bottom:max(88px, calc(env(safe-area-inset-bottom, 0px) + 72px));
 }
@@ -30,7 +38,7 @@ html[data-memento-native] {
 @media (min-width:1600px) and (min-aspect-ratio:21/10) {
   html[data-memento-native] {--content-width:40vw;}
 }
-html[data-memento-native] body {margin:0;background-color:var(--ground);color:var(--paper);font-family:Inter,Arial,sans-serif;}
+html[data-memento-native] body {margin:0;background-color:var(--ground);color:var(--paper);font-family:var(--font-sans);}
 .mm-sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;}
 html[data-memento-native] :where(a,button,summary,input,select):focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
 html[data-memento-native] .skip-link:focus {z-index:1010;}
@@ -147,7 +155,7 @@ html[data-memento-native] {
 }
 .legal-foot {
   position:relative;z-index:1;display:grid;gap:3px;box-sizing:border-box;width:var(--mm-rail);max-width:100%;container-type:inline-size;
-  margin:0 auto;padding:0 0 var(--footer-clearance);font:400 clamp(.71875rem,calc(.69rem + .12vw),.8rem)/1.35 Inter,Arial,sans-serif;
+  margin:0 auto;padding:0 0 var(--footer-clearance);font:400 clamp(.71875rem,calc(.69rem + .12vw),.8rem)/1.35 var(--font-sans);
   color:#d5d2cd;
 }
 /* Keep the resting legal rows clear of the dock's diffusion at their usual distance. */
@@ -287,3 +295,11 @@ html[data-memento-native] .mm-ready-section .mm-ready:is(:hover,:focus-visible,:
 }
 @media (forced-colors:active) {.mm-ready-embers,.mm-ready-media::after {display:none;}}
 @media (forced-colors:active) {.mm-ready-corner.mm-ink-mark {background:LinkText;forced-color-adjust:none;}.mm-ready-section .mm-ready-face::after {background:LinkText;opacity:1;}}
+
+/* Reduced motion: a safety net for every page (transitions and keyframes collapse to an instant).
+   Scripts that move things (slider, glyph field, intro, Studio, Home light) check the same setting. */
+@media (prefers-reduced-motion:reduce) {
+  html[data-memento-native] *,html[data-memento-native] *::before,html[data-memento-native] *::after {
+    animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;
+  }
+}

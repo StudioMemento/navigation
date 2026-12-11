@@ -19,11 +19,16 @@ export function scrollCue(label, target, hidden=false) {
   return `<div class="mm-scrollbar" role="scrollbar" tabindex="0" aria-label="${label}" aria-controls="${target}" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"${hidden?' hidden':''}><span class="mm-scrollbar-thumb" aria-hidden="true"></span></div>`;
 }
 
+// Dock names in the page language (the English pages translate them); the section
+// brands Studio, Portfolio and LevelUp stay as they are.
+const DOCK_NAMES = {services:'Servizi', start:'Contatti'};
+export function navigationLabel(slug, label) { return DOCK_NAMES[slug] || label; }
 export function navigation(slug) {
   const home=slug==='home', missing=slug==='404';
   const links = PAGES.map(({id, slug: destination, label}) => {
+    label = navigationLabel(destination, label);
     const current = destination === slug ? 'page' : home && destination === 'studio' ? 'location' : '';
-    const href = destination === 'portfolio' ? '/portfolio' : `/${destination}/`;
+    const href = `/${destination}/`;
     // The visible label is also the link's name: no aria-label/title needed.
     return `<a class="mm-link" href="${href}"${current ? ` aria-current="${current}"` : ''}><span class="mm-nav-label">${label}</span><span class="mm-tile mm-nav-tile" aria-hidden="true"><img src="/navigation/${id}-facet.webp" class="mm-nav-symbol" width="128" height="128" alt="" draggable="false"></span></a>`;
   }).join('');

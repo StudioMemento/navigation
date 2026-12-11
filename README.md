@@ -1,6 +1,6 @@
 # Memento Design Studio · R84
 
-Il progetto contiene il sito statico per Vercel. La cartella `public/` è già pronta per la distribuzione.
+Il progetto contiene il sito statico per Vercel. I sorgenti pubblici sono in `public/`; la build li copia in `dist/`, che è la cartella pubblicata da Vercel.
 
 ## Avvio locale
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Apri `http://localhost:5173/portfolio`. Con `npm run build` il generatore aggiorna le pagine e controlla i riferimenti alle risorse. `npm run preview` serve la build. Su Vercel la directory di output è `public/`.
+Apri `http://localhost:5173/portfolio`. Con `npm run build` il generatore aggiorna le pagine e controlla i riferimenti alle risorse. `npm run preview` serve la build. Su Vercel la directory di output è `dist/` (generata dalla build, non va modificata a mano).
 
 Le destinazioni della navbar sono in `templates/home-config.mjs`, le cinque icone in `public/navigation/` e lo stile dei box in `public/visuals.css`.
 
@@ -55,3 +55,15 @@ Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con 
 - Font: `InterVariable-<hash>.woff2` è un subset (stessi caratteri e assi, solo le funzioni tipografiche usate): da 98 a 62 KB. Se cambiate font, rigenerate il nome con l'hash.
 - Carosello Home e slider: subito solo la slide in primo piano; le vicine dopo il caricamento della pagina.
 - Dock con il nome delle sezioni (sempre visibile su touch, al passaggio del mouse su desktop); testi informativi ad almeno 11–12 px e frecce e pallini dei caroselli a 44 px su mobile.
+
+## Sprint 3 (DEF4)
+
+- **Indirizzi**: tutte le pagine finiscono con lo slash (`/portfolio/`, `/legal/`); `vercel.json` ha `trailingSlash: true` e i redirect permanenti dai vecchi indirizzi (`/projects`, `/memento`, `/portfolio/progetto/<id>`), anche per `/en/`.
+- **Casi studio**: ogni progetto ha una pagina `/portfolio/<id>/` (e `/en/portfolio/<id>/`) generata da `templates/project-page.mjs`, con JSON-LD CreativeWork e breadcrumb. Testo e immagini vengono da `public/projects/dati/<id>.json`; per un racconto più lungo si possono aggiungere i campi facoltativi `need`, `work` e `delivered` (testo in italiano; la traduzione va in `i18n/en/projects.json`).
+- **Immagini di condivisione**: JPEG 1200×630 in `public/assets/og/` per ogni pagina, servizio, bundle e progetto, con meta og/twitter da `templates/sharing.mjs`. Dopo aver cambiato copertine o titoli: `node scripts/og-sources.mjs > .build/og-sources.json && python3 scripts/og-images.py` (serve Python con Pillow).
+- **Design token**: colori, font, angolo tagliato, curve, durate e scala z-index sono in `:root` di `public/site.css` (`--color-*`, `--font-sans`, `--radius-cut`, `--ease-out`, `--dur-*`, `--z-*`). I fogli delle singole sezioni usano alias di questi valori.
+- **Un solo H1**: Legal, LevelUp e Start hanno un H1 con il testo una sola volta; le versioni a due righe per telefono sono copie decorative `aria-hidden`.
+- **Nomi con hash**: `scripts/fingerprint.mjs` copia `public/` in `dist/` e rinomina ogni `.js/.mjs/.css` in `nome.<hash>.ext` aggiornando import, worker, `<script>` e `<link>`. Questi file hanno cache di un anno (`immutable`); le pagine HTML restano sempre fresche.
+- **Sicurezza**: `vercel.json` imposta una Content-Security-Policy con `script-src` (solo file del sito, lo script inline dell'intro tramite hash e WebAssembly), `frame-ancestors 'self'`, `frame-src` limitato agli host usati (sito, *.vercel.app, Sketchfab, YouTube nocookie) e `Permissions-Policy`. Se cambi lo script inline nei template, la build si ferma e indica l'hash da aggiungere a `script-src`. Il visore 3D (`/projects/viewer/`) non ha `script-src` perché carica model-viewer da mementodev.vercel.app.
+- **Movimento ridotto**: con "riduci movimento" attivo la luce della home non segue il puntatore e animazioni e transizioni vengono azzerate.
+- `npm run preview` serve `dist/` con gli stessi header di `vercel.json`, così CSP e cache si provano in locale.

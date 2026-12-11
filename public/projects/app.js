@@ -188,7 +188,7 @@ grid.addEventListener('click', event => {
   event.preventDefault();
   const saved = {domain, y:window.scrollY};
   history.replaceState({...history.state, mementoCatalogue:saved}, '');
-  history.pushState({mementoProjectEntry:true, mementoCatalogue:saved}, '', link.hash);
+  history.pushState({mementoProjectEntry:true, mementoCatalogue:saved}, '', '#progetto/' + link.dataset.id);
   route();
 });
 // On touch the row under the middle of the screen receives the same labels as a desktop hover.

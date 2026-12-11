@@ -1,10 +1,11 @@
 import http from 'node:http';
-import { createReadStream, statSync, watch } from 'node:fs';
+import { createReadStream, readFileSync, statSync, watch } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = fileURLToPath(new URL('../public/', import.meta.url)).replace(/[\\/]$/, '');
+// Serves what Vercel publishes: dist/ (public/ with hashed script names).
+const root = fileURLToPath(new URL('../dist/', import.meta.url)).replace(/[\\/]$/, '');
 const project = resolve(root, '..');
 const args = process.argv.slice(2);
 const portIndex = args.indexOf('--port');
@@ -27,6 +28,29 @@ if (args.includes('--dev')) {
   }
 }
 
+// The headers from vercel.json (security, cache), so they can be tried locally.
+// Rules that depend on the host are left out.
+function pattern(source) {
+  let out = '', depth = 0;
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i];
+    if (depth) { out += c; if (c === '(') depth++; if (c === ')') depth--; continue; }
+    if (c === '(') { depth = 1; out += c; }
+    else if (c === '\\') { out += c + source[++i]; }
+    else if (c === ':') { const name = source.slice(i + 1).match(/^\w+/)[0]; i += name.length; out += '([^/]+)'; }
+    else out += /[.+*?^$|[\]{}]/.test(c) ? '\\' + c : c;
+  }
+  return new RegExp('^' + out + '$');
+}
+const headerRules = JSON.parse(readFileSync(resolve(project, 'vercel.json'), 'utf8')).headers
+  .filter(rule => !rule.has && !rule.missing)
+  .map(rule => ({test: pattern(rule.source), headers: rule.headers}));
+function vercelHeaders(path) {
+  const out = {};
+  for (const rule of headerRules) if (rule.test.test(path)) for (const {key, value} of rule.headers) out[key] = value;
+  return out;
+}
+
 function redirect(res, path, search) {
   res.writeHead(308, { Location: path + search });
   res.end();
@@ -45,17 +69,14 @@ http.createServer((req, res) => {
     res.writeHead(400).end();
     return;
   }
-  if (/^\/memento\/?$/.test(path)) return redirect(res, '/studio/', url.search);
-  if (/^\/index\/?$/.test(path)) return redirect(res, '/', url.search);
-  if (['/projects','/projects/','/portfolio/'].includes(path)) return redirect(res, '/portfolio', url.search);
-  if (/^\/(?:portfolio|projects)\/progetto(?:\/|$)/.test(path)) {
-    const id = path.split('/')[3];
-    const hash = id && /^[a-z0-9-]+$/.test(id) ? '#progetto/' + id : '';
-    res.writeHead(307, { Location: '/portfolio' + url.search + hash }).end();
-    return;
-  }
-  if (path === '/legal/') return redirect(res, '/legal', url.search);
-  if (/^(?:\/en)?\/(?:portfolio|legal)$/.test(path)) path += '.html';
+  // Same rules as vercel.json: page addresses end with a slash.
+  const lang = path.startsWith('/en/') || path === '/en' ? '/en' : '';
+  const rest = lang ? path.slice(3) || '/' : path;
+  if (/^\/memento\/?$/.test(rest)) return redirect(res, lang + '/studio/', url.search);
+  if (/^\/index\/?$/.test(rest)) return redirect(res, lang + '/', url.search);
+  if (/^\/projects\/?$/.test(rest)) return redirect(res, lang + '/portfolio/', url.search);
+  const old = rest.match(/^\/(?:portfolio|projects)\/progetto\/([a-z0-9-]+)\/?$/);
+  if (old) return redirect(res, lang + '/portfolio/' + old[1] + '/', url.search);
   let file = resolve(root, '.' + path);
   if ((file !== root && !file.startsWith(root + sep)) || /[\u0000-\u001F\\]/.test(path) || path.startsWith('//')) {
     res.writeHead(400).end();
@@ -72,7 +93,7 @@ http.createServer((req, res) => {
   }
   const size = statSync(file).size;
   const extension = extname(file);
-  const headers = { 'Content-Type': types[extension] || 'application/octet-stream', 'Content-Length': size };
+  const headers = { ...vercelHeaders(path), 'Content-Type': types[extension] || 'application/octet-stream', 'Content-Length': size };
   let range;
   if (status === 200 && ['.mp4', '.pdf', '.glb'].includes(extension)) {
     headers['Accept-Ranges'] = 'bytes';

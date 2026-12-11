@@ -1,12 +1,12 @@
 :root {
-  --ink:#f3f0ea;--muted:#aaa69f;--amber:#ffa23d;--ease:cubic-bezier(.22,1,.36,1);
+  --ink:var(--color-ink);--muted:var(--color-ink-muted);--amber:var(--color-accent);--ease:var(--ease-out);
   --gutter:max(0px,calc((100vw - var(--content-width))/2));--safe-left:max(var(--gutter),env(safe-area-inset-left));
   --safe-right:max(var(--gutter),env(safe-area-inset-right));--page-content:calc(100vw - var(--safe-left) - var(--safe-right));
-  --layout-wide:1;--board-ratio:2;--corner-cut:clamp(16px,1.5vw,24px);
+  --layout-wide:1;--board-ratio:2;--corner-cut:var(--radius-cut);
 }
 * {box-sizing:border-box;}
 body {
-  margin:0;background:transparent;color:var(--ink);font-family:Inter,'Helvetica Neue',Arial,sans-serif;font-optical-sizing:auto;
+  margin:0;background:transparent;color:var(--ink);font-family:var(--font-sans);font-optical-sizing:auto;
   -webkit-font-smoothing:antialiased;overflow-x:clip;
 }
 main,section {background:transparent;}
@@ -29,16 +29,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
   margin-bottom:-.13em;
 }
 .fitted-heading {width:100%;container-type:inline-size;font-weight:350;letter-spacing:-.055em;line-height:1.11;font-size:clamp(28px,7vw,150px);}
-#page-title {--fit-wide:11.5cqw;--fit-first:20.2cqw;--fit-last:28.45cqw;}
+#page-title,#page-title-phone {--fit-wide:11.5cqw;--fit-first:20.2cqw;--fit-last:28.45cqw;}
 #experiences-title {--fit-wide:12.5cqw;--fit-first:28.3cqw;--fit-last:23.4cqw;}
 #vision-title {--fit-wide:9.78cqw;}
 #steps-title {--fit-wide:11.75cqw;--fit-first:19.15cqw;--fit-last:31.9cqw;}
 .fit-line {--fit-tracking:-.055;display:block;white-space:nowrap;letter-spacing:-.055em;font-size:var(--fit-wide);}
 .fit-line.line-phone {display:none;}
+/* The h1 holds the text once; the two-line phone version is a decorative copy. */
+.fitted-phone {display:none;margin:0;}
 @media (max-width:767px) {
   .fit-line.line-wide {display:none;}
   .fit-line.line-phone {display:block;font-size:var(--fit-first);}
   .fit-line.line-phone + .line-phone {font-size:var(--fit-last);}
+  .fitted-phone {display:block;}
+  #page-title {height:0;margin:0;}
+  #page-title .fit-line.line-wide {display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
 }
 .opening {padding-top:calc(clamp(72px,8vw,160px) + env(safe-area-inset-top));padding-bottom:clamp(50px,6vw,96px);}
 .opening-heading {position:relative;z-index:2;margin-bottom:calc(clamp(20px,2vw,32px) - var(--carousel-bleed-top,5px));}

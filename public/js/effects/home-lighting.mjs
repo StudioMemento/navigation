@@ -175,7 +175,9 @@ export function homeLighting(hub,cards) {
     request();
   }
   function clear(){finger=pointer=keyboard=null;clearTimeout(touchTimer);request();}
-  document.addEventListener('pointermove',aimAt,{passive:true});
+  // With reduced motion the light stays put instead of following the pointer.
+  const still=matchMedia('(prefers-reduced-motion: reduce)');
+  document.addEventListener('pointermove',event=>{ if(!still.matches) aimAt(event); },{passive:true});
   document.addEventListener('pointerdown',e=>{
     if(e.isPrimary===false)return;
     touchInput=e.pointerType==='touch' || (e.pointerType==='pen' && coarse.matches);

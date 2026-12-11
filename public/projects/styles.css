@@ -1,6 +1,6 @@
 :root {
-  --ink:#f3f0ea; --muted:#b7b2ac; --board-padding:clamp(20px,calc(var(--content-width)*.044),66px);
-  --project-ease:cubic-bezier(.22,1,.36,1); --cut:clamp(16px,1.5vw,24px);
+  --ink:var(--color-ink); --muted:var(--color-ink-muted); --board-padding:clamp(20px,calc(var(--content-width)*.044),66px);
+  --project-ease:var(--ease-out); --cut:var(--radius-cut);
   --clip:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
   --frame-ring:polygon(evenodd,var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut),var(--cut) 0,calc(var(--cut) + .414px) 1px,1px calc(var(--cut) + .414px),1px calc(100% - 1px),calc(100% - var(--cut) - .414px) calc(100% - 1px),calc(100% - 1px) calc(100% - var(--cut) - .414px),calc(100% - 1px) 1px,calc(var(--cut) + .414px) 1px);
 }
@@ -62,7 +62,7 @@ html[data-project-open] {overflow:hidden;overscroll-behavior:none;}
 .project-heading {display:flex;flex-direction:column;align-items:stretch;container-type:inline-size;}
 #selected-title {width:100%;margin:0;padding:.045em .025em .11em 0;font-size:clamp(2.5rem,17.5cqw,11.5rem);font-weight:380;letter-spacing:-.022em;line-height:1.14;overflow:visible;}
 #selected-title .title-line {display:block;white-space:nowrap;}
-.project-close,.experience-exit {position:fixed;top:max(10px,env(safe-area-inset-top));right:max(15px,env(safe-area-inset-right));z-index:1100;display:grid;place-items:center;width:44px;height:44px;border:1px solid #59534e;border-radius:50%;background:#151412ee;color:#f5eee8;}
+.project-close,.experience-exit {position:fixed;top:max(10px,env(safe-area-inset-top));right:max(15px,env(safe-area-inset-right));z-index:var(--z-overlay);display:grid;place-items:center;width:44px;height:44px;border:1px solid #59534e;border-radius:50%;background:#151412ee;color:#f5eee8;}
 .project-close svg,.experience-exit svg {width:20px;height:20px;}
 .experience-exit {position:absolute;right:max(69px,calc(env(safe-area-inset-right) + 64px));}
 .experience-tools {display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-bottom:4px;}

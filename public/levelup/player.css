@@ -112,7 +112,7 @@
   gap:.55em;
   min-height:44px;
   padding:8px 15px;
-  font:450 clamp(12px,1.08vw,16px)/1.22 Inter,Arial,sans-serif;
+  font:450 clamp(12px,1.08vw,16px)/1.22 var(--font-sans);
   letter-spacing:-.01em;
   color:#f4f1ed;
   border:1px solid #68605a;
@@ -166,7 +166,7 @@
 .experience-app {
   display:grid;justify-items:center;align-content:end;grid-template-rows:var(--tile-size) auto;align-items:end;gap:5px;
   min-width:0;min-height:44px;padding:3px 0;color:#aca7a2;scroll-snap-align:center;scroll-snap-stop:always;cursor:pointer;
-  font:430 clamp(10px,.75vw,11.5px)/1.23 Inter,Arial,sans-serif;letter-spacing:-.016em;
+  font:430 clamp(10px,.75vw,11.5px)/1.23 var(--font-sans);letter-spacing:-.016em;
 }
 .experience-app .app-name {white-space:nowrap;opacity:.72;}
 .app-symbol {

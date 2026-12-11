@@ -37,7 +37,7 @@ export function localizeText(html, t, missing) {
       return out == null ? whole : name + '"' + encodeAttr(out) + '"';
     }));
   // Titles and descriptions in <head>: <title> is a text node, the meta tags carry content="".
-  html = html.replace(/(<meta\s+(?:name="(?:description|twitter:[a-z]+)"|property="og:(?:title|description|image:alt|site_name)")\s+content=)"([^"]*)"/g, (whole, start, raw) => {
+  html = html.replace(/(<meta\s+(?:name="(?:description|twitter:(?:title|description|image:alt))"|property="og:(?:title|description|image:alt|site_name)")\s+content=)"([^"]*)"/g, (whole, start, raw) => {
     const out = tr(raw);
     return out == null ? whole : start + '"' + encodeAttr(out) + '"';
   });

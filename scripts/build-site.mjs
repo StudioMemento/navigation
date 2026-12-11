@@ -12,6 +12,8 @@ import { benefitMarkup } from '../public/levelup/src/benefit-markup.js';
 import { visionMarkup } from '../public/levelup/src/vision-markup.js';
 import { benefits, experiences, experienceArt } from '../public/levelup/src/content.js';
 import { stepMarkup } from '../templates/percorso.mjs';
+import { sharingMeta, sharingImage } from '../templates/sharing.mjs';
+import { projectPage, projectPath } from '../templates/project-page.mjs';
 import { campaignPicture, photoURL } from '../public/js/campaign-images.mjs';
 
 import { facetTexture } from '../templates/facet-texture.mjs';
@@ -36,10 +38,10 @@ const settled=new Set(pageDictionary?Object.values(pageDictionary).flatMap(value
 // Proper names (project titles, brands) stay as they are unless a dictionary says otherwise.
 const properNames=new Set(isEnglish?JSON.parse(await readFile(new URL('i18n/en/names.json',root),'utf8')):[]);
 // Words of the English texts: a sentence made only of them is already English.
-const englishWords=new Set([...settled,...properNames].flatMap(value=>value.toLowerCase().match(/[a-z’'&-]+/g)||[]));
+const englishWords=new Set([...settled,...properNames].flatMap(value=>value.toLowerCase().match(/[a-zà-ÿ’'&-]+/g)||[]));
 const italianOnly=/[àèéìòù]|\b(?:il|lo|la|gli|le|di|del|della|dei|delle|che|per|con|una|uno|sono|nel|nella|ai|alle|al|dal|dalla|tuo|tua|tuoi|non|più|anche|ogni|questo|questa)\b/i;
-const english=text=>!italianOnly.test(text)&&(text.toLowerCase().match(/[a-zà-ù’'&-]+/g)||[]).every(word=>word.length<3||englishWords.has(word));
-const known=text=>settled.has(text)||properNames.has(text)||!/[a-zà-ù]{2}/i.test(text)||english(text);
+const english=text=>!italianOnly.test(text)&&(text.toLowerCase().match(/[a-zà-ÿ’'&-]+/g)||[]).every(word=>word.length<3||englishWords.has(word));
+const known=text=>/^[\w.-]+\.[a-z]{2,}$/.test(text)||settled.has(text)||properNames.has(text)||!/[a-zà-ù]{2}/i.test(text)||english(text);
 // Composed labels: the variable part is translated (or kept) on its own.
 const patterns=isEnglish?JSON.parse(await readFile(new URL('i18n/en/patterns.json',root),'utf8')):[];
 const pageText=text=>{
@@ -110,11 +112,15 @@ async function output(file,html) {
 const site=await readJSON('templates/site.json');
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const meta=(slug)=>site.sections.find(page=>page.slug===slug)||site.home;
-const canonical=slug=>site.origin+(slug==='home'?'/':['portfolio','legal'].includes(slug)?'/'+slug:'/'+slug+'/');
+// Every page address ends with a slash (vercel.json: trailingSlash true).
+const canonical=slug=>site.origin+(slug==='home'?'/':'/'+slug+'/');
 const favicon='<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
 // The intro flag must be set before the first paint; the rest of document-input.js can wait.
 const introFlag='<script>try{var r=document.documentElement;if(r.hasAttribute("data-mm-intro")){if(sessionStorage.getItem("mm-intro-seen"))r.setAttribute("data-mm-intro","done");else sessionStorage.setItem("mm-intro-seen","1")}}catch(e){}</script>';
 const documentInput=introFlag+'<script src="/js/document-input.js" defer></script>';
+const fontPreload='<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable-61fb6b13d8.woff2">';
+// Shared by every page: icon, font, input script, global styles and the site module.
+const commonHead=`${favicon}${fontPreload}${documentInput}`;
 // Opening a page, the surfaces appear as one front of glyphs reaches them. Set to false to open them at once.
 const INTRO=true;
 const introOf=slug=>INTRO && ['home','services','projects','levelup','start'].includes(slug) ? ' data-mm-intro' : '';
@@ -140,21 +146,10 @@ function structuredData(slug,url,page) {
 function sharedHead(slug) {
   const key=slug==='projects'?'portfolio':slug;
   const url=canonical(key),page=meta(key);
-  const campaignImage = {
-    home: photoURL('home-studio'),
-    studio: photoURL('home-studio'),
-    services: photoURL('home-services'),
-    projects: photoURL('home-portfolio'),
-    levelup: photoURL('domain-visual'),
-    start: '/start/assets/ingresso/vetrina-1535.webp',
-    legal: photoURL('home-studio')
-  }[slug];
-  const sharingImage = site.origin + campaignImage;
   return `${structuredData(slug,url,page)}<link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Memento Design Studio">
   <meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${url}">
-  <meta property="og:image" content="${escape(sharingImage)}"><meta name="twitter:card" content="summary_large_image">
-  ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable-61fb6b13d8.woff2">
-  ${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script>`;
+  ${sharingMeta(key,{title:page.title,description:page.description,alt:page.heading||page.title})}
+  ${commonHead}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script>`;
 }
 function frame(slug,body,css,js,head='') {
   const page=meta(slug);
@@ -182,7 +177,7 @@ function homeCard(page,i) {
     `data-slider-art alt="${escape(page.alt)}" width="1440" height="720" decoding="async" draggable="false"${i ? '' : ' fetchpriority="high"'}`,i !== 0);
   const letters = Array.from(page.title, letter => `<span aria-hidden="true">${escape(letter)}</span>`).join('');
   const gradients = ['rim','echo'].map(id => `<radialGradient id="${id}-${page.slug}" data-light="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" href="#home-edge-light"/>`).join('');
-  return `<a class="home-card mm-tab" href="/${page.slug}${page.slug==='portfolio'?'':'/'}" draggable="false" aria-label="Apri ${page.label}" data-page="${page.slug}"${i?' hidden':''}>
+  return `<a class="home-card mm-tab" href="/${page.slug}/" draggable="false" aria-label="Apri ${page.label}" data-page="${page.slug}"${i?' hidden':''}>
     <span class="mm-slide-face">
       <span class="home-photo">
         <span class="home-exposure">${photo}${homeCode(i)}<span class="mm-slide-blur home-diffusion" aria-hidden="true"></span></span>
@@ -223,7 +218,7 @@ for (const [file,direction] of [['uscita','diagonal'],['giu','down'],['destra','
   await output(`start/icons/chevron-${file}.svg`,sharpChevron(direction,'').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
 }
 await output('start/index.html',frame('start',startPage(contact, generalLegal.footer),'./styles.css','./start.js'));
-await output('legal.html',frame('legal',generalLegal.page,'/legal.css','/js/legal-heading.mjs'));
+await output('legal/index.html',frame('legal',generalLegal.page,'/legal.css','/js/legal-heading.mjs'));
 const cta = (section,id,href) => `<div class="mm-ending"><section class="mm-ready-section" id="${section}">${readyCard({id,href})}</section>${generalLegal.footer}</div>`;
 function populate(html,id,content) {
   const slot = new RegExp('(<(?:div|nav)\\b[^>]*\\bid="'+id+'"[^>]*>)(\\s*</(?:div|nav)>)');
@@ -264,7 +259,7 @@ for(const slug of ['services','projects','levelup']) {
       .replace('<!--levelup-steps-->',stepMarkup())
       .replace('<!--levelup-cta-->',contactEnding({section:'contatto',id:'contact-link',href:'/start/?from=levelup',footer:generalLegal.footer}));
   }
-  await output(slug==='projects'?'portfolio.html':slug+'/index.html',html);
+  await output((slug==='projects'?'portfolio':slug)+'/index.html',html);
 }
 function historicDestination(path) {
   const [,type,id]=path.split('/');
@@ -279,13 +274,23 @@ for(const item of serviceItems) {
     footer:generalLegal.footer
   }));
 }
+// Every Portfolio project has its own page as well (the popup stays on /portfolio/).
+for(const project of portfolio) {
+  await output(projectPath(project).slice(1)+'index.html',projectPage(project,{
+    navigation:navigation('portfolio'),
+    footer:generalLegal.footer,
+    og:{url:sharingImage('project:'+project.id)},
+    head:sharingMeta('project:'+project.id,{title:project.title+' · Memento',description:project.vision?.copy||project.title,alt:project.title+' · Memento Design Studio'})
+      +commonHead+'<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script>'
+  }));
+}
 const oldPaths=['services/richiesta'];
 for(const path of oldPaths) {
   const dest=historicDestination(path);
   await output(path+'/index.html',`<!doctype html><html lang="it" data-memento-native="redirect"><head><meta charset="utf-8"><meta name="theme-color" content="#090909"><link rel="stylesheet" href="/site.css"><title>Memento</title>${favicon}<link rel="canonical" href="${site.origin+dest}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${dest}">${documentInput}<script src="/js/redirect.js" data-destination="${dest}"></script></head><body><a href="${dest}">Apri la pagina</a></body></html>`);
 }
 // The 404: the number written by the wall of glyphs, and a card with the way back to every section.
-const exits=[{slug:'',label:'Home'},...PAGES].map(page=>`<a href="/${page.slug?page.slug+(page.slug==='portfolio'?'':'/'):''}">${escape(page.label)}</a>`).join('');
+const exits=[{slug:'',label:'Home'},...PAGES].map(page=>`<a href="/${page.slug?page.slug+'/':''}">${escape(page.label)}</a>`).join('');
 await output('404.html',`<!doctype html><html lang="it" data-memento-native="404"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#090909"><meta name="robots" content="noindex"><title>Pagina non trovata — Memento</title>
   ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable-61fb6b13d8.woff2">${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script><script type="module" src="/js/missing.mjs"></script></head><body>${navigation('404')}
   <main class="mm-missing" id="main"><h1 class="mm-sr">Pagina non trovata (errore 404)</h1><canvas class="mm-missing-code" aria-hidden="true"></canvas>

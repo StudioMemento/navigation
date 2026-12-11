@@ -70,19 +70,18 @@ export function sharedLegal(contact) {
     ] },
   ];
   const taxID = 'partite-iva';
-  const links = panels.map(({id,title}) => `<a class="legal-link" href="/legal#${id}">${title}</a>`).join('');
-  const credits = professionisti.map(person => `<a class="legal-box professional-box" href="/legal#${taxID}">${identity(person)}</a>`).join('');
+  const links = panels.map(({id,title}) => `<a class="legal-link" href="/legal/#${id}">${title}</a>`).join('');
+  const credits = professionisti.map(person => `<a class="legal-box professional-box" href="/legal/#${taxID}">${identity(person)}</a>`).join('');
   const footer = `<footer class="legal-foot" aria-label="Informazioni legali">
     <nav class="legal-menu" aria-label="Informative"><div class="legal-row legal-box">${links}</div>
-      <a class="legal-overview legal-box" href="/legal" aria-label="Apri la pagina delle informazioni legali">${chevronMark('right', 'legal-chevron')}</a>
+      <a class="legal-overview legal-box" href="/legal/" aria-label="Apri la pagina delle informazioni legali">${chevronMark('right', 'legal-chevron')}</a>
     </nav><div class="professional-boxes">${credits}</div></footer>`;
   const sections = [...panels, {id:taxID, title:'Partite IVA', blocks:[
     `<dl class="legal-identities">${professionisti.map(person => `<dt>${escape(person.nome)}</dt><dd>P. IVA ${escape(person.partitaIVA)}</dd>`).join('')}</dl>`
   ]}];
   const page = `<main id="informazioni-legali" class="legal-page">
-    <header class="legal-page-head"><h1 class="mm-type" aria-label="${HEADING.join(' ')}">
-      <span class="legal-line legal-wide">${HEADING.join(' ')}</span><span class="legal-line legal-phone">${HEADING[0]}</span><span class="legal-line legal-phone">${HEADING[1]}</span>
-    </h1>
+    <header class="legal-page-head"><h1 class="mm-type"><span class="legal-line legal-wide">${HEADING.join(' ')}</span></h1>
+      <p class="legal-phone-lines mm-type" aria-hidden="true"><span class="legal-line legal-phone">${HEADING[0]}</span><span class="legal-line legal-phone">${HEADING[1]}</span></p>
     </header>
     ${sections.map(({id,title,blocks}) => `<section class="legal-panel mm-tab" id="${id}" aria-labelledby="titolo-${id}">
       <h2 class="mm-type" id="titolo-${id}">${title}</h2><div class="legal-content">${blocks.join('')}</div>

@@ -44,11 +44,11 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 
 /* The logotype and the dock share one rail, centred. */
 .mm-site-chrome {display:contents;}
-.mm-header,.mm-dock {position:fixed;left:50%;transform:translateX(-50%);z-index:1000;box-sizing:border-box;}
+.mm-header,.mm-dock {position:fixed;left:50%;transform:translateX(-50%);z-index:var(--z-chrome);box-sizing:border-box;}
 .mm-header {top:max(16px,env(safe-area-inset-top,0px));width:var(--mm-rail);}
 /* Language switch: a quiet IT / EN pair in the top-right corner, outside the rail. */
 .mm-lang {
-  position:fixed;z-index:1001;top:max(12px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));
+  position:fixed;z-index:var(--z-chrome-top);top:max(12px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));
   display:flex;align-items:center;gap:2px;margin:0;padding:2px;border:1px solid rgb(245 244 242 / .14);border-radius:999px;
   background:rgb(12 12 12 / .55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
 }
@@ -134,7 +134,7 @@ html:has(.project-view[open]) .mm-lang {right:calc(max(15px,env(safe-area-inset-
    and always (softer) on touch screens, where hover does not exist. */
 .mm-nav-label {
   position:absolute;bottom:calc(100% + 1px);left:50%;transform:translateX(-50%);
-  font:450 12px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;color:#f5f4f2;
+  font:450 12px/1 var(--font-sans);letter-spacing:.02em;white-space:nowrap;color:#f5f4f2;
   text-shadow:0 1px 3px #000,0 0 8px #000;opacity:0;transition:opacity .18s ease;pointer-events:none;
 }
 .mm-link[aria-current] .mm-nav-label {opacity:.95;color:#ffcf96;}

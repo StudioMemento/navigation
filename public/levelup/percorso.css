@@ -4,7 +4,7 @@
 .step-copy {left:var(--step-pad);}
 .step-number {
   position:absolute;z-index:1;left:var(--step-pad);bottom:var(--step-pad);pointer-events:none;
-  font:125 clamp(52px,18cqw,230px)/.79 Inter,Arial,sans-serif;letter-spacing:.085em;
+  font:125 clamp(52px,18cqw,230px)/.79 var(--font-sans);letter-spacing:.085em;
   color:rgb(246 240 232 / .28);font-variant-numeric:lining-nums;
 }
 .steps-section[data-stack] {

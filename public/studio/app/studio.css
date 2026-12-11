@@ -1,5 +1,5 @@
 html[data-memento-native=studio], html[data-memento-native=studio] body { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; }
-#experience { position:relative; isolation:isolate; width:100%; height:100%; height:100dvh; overflow:hidden; background:#000; font-family:Inter,Arial,sans-serif; }
+#experience { position:relative; isolation:isolate; width:100%; height:100%; height:100dvh; overflow:hidden; background:#000; font-family:var(--font-sans); }
 #experience *, #experience *::before, #experience *::after { box-sizing:border-box; }
 #studio, .surface { position:absolute; inset:0; display:block; width:100%; height:100%; }
 #studio { touch-action:none; overscroll-behavior:contain; outline:0; cursor:grab; }
@@ -13,13 +13,13 @@ html[data-memento-native=studio], html[data-memento-native=studio] body { margin
 #experience[data-phase=poster] .studio-poster-img { opacity:.5; }
 #studio-boot > .studio-mark { position:relative; z-index:1; }
 #experience[data-phase=poster] .studio-mark { display:none; }
-#studio-start { position:relative; z-index:1; min-height:48px; padding:14px 26px; border:1px solid rgb(245 244 242 / .5); border-radius:999px; color:#0c0c0c; background:#f5f4f2; font:600 14px/1.2 Inter,sans-serif; letter-spacing:.02em; cursor:pointer; pointer-events:auto; box-shadow:0 10px 40px rgb(0 0 0 / .45); }
+#studio-start { position:relative; z-index:1; min-height:48px; padding:14px 26px; border:1px solid rgb(245 244 242 / .5); border-radius:999px; color:#0c0c0c; background:#f5f4f2; font:600 14px/1.2 var(--font-sans); letter-spacing:.02em; cursor:pointer; pointer-events:auto; box-shadow:0 10px 40px rgb(0 0 0 / .45); }
 #studio-start[hidden] { display:none; }
 #studio-start:focus-visible { outline:2px solid #f5f4f2; outline-offset:3px; }
 .studio-mark { --progress:4%; display:block; position:relative; width:clamp(54px,7vmin,82px); aspect-ratio:182 / 214; background:#282a2d; mask:url('./studio-mark.webp') center / contain no-repeat; -webkit-mask:url('./studio-mark.webp') center / contain no-repeat; }
 .studio-mark i { position:absolute; inset:0; background:linear-gradient(155deg,#fff,#b9c9dc); clip-path:inset(calc(100% - var(--progress)) 0 0); transition:clip-path .22s ease-out; }
 #studio-retry { display:none; }
-#experience[data-phase=error] #studio-retry { display:block; position:absolute; top:calc(50% + 65px); padding:12px 24px; border:1px solid #67615e; color:#f3f0ea; background:#171717; font:500 14px/1.3 Inter,sans-serif; cursor:pointer; pointer-events:auto; }
+#experience[data-phase=error] #studio-retry { display:block; position:absolute; top:calc(50% + 65px); padding:12px 24px; border:1px solid #67615e; color:#f3f0ea; background:#171717; font:500 14px/1.3 var(--font-sans); cursor:pointer; pointer-events:auto; }
 .studio-noscript { position:relative; text-align:center; color:white; }
 .studio-controls {
   position:absolute; z-index:2; left:50%; transform:translateX(-50%); width:var(--mm-rail);
@@ -31,7 +31,7 @@ html[data-memento-native=studio], html[data-memento-native=studio] body { margin
 .studio-controls .switch { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
 .studio-controls .switch button {
   display:flex; align-items:center; justify-content:center; gap:9px; width:100%; height:44px;
-  color:#d5d2cd; font:550 12px/1 Inter,sans-serif; letter-spacing:.09em; text-transform:uppercase; touch-action:manipulation;
+  color:#d5d2cd; font:550 12px/1 var(--font-sans); letter-spacing:.09em; text-transform:uppercase; touch-action:manipulation;
 }
 .studio-controls .switch svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.35; }
 .studio-controls .switch [aria-pressed=true] { --glass:linear-gradient(142deg,#423630f2,#201c19eb 63%,#352b26ee); --rim:linear-gradient(142deg,#ca916e,#655144 29%,#343030 61%,#8d6a54); color:#f8f2e9; }
@@ -58,7 +58,7 @@ html[data-memento-native=studio], html[data-memento-native=studio] body { margin
 /* The studio introduces itself in text: readable while the model loads, a compact caption once it is ready. */
 .studio-intro {
   position:absolute;z-index:4;top:var(--memento-safe-top,76px);left:max(24px,env(safe-area-inset-left));max-width:min(28em,calc(100vw - 48px));
-  display:grid;gap:10px;color:#f3f0ea;font-family:Inter,'Helvetica Neue',Arial,sans-serif;pointer-events:none;
+  display:grid;gap:10px;color:#f3f0ea;font-family:var(--font-sans);pointer-events:none;
   transition:opacity .4s ease-out;
 }
 .studio-intro :is(h1,p) {margin:0;}

@@ -9,7 +9,7 @@ export const isEnglish = lang === 'en';
 export const prefix = isEnglish ? '/en' : '';
 
 // Internal page addresses (not assets) that exist in both languages.
-const PAGE = /^\/(?:(?:studio|levelup|start)\/(?:[?#].*)?|services\/(?:(?:servizio|bundle)\/[^/?#]+\/|richiesta\/)?(?:[?#].*)?|portfolio(?:[?#].*)?|legal(?:[?#].*)?|(?:[?#].*)?)$/;
+const PAGE = /^\/(?:(?:studio|levelup|start)\/(?:[?#].*)?|services\/(?:(?:servizio|bundle)\/[^/?#]+\/|richiesta\/)?(?:[?#].*)?|portfolio\/(?:[a-z0-9-]+\/)?(?:[?#].*)?|legal\/(?:[?#].*)?|(?:[?#].*)?)$/;
 export const isPagePath = path => typeof path === 'string' && PAGE.test(path);
 export const toLang = (path, target = lang) => {
   if (target !== 'en' || !isPagePath(path)) return path;

@@ -56,13 +56,13 @@ export function startPage(data, footer) {
     <div class="faq-answer-sizes">${data.questions.map(({a}) => `<span class="faq-answer" data-copy="${escape(a)}"></span>`).join('')}</div>
   </div>`;
   return `<a class="skip-link" href="#contatti">Vai ai contatti</a>
-    <main id="start"><header class="hero content-width" aria-labelledby="start-title"><h1 class="hero-title mm-type" id="start-title" lang="en"><span class="hero-line">LET’S WORK</span> <span class="hero-line">TOGETHER</span></h1></header>
+    <main id="start"><header class="hero content-width" aria-labelledby="start-title"><h1 class="mm-sr" id="start-title">Contatti e sede di Memento Design Studio a Maniago</h1><p class="hero-title mm-type" lang="en" aria-hidden="true"><span class="hero-line">LET’S WORK</span> <span class="hero-line">TOGETHER</span></p></header>
       <section class="contact-section content-width" id="contatti" tabindex="-1" aria-labelledby="contact-title"><h2 class="mm-sr" id="contact-title">Contatti</h2>
         <div class="email-grid">${primary.map(contactCard).join('')}</div><nav class="channels" aria-label="Altri modi per contattarci">${channels.map(contactCard).join('')}</nav>
       </section>
       <section class="location-section content-width" aria-labelledby="location-title"><h2 class="fit-heading mm-type" id="location-title">SIAMO QUI</h2>${entrance(data)}</section>
       <section class="faq-section content-width" id="faq" aria-labelledby="faq-title"><div class="faq-panel cut-frame mm-tab">
-        <div class="faq-visual" aria-hidden="true">${faqPhotos}</div><h2 class="faq-title mm-type" id="faq-title" lang="en">Frequently Asked Questions</h2><div class="faq-list"><div class="faq-items">${questions}</div>${faqMeasure}</div>
+        <div class="faq-visual" aria-hidden="true">${faqPhotos}</div><h2 class="faq-title mm-type" id="faq-title">Domande frequenti</h2><div class="faq-list"><div class="faq-items">${questions}</div>${faqMeasure}</div>
       </div></section>
       <div class="start-ending"><nav class="explore-section content-width" aria-label="Esplora Memento"><a class="explore-link mm-type" id="mm-explore" data-mm-ink-block href="${escape(data.hubUrl)}" aria-label="Continua il viaggio"><span class="explore-words"><span class="explore-line">CONTINUA</span> <span class="explore-line">IL VIAGGIO</span></span><span class="explore-chevron" aria-hidden="true"></span></a></nav>${footer}</div>
     </main>`;
