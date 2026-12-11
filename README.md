@@ -87,7 +87,8 @@ Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con 
 
 ## DEF8
 
-- **Sfondo a glifi in profondità**: `public/js/effects/neon-depth.mjs`, un canvas dietro al muro di lettere. Tre livelli (lontano, medio, vicino) che avanzano piano verso chi guarda, con scie, alone, sfarfallio e lettere che cambiano. Il puntatore accende di più i livelli sotto, il click o il tocco manda un anello attraverso tutti i livelli, un'onda lenta attraversa il campo. Easter egg: scrivere "memento" sulla tastiera, o cinque tocchi rapidi, tira avanti tutto il campo. Si ferma con riduzione del movimento, risparmio dati e pagina nascosta.
+- **Strati di glifi** (DEF9): `public/js/effects/neon-depth.mjs`, un canvas dietro al muro di lettere con tre griglie fisse di glifi (passi diversi = profondità diverse). A riposo sono spente; attorno al cursore si accendono in onde concentriche locali (ogni strato con la sua lunghezza d'onda), cambiano lettera e si spengono piano. Click o tocco: un anello attraversa gli strati uno dopo l'altro. Niente particelle in movimento. Si ferma con riduzione del movimento, risparmio dati e pagina nascosta; su touch solo due strati.
+- **Edge glow** (DEF9): alone più ampio e curva non lineare, ogni card con portata e luccichio suoi; i caroselli hanno 36px di margine sopra e sotto (`--carousel-bleed-*`) perché la luce non venga tagliata.
 - **Ready to start**: `.mm-ready-sweep`, fascia di quadratini ambra che attraversa la card in loop a riposo; sparisce sotto il puntatore.
 - **Chevron**: `chevronMark('diagonal', …)` aggiunge un alone ambra (`.mm-chevron-glow`) accanto alla chevron mascherata; i pulsanti freccia hanno un drop-shadow.
 - **Lingua**: piastra con tagli sotto il logotipo; `site.mjs` la fa salire e sparire al primo scroll della pagina.

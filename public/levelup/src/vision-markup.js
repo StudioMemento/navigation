@@ -10,7 +10,7 @@ function plate(id, state, description) {
 
 export function visionMarkup() {
   return visions.map(({id, project, title, copy, alt, before, after}) => `
-    <article class="vision-card cut-frame" data-project="${id}" aria-labelledby="vision-${id}-title">
+    <article class="vision-card cut-frame mm-tab" data-project="${id}" aria-labelledby="vision-${id}-title">
       <div class="comparison" data-before="${escape(before)}" data-after="${escape(after)}">
         <div class="comparison-after">${plate(id, 'after', alt)}</div>
         <div class="comparison-before" aria-hidden="true">${plate(id, 'before')}</div>

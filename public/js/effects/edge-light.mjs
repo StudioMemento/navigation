@@ -29,7 +29,8 @@ function makeEdge(card, band) {
   const root = svg('svg', {class:'mm-edge','aria-hidden':'true',focusable:'false',preserveAspectRatio:'none'});
   const defs = svg('defs'), shape = svg('path',{id});
   const radial = svg('radialGradient',{id:id+'-spot',gradientUnits:'userSpaceOnUse'});
-  for (const [offset,color,opacity] of [[0,'#ffd0b0',1],[.22,'#ffb98a',.94],[.56,'#ffa05f',.54],[.82,'#ff8210',.15],[1,'#ff8210',0]]) {
+  // A curved falloff (hot core, long amber tail) rather than a linear ramp.
+  for (const [offset,color,opacity] of [[0,'#fef5ee',1],[.1,'#ffd0b0',.98],[.26,'#ffb98a',.86],[.45,'#ffa05f',.6],[.66,'#ff8210',.3],[.84,'#ff8210',.1],[1,'#ff8210',0]]) {
     radial.append(svg('stop',{offset,'stop-color':color,'stop-opacity':opacity}));
   }
   const gradient = band ? svg('linearGradient',{id:id+'-band',gradientUnits:'userSpaceOnUse',x1:0,x2:0}) : radial;
@@ -48,14 +49,19 @@ function makeEdge(card, band) {
   const exterior = svg('path',{'clip-rule':'evenodd'});
   clip.append(exterior);
   const blur = svg('filter',{id:id+'-diffusion',filterUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'});
-  blur.append(svg('feGaussianBlur',{stdDeviation:home ? 3.2 : 2.5}));
-  defs.append(clip,blur);
+  blur.append(svg('feGaussianBlur',{stdDeviation:home ? 3.2 : 3.4}));
+  const bloom = svg('filter',{id:id+'-bloom',filterUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'});
+  bloom.append(svg('feGaussianBlur',{stdDeviation:home ? 8 : 11}));
+  defs.append(clip,blur,bloom);
 
   // Clip after convolution, so the lit bevel spills only onto the surrounding ground.
   const clipped = svg('g',{'clip-path':'url(#'+clip.id+')'});
-  const halo = stroke(home ? 5 : 4,.74);
+  const halo = stroke(home ? 5 : 6,.86);
   halo.setAttribute('filter','url(#'+blur.id+')');
-  base.append(halo,stroke(home ? 2 : 1.65,.91));
+  // A wide outer bloom carries the light well beyond the rim.
+  const wide = stroke(home ? 12 : 18,.5);
+  wide.setAttribute('filter','url(#'+bloom.id+')');
+  base.append(wide,halo,stroke(home ? 2 : 1.8,.95));
   const pulse = svg('g',{opacity:0,stroke:'url(#'+flashGradient.id+')'});
   pulse.append(stroke(2.2,.78));
   clipped.append(base,pulse);
@@ -71,7 +77,9 @@ function makeEdge(card, band) {
     holder.append(root);
     card.parentElement.append(holder);
   }
-  return {card,face,root,base,band,holder,shape,exterior,blur,gradient,flashGradient,pulse,animation:null,lastPulse:0,until:0,key:'',timer:0};
+  return {card,face,root,base,band,holder,shape,exterior,blur,bloom,gradient,flashGradient,pulse,animation:null,lastPulse:0,until:0,key:'',timer:0,
+    // Each rim breathes a little differently: its own reach and its own shimmer.
+    seed:Math.random()*1000,reach:.85+.3*Math.random()};
 }
 
 function align(edge, box) {
@@ -99,21 +107,22 @@ function align(edge, box) {
     edge.points = outlinePoints(clip,width,height);
     const path = 'M'+edge.points.map(p => p.x+' '+p.y).join(' L')+' Z';
     edge.shape.setAttribute('d',path);
-    edge.exterior?.setAttribute('d','M-30 -30 H'+(width+30)+' V'+(height+30)+' H-30 Z '+path);
-    const pad = 18;
+    edge.exterior?.setAttribute('d','M-80 -80 H'+(width+80)+' V'+(height+80)+' H-80 Z '+path);
+    const pad = 70;
     for (const [key,value] of Object.entries({x:-pad,y:-pad,width:width+2*pad,height:height+2*pad})) {
       edge.blur.setAttribute(key,value);
+      edge.bloom.setAttribute(key,value);
     }
     root.setAttribute('viewBox','0 0 '+width+' '+height);
-    const radius=Math.min(350,Math.max(110,Math.min(width,height)*.84));
+    const radius=Math.min(620,Math.max(190,Math.min(width,height)*1.3))*edge.reach;
     if (!edge.band) edge.gradient.setAttribute('r',radius);
-    edge.flashGradient.setAttribute('r',Math.min(radius,190));
+    edge.flashGradient.setAttribute('r',Math.min(radius,300));
   }
   return true;
 }
 
 export function edgeLight(cards) {
-  const hintRange = document.documentElement.dataset.mementoNative === 'home' ? 64 : 260;
+  const hintRange = document.documentElement.dataset.mementoNative === 'home' ? 64 : 340;
   const live = new Map();
   function drop(edge) {
     clearTimeout(edge.timer);
@@ -143,7 +152,10 @@ export function edgeLight(cards) {
     const edge=getEdge(card,box);
     if(!edge)return;
     const gap=aimAt(edge,box,point,edge.gradient);
-    edge.base.style.opacity=(strength*Math.max(.30,1-gap/390)).toFixed(3);
+    // Non-linear with the distance from the rim, plus a slow irregular shimmer of its own.
+    const t=performance.now()/1000+edge.seed;
+    const shimmer=.86+.09*Math.sin(t*2.3)+.05*Math.sin(t*5.7+1.3);
+    edge.base.style.opacity=Math.min(1,strength*Math.max(.34,Math.exp(-((gap/430)**1.6)))*shimmer*1.08).toFixed(3);
   }
   function finishTargets(next) {
     for (const [card,edge] of live) {
@@ -183,7 +195,7 @@ export function edgeLight(cards) {
       for (const {card,box,distance} of choices.slice(0,3)) {
         next.add(card);
         // Proximity: the rim nearest the cursor starts to glow before the pointer arrives.
-        paint(card,point,box,card === primary ? 1 : .58*(1-distance/hintRange)**1.6);
+        paint(card,point,box,card === primary ? 1 : .7*(1-distance/hintRange)**2.2);
       }
     }
     finishTargets(next);

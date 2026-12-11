@@ -1,6 +1,8 @@
 /* Shared visual layer. All navigation remains ordinary document links. */
 @property --mm-warm {syntax:'<number>';inherits:false;initial-value:0;}
 html[data-memento-native] {
+  /* Carousels keep this much room above and below the cards so the rim glow is never cut flat. */
+  --carousel-bleed-top:36px;--carousel-bleed-bottom:36px;
   --mm-rail:min(320px,calc(100vw - 40px));
   --mm-nav-plate:40px;
   --mm-nav-gap:calc((var(--mm-rail) - 5 * var(--mm-nav-plate)) / 4);
@@ -50,26 +52,27 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
    It is not sticky: site.mjs lifts it away with the first scroll of the page. */
 .mm-lang {
   --c:6px;--lang-cut:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));
-  position:fixed;z-index:var(--z-chrome-top);top:calc(max(16px,env(safe-area-inset-top,0px)) + 24px);left:50%;
+  position:fixed;z-index:var(--z-chrome-top);top:calc(max(16px,env(safe-area-inset-top,0px)) + 44px);left:50%;
   transform:translate(-50%,var(--lang-shift,0px));opacity:var(--lang-fade,1);
-  display:flex;align-items:center;gap:2px;margin:0;padding:2px;clip-path:var(--lang-cut);
-  background:color-mix(in srgb,var(--color-ground) 72%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  display:flex;align-items:center;gap:0;margin:0;padding:1px;clip-path:var(--lang-cut);
+  background:color-mix(in srgb,var(--color-ground) 40%,transparent);
 }
 .mm-lang::before {
-  content:'';position:absolute;inset:0;pointer-events:none;background:var(--frame-gradient);
+  content:'';position:absolute;inset:0;pointer-events:none;background:var(--frame-gradient);opacity:.45;
   clip-path:polygon(evenodd,var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c),var(--c) 0,
     calc(var(--c) + .414px) 1px,1px calc(var(--c) + .414px),1px calc(100% - 1px),calc(100% - var(--c) - .414px) calc(100% - 1px),
     calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) 1px,calc(var(--c) + .414px) 1px);
 }
 .mm-lang[data-away] {visibility:hidden;pointer-events:none;}
 .mm-lang-link {
-  --c:4px;position:relative;display:grid;place-items:center;min-width:30px;height:20px;padding:0 5px;box-sizing:border-box;
+  --c:4px;position:relative;display:grid;place-items:center;min-width:28px;height:18px;padding:0 4px;box-sizing:border-box;
   clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));
-  font:var(--weight-medium) 9.5px/1 var(--mm-font,inherit);letter-spacing:.24em;text-indent:.24em;color:color-mix(in srgb,var(--color-ink) 48%,transparent);text-decoration:none;
+  font:var(--weight-book) 9px/1 var(--mm-font,inherit);letter-spacing:.28em;text-indent:.28em;color:color-mix(in srgb,var(--color-ink) 42%,transparent);text-decoration:none;
   transition:color var(--dur-fast) ease,background-color var(--dur-fast) ease;touch-action:manipulation;
 }
 .mm-lang-link:hover {color:var(--accent-hover);}
-.mm-lang-link[aria-current] {color:var(--accent-active);background:color-mix(in oklab,var(--amber-500) 22%,var(--color-surface-2));}
+/* The active language is lit like the current page of the dock: amber light, no fill. */
+.mm-lang-link[aria-current] {color:var(--amber-200);text-shadow:0 0 4px color-mix(in oklab,var(--amber-500) 90%,transparent),0 0 10px color-mix(in oklab,var(--amber-500) 55%,transparent);}
 .mm-lang-link:focus-visible {outline:1px solid var(--accent-focus);outline-offset:-1px;}
 .mm-lang-divider {display:none;}
 @media (--reduced-motion) { .mm-lang {transform:translateX(-50%);} }
@@ -84,7 +87,7 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 .mm-dock {
   --plate-size:var(--mm-nav-plate);--hit-size:48px;
   /* Room underneath for the names, which sit below the plates. */
-  bottom:calc(env(safe-area-inset-bottom,0px) + clamp(7px,1.25svh,15px) + 11px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + clamp(7px,1.25svh,15px) + 12px);
   display:flex;align-items:center;justify-content:space-between;width:var(--mm-rail);
   margin:0;padding:0;pointer-events:none;
 }
@@ -142,8 +145,10 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 /* Section names: always under the lit tile; on hover or focus with a mouse,
    and always (softer) on touch screens, where hover does not exist. */
 .mm-nav-label {
-  position:absolute;top:calc(50% + var(--plate-size) / 2 + 3px);left:50%;transform:translateX(-50%);
-  font:var(--weight-medium) var(--text-xs)/1 var(--font-sans);letter-spacing:.02em;white-space:nowrap;color:var(--color-ink);
+  /* Capitals, small and spaced, never wider than the plate above (PORTFOLIO is the longest). */
+  position:absolute;top:calc(50% + var(--plate-size) / 2 + 6px);left:50%;transform:translateX(-50%);
+  font:var(--weight-medium) calc(var(--plate-size) * var(--nav-label-scale,.15))/1 var(--font-sans);letter-spacing:.1em;text-indent:.1em;
+  text-transform:uppercase;white-space:nowrap;color:var(--color-ink);
   text-shadow:0 1px 3px #000,0 0 8px #000;opacity:0;transition:opacity var(--dur-fast) ease;pointer-events:none;
 }
 .mm-link[aria-current] .mm-nav-label {opacity:1;color:var(--accent-text);}

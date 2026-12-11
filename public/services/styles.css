@@ -91,7 +91,7 @@ section[id] {scroll-margin-top:24px;}
 .rail-chevron {display:block;width:auto;height:clamp(23px,2.7vw,41px);pointer-events:none;}
 .rail-arrow:focus-visible {outline-offset:-4px;}
 .bundle-opening {
-  --carousel-bleed-top:5px;--carousel-bleed-bottom:5px;position:relative;display:flex;flex-direction:column;isolation:isolate;
+  position:relative;display:flex;flex-direction:column;isolation:isolate;
   overflow:hidden;overflow:clip;
   padding:calc(max(clamp(96px, 8vw, 160px), var(--carousel-bleed-top) + 24px) + env(safe-area-inset-top, 0px)) 0 clamp(28px, 4vw, 64px);
 }
@@ -326,7 +326,7 @@ dialog {color:var(--ink);overscroll-behavior:contain;}
 .bundle-label {display:block;margin-bottom:.48em;font-size:.86em;font-weight:var(--weight-book);letter-spacing:var(--tracking-caps);}
 .bundle-includes {display:grid;gap:.12em;list-style:disc outside;margin:0;padding-inline-start:1.12em;}
 .bundle-includes li::marker {font-size:.77em;}
-.bundle-section,.category-section {--carousel-bleed-top:14px;--carousel-bleed-bottom:14px;}
+
 .catalogue-group .mm-section-title {--spread-ratio:1.42;--section-title-gap:clamp(6px,.65vw,12px);}
 .catalogue-group+.catalogue-group {margin-top:clamp(38px,7vw,100px);}
 .slide-description span {white-space:normal;}
