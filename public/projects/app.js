@@ -1,4 +1,6 @@
 import {aliases, domains, projectName} from './catalogue.js';
+import {t, isEnglish, translator} from '../js/lang.mjs';
+const {localize} = translator(isEnglish ? (await import('./strings-en.js')).dictionary : null);
 import {detailMarkup, playerMarkup} from './project-layout.js';
 import {Slider} from '../js/slider.mjs';
 import {fitProjectTitle} from './title-fit.js';
@@ -6,6 +8,7 @@ import {ExperiencePlayer} from './experience.js';
 
 const view = document.querySelector('#project-view'), stack = view.querySelector('.project-stack');
 const siteChrome = document.querySelector('.mm-site-chrome');
+const pageTitle = document.title;
 const chromeAnchor = document.createComment('Navigazione del sito');
 siteChrome.before(chromeAnchor);
 const filters = document.querySelector('#filters'), grid = document.querySelector('#project-grid');
@@ -25,7 +28,7 @@ function updateCatalogue(next) {
     if (!tile.hidden) visible++;
   }
   document.querySelector('#empty-state').hidden = visible !== 0;
-  announce(visible + (visible === 1 ? ' progetto' : ' progetti'));
+  announce(visible + (visible === 1 ? t(' progetto') : t(' progetti')));
   document.dispatchEvent(new Event('memento:view-change'));
 }
 let headingWidth = 0;
@@ -102,7 +105,7 @@ function openProject(project) {
       section.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
     });
   }
-  document.title = projectName(project) + ' — Portfolio Memento';
+  document.title = projectName(project) + ' · Portfolio · Memento Design Studio';
   document.dispatchEvent(new CustomEvent('memento:overlay-change'));
   document.dispatchEvent(new CustomEvent('memento:view-change'));
 }
@@ -115,7 +118,7 @@ function hideProject() {
   chromeAnchor.after(siteChrome);
   stack.replaceChildren();
   document.documentElement.removeAttribute('data-project-open');
-  document.title = 'Portfolio — Memento';
+  document.title = pageTitle;
   const tile = returnFocus?.isConnected ? returnFocus : document.getElementById('tile-' + lastId);
   window.scrollTo({top:returnY, behavior:'instant'});
   (tile || document.querySelector('#catalogue-title')).focus({preventScroll:true});
@@ -129,7 +132,7 @@ async function projectDetail(id) {
   if (!detailCache.has(id)) {
     const pending = fetch('/projects/dati/'+id+'.json').then(async response => {
       if (!response.ok) throw Error('Scheda non disponibile');
-      return response.json();
+      return localize(await response.json());
     }).catch(error => {detailCache.delete(id);throw error;});
     detailCache.set(id,pending);
   }

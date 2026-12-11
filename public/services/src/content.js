@@ -1,3 +1,4 @@
+import { isEnglish, translator } from '../../js/lang.mjs';
 // Canonical catalogue: edit content here, never through runtime overrides.
 const freeze = (value) => {
   if (value && typeof value === 'object') {
@@ -6,7 +7,7 @@ const freeze = (value) => {
   }
   return value;
 };
-export const catalogue = freeze({
+const source = freeze({
   "config": {
     "startUrl": "/start/",
     "email": "info@mementostudio.it"
@@ -2504,3 +2505,7 @@ export const catalogue = freeze({
     }
   ]
 });
+
+// English pages read the same catalogue through the dictionary in strings-en.js.
+const { localize } = translator(isEnglish ? (await import('./strings-en.js')).dictionary : null);
+export const catalogue = isEnglish ? freeze(localize(source)) : source;

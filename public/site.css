@@ -6,6 +6,15 @@
 }
 html[data-memento-native],html[data-memento-native] * {-webkit-touch-callout:none;-webkit-user-select:none!important;user-select:none!important;-webkit-tap-highlight-color:transparent;}
 html[data-memento-native] ::selection,html[data-memento-native]::selection {background:transparent;text-shadow:none;}
+/* Readable copy stays selectable: addresses, numbers, VAT IDs and answers can be copied and translated.
+   Surfaces that drag (cards, sliders, dock, logotype) keep the gesture to themselves. */
+html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td,th,blockquote,label,figcaption,.mm-selectable):not(a *,button *,[data-slider-card] *,.mm-dock *,.mm-header *),
+html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td,th,blockquote,label,figcaption,.mm-selectable):not(a *,button *,[data-slider-card] *,.mm-dock *,.mm-header *) *,
+html[data-memento-native] :is(input,textarea,[contenteditable=true]) {-webkit-user-select:text!important;user-select:text!important;}
+html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td,th,blockquote,label,figcaption,.mm-selectable,input,textarea) ::selection,
+html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td,th,blockquote,label,figcaption,.mm-selectable,input,textarea)::selection {background:rgb(255 121 80 / .38);color:#fff;}
+/* A long press on a link offers the system menu: open in a new tab, copy, share. */
+html[data-memento-native] a[href] {-webkit-touch-callout:default;}
 html[data-memento-native] :is(img,a,svg) {-webkit-user-drag:none;}
 html[data-memento-native] ::-moz-focus-inner {border:0;}
 html[data-memento-native] {

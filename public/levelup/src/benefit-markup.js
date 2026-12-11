@@ -1,3 +1,4 @@
+import { t } from '../../js/lang.mjs';
 import { benefits, serviceUrl } from './content.js';
 import { chevronMark } from '../../js/interface-icons.mjs';
 import { campaignPicture, photoURL } from '../../js/campaign-images.mjs';
@@ -11,7 +12,7 @@ function domainImage(item, eager) {
 const openChevron = chevronMark('diagonal', 'open-chevron');
 export function benefitMarkup() {
   return benefits.map((item, index) => {
-    return `<a class="showcase-card cut-frame mm-tab" data-slide="${index}" href="${serviceUrl(item)}" target="_top" draggable="false" tabindex="${index === 0 ? 0 : -1}" aria-label="${escape(item.domain)}. ${escape(item.title.join(' '))} Esplora i servizi.">
+    return `<a class="showcase-card cut-frame mm-tab" data-slide="${index}" href="${serviceUrl(item)}" target="_top" draggable="false" tabindex="${index === 0 ? 0 : -1}" aria-label="${escape(item.domain)}. ${escape(item.title.join(' '))} ${t('Esplora i servizi.')}">
       <div class="mm-slide-face" style="--domain-wide:url('${photoURL(item.asset)}');--domain-phone:url('${photoURL(item.asset,'mobile')}')">
         ${domainImage(item, index === 0)}
         <span class="caption-diffusion" aria-hidden="true"></span><span class="recessed-photo" aria-hidden="true"></span>
@@ -22,8 +23,8 @@ export function benefitMarkup() {
 }
 
 export function benefitArrows() {
-  return [[-1, 'left', 'precedente'], [1, 'right', 'successivo']].map(([step, side, label]) =>
-    `<button class="rail-arrow" type="button" data-step="${step}" data-no-swipe aria-controls="benefits" aria-label="Dominio ${label}">${chevronMark(side, 'rail-chevron')}</button>`
+  return [[-1, 'left', t('precedente')], [1, 'right', t('successivo')]].map(([step, side, label]) =>
+    `<button class="rail-arrow" type="button" data-step="${step}" data-no-swipe aria-controls="benefits" aria-label="${t('Dominio')} ${label}">${chevronMark(side, 'rail-chevron')}</button>`
   ).join('');
 }
 

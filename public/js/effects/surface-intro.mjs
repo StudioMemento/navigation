@@ -1,6 +1,6 @@
 // Opening a page: one front of grey glyphs leaves the logotype and every surface on screen appears as it is reached.
 // The document holds the surfaces back with a CSS gate that releases on its own, so nothing stays hidden.
-const FRONT = 1150, FADE = 420, WAIT = 600;
+const FRONT = 1150, FADE = 420, WAIT = 250;
 
 export function playIntro(field) {
   const root = document.documentElement;

@@ -1,6 +1,7 @@
 import { sharpChevron } from '../../js/interface-icons.mjs';
 import { visions } from './content.js';
 import { escape } from './benefit-markup.js';
+import { t } from '../../js/lang.mjs';
 
 function plate(id, state, description) {
   const alt = description ? ` role="img" aria-label="${escape(description)}"` : '';
@@ -15,7 +16,7 @@ export function visionMarkup() {
         <div class="comparison-before" aria-hidden="true">${plate(id, 'before')}</div>
         <div class="comparison-control">
           <div class="comparison-divider" aria-hidden="true"><span class="comparison-grip">${sharpChevron('left', 'grip-chevron')}${sharpChevron('right', 'grip-chevron')}</span></div>
-          <label class="sr-only" for="range-${id}">${escape(project)}. Confronta ${escape(before)} e ${escape(after)}.</label>
+          <label class="sr-only" for="range-${id}">${escape(project)}. ${t('Confronta')} ${escape(before)} ${t('e')} ${escape(after)}.</label>
           <input id="range-${id}" type="range" min="0" max="100" value="50" aria-valuetext="50% ${escape(before)}, 50% ${escape(after)}">
         </div>
       </div>

@@ -46,6 +46,30 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 .mm-site-chrome {display:contents;}
 .mm-header,.mm-dock {position:fixed;left:50%;transform:translateX(-50%);z-index:1000;box-sizing:border-box;}
 .mm-header {top:max(16px,env(safe-area-inset-top,0px));width:var(--mm-rail);}
+/* Language switch: a quiet IT / EN pair in the top-right corner, outside the rail. */
+.mm-lang {
+  position:fixed;z-index:1001;top:max(12px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;align-items:center;gap:2px;margin:0;padding:2px;border:1px solid rgb(245 244 242 / .14);border-radius:999px;
+  background:rgb(12 12 12 / .55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.mm-lang-link {
+  display:grid;place-items:center;min-width:34px;height:26px;padding:0 6px;border-radius:999px;box-sizing:border-box;
+  font:500 10px/1 var(--mm-font,inherit);letter-spacing:.24em;text-indent:.24em;color:rgb(245 244 242 / .5);text-decoration:none;
+  transition:color .2s ease,background-color .2s ease;touch-action:manipulation;
+}
+.mm-lang-link:hover {color:#f5f4f2;}
+.mm-lang-link[aria-current] {color:#0c0c0c;background:#f5f4f2;}
+.mm-lang-link:focus-visible {outline:1px solid #f5f4f2;outline-offset:2px;}
+.mm-lang-divider {display:none;}
+@media (max-width:767px) {
+  /* Beside the logotype the margin is narrow: the pair stacks. */
+  .mm-lang {top:max(10px,env(safe-area-inset-top,0px));right:max(3px,env(safe-area-inset-right,0px));flex-direction:column;gap:1px;padding:1px;}
+  .mm-lang-link {min-width:26px;height:24px;padding:0 2px;font-size:9px;letter-spacing:.16em;text-indent:.16em;}
+}
+/* An open project has its own round close button in the same corner. */
+html:has(.project-view[open]) .mm-lang {right:calc(max(15px,env(safe-area-inset-right,0px)) + 56px);top:max(18px,env(safe-area-inset-top,0px));}
+@media (max-width:767px) { html:has(.project-view[open]) .mm-lang {visibility:hidden;} }
+@media print {.mm-lang {display:none;}}
 .mm-brand {
   display:flex;align-items:flex-start;box-sizing:border-box;min-height:44px;width:100%;padding:3px 0 0;
   color:#f5f4f2;text-decoration:none;background:transparent;touch-action:manipulation;
@@ -275,10 +299,11 @@ svg.mm-edge {
 .mm-tab :is(p,li,dd,dt,address,small,time,.tile-domains):not(.mm-type,.mm-type *) {transition:text-shadow .4s ease-out;}
 .mm-tab[data-mm-hover] :is(p,li,dd,dt,address,small,time,.tile-domains):not(.mm-type,.mm-type *) {text-shadow:0 0 12px rgba(255,140,40,.3);}
 
-/* Opening a page: surfaces wait for the front of glyphs. The gate opens by itself if the script never runs. */
+/* Opening a page: surfaces wait for the front of glyphs, only on the first page of a visit.
+   The gate opens by itself if the script never runs. */
 @keyframes mm-intro-gate {from {opacity:0;}}
 @media (prefers-reduced-motion:no-preference) and (scripting:enabled) {
-  html[data-mm-intro=""] .mm-tab:not(.mm-dock *,.mm-header *,dialog *) {animation:mm-intro-gate 2.4s step-end both;}
+  html[data-mm-intro=""] .mm-tab:not(.mm-dock *,.mm-header *,dialog *) {animation:mm-intro-gate 1.2s step-end both;}
 }
 
 @media (hover:hover) and (pointer:fine) {

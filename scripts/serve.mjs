@@ -55,7 +55,7 @@ http.createServer((req, res) => {
     return;
   }
   if (path === '/legal/') return redirect(res, '/legal', url.search);
-  if (path === '/portfolio' || path === '/legal') path += '.html';
+  if (/^(?:\/en)?\/(?:portfolio|legal)$/.test(path)) path += '.html';
   let file = resolve(root, '.' + path);
   if ((file !== root && !file.startsWith(root + sep)) || /[\u0000-\u001F\\]/.test(path) || path.startsWith('//')) {
     res.writeHead(400).end();

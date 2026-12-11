@@ -1,5 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { chevronMark } from '../public/js/interface-icons.mjs';
+import { isEnglish } from '../public/js/lang.mjs';
+
+// The heading is split in two lines on phones; English reverses the word order.
+const HEADING = isEnglish ? ['LEGAL', 'INFORMATION'] : ['INFORMAZIONI', 'LEGALI'];
 
 const { professionisti } = JSON.parse(await readFile(new URL('./dati-legali.json', import.meta.url), 'utf8'));
 const escape = text => String(text).replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
@@ -76,8 +80,8 @@ export function sharedLegal(contact) {
     `<dl class="legal-identities">${professionisti.map(person => `<dt>${escape(person.nome)}</dt><dd>P. IVA ${escape(person.partitaIVA)}</dd>`).join('')}</dl>`
   ]}];
   const page = `<main id="informazioni-legali" class="legal-page">
-    <header class="legal-page-head"><h1 class="mm-type" aria-label="INFORMAZIONI LEGALI">
-      <span class="legal-line legal-wide">INFORMAZIONI LEGALI</span><span class="legal-line legal-phone">INFORMAZIONI</span><span class="legal-line legal-phone">LEGALI</span>
+    <header class="legal-page-head"><h1 class="mm-type" aria-label="${HEADING.join(' ')}">
+      <span class="legal-line legal-wide">${HEADING.join(' ')}</span><span class="legal-line legal-phone">${HEADING[0]}</span><span class="legal-line legal-phone">${HEADING[1]}</span>
     </h1>
     </header>
     ${sections.map(({id,title,blocks}) => `<section class="legal-panel mm-tab" id="${id}" aria-labelledby="titolo-${id}">

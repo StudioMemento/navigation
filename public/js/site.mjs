@@ -94,3 +94,21 @@ dock?.addEventListener('keydown',event=>{
   const next={ArrowLeft:(index+links.length-1)%links.length,ArrowRight:(index+1)%links.length,Home:0,End:links.length-1}[event.key];
   if(next!==undefined){event.preventDefault();links[next].focus();}
 });
+
+// The IT/EN switch keeps the open view (a project, a service) when changing language.
+const languageLinks=[...document.querySelectorAll('[data-lang-switch]')];
+function syncLanguageLinks(){
+  for(const link of languageLinks){
+    const url=new URL(link.getAttribute('href'),location.href);
+    url.search=location.search;
+    url.hash=location.hash;
+    link.href=url.pathname+url.search+url.hash;
+  }
+}
+if(languageLinks.length){
+  syncLanguageLinks();
+  addEventListener('hashchange',syncLanguageLinks);
+  // pushState/replaceState do not fire hashchange: refresh right before leaving.
+  for(const link of languageLinks) link.addEventListener('pointerdown',syncLanguageLinks);
+  for(const link of languageLinks) link.addEventListener('focus',syncLanguageLinks);
+}

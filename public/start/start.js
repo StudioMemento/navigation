@@ -1,3 +1,4 @@
+import { t } from '../js/lang.mjs';
 import { fitInk, fitOnResize } from '../js/fit-ink.mjs';
 
 // Keep the enquiry associated with the experience or service that led here.
@@ -5,7 +6,7 @@ const params = new URLSearchParams(location.search);
 const contact = document.getElementById('mm-email-studio');
 const idea = (params.get('idea') || '').trim().slice(0, 2000);
 const service = params.get('servizio');
-if (service) contact.href += '?subject=' + encodeURIComponent('Informazioni · ' + service.slice(0,100));
+if (service) contact.href += '?subject=' + encodeURIComponent(t('Informazioni') + ' · ' + service.slice(0,100));
 else if (params.get('from') === 'levelup' && idea) contact.href += '?body=' + encodeURIComponent(idea);
 
 const questions = document.querySelectorAll('.faq-item');

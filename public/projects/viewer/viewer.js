@@ -1,3 +1,4 @@
+import { t } from '../../js/lang.mjs';
 const mount = document.querySelector('#viewer');
 const status = document.querySelector('#status');
 const id = location.hash.slice(1);
@@ -10,7 +11,7 @@ async function openModel() {
   const project = await response.json();
   const data = project.players.find(player => player.type === 'model');
   if (!data) throw Error('Modello sconosciuto');
-  document.title = project.title + ' — Modello 3D Memento';
+  document.title = project.title + ' · ' + t('Modello 3D') + ' · Memento';
   mount.setAttribute('aria-label',project.title);
 
   async function turntable() {
@@ -20,8 +21,8 @@ async function openModel() {
     view.addEventListener('error',() => {
       const link = document.createElement('a');
       link.href = data.model;
-      link.textContent = 'Apri il modello originale';
-      status.replaceChildren('Modello non disponibile. ',link);
+      link.textContent = t('Apri il modello originale');
+      status.replaceChildren(t('Modello non disponibile. '),link);
       status.hidden = false;
     });
     mount.replaceChildren(view);
@@ -52,4 +53,4 @@ async function openModel() {
     await turntable();
   }
 }
-openModel().catch(() => {status.textContent = 'Modello non disponibile.';});
+openModel().catch(() => {status.textContent = t('Modello non disponibile.');});

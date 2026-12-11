@@ -40,6 +40,46 @@
       "source": "/portfolio/progetto/:id*",
       "destination": "/portfolio#progetto/:id*",
       "permanent": false
+    },
+    {
+      "source": "/en/projects",
+      "destination": "/en/portfolio",
+      "permanent": true
+    },
+    {
+      "source": "/en/projects/",
+      "destination": "/en/portfolio",
+      "permanent": true
+    },
+    {
+      "source": "/en/portfolio/",
+      "destination": "/en/portfolio",
+      "permanent": true
+    },
+    {
+      "source": "/en/memento/",
+      "destination": "/en/studio/",
+      "permanent": true
+    },
+    {
+      "source": "/en/index/",
+      "destination": "/en/",
+      "permanent": true
+    },
+    {
+      "source": "/en/projects/progetto/:id*",
+      "destination": "/en/portfolio#progetto/:id*",
+      "permanent": false
+    },
+    {
+      "source": "/en/portfolio/progetto/:id*",
+      "destination": "/en/portfolio#progetto/:id*",
+      "permanent": false
+    },
+    {
+      "source": "/en",
+      "destination": "/en/",
+      "permanent": true
     }
   ],
   "headers": [

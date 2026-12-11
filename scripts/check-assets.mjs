@@ -74,8 +74,10 @@ export async function checkAssets(root, routes, origin, portfolio) {
     if (!/\.(?:html|svg|css|js|mjs|json)$/i.test(file)) continue;
     const text = await readFile(new URL(file, root),'utf8');
     if (/\.(?:html|svg)$/i.test(file)) {
-      markup(text,file);
-      if (file.endsWith('.html')) interactiveViews(text,file);
+      // Relative addresses follow <base href>, as in the browser.
+      const base = text.match(/<base href="\/([^"]*)"/)?.[1];
+      markup(text,base !== undefined ? base+'index.html' : file);
+      if (file.endsWith('.html')) interactiveViews(text,base !== undefined ? base+'index.html' : file);
     }
     else if (file.endsWith('.css')) cssURLs(text,file);
     else {

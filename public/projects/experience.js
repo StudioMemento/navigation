@@ -1,3 +1,4 @@
+import { t } from '../js/lang.mjs';
 import {documentReader} from './paper.js';
 
 export class ExperiencePlayer {
@@ -54,8 +55,8 @@ export class ExperiencePlayer {
       link.href = data.url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.textContent = 'Apri in una nuova scheda';
-      status.replaceChildren('Caricamento in corso. ', link);
+      link.textContent = t('Apri in una nuova scheda');
+      status.replaceChildren(t('Caricamento in corso. '), link);
       status.hidden = false;
       this.board.removeAttribute('aria-busy');
     };
@@ -73,7 +74,7 @@ export class ExperiencePlayer {
       media.src = data.embed;
     }
     this.media = media;
-    status.textContent = 'Caricamento…';
+    status.textContent = t('Caricamento…');
     status.hidden = false;
     this.board.classList.add('is-live');
     this.board.setAttribute('aria-busy','true');

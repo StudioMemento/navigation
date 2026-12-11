@@ -1,3 +1,4 @@
+import { t, isEnglish } from '../../js/lang.mjs';
 import { experienceArt } from './content.js';
 import { icon } from '../../js/interface-icons.mjs';
 import { mountExperienceStrip } from './experience-strip.js';
@@ -42,7 +43,7 @@ export function mountExperiencePlayer(root, items, onChoose) {
     next.referrerPolicy = 'strict-origin-when-cross-origin';
     next.allow = 'fullscreen; autoplay; xr-spatial-tracking';
     next.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-pointer-lock allow-downloads');
-    loading.textContent = 'Caricamento ' + selected.title + '…';
+    loading.textContent = t('Caricamento') + ' ' + selected.title + '…';
     setMode('loading');
 
     const delayed = () => {
@@ -74,12 +75,12 @@ export function mountExperiencePlayer(root, items, onChoose) {
     showPoster();
     selected = item;
     title.textContent = item.title;
-    play.setAttribute('aria-label','Avvia ' + item.title);
+    play.setAttribute('aria-label',t('Avvia') + ' ' + item.title);
     const art = experienceArt(item.id);
     poster.srcset = art.srcset;
     poster.src = art.source;
     open.href = item.url;
-    open.setAttribute('aria-label','Apri ' + item.title + ' in una nuova scheda');
+    open.setAttribute('aria-label',isEnglish ? 'Open ' + item.title + ' in a new tab' : 'Apri ' + item.title + ' in una nuova scheda');
     onChoose(item);
     if (wasPlaying) start();
   }
@@ -104,7 +105,7 @@ export function mountExperiencePlayer(root, items, onChoose) {
   function syncExpansion() {
     const next = dialog.open || document.fullscreenElement === panel;
     expand.innerHTML = icon(next ? 'collapse' : 'expand');
-    expand.title = next ? 'Riduci esperienza' : 'Espandi esperienza';
+    expand.title = next ? t('Riduci esperienza') : t('Espandi esperienza');
     expand.setAttribute('aria-label',expand.title);
     expand.setAttribute('aria-expanded',String(next));
     if (next === expanded) return;

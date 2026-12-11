@@ -1,3 +1,4 @@
+import { t, isEnglish } from '../js/lang.mjs';
 import {bindScrollCue} from '../js/scroll-cue.js';
 import {icon} from '../js/interface-icons.mjs';
 
@@ -6,13 +7,13 @@ export function documentReader(media) {
   reader.className = 'paper-reader';
   reader.setAttribute('role','group');
   reader.setAttribute('aria-label', media.label);
-  reader.innerHTML = `<div class="paper-stage"><div class="paper-viewport" id="project-pdf-page" tabindex="0" aria-label="Pagina del documento"><div class="paper-sheet"><img alt="" decoding="async" draggable="false"></div></div>
-    <div class="mm-scrollbar paper-scrollbar" data-paper-cue role="scrollbar" aria-label="Scorri la pagina del documento" aria-controls="project-pdf-page" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" hidden><span class="mm-scrollbar-thumb" aria-hidden="true"></span></div></div>
-    <div class="paper-controls" role="group" aria-label="Pagine del documento">
-      <button type="button" data-prev aria-label="Pagina precedente">${icon('left')}</button>
-      <label><span class="sr-only">Pagina</span><select aria-label="Pagina"></select><span class="paper-total"></span></label>
-      <button type="button" data-next aria-label="Pagina successiva">${icon('right')}</button>
-      <button type="button" data-zoom aria-label="Ingrandisci la pagina" aria-pressed="false">＋</button>
+  reader.innerHTML = `<div class="paper-stage"><div class="paper-viewport" id="project-pdf-page" tabindex="0" aria-label="${t('Pagina del documento')}"><div class="paper-sheet"><img alt="" decoding="async" draggable="false"></div></div>
+    <div class="mm-scrollbar paper-scrollbar" data-paper-cue role="scrollbar" aria-label="${t('Scorri la pagina del documento')}" aria-controls="project-pdf-page" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" hidden><span class="mm-scrollbar-thumb" aria-hidden="true"></span></div></div>
+    <div class="paper-controls" role="group" aria-label="${t('Pagine del documento')}">
+      <button type="button" data-prev aria-label="${t('Pagina precedente')}">${icon('left')}</button>
+      <label><span class="sr-only">${t('Pagina')}</span><select aria-label="${t('Pagina')}"></select><span class="paper-total"></span></label>
+      <button type="button" data-next aria-label="${t('Pagina successiva')}">${icon('right')}</button>
+      <button type="button" data-zoom aria-label="${t('Ingrandisci la pagina')}" aria-pressed="false">＋</button>
     </div>`;
   const viewport = reader.querySelector('.paper-viewport');
   const controller = new AbortController();
@@ -28,7 +29,7 @@ export function documentReader(media) {
   let index = 0;
   function show(value) {
     index = Math.max(0, Math.min(count-1, value));
-    img.alt = `${media.label} · Pagina ${index+1} di ${count}`;
+    img.alt = isEnglish ? `${media.label} · Page ${index+1} of ${count}` : `${media.label} · Pagina ${index+1} di ${count}`;
     const page = media.pages[index];
     img.width = page.width;
     img.height = page.height;
@@ -48,7 +49,7 @@ export function documentReader(media) {
   zoom.onclick = () => {
     const enlarged = reader.classList.toggle('zoomed');
     zoom.setAttribute('aria-pressed',String(enlarged));
-    zoom.setAttribute('aria-label', enlarged ? 'Adatta la pagina' : 'Ingrandisci la pagina');
+    zoom.setAttribute('aria-label', enlarged ? t('Adatta la pagina') : t('Ingrandisci la pagina'));
     zoom.textContent = enlarged ? '−' : '＋';
     show(index);
   };

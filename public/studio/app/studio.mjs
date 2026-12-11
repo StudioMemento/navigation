@@ -1,3 +1,4 @@
+import { t } from '/js/lang.mjs';
 import {installJoystick} from '../joystick.mjs';
 import {modelBytes as studioBytes} from './studio-stream.mjs';
 import {StudioCamera as Bt,travelToClearance as $} from "./studio-camera.mjs";
@@ -79,14 +80,14 @@ function state(next) {
   if (next === 'loading') { loadingProgress = 0; progress(5); }
   experience.dataset.phase = next;
   studio.setAttribute('aria-busy', String(next === 'loading'));
-  loadMessage.textContent = next === 'error' ? 'Caricamento interrotto' : 'Caricamento studio';
+  loadMessage.textContent = next === 'error' ? t('Caricamento interrotto') : t('Caricamento studio');
 }
 function didPresent(node, cameraMode) {
   if (closed || cameraMode !== view || !drawable || node !== canvas || presented) return;
   presented = true;
   progress(100); state('ready');
   if (!exactRoom) void outsideField().catch(() => {});
-  status.textContent = view === 'inside' ? 'Vista interna' : 'Vista esterna';
+  status.textContent = view === 'inside' ? t('Vista interna') : t('Vista esterna');
 }
 function outsideField() {
   if (!fieldTask) {
@@ -189,7 +190,7 @@ function selectView(next) {
     delete canvas.dataset.frame;
     state(failed ? 'error' : 'loading');
   } else if (presented) {
-    status.textContent = view === 'inside' ? 'Vista interna' : 'Vista esterna';
+    status.textContent = view === 'inside' ? t('Vista interna') : t('Vista esterna');
   }
   if (failed) startGraphics(true);
   else selectLoadedMode();
@@ -210,7 +211,7 @@ function rendererError(error, canFallback) {
   canvas.replaceWith(next); canvas = next;
   if (canFallback) startGraphics(false);
   else {
-    failed = true; state('error'); status.textContent = 'Caricamento interrotto. Puoi riprovare.';
+    failed = true; state('error'); status.textContent = t('Caricamento interrotto. Puoi riprovare.');
   }
 }
 async function startGraphics(tryGPU) {
