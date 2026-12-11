@@ -1,13 +1,8 @@
 (() => {
   'use strict';
   const root = document.documentElement;
-  // The opening front of glyphs plays on the first page of a visit only: later pages open at once.
-  if (root.hasAttribute('data-mm-intro')) {
-    try {
-      if (sessionStorage.getItem('mm-intro-seen')) root.setAttribute('data-mm-intro', 'done');
-      else sessionStorage.setItem('mm-intro-seen', '1');
-    } catch {}
-  }
+  // The intro flag (first page of a visit) is set by a small inline script in <head>;
+  // this file loads with defer and only handles input.
   // Readable copy, links and fields keep the browser's own menu and selection.
   // Drag surfaces (sliders, dock, 3D canvas, decorative art) keep the gesture to themselves.
   const readable = 'p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td,th,blockquote,label,figcaption,.mm-selectable';

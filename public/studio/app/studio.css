@@ -7,6 +7,15 @@ html[data-memento-native=studio], html[data-memento-native=studio] body { margin
 #experience .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
 #studio-boot { position:absolute; inset:0; z-index:3; display:grid; place-items:center; background:#000; pointer-events:none; }
 #experience[data-phase=ready] #studio-boot { opacity:0; visibility:hidden; transition:opacity .15s ease-out,visibility 0s .15s; }
+/* Poster: a photograph of the studio while the model loads, or until a phone asks for it. */
+.studio-poster { position:absolute; inset:0; display:block; }
+.studio-poster-img { width:100%; height:100%; object-fit:cover; opacity:.45; filter:saturate(.9); }
+#experience[data-phase=poster] .studio-poster-img { opacity:.5; }
+#studio-boot > .studio-mark { position:relative; z-index:1; }
+#experience[data-phase=poster] .studio-mark { display:none; }
+#studio-start { position:relative; z-index:1; min-height:48px; padding:14px 26px; border:1px solid rgb(245 244 242 / .5); border-radius:999px; color:#0c0c0c; background:#f5f4f2; font:600 14px/1.2 Inter,sans-serif; letter-spacing:.02em; cursor:pointer; pointer-events:auto; box-shadow:0 10px 40px rgb(0 0 0 / .45); }
+#studio-start[hidden] { display:none; }
+#studio-start:focus-visible { outline:2px solid #f5f4f2; outline-offset:3px; }
 .studio-mark { --progress:4%; display:block; position:relative; width:clamp(54px,7vmin,82px); aspect-ratio:182 / 214; background:#282a2d; mask:url('./studio-mark.webp') center / contain no-repeat; -webkit-mask:url('./studio-mark.webp') center / contain no-repeat; }
 .studio-mark i { position:absolute; inset:0; background:linear-gradient(155deg,#fff,#b9c9dc); clip-path:inset(calc(100% - var(--progress)) 0 0); transition:clip-path .22s ease-out; }
 #studio-retry { display:none; }
@@ -14,7 +23,7 @@ html[data-memento-native=studio], html[data-memento-native=studio] body { margin
 .studio-noscript { position:relative; text-align:center; color:white; }
 .studio-controls {
   position:absolute; z-index:2; left:50%; transform:translateX(-50%); width:var(--mm-rail);
-  bottom:calc(env(safe-area-inset-bottom,0px) + clamp(7px,1.25svh,15px) + 46px + 9px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + clamp(7px,1.25svh,15px) + 46px + 9px + 16px);
   display:grid; gap:9px; pointer-events:none;
 }
 #experience:not([data-phase=ready]) .studio-controls { visibility:hidden; }

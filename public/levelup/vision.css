@@ -80,7 +80,7 @@
   .vision-card::after {background:linear-gradient(4deg,#08090bc7 0%,#08090b62 19%,transparent 42%);}
   .vision-copy {left:4cqw;bottom:3.2cqw;gap:2px;}
   .vision-copy h3 {font-size:clamp(15px,5.1cqw,30px);}
-  .vision-copy p {font-size:clamp(10px,3.55cqw,18px);}
+  .vision-copy p {font-size:clamp(11px,3.55cqw,18px);}
   .comparison-grip {width:22px;height:22px;gap:3px;}
 }
 @media (max-height:520px) and (orientation:landscape) {

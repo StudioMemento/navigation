@@ -193,12 +193,12 @@ html[data-demo-expanded="true"] {overflow:hidden;}
 @media (max-width:767px) {
   .experiences-section {padding-block:32px;}
   .demo-picker {--picker-bleed:clamp(12px,4vw,25px);--arrow-width:26px;--tile-size:clamp(49px,14vw,64px);}
-  .experience-app {font-size:clamp(10px,2.85vw,12px);}
+  .experience-app {font-size:clamp(11px,2.85vw,12px);}
 }
 
 @media (orientation:landscape) and (max-height:510px) {
   .demo-picker {--tile-size:43px;margin-top:2px;}
-  .experience-app {gap:2px;font-size:10px;}
+  .experience-app {gap:2px;font-size:11px;}
 }
 @media (prefers-reduced-motion:reduce) {
   .demo-cover,.demo-panel[data-mode="live"] .demo-cover,.app-symbol,#play-demo > span {transition:none;}

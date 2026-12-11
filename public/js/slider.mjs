@@ -39,6 +39,16 @@ function hydrateImages(item, full) {
   }
 }
 
+// Only the front slide competes with the first paint; neighbours load once the page has
+// finished loading and the main thread is idle (Home fetched all five photos at once).
+let pageSettled = document.readyState === 'complete';
+const waitingSliders = new Set();
+if (!pageSettled) addEventListener('load', () => {
+  const settle = () => { pageSettled = true; for (const slider of waitingSliders) slider.render(); waitingSliders.clear(); };
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(settle, {timeout:1200});
+  else setTimeout(settle, 200);
+}, {once:true});
+
 // Slides own content and activation. The rail owns input, continuous position,
 // momentum, projection and focus. A step is one original item, including in short loops.
 export class Slider {
@@ -171,8 +181,11 @@ export class Slider {
       const front = slot === nearest;
       const quality = front || (!this.saveData && amount < 1.65) ? 2 : 1;
       if (item.loaded < quality && (amount < edge || (!this.saveData && amount <= edge + .5))) {
-        hydrateImages(item, quality === 2);
-        item.loaded = quality;
+        if (!front && !pageSettled && !this.pointer) waitingSliders.add(this);
+        else {
+          hydrateImages(item, quality === 2);
+          item.loaded = quality;
+        }
       }
       if (amount >= edge || (this.threeVisible && Math.abs(slot - nearest) > 1)) continue;
       next.add(item);

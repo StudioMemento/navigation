@@ -91,9 +91,9 @@ export function servicePage(item, {navigation, footer}) {
   <meta property="og:title" content="${escape(item.title + ' · Memento')}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${url}">
   <meta property="og:image" content="${escape(image)}"><meta property="og:image:width" content="${cover.width}"><meta property="og:image:height" content="${cover.height}"><meta property="og:image:alt" content="${escape(item.title + ' · Memento Design Studio')}">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable-61fb6b13d8.woff2">
   <link rel="stylesheet" href="/services/styles.css"><link rel="stylesheet" href="/detail-dialog.css"><link rel="stylesheet" href="/services/service-page.css">
-  <script src="/js/document-input.js"></script><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script>
+  <script src="/js/document-input.js" defer></script><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script>
   ${structured}</head>`;
 
   const body = `<body>${navigation}

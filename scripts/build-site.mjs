@@ -16,6 +16,7 @@ import { campaignPicture, photoURL } from '../public/js/campaign-images.mjs';
 
 import { facetTexture } from '../templates/facet-texture.mjs';
 import { isEnglish, translator } from '../public/js/lang.mjs';
+import { modulePreloads } from './module-preload.mjs';
 import { localizeText, localizeLinks, localizeStructuredData, languageLinks } from './page-i18n.mjs';
 import { organization, website, breadcrumbs, webPage, faq, jsonLd } from '../templates/structured-data.mjs';
 import { servicePage, servicePath } from '../templates/service-page.mjs';
@@ -102,6 +103,7 @@ async function output(file,html) {
     }
     html=languageLinks(html,lang);
   }
+  if (file.endsWith('.html')) html=modulePreloads(html,(isEnglish?'en/':'')+file,new URL('public/',root).pathname);
   await writeFile(target,html.trim()+'\n');
   if (file.endsWith('.html')) entryFiles.add((isEnglish?'en/':'')+file);
 }
@@ -110,7 +112,9 @@ const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const meta=(slug)=>site.sections.find(page=>page.slug===slug)||site.home;
 const canonical=slug=>site.origin+(slug==='home'?'/':['portfolio','legal'].includes(slug)?'/'+slug:'/'+slug+'/');
 const favicon='<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
-const documentInput='<script src="/js/document-input.js"></script>';
+// The intro flag must be set before the first paint; the rest of document-input.js can wait.
+const introFlag='<script>try{var r=document.documentElement;if(r.hasAttribute("data-mm-intro")){if(sessionStorage.getItem("mm-intro-seen"))r.setAttribute("data-mm-intro","done");else sessionStorage.setItem("mm-intro-seen","1")}}catch(e){}</script>';
+const documentInput=introFlag+'<script src="/js/document-input.js" defer></script>';
 // Opening a page, the surfaces appear as one front of glyphs reaches them. Set to false to open them at once.
 const INTRO=true;
 const introOf=slug=>INTRO && ['home','services','projects','levelup','start'].includes(slug) ? ' data-mm-intro' : '';
@@ -149,7 +153,7 @@ function sharedHead(slug) {
   return `${structuredData(slug,url,page)}<link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Memento Design Studio">
   <meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${url}">
   <meta property="og:image" content="${escape(sharingImage)}"><meta name="twitter:card" content="summary_large_image">
-  ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">
+  ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable-61fb6b13d8.woff2">
   ${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script>`;
 }
 function frame(slug,body,css,js,head='') {
@@ -209,8 +213,11 @@ await output('index.html',frame('home',`<main id="hub" style="--home-word-em:${h
 ${homeEdgeDefs()}<div id="home-viewport"><div id="scene">${PAGES.map(homeCard).join('\n')}</div></div>${arrow('previous','Sezione precedente')}${arrow('next','Sezione successiva')}
 <p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p></main>`,'/home.css','/js/home.mjs'));
 const studioAssets = '/studio/app';
-const studioBody = (await read('templates/studio.html')).replaceAll('<!--studio-assets-->',studioAssets);
-const studioPreload = `<link rel="preload" as="fetch" crossorigin fetchpriority="high" href="${studioAssets}/studio-room.glb.gz">`;
+// A photograph of the studio stands in while the model loads (or until a phone asks for it).
+const studioPoster = campaignPicture('home-studio','class="studio-poster-img" alt="" decoding="async" fetchpriority="high"','','studio-poster');
+const studioBody = (await read('templates/studio.html')).replaceAll('<!--studio-assets-->',studioAssets).replace('<!--studio-poster-->',studioPoster);
+// The 4.9 MB model is fetched early only on large screens with a mouse: phones wait for a tap.
+const studioPreload = `<link rel="preload" as="fetch" crossorigin fetchpriority="high" media="(min-width:768px) and (pointer:fine)" href="${studioAssets}/studio-room.glb.gz">`;
 await output('studio/index.html',frame('studio',studioBody,studioAssets+'/studio.css',studioAssets+'/studio.mjs',studioPreload));
 for (const [file,direction] of [['uscita','diagonal'],['giu','down'],['destra','right'],['sinistra','left']]) {
   await output(`start/icons/chevron-${file}.svg`,sharpChevron(direction,'').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
@@ -280,7 +287,7 @@ for(const path of oldPaths) {
 // The 404: the number written by the wall of glyphs, and a card with the way back to every section.
 const exits=[{slug:'',label:'Home'},...PAGES].map(page=>`<a href="/${page.slug?page.slug+(page.slug==='portfolio'?'':'/'):''}">${escape(page.label)}</a>`).join('');
 await output('404.html',`<!doctype html><html lang="it" data-memento-native="404"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#090909"><meta name="robots" content="noindex"><title>Pagina non trovata — Memento</title>
-  ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable.woff2">${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script><script type="module" src="/js/missing.mjs"></script></head><body>${navigation('404')}
+  ${favicon}<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/InterVariable-61fb6b13d8.woff2">${documentInput}<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script><script type="module" src="/js/missing.mjs"></script></head><body>${navigation('404')}
   <main class="mm-missing" id="main"><h1 class="mm-sr">Pagina non trovata (errore 404)</h1><canvas class="mm-missing-code" aria-hidden="true"></canvas>
   <section class="mm-missing-card mm-tab" aria-labelledby="missing-title"><h2 class="mm-type" id="missing-title">Questa pagina non esiste.</h2>
   <p>Forse si è spostata, o il link non è più valido. Riparti da qui:</p><nav class="mm-missing-links" aria-label="Sezioni del sito">${exits}</nav></section></main></body></html>`);

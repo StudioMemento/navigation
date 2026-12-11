@@ -15,7 +15,7 @@ export function playIntro(field) {
       const b = tab.getBoundingClientRect();
       if (!b.width || b.bottom < 0 || b.top > innerHeight || b.right < 0 || b.left > innerWidth) continue;
       const dx = Math.max(b.left - x, 0, x - b.right), dy = Math.max(b.top - y, 0, y - b.bottom);
-      tab.animate([{opacity:0, offset:0}], {duration:FADE, delay:Math.hypot(dx, dy) / FRONT * 1000 + 60, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards'});
+      tab.animate([{opacity:.01, offset:0}], {duration:FADE, delay:Math.hypot(dx, dy) / FRONT * 1000 + 60, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards'});
     }
     open();
     if (field?.ready) field.impulse(x, y, {intro:true, warm:false, surface:true, feed:false, speed:FRONT, reach:2400});

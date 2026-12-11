@@ -2,10 +2,14 @@ import { sources } from './studio-texture-sources.mjs';
 
 // Full-resolution WebP maps are looked up by their content hashes.
 // A room or shell image is identified by its unchanged GLB index.
+// Phones, small-memory devices and data saver read the 2048 px copies: the larger maps
+// were downloaded in full and then scaled down on the device anyway.
+export const lightDevice = typeof matchMedia === 'function' && (matchMedia('(pointer:coarse)').matches
+  || !!navigator.connection?.saveData || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4));
 export function nativeSurface(kind, index) {
   const entry = sources[kind]?.[index];
   if (!entry) return null;
-  const [filename, width, height] = entry;
+  const [filename, width, height] = lightDevice && entry[3] ? entry.slice(3) : entry;
   let pending;
   return { width, height, read() {
     if (!pending) pending = fetch(new URL(filename, import.meta.url), {priority:'low'}).then(response => {

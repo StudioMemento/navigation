@@ -24,7 +24,8 @@ export function navigation(slug) {
   const links = PAGES.map(({id, slug: destination, label}) => {
     const current = destination === slug ? 'page' : home && destination === 'studio' ? 'location' : '';
     const href = destination === 'portfolio' ? '/portfolio' : `/${destination}/`;
-    return `<a class="mm-link" href="${href}" aria-label="${label}" title="${label}"${current ? ` aria-current="${current}"` : ''}><span class="mm-tile mm-nav-tile" aria-hidden="true"><img src="/navigation/${id}-facet.webp" class="mm-nav-symbol" width="128" height="128" alt="" draggable="false"></span></a>`;
+    // The visible label is also the link's name: no aria-label/title needed.
+    return `<a class="mm-link" href="${href}"${current ? ` aria-current="${current}"` : ''}><span class="mm-nav-label">${label}</span><span class="mm-tile mm-nav-tile" aria-hidden="true"><img src="/navigation/${id}-facet.webp" class="mm-nav-symbol" width="128" height="128" alt="" draggable="false"></span></a>`;
   }).join('');
   const dock = `<nav class="mm-dock" aria-label="Navigazione principale">${links}</nav>`;
   const cue = pageScrollTargets[slug] ? scrollCue('Scorri la pagina', pageScrollTargets[slug]) : '';

@@ -13,7 +13,7 @@ export async function checkAssets(root, routes, origin, portfolio) {
   const missing = new Set();
   const extensions = /\.(?:avif|bin|css|gif|glb(?:\.gz)?|gltf|html|ico|jpe?g|js|json|ktx2|mjs|mp[34]|ogg|otf|pdf|png|svg|ttf|txt|wasm|webm|webp|woff2?|xml)$/i;
   const notices = {
-    'assets/fonts/InterVariable.woff2': 'assets/fonts/Inter-OFL.txt',
+    'assets/fonts/InterVariable-61fb6b13d8.woff2': 'assets/fonts/Inter-OFL.txt',
     'studio/app/studio.mjs': 'studio/app/THIRD-PARTY-LICENSES.txt',
   };
   function add(raw, from) {
@@ -88,7 +88,7 @@ export async function checkAssets(root, routes, origin, portfolio) {
       if (file === 'studio/app/studio-texture-sources.mjs') {
         const {sources: scenes} = await import(new URL(file,root));
         for (const images of Object.values(scenes)) {
-          for (const [filename] of Object.values(images)) add(filename,file);
+          for (const [filename,,,lighter] of Object.values(images)) { add(filename,file); if (lighter) add(lighter,file); }
         }
       }
     }

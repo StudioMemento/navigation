@@ -80,7 +80,7 @@ function state(next) {
   if (next === 'loading') { loadingProgress = 0; progress(5); }
   experience.dataset.phase = next;
   studio.setAttribute('aria-busy', String(next === 'loading'));
-  loadMessage.textContent = next === 'error' ? t('Caricamento interrotto') : t('Caricamento studio');
+  loadMessage.textContent = next === 'error' ? t('Caricamento interrotto') : next === 'poster' ? t('Studio pronto da esplorare') : t('Caricamento studio');
 }
 function didPresent(node, cameraMode) {
   if (closed || cameraMode !== view || !drawable || node !== canvas || presented) return;
@@ -256,6 +256,14 @@ window.addEventListener('pagehide', e => {
 window.addEventListener('pageshow', () => { if (!closed) { requestDraw(); } });
 resize();
 studio.arrivalInput.connect(input);
-startGraphics(true);
+// Phones, small-memory devices and data saver: the poster stays until the visitor asks for the 3D,
+// so nobody downloads the model (about 5 MB) without wanting it.
+const lightDevice = coarse || navigator.connection?.saveData || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4);
+const startButton = document.getElementById('studio-start');
+if (lightDevice && startButton) {
+  state('poster');
+  startButton.hidden = false;
+  startButton.addEventListener('click', () => { startButton.hidden = true; startGraphics(true); studio.focus({preventScroll:true}); }, {once:true});
+} else startGraphics(true);
 
 export{zt as M,ie as N,it as _,Kt as a,$t as b,Jt as c,Y as d,Wt as f,ee as g,te as m,Qt as w};

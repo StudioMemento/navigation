@@ -45,3 +45,13 @@ Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con 
 - Non modificare a mano i file `strings-en.js`: sono generati da `scripts/i18n.mjs`.
 - Se un testo italiano nuovo non ha traduzione, la build lo elenca alla fine ("Testi senza traduzione"): basta aggiungerlo al JSON giusto e rilanciare la build. La pagina inglese intanto mostra il testo italiano.
 - Il toggle IT/EN è in alto a destra su ogni pagina; mantiene il progetto o il servizio aperto quando si cambia lingua.
+
+## Performance e mobile (DEF3, Sprint 2)
+
+- Intro: le superfici partono da opacità 0,01 (non 0), così l'LCP non aspetta l'animazione.
+- `scripts/module-preload.mjs`: la build aggiunge a ogni pagina i `<link rel="modulepreload">` di tutto il grafo degli import (in inglese anche i dizionari). `document-input.js` è in `defer`; il flag dell'intro è un piccolo script inline nell'`<head>`.
+- Studio: foto-poster durante il caricamento. Su telefoni, dispositivi con poca memoria e risparmio dati il modello (circa 5 MB) parte solo con il pulsante "Esplora lo studio in 3D", e le texture arrivano nelle copie `surface-…-2048.webp` (circa 1 MB in tutto invece di 22 MB). Il preload del modello vale solo per desktop.
+- Cache (`vercel.json`): un anno `immutable` per i file con hash nel nome (texture dello Studio, chunk, font); un giorno + stale-while-revalidate per `.glb`, `.gz`, `.bin`, `.wasm`, video, PDF e immagini.
+- Font: `InterVariable-<hash>.woff2` è un subset (stessi caratteri e assi, solo le funzioni tipografiche usate): da 98 a 62 KB. Se cambiate font, rigenerate il nome con l'hash.
+- Carosello Home e slider: subito solo la slide in primo piano; le vicine dopo il caricamento della pagina.
+- Dock con il nome delle sezioni (sempre visibile su touch, al passaggio del mouse su desktop); testi informativi ad almeno 11–12 px e frecce e pallini dei caroselli a 44 px su mobile.

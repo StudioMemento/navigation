@@ -110,14 +110,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
   .bundle-opening {--board-height:calc(var(--slide-width)*9/16);--card-inset:clamp(11px,3.3vw,20px);}
   .benefit-copy {gap:4px;}
   .benefit-copy h2 {font-size:clamp(16px,5.55cqw,33px);}
-  .benefit-copy p {font-size:clamp(10px,2.95cqw,16px);line-height:1.25;}
+  .benefit-copy p {font-size:clamp(12px,2.95cqw,16px);line-height:1.25;}
   .carousel-controls button {width:clamp(27px,7vw,32px);}
   .steps-section {padding-block:44px;}
   .section-heading {margin-bottom:24px;}
   .step-card {aspect-ratio:16/9;}
   .step-copy {max-width:84%;}
   .step-copy h3 {font-size:clamp(16px,5.1cqw,26px);}
-  .step-copy p {font-size:clamp(11.5px,3.3cqw,17px);}
+  .step-copy p {font-size:clamp(12px,3.3cqw,17px);}
 }
 
 @media (prefers-reduced-motion:reduce) {

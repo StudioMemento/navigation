@@ -58,7 +58,7 @@
 @media (max-width:599px) {
   #partite-iva {grid-template-columns:minmax(0,1fr);}
   #partite-iva .legal-content {justify-self:stretch;}
-  .legal-identities {grid-template-columns:minmax(0,1fr) max-content;column-gap:.7em;font-size:clamp(11px,4.7cqw,1em);}
+  .legal-identities {grid-template-columns:minmax(0,1fr) max-content;column-gap:.7em;font-size:clamp(12px,4.7cqw,1em);}
 }
 @media (forced-colors:active) {
   .legal-panel {clip-path:none;border:1px solid CanvasText;}

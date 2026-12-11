@@ -64,7 +64,7 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 @media (max-width:767px) {
   /* Beside the logotype the margin is narrow: the pair stacks. */
   .mm-lang {top:max(10px,env(safe-area-inset-top,0px));right:max(3px,env(safe-area-inset-right,0px));flex-direction:column;gap:1px;padding:1px;}
-  .mm-lang-link {min-width:26px;height:24px;padding:0 2px;font-size:9px;letter-spacing:.16em;text-indent:.16em;}
+  .mm-lang-link {min-width:28px;height:26px;padding:0 2px;font-size:11px;letter-spacing:.1em;text-indent:.1em;}
 }
 /* An open project has its own round close button in the same corner. */
 html:has(.project-view[open]) .mm-lang {right:calc(max(15px,env(safe-area-inset-right,0px)) + 56px);top:max(18px,env(safe-area-inset-top,0px));}
@@ -130,6 +130,16 @@ html:has(.project-view[open]) .mm-lang {right:calc(max(15px,env(safe-area-inset-
 @media (max-width:767px) {
   .mm-dock {--hit-size:44px;}
 }
+/* Section names: always under the lit tile; on hover or focus with a mouse,
+   and always (softer) on touch screens, where hover does not exist. */
+.mm-nav-label {
+  position:absolute;bottom:calc(100% + 1px);left:50%;transform:translateX(-50%);
+  font:450 12px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;color:#f5f4f2;
+  text-shadow:0 1px 3px #000,0 0 8px #000;opacity:0;transition:opacity .18s ease;pointer-events:none;
+}
+.mm-link[aria-current] .mm-nav-label {opacity:.95;color:#ffcf96;}
+.mm-link:is(:hover,:focus-visible) .mm-nav-label {opacity:1;}
+@media (hover:none) { .mm-nav-label {opacity:.62;} }
 .mm-brand:focus-visible,.mm-link:focus-visible {outline:1px solid #fff;outline-offset:3px;border-radius:4px;}
 
 /* Overlapping ramps put most of the diffusion right at the viewport edge. */
@@ -301,7 +311,8 @@ svg.mm-edge {
 
 /* Opening a page: surfaces wait for the front of glyphs, only on the first page of a visit.
    The gate opens by itself if the script never runs. */
-@keyframes mm-intro-gate {from {opacity:0;}}
+/* .01, not 0: the surfaces look hidden but count as painted, so LCP is not delayed. */
+@keyframes mm-intro-gate {from {opacity:.01;}}
 @media (prefers-reduced-motion:no-preference) and (scripting:enabled) {
   html[data-mm-intro=""] .mm-tab:not(.mm-dock *,.mm-header *,dialog *) {animation:mm-intro-gate 1.2s step-end both;}
 }

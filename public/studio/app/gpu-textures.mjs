@@ -1,5 +1,5 @@
 import {hasPaint, readWallField, uploadWallField} from "./wall-field.mjs";
-import { surfaceQueue, nativeSurface, surfacePriority } from './studio-surfaces.mjs';
+import { surfaceQueue, nativeSurface, surfacePriority, lightDevice } from './studio-surfaces.mjs';
 import {uploadResident} from './studio-upload.mjs';
 import { sizeOf } from './software-textures.mjs';
 import { createVisibilitySampler } from './texture-visibility.mjs';
@@ -31,7 +31,8 @@ export function createGPUTextureCache(gl, redraw, coarse, ext, aniso, program, d
   const store=new Map(),ids=[], early=new Map();
   let closeView=false;
   const maxTex=gl.getParameter(gl.MAX_TEXTURE_SIZE);
-  if(maxTex<4096)throw Error('Lo studio richiede texture da 4096 pixel');
+  // Light devices read maps of at most 2048 px (see studio-surfaces.mjs).
+  if(maxTex<(lightDevice?2048:4096))throw Error('Lo studio richiede texture più grandi di quelle supportate');
   const wallByBase=new Map();
   const paintOn=gl.getUniformLocation(program,'usePaintGradient');
   gl.uniform1i(gl.getUniformLocation(program,'paintGradient'),4);

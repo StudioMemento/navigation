@@ -6,7 +6,10 @@
   const scriptURL = document.currentScript.src;
   const overviewURL = new URL('./studio-room.glb.gz', scriptURL).href;
   const streamModule = import(new URL('./studio-stream.mjs', scriptURL).href);
-  const foreground = Promise.all([fetch(overviewURL, {priority:'high'}),streamModule]).then(([response,module])=>{
+  // Phones, small-memory devices and data saver wait for "Esplora lo studio in 3D" (studio.mjs).
+  const light = matchMedia('(pointer:coarse)').matches || !!navigator.connection?.saveData
+    || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4);
+  const begin = () => Promise.all([fetch(overviewURL, {priority:'high'}),streamModule]).then(([response,module])=>{
     if (!response.ok) return null;
     return module.modelBytes(response, percent => {
       const fill = 8 + percent * .69;
@@ -14,11 +17,12 @@
       window.dispatchEvent(new CustomEvent('studio-model-progress', {detail:percent}));
     },overviewURL);
   }).catch(()=>null);
+  let foreground = light ? null : begin();
   let claimed = false;
   function takeOverview(url) {
     if (claimed || url !== overviewURL) return null;
     claimed = true;
-    return foreground;
+    return foreground || (foreground = begin());
   }
   const points = new Map();
   const pending = [];
