@@ -104,9 +104,12 @@ html[data-project-open] {overflow:hidden;overscroll-behavior:none;}
 .expanded-project-close {position:absolute;}
 .project-gallery {width:100%;position:relative;}
 /* The active image fills the content padding; its neighbours run out to the edges of the window. */
-.project-gallery {--slide-width:min(var(--content-width),calc(88svh * var(--gallery-aspect)));position:relative;}
+.project-gallery {
+  /* Every image, square ones included, spans the content padding; the height is capped instead (DEF13). */
+  --slide-width:var(--content-width);--stage-height:min(calc(var(--content-width) / var(--gallery-aspect)),88svh);position:relative;
+}
 .gallery-carousel {position:relative;width:100%;overflow:hidden;isolation:isolate;touch-action:pan-y pinch-zoom;padding-block:var(--carousel-bleed-top,5px) var(--carousel-bleed-bottom,5px);margin-block:calc(-1 * var(--carousel-bleed-top,5px)) calc(-1 * var(--carousel-bleed-bottom,5px));}
-.gallery-carousel .carousel-stage {width:var(--slide-width);margin-inline:auto;aspect-ratio:var(--gallery-aspect);position:relative;isolation:isolate;}
+.gallery-carousel .carousel-stage {width:var(--slide-width);height:var(--stage-height);margin-inline:auto;position:relative;isolation:isolate;}
 .gallery-slide {position:absolute;top:50%;left:50%;width:100%;height:100%;padding:0;border:0;transform:translate(-50%,-50%);background:transparent;isolation:isolate;-webkit-tap-highlight-color:transparent;}
 .gallery-slide>.mm-slide-face {position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:var(--color-ground);backface-visibility:hidden;}
 .gallery-fill {position:absolute;inset:-6%;pointer-events:none;filter:blur(clamp(10px,1.6vw,24px)) brightness(.58);}
@@ -160,17 +163,17 @@ html[data-project-open] {overflow:hidden;overscroll-behavior:none;}
 @media (--reduced-motion) {.tile-visual img {transition:none;}}
 
 /* One chevron size on the whole page: card corners, category arrows and gallery arrows. */
-html:is([data-memento-native=projects],[data-memento-native=portfolio]) {--portfolio-chevron:clamp(16px,1.45vw,24px);}
+html:is([data-memento-native=projects],[data-memento-native=portfolio]) {--portfolio-chevron:var(--chevron-corner-size);}
 .gallery-arrow {
   /* In the gutter just outside the content, level with the middle of the photographs. */
-  --arrow-room:min(48px,calc((100vw - var(--content-width)) / 2));
-  position:absolute;z-index:6;top:calc(var(--slide-width) / var(--gallery-aspect) / 2);
-  display:grid;place-items:center;width:var(--arrow-room);height:64px;padding:0;border:0;background:transparent;
-  color:var(--color-ink-1);cursor:pointer;touch-action:manipulation;transform:translateY(-50%);
+  /* Same size and same distance from the content as the carousels of Services and LevelUp. */
+  position:absolute;z-index:6;top:calc(var(--stage-height) / 2);
+  display:grid;place-items:center;width:max(44px,min(56px,calc(2 * var(--chevron-nav-gap))));height:clamp(48px,5vw,68px);padding:0;border:0;background:transparent;
+  color:var(--color-ink-1);cursor:pointer;touch-action:manipulation;
 }
-.gallery-arrow[data-step='-1'] {right:calc(50% + var(--content-width) / 2);}
-.gallery-arrow[data-step='1'] {left:calc(50% + var(--content-width) / 2);}
-.gallery-chevron {height:var(--portfolio-chevron,20px);}
+.gallery-arrow[data-step='-1'] {left:calc(50% - var(--content-width) / 2 - var(--chevron-nav-gap));transform:translate(-50%,-50%);}
+.gallery-arrow[data-step='1'] {left:calc(50% + var(--content-width) / 2 + var(--chevron-nav-gap));transform:translate(-50%,-50%);}
+.gallery-chevron {height:var(--chevron-nav-size);}
 .gallery-arrow:focus-visible {outline:1px solid var(--accent-focus);outline-offset:-4px;}
 @media (hover:hover) {.gallery-arrow:hover .mm-chevron {--mm-warm:1;}}
 

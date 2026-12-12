@@ -16,7 +16,8 @@ export function available(element) {
 export function acceptsLight(element) {
   if (!available(element) || element.closest(MOVING)) return false;
   const slide = slideOf(element);
-  return !slide || (slide.dataset.active === 'true' && slide.getAttribute('aria-hidden') !== 'true');
+  // Side slides that are on screen light up too (DEF13): only slides out of view stay dark.
+  return !slide || slide.dataset.active === 'true' || slide.hasAttribute('data-slide-visible');
 }
 
 const faceSelector = ':scope > :is(.mm-slide-face,.flow-face,.tile-frame,.answer-face,.mm-ready-face)';

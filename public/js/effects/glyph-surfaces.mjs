@@ -1,5 +1,5 @@
 import { PITCH, range } from './glyph-cells.mjs';
-import { acceptsLight, outlineOf } from './surface-targets.mjs';
+import { acceptsLight, outlineOf, slideOf } from './surface-targets.mjs';
 
 // The surfaces are windows on the same wall of glyphs as the margins: the same grid, the same letters, the same
 // fronts. They stay clean at rest: only what the pointer (or a finger) wakes shows on them, never the slow glitches
@@ -89,7 +89,8 @@ function edgeDistance(points, x, y) {
   return best;
 }
 function eligible(tab) {
-  if (!acceptsLight(tab) || tab.closest('dialog,.mm-header,.mm-dock,[data-mm-slider].is-moving,#hub.is-moving')) return false;
+  // Glyphs are mapped only on faces turned to the viewer: not on the side slides.
+  if (!acceptsLight(tab) || (slideOf(tab) && slideOf(tab).dataset.active !== 'true') || tab.closest('dialog,.mm-header,.mm-dock,[data-mm-slider].is-moving,#hub.is-moving')) return false;
   const b = tab.getBoundingClientRect();
   return b.width > 0 && b.height > 0 && b.bottom > 0 && b.right > 0 && b.top < innerHeight && b.left < innerWidth;
 }

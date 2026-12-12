@@ -52,7 +52,7 @@ main {position:relative;isolation:isolate;overflow:clip;}
   background:var(--mm-title-ink);
   -webkit-mask:var(--chevron) center / contain no-repeat;mask:var(--chevron) center / contain no-repeat;
 }
-.open-chevron {--chevron:url('icons/chevron-uscita.svg');width:clamp(15px,2.2cqw,31px);aspect-ratio:1;}
+.open-chevron {--chevron:url('icons/chevron-uscita.svg');width:var(--chevron-corner-size);aspect-ratio:1;}
 .contact-card>.open-chevron {position:absolute;z-index:2;top:var(--card-pad);right:var(--card-pad);}
 .contact-card:is(:focus-visible,[data-mm-hover]) .open-chevron,
 .faq-item summary:focus-visible .faq-chevron {--mm-warm:1;}

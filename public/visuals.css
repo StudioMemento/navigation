@@ -2,7 +2,15 @@
 @property --mm-warm {syntax:'<number>';inherits:false;initial-value:0;}
 html[data-memento-native] {
   /* Carousels keep this much room above and below the cards so the rim glow is never cut flat. */
-  --carousel-bleed-top:36px;--carousel-bleed-bottom:36px;--carousel-bleed-inline:36px;
+  --carousel-bleed-top:48px;--carousel-bleed-bottom:48px;--carousel-bleed-inline:48px;
+  /* Chevrons (DEF13): one size and one distance on every page.
+     Navigation arrows of carousels and galleries, and the diagonal arrow in the corner of a card. */
+  --chevron-nav-size:clamp(23px,2.7vw,41px);
+  --chevron-nav-gap:min(72px,calc((100vw - var(--content-width,var(--page-content,80vw))) / 4));
+  --chevron-corner-size:clamp(16px,1.45vw,26px);
+  /* Fades into the ground (DEF13): an opaque tile of ground-coloured noise (±4 levels around #090909)
+     instead of a flat colour, so long dark fades are dithered and show no bands. */
+  --dither-ground:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.05 0 0 0 .012 .05 0 0 0 .012 .05 0 0 0 .012 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 128px 128px;
   --mm-rail:min(320px,calc(100vw - 40px));
   --mm-nav-plate:40px;
   --mm-nav-gap:calc((var(--mm-rail) - 5 * var(--mm-nav-plate)) / 4);
@@ -255,7 +263,7 @@ html[data-memento-native=services] dialog[open]::backdrop {background:color-mix(
 }
 [data-mm-slider] [data-depth-side]>.mm-slide-face::after {
   content:"";position:absolute;z-index:5;pointer-events:none;inset:0;
-  background:var(--ground);-webkit-mask:var(--hinge-mask);mask:var(--hinge-mask);
+  background:var(--dither-ground),var(--ground);-webkit-mask:var(--hinge-mask);mask:var(--hinge-mask);
   opacity:calc(var(--mm-depth-alpha,0) * .97);
 }
 .carousel[data-mm-slider=x] {
