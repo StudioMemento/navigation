@@ -19,7 +19,7 @@ function contactCard({id, image, url, label, access, primary = false}) {
   const display = primary ? sizes.primary : sizes.social;
   const square = primary ? `<source media="(max-width:767px)" width="864" height="864" srcset="${srcset(file+'-square', [448,864])}" sizes="${display}">` : '';
   const text = image === 'email' ? escape(label).replace('@', '@<wbr>') : escape(label);
-  return `<a class="contact-card ${primary?'email-card':'channel'} cut-frame mm-tab" data-mm-focus-photo id="${id}" href="${escape(url)}" aria-label="${escape(access)}"${primary?'':external}>
+  return `<a class="contact-card ${primary?'email-card':'channel'} cut-frame mm-tab" id="${id}" href="${escape(url)}" aria-label="${escape(access)}"${primary?'':external}>
     <picture>${square}<img class="contact-photo" src="${photo(file,widths[0])}" srcset="${srcset(file,widths)}" sizes="${display}" width="${widths[1]}" height="${primary?widths[1]/2:widths[1]}" alt="" decoding="async"${primary?'':' loading="lazy"'}></picture>
     <span class="card-legibility" aria-hidden="true"></span><span class="contact-title mm-type"${image==='email'?' id="mm-email-project"':''}>${text}</span>${corner}</a>`;
 }

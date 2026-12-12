@@ -1,8 +1,9 @@
-import { acceptsLight, available, boxDistance, faceOf, MOVING, outlinePoints, slideOf } from './surface-targets.mjs';
+import { available, boxDistance, faceOf, outlinePoints, slideOf, surfaceGroups } from './surface-targets.mjs';
 
 import { GLOW, rimLevel, shimmer } from './glow-response.mjs';
 
 const SVG = 'http://www.w3.org/2000/svg';
+const BLEED = 48;
 let sequence = 0;
 
 function svg(tag, attrs = {}) {
@@ -26,48 +27,45 @@ function nearest(points, x, y) {
 // face. The browser projects and composites both as one surface, also in a dialog.
 // On a stationary clipped panel a sibling provides room for the outside halo.
 function makeEdge(card, band) {
-  const home = card.classList.contains('home-card');
   const id = 'mm-edge-' + ++sequence;
   const root = svg('svg', {class:'mm-edge','aria-hidden':'true',focusable:'false',preserveAspectRatio:'none'});
+  root.style.setProperty('--edge-bleed', BLEED+'px');
+  if (band) root.classList.add('mm-edge-band');
   const defs = svg('defs'), shape = svg('path',{id});
   const radial = svg('radialGradient',{id:id+'-spot',gradientUnits:'userSpaceOnUse'});
   // A curved falloff (hot core, long amber tail) rather than a linear ramp.
   for (const [offset,color,opacity] of [[0,'#fef5ee',1],[.1,'#ffd0b0',.98],[.26,'#ffb98a',.86],[.45,'#ffa05f',.6],[.66,'#ff8210',.3],[.84,'#ff8210',.1],[1,'#ff8210',0]]) {
     radial.append(svg('stop',{offset,'stop-color':color,'stop-opacity':opacity}));
   }
-  const gradient = band ? svg('linearGradient',{id:id+'-band',gradientUnits:'userSpaceOnUse',x1:0,x2:0}) : radial;
+  const gradient = radial;
   const flashGradient = svg('radialGradient',{id:id+'-flash',href:'#'+id+'-spot',gradientUnits:'userSpaceOnUse'});
   defs.append(shape,radial,flashGradient);
-  const base = svg('g',{class:'mm-edge-base',stroke:'url(#'+gradient.id+')'});
-  const stroke = (width,opacity) => svg('use',{href:'#'+id,fill:'none','stroke-linejoin':home?'miter':'round','stroke-width':width,opacity});
-  if (band) {
-    for (const [offset,opacity] of [[0,0],[.18,.13],[.38,.75],[.5,1],[.62,.75],[.82,.13],[1,0]]) {
-      gradient.append(svg('stop',{offset,'stop-color':'#ffb98a','stop-opacity':opacity}));
-    }
-    defs.append(gradient);
-  }
+  const base = svg('g',{class:'mm-edge-base',stroke:band ? '#ffdbbc' : 'url(#'+gradient.id+')'});
+  const stroke = (width,opacity) => svg('use',{href:'#'+id,fill:'none','stroke-linejoin':'round','stroke-width':width,opacity});
 
   const clip = svg('clipPath',{id:id+'-outside',clipPathUnits:'userSpaceOnUse'});
   const exterior = svg('path',{'clip-rule':'evenodd'});
   clip.append(exterior);
   const blur = svg('filter',{id:id+'-diffusion',filterUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'});
-  blur.append(svg('feGaussianBlur',{stdDeviation:home ? 3.2 : 3.4}));
+  blur.append(svg('feGaussianBlur',{stdDeviation:3.4}));
   const bloom = svg('filter',{id:id+'-bloom',filterUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'});
-  bloom.append(svg('feGaussianBlur',{stdDeviation:home ? 8 : 11}));
+  bloom.append(svg('feGaussianBlur',{stdDeviation:10}));
   defs.append(clip,blur,bloom);
 
-  // Clip after convolution, so the lit bevel spills only onto the surrounding ground.
+  // The bevel straddles the photo by 1.3px, covering the neutral hairline
+  // even on white artwork. Only the two soft lobes are clipped to the exterior.
   const clipped = svg('g',{'clip-path':'url(#'+clip.id+')'});
-  const halo = stroke(home ? 5 : 6,.86);
+  const halo = stroke(6,.79), wide = stroke(17,.44);
   halo.setAttribute('filter','url(#'+blur.id+')');
-  // A wide outer bloom carries the light well beyond the rim.
-  const wide = stroke(home ? 12 : 18,.5);
   wide.setAttribute('filter','url(#'+bloom.id+')');
-  base.append(wide,halo,stroke(home ? 2 : 1.8,.95));
+  clipped.append(wide,halo);
+  // The moving touch mask is on the outer SVG. The filter inputs never
+  // change as the card scrolls, and WebKit keeps both blur tails intact.
+  if(band) clipped.setAttribute('stroke','#ffb46e');
+  base.append(clipped,stroke(2.6,.98));
   const pulse = svg('g',{opacity:0,stroke:'url(#'+flashGradient.id+')'});
-  pulse.append(stroke(2.2,.78));
-  clipped.append(base,pulse);
-  root.append(defs,clipped);
+  pulse.append(stroke(2.6,.78));
+  root.append(defs,base,pulse);
   const face=faceOf(card);
   let holder = null;
   if (slideOf(card) === card || (face!==card && getComputedStyle(card).clipPath==='none')) {
@@ -97,6 +95,9 @@ function align(edge, box) {
     const x = (box.left-origin.left)/sx-parent.clientLeft+parent.scrollLeft;
     const y = (box.top-origin.top)/sy-parent.clientTop+parent.scrollTop;
     edge.localWidth = box.width/sx; edge.localHeight = box.height/sy;
+    const placement=[x,y,edge.localWidth,edge.localHeight].map(v=>v.toFixed(2)).join('/');
+    if(placement===edge.placement && edge.key)return true;
+    edge.placement=placement;
     holder.style.transform = 'translate('+x+'px,'+y+'px)';
     holder.style.width = edge.localWidth+'px';
     holder.style.height = edge.localHeight+'px';
@@ -110,15 +111,20 @@ function align(edge, box) {
     const path = 'M'+edge.points.map(p => p.x+' '+p.y).join(' L')+' Z';
     edge.shape.setAttribute('d',path);
     edge.exterior?.setAttribute('d','M-80 -80 H'+(width+80)+' V'+(height+80)+' H-80 Z '+path);
-    const pad = 70;
+    const pad = BLEED;
     for (const [key,value] of Object.entries({x:-pad,y:-pad,width:width+2*pad,height:height+2*pad})) {
       edge.blur.setAttribute(key,value);
       edge.bloom.setAttribute(key,value);
     }
-    root.setAttribute('viewBox','0 0 '+width+' '+height);
+    root.setAttribute('viewBox',[-pad,-pad,width+2*pad,height+2*pad].join(' '));
     // The same spot size on every card and every page (not scaled with the card).
     const radius=GLOW.radius*width/Math.max(1,box.width);
-    if (!edge.band) edge.gradient.setAttribute('r',radius);
+    edge.gradient.setAttribute('r',radius);
+    if(edge.band) {
+      edge.radius=Math.max(125,Math.min(295,height*.82));
+      root.style.setProperty('--band-size',2*edge.radius+'px');
+      edge.bandKey=null;
+    }
     edge.flashGradient.setAttribute('r',Math.min(radius,300));
   }
   return true;
@@ -135,7 +141,7 @@ export function edgeLight(cards) {
   }
   function fade(edge) {
     if (edge.timer) return;
-    edge.base.style.opacity='0';
+    edge.base.style.opacity='0';edge.faded=true;
     edge.timer=setTimeout(()=>drop(edge),Math.max(165,edge.until-performance.now()+20));
   }
   function getEdge(card,box,band=false) {
@@ -143,6 +149,12 @@ export function edgeLight(cards) {
     if(edge && edge.band!==band) {drop(edge);edge=null;}
     if(!edge) {edge=makeEdge(card,band);live.set(card,edge);}
     clearTimeout(edge.timer);edge.timer=0;
+    // A scroll only changes the origin. Do not query styles or resize the
+    // filter surfaces while their local dimensions are unchanged.
+    const cut=edge.face.style.clipPath;
+    if(!edge.holder && edge.boxW===box.width && edge.boxH===box.height && edge.cut===cut) return edge;
+    edge.cut=cut;
+    edge.boxW=box.width;edge.boxH=box.height;
     if(align(edge,box))return edge;
     drop(edge);
   }
@@ -151,12 +163,21 @@ export function edgeLight(cards) {
     gradient.setAttribute('cx',aim.x.toFixed(2));gradient.setAttribute('cy',aim.y.toFixed(2));
     return aim.gap;
   }
-  function paint(card,point,box,primary,distance) {
-    const edge=getEdge(card,box);
-    if(!edge)return;
-    const gap=aimAt(edge,box,point,edge.gradient)*box.width/edge.width;
-    const level=primary ? rimLevel({inside:true,gap}) : rimLevel({inside:false,gap:distance});
-    edge.base.style.opacity=Math.min(1,level*shimmer(performance.now()/1000,edge.seed)*1.08).toFixed(3);
+  function paint(group,point,primary,distance) {
+    const {box,slides}=group;
+    const now=performance.now()/1000;
+    for(const card of slides) {
+      const edge=getEdge(card,box);
+      if(!edge)continue;
+      // Only a directly hovered wing needs its projected bounds. During a
+      // swipe the light keeps its local position as the face turns.
+      const directWing=primary && group.card===card && card.dataset.active==='false' && !group.owner.classList.contains('is-moving');
+      const target=directWing ? edge.face.getBoundingClientRect() : box;
+      if(!target.width || !target.height)continue;
+      const gap=aimAt(edge,target,point,edge.gradient)*target.width/edge.width;
+      const level=primary ? rimLevel({inside:true,gap}) : rimLevel({inside:false,gap:distance});
+      edge.base.style.opacity=Math.min(1,level*shimmer(now,edge.seed)*1.08).toFixed(3);
+    }
   }
   function finishTargets(next) {
     for (const [card,edge] of live) {
@@ -166,15 +187,20 @@ export function edgeLight(cards) {
   }
   function band(matches) {
     const next=new Set();
-    for (const {card,box,y,strength} of matches) {
-      const edge=getEdge(card,box,true);
-      if (!edge) continue;
-      const center=(y-box.top)*edge.height/box.height;
-      const radius=Math.max(84,Math.min(210,edge.height*.74));
-      edge.gradient.setAttribute('y1',(center-radius).toFixed(2));
-      edge.gradient.setAttribute('y2',(center+radius).toFixed(2));
-      edge.base.style.opacity=strength.toFixed(3);
-      next.add(card);
+    for (const {slides,box,y,strength} of matches) {
+      const level=strength.toFixed(3);
+      for(const card of slides) {
+        const edge=getEdge(card,box,true);
+        if (!edge) continue;
+        const center=(y-box.top)*edge.height/box.height;
+        const key=(BLEED+center-edge.radius).toFixed(1);
+        if(edge.bandKey!==key) {
+          edge.bandKey=key;
+          edge.root.style.setProperty('--band-y',key+'px');
+        }
+        if(edge.level!==level || edge.faded) {edge.base.style.opacity=level;edge.level=level;edge.faded=false;}
+        next.add(card);
+      }
     }
     finishTargets(next);
   }
@@ -182,21 +208,18 @@ export function edgeLight(cards) {
     const next = new Set();
     if (point) {
       const choices = [];
-      for (const card of primary && !hints ? [primary] : cards) {
-        if (card !== primary && !hints || !acceptsLight(card) || (scope && !scope.contains(card))) continue;
-        if (card !== primary && card.style.visibility === 'hidden') continue;
-        const face = faceOf(card), box = face.getBoundingClientRect();
-        if (!box.width || !box.height || box.bottom <= 0 || box.right <= 0 || box.top >= innerHeight || box.left >= innerWidth) continue;
-        const distance = boxDistance(box,point);
-        if (card !== primary && distance >= hintRange) continue;
-        if (getComputedStyle(face).visibility === 'hidden') continue;
-        choices.push({card,box,distance});
+      for (const group of surfaceGroups(primary && !hints ? [primary] : cards,scope,primary)) {
+        const {box,card}=group;
+        if (box.bottom<=0 || box.right<=0 || box.top>=innerHeight || box.left>=innerWidth) continue;
+        const distance=boxDistance(box,point);
+        if (card!==primary && distance>=hintRange) continue;
+        if (getComputedStyle(card).visibility==='hidden')continue;
+        choices.push({group,distance,primary:card===primary});
       }
-      choices.sort((a,b) => Number(b.card===primary)-Number(a.card===primary) || a.distance-b.distance);
-      for (const {card,box,distance} of choices.slice(0,3)) {
-        next.add(card);
-        // Proximity: the rim nearest the cursor starts to glow before the pointer arrives.
-        paint(card,point,box,card === primary,distance);
+      choices.sort((a,b)=>Number(b.primary)-Number(a.primary) || a.distance-b.distance);
+      for(const choice of choices.slice(0,3)) {
+        for(const slide of choice.group.slides)next.add(slide);
+        paint(choice.group,point,choice.primary,choice.distance);
       }
     }
     finishTargets(next);
@@ -208,7 +231,7 @@ export function edgeLight(cards) {
     edge.animation=edge.pulse.animate?.([{opacity:.03},{opacity:strength,offset:.16},{opacity:0}],{duration,easing:'ease-out'});
   }
   function flash(card,point,strength=.54,band=false) {
-    if(!card || card.closest(MOVING) || !available(card))return;
+    if(!available(card) || card.matches('.mm-ready-section .mm-ready'))return;
     const box=faceOf(card).getBoundingClientRect();
     if(!box.width || !box.height)return;
     const edge=getEdge(card,box,band);
@@ -217,20 +240,18 @@ export function edgeLight(cards) {
     pulse(edge,strength,340);
     edge.lastPulse=performance.now();
   }
-  function accent(card) {
-    const edge=live.get(card);
-    if(edge?.band) pulse(edge,.26,260,edge.gradient);
-  }
   function feed(card,strength) {
     const edge=live.get(card);
-    if(!edge || edge.timer || strength<=.05)return;
+    if(!edge || edge.band || edge.timer || strength<=.05)return;
     const now=performance.now();
     if(now<edge.until || now-edge.lastPulse<180)return;
     edge.lastPulse=now;
-    pulse(edge,Math.min(edge.band ? .22 : .34,strength),220,edge.gradient);
+    pulse(edge,Math.min(.34,strength),220,edge.gradient);
   }
-  function stopMotion(deck) {for (const [card,edge] of live) if(deck.contains(card)) drop(edge);}
+  function invalidate() {
+    for(const edge of live.values()) {edge.boxW=0;edge.placement=null;}
+  }
   function clear() {for (const edge of live.values()) drop(edge);}
-  return {target,band,accent,flash,feed,stopMotion,clear};
+  return {target,band,flash,feed,invalidate,clear};
 }
 

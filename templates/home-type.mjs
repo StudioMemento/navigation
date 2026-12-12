@@ -22,11 +22,3 @@ export function homeWordMetrics(title) {
   const advance = glyphs.reduce((sum,glyph) => sum + glyph[0],0);
   return {left,right,width:advance - left - right + (glyphs.length - 1) * .025};
 }
-
-export function homeEdgeDefs() {
-  return `<svg class="home-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
-    <linearGradient id="home-wing-after" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#6c6c6c" stop-opacity="0"/><stop offset=".14" stop-color="#4f4f4f" stop-opacity=".24"/><stop offset=".38" stop-color="#777" stop-opacity=".92"/><stop offset=".56" stop-color="#585858"/><stop offset=".76" stop-color="#666" stop-opacity=".62"/><stop offset="1" stop-color="#464646" stop-opacity="0"/></linearGradient>
-    <linearGradient id="home-wing-before" href="#home-wing-after" x1="0" x2="0" y1="1" y2="0"/>
-    <radialGradient id="home-edge-light"><stop stop-color="#fff0db"/><stop offset=".18" stop-color="#ffb98a" stop-opacity=".93"/><stop offset=".38" stop-color="#ffa05f" stop-opacity=".6"/><stop offset=".58" stop-color="#ff8210" stop-opacity=".32"/><stop offset=".83" stop-color="#ff8210" stop-opacity=".09"/><stop offset="1" stop-color="#ff8210" stop-opacity="0"/></radialGradient>
-  </defs></svg>`;
-}

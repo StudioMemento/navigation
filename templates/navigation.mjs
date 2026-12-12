@@ -36,8 +36,7 @@ export function navigation(slug) {
   const cue = pageScrollTargets[slug] ? scrollCue('Scorri la pagina', pageScrollTargets[slug]) : '';
   // The gradual blur under the logotype and over the dock: five layers a side, each twice the blur of the one before.
   const blur = '<i></i>'.repeat(5);
-  const bands = slug==='studio' ? '' : `<div class="mm-blur mm-blur-top" aria-hidden="true">${blur}</div><div class="mm-blur mm-blur-bottom" aria-hidden="true">${blur}</div>
-  <div class="mm-focus mm-focus-top" aria-hidden="true"></div><div class="mm-focus mm-focus-bottom" aria-hidden="true"></div>`;
+  const bands = slug==='studio' ? '' : `<div class="mm-blur mm-blur-top" aria-hidden="true">${blur}</div><div class="mm-blur mm-blur-bottom" aria-hidden="true">${blur}</div>`;
   const field = slug === 'studio' ? '' : '<div class="mm-glyph-field" aria-hidden="true"><canvas></canvas></div>';
   return `${field}<div class="mm-site-chrome">${bands}<header class="mm-header"><a class="mm-brand" href="${home||missing||slug==='legal'?'/':'/#'+slug}" aria-label="Memento — torna alla home"><span class="mm-letter-row">${mark}</span></a></header>
   ${dock}</div>${cue}`;

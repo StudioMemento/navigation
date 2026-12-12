@@ -55,15 +55,11 @@ section[id] {scroll-margin-top:24px;}
 .carousel.is-dragging {cursor:grabbing;}
 .carousel-stage {position:relative;width:100%;height:var(--board-height);isolation:isolate;}
 .carousel-card {
-  position:absolute;left:50%;top:50%;width:var(--slide-width);height:100%;aspect-ratio:16 / 9;
+  position:absolute;left:50%;top:50%;width:var(--slide-width);height:var(--board-height);aspect-ratio:16 / 9;
   backface-visibility:hidden;contain:layout style;text-align:left;transform-origin:center;cursor:inherit;
   transform:translate(-50%,-50%);
 }
 .carousel-card * {touch-action:pan-y pinch-zoom;}
-.category-section .service-carousel {
-  padding-block:var(--carousel-bleed-top,5px) var(--carousel-bleed-bottom,5px);
-  margin-block:calc(-1 * var(--carousel-bleed-top,5px)) calc(-1 * var(--carousel-bleed-bottom,5px));
-}
 .carousel-controls {
   display:flex;justify-content:center;align-items:center;width:max-content;max-width:var(--page-content);min-height:44px;
   position:relative;z-index:2;margin:max(0px,calc(var(--card-inset) - 22px)) auto 0;
@@ -76,30 +72,12 @@ section[id] {scroll-margin-top:24px;}
 .carousel-dot[aria-pressed='true'] span {width:4px;height:4px;background:var(--mm-mark);opacity:1;}
 .carousel-dot:is(:hover,:focus-visible) span {opacity:1;}
 .carousel-dot:focus-visible {outline-offset:-5px;}
-.rail-arrow {
-  --space:calc(var(--safe-left) - env(safe-area-inset-left,0px));
-  --rail-distance:var(--chevron-nav-gap);
-  position:absolute;z-index:8;top:50%;left:calc(var(--safe-left) - var(--rail-distance));
-  transform:translate(-50%,-50%);display:grid;place-items:center;
-  width:max(44px,min(56px,var(--space)));height:clamp(48px,5vw,68px);
-  color:var(--color-ink-1);touch-action:manipulation;
-}
-.rail-arrow[data-step='1'] {
-  --space:calc(var(--safe-right) - env(safe-area-inset-right,0px));
-  left:auto;right:calc(var(--safe-right) - var(--rail-distance));transform:translate(50%,-50%);
-}
-.rail-chevron {display:block;width:auto;height:var(--chevron-nav-size);pointer-events:none;}
-.rail-arrow:focus-visible {outline-offset:-4px;}
 .bundle-opening {
   position:relative;display:flex;flex-direction:column;isolation:isolate;
-  overflow:hidden;overflow:clip;
-  padding:calc(max(clamp(96px, 8vw, 160px), var(--carousel-bleed-top) + 24px) + env(safe-area-inset-top, 0px)) 0 clamp(28px, 4vw, 64px);
+  padding-bottom:clamp(28px,4vw,64px);
 }
 .section-anchor {position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none;}
-#bundle-boards {
-  flex:none;padding-block:var(--carousel-bleed-top,5px) var(--carousel-bleed-bottom,5px);
-  margin-block:calc(-1 * var(--carousel-bleed-top,5px)) calc(-1 * var(--carousel-bleed-bottom,5px));
-}
+#bundle-boards {flex:none;}
 .bundle-board {cursor:pointer;}
 .showcase-card > .mm-slide-face {container-type:inline-size;}
 .slide-caption {
@@ -309,14 +287,12 @@ dialog {color:var(--ink);overscroll-behavior:contain;}
 .carousel-stage:not([data-positioned]) > .carousel-card:not(:first-child) {visibility:hidden;}
 .showcase-card > .mm-slide-face {--slide-light:var(--wide-light);}
 @media (--phone) {.showcase-card > .mm-slide-face {--slide-light:var(--square-light);}}
-.caption-diffusion,.recessed-photo {
+.caption-diffusion {
   position:absolute;inset:0;z-index:2;pointer-events:none;background-size:100% 300%;background-repeat:no-repeat;
 }
-.showcase-card[data-slide-visible] :is(.caption-diffusion,.recessed-photo),
+.showcase-card[data-slide-visible] .caption-diffusion,
 .bundle-opening .carousel-stage:not([data-positioned]) > :first-child .caption-diffusion {background-image:var(--slide-light);}
 .caption-diffusion {background-position:center top;}
-.recessed-photo {background-position:center bottom;opacity:var(--mm-depth-alpha,0);}
-[data-depth-side=before] .recessed-photo {background-position:center;}
 .bundle-summary {
   position:absolute;z-index:4;top:var(--card-inset,5%);left:var(--card-inset,5%);
   max-width:calc(100% - 2 * var(--card-inset) - var(--open-size) - 12px);
@@ -337,7 +313,7 @@ dialog {color:var(--ink);overscroll-behavior:contain;}
 .form-privacy {color:var(--paper);text-decoration:underline;text-underline-offset:.2em;min-height:32px;}
 
 @media (--forced-colors) {
-  .caption-diffusion,.recessed-photo {display:none;}
+  .caption-diffusion {display:none;}
   .carousel[data-mm-slider=x] .carousel-stage {-webkit-mask:none;mask:none;}
   .rail-arrow,.open-chevron {color:ButtonText;forced-color-adjust:auto;}
 }

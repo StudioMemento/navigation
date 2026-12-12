@@ -61,37 +61,22 @@ function openProject(project) {
   view.querySelector('.project-close').focus({preventScroll:true});
   titleObserver.observe(stack.querySelector('.project-heading'));
   checkTitle();
-  const strip = stack.querySelector('.gallery-carousel'), dots = stack.querySelector('.gallery-dots');
+  const strip = stack.querySelector('.gallery-carousel');
   if (strip) {
     const selected = galleryPositions.get(project.id) || 0;
-    const count = strip.querySelectorAll('.gallery-slide').length;
-    const controls = dots ? [...dots.children] : [];
-    let last = -1;
-    function sync(index) {
-      galleryPositions.set(project.id,index);
-      if (!dots || last === index) return;
-      const moveFocus = dots.contains(document.activeElement);
-      for (let n = Math.max(0,Math.min(last,index)); n <= Math.max(last,index); n++) {
-        const button = controls[n];
-        button.tabIndex = n === index ? 0 : -1;
-        button.setAttribute('aria-pressed',String(n === index));
-        button.toggleAttribute('data-past',n < index);
-      }
-      last = index;
-      if (moveFocus) controls[index].focus({preventScroll:true});
+    const status = stack.querySelector('[data-gallery-status]');
+    const photos = strip.querySelectorAll('.gallery-slide');
+    function announce(index) {
+      status.textContent = photos[index].getAttribute('aria-label');
     }
-    gallery = new Slider(strip,{active:selected,onSettle:sync,onOpen:()=>gallery.step(1)});
-    for (const arrow of strip.parentElement.querySelectorAll('.gallery-arrow')) arrow.addEventListener('click',()=>gallery.step(Number(arrow.dataset.step)));
-    dots?.addEventListener('click',event => {
-      const button = event.target.closest('[data-dot]');
-      if (button) gallery.select(Number(button.dataset.dot));
+    gallery = new Slider(strip,{
+      active:selected, onSettle:index=>galleryPositions.set(project.id,index),
+      onCommit:announce, onOpen:()=>gallery.step(1)
     });
-    dots?.addEventListener('keydown',event => {
-      const index = galleryPositions.get(project.id) ?? 0;
-      const to = {Home:0,End:count-1,ArrowRight:(index+1)%count,ArrowLeft:(index-1+count)%count}[event.key];
-      if (to !== undefined) {event.preventDefault();gallery.select(to);}
-    });
-    sync(selected);
+    for (const arrow of strip.parentElement.querySelectorAll('.gallery-arrow')) {
+      arrow.addEventListener('click',()=>gallery.step(Number(arrow.dataset.step)));
+    }
+    announce(selected);
   }
   const section = stack.querySelector('.experience-section');
   if (section) {

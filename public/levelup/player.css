@@ -133,12 +133,11 @@
 #play-demo:focus-visible svg {filter:drop-shadow(0 0 7px #ff8210);}
 .demo-actions svg {width:15px;height:15px;}
 .demo-picker {
-  --tile-size:clamp(58px,6.1vw,78px);--arrow-width:clamp(28px,3vw,40px);
+  --tile-size:clamp(58px,6.1vw,78px);--arrow-width:calc(2 * var(--chevron-nav-gap));
   position:relative;container-type:inline-size;display:grid;grid-template-columns:var(--arrow-width) minmax(0,1fr) var(--arrow-width);
   align-items:center;justify-self:center;width:min(calc(100% + var(--picker-bleed,0px)),804px,calc(100vw - 24px));min-width:0;margin-top:clamp(3px,.7svh,7px);
 }
-.demo-direction {width:100%;min-height:44px;}
-.demo-direction .picker-chevron {width:9px;height:18px;}
+.demo-direction {justify-self:center;}
 .demo-app-slider {
   --slots:7;--edge:4%;display:grid;grid-auto-flow:column;grid-auto-columns:calc(100% / var(--slots));
   min-width:0;overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;
@@ -178,7 +177,7 @@
 html[data-demo-expanded="true"] {overflow:hidden;}
 @media (--phone) {
   .experiences-section {padding-block:32px;}
-  .demo-picker {--picker-bleed:clamp(12px,4vw,25px);--arrow-width:26px;--tile-size:clamp(49px,14vw,64px);}
+  .demo-picker {--picker-bleed:clamp(12px,4vw,25px);--tile-size:clamp(49px,14vw,64px);}
   .experience-app {font-size:clamp(11px,2.85vw,12px);}
 }
 

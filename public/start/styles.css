@@ -42,6 +42,12 @@ main {position:relative;isolation:isolate;overflow:clip;}
   --saturation:var(--mm-focus-saturation,1);
   filter:grayscale(calc(1 - var(--saturation))) brightness(calc(.92 + .12 * var(--saturation)));
 }
+@media (--touch) {
+  .contact-card .contact-photo {
+    filter:grayscale(calc(1 - var(--mm-focus-saturation,1))) brightness(calc(.92 + .12 * var(--mm-focus-saturation,1)));
+    transition:filter 85ms linear;
+  }
+}
 .contact-card:focus-visible .contact-photo {filter:grayscale(0) brightness(1.04);}
 .card-legibility {background:linear-gradient(to top,rgba(8,8,8,.74),rgba(8,8,8,.16) 25%,transparent 42%);}
 .contact-title {position:relative;z-index:1;max-width:100%;font-size:clamp(17px,2.35cqw,30px);line-height:1.14;letter-spacing:var(--tracking-display);font-weight:var(--weight-book);}

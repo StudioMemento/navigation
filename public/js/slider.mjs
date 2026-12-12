@@ -1,5 +1,5 @@
 import { clamp, EDGE, deckGeometry, deckPose, deckTransform } from './effects/deck-pose.mjs';
-import { setDeckMoving } from './effects/surface-targets.mjs';
+import { setDeckMoving, setDeckFrame } from './effects/surface-targets.mjs';
 import { MEDIA } from './media.mjs';
 
 const wrap = (value, length) => ((value % length) + length) % length;
@@ -83,6 +83,8 @@ export class Slider {
     while (this.loop && nodes.length < (threeVisible ? 3 : 2 * EDGE)) {
       for (const original of this.cards) {
         const copy = original.cloneNode(true);
+        copy.querySelectorAll('.mm-edge').forEach(edge=>edge.remove());
+        copy.removeAttribute('data-mm-hover');
         copy.removeAttribute('id');
         for (const child of copy.querySelectorAll('[id]')) child.removeAttribute('id');
         original.parentElement.append(copy);
@@ -205,11 +207,10 @@ export class Slider {
       style.zIndex = String(front ? 4 : amount < 1.5 ? 3 : 2);
       const side = pose.sign < 0 ? 'before' : 'after';
       if (item.card.dataset.depthSide !== side) item.card.dataset.depthSide = side;
-      if (this.paintCard) this.paintCard(item.card, pose, this.geometry);
-      else {
-        style.setProperty('--slide-focus', pose.focus.toFixed(3));
-        style.setProperty('--mm-depth-alpha', pose.shadow.toFixed(3));
-      }
+      // The photograph, contact shadow and illuminated path use this exact pose.
+      style.setProperty('--slide-focus',pose.focus.toFixed(3));
+      style.setProperty('--mm-depth-alpha',pose.shadow.toFixed(3));
+      this.paintCard?.(item.card, pose, this.geometry);
 
     }
     for (const item of this.visible) {
@@ -219,6 +220,12 @@ export class Slider {
       if (item.active) this.mark(item, false);
     }
     this.visible = next;
+    // The incoming and outgoing faces are already lit before their first
+    // non-zero exposure. Distant wings never need a glow layer.
+    const center = this.loop ? wrap(nearest,length) : active;
+    const adjacent = [center,center-1,center+1].map(i=>this.items[this.loop ? wrap(i,length) : i])
+      .filter(item=>next.has(item)).map(item=>item.card);
+    setDeckFrame(this.element,this.width,this.height,adjacent);
     if (active !== this.active) {
       this.active = active;
       this.onSettle?.(active);

@@ -10,7 +10,7 @@ const dock = [...document.querySelectorAll('.mm-dock a')];
 const previous = document.querySelector('#previous');
 const next = document.querySelector('#next');
 const status = document.querySelector('#home-status');
-const lighting = homeLighting(hub,cards);
+const lighting = homeLighting(cards);
 const portrait = matchMedia(homePortraitMedia);
 function hashIndex() {
   const slug = location.hash.slice(1).toLowerCase();
@@ -21,15 +21,16 @@ function sizeHome() {
   const height = viewport?.scale === 1 ? Math.min(innerHeight, viewport.height) : innerHeight;
   const frame = layout(document.documentElement.clientWidth, height, {
     portrait:portrait.matches,
-    logoBottom:document.querySelector('.mm-brand').getBoundingClientRect().bottom,
+    logoBottom:document.querySelector('.mm-lang').getBoundingClientRect().bottom,
+    arrowGap:parseFloat(getComputedStyle(next).marginTop),
+    arrowHeight:parseFloat(getComputedStyle(next).height),
     dockTop:document.querySelector('.mm-dock').getBoundingClientRect().top
   });
   const sizes = {'--view-height':height, '--card-w':frame.width, '--card-h':frame.height,
-    '--card-pad':frame.padding, '--cut':frame.cut, '--previous-y':frame.previousY,
-    '--next-y':frame.nextY, '--arrow-h':frame.arrowHeight,
+    '--card-pad':frame.padding, '--cut':frame.cut,
     '--contact-before':frame.contactBefore, '--contact-after':frame.contactAfter};
   for (const [name, value] of Object.entries(sizes)) hub.style.setProperty(name, value + 'px');
-  lighting.resize(frame,document.documentElement.clientWidth,height);
+  lighting.resize(frame);
   for (const card of cards) {
     card.querySelector('img').sizes = Math.ceil(frame.width) + 'px';
   }

@@ -39,7 +39,10 @@
   --z-raised:8;--z-effects:640;--z-blur:880;--z-blur-top:900;--z-player:905;--z-scrollbar:950;
   --z-chrome:1000;--z-chrome-top:1001;--z-skip:1010;--z-overlay:1100;--z-top:2147483647;
   color-scheme:dark;--memento-orange:var(--accent);--ground:var(--color-ground);--paper:var(--color-ink);
-  --memento-safe-top:max(76px, calc(env(safe-area-inset-top, 0px) + 60px));
+  --brand-top:max(16px,env(safe-area-inset-top,0px));
+  --brand-height:44px;--lang-height:34px;
+  --lang-top:calc(var(--brand-top) + var(--brand-height));
+  --memento-safe-top:calc(var(--lang-top) + var(--lang-height) + clamp(24px,3.2svh,42px));
   --memento-safe-bottom:max(88px, calc(env(safe-area-inset-bottom, 0px) + 72px));
 }
 html[data-memento-native],html[data-memento-native] * {-webkit-touch-callout:none;-webkit-user-select:none!important;user-select:none!important;-webkit-tap-highlight-color:transparent;}
@@ -51,6 +54,9 @@ html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td
 html[data-memento-native] :is(input,textarea,[contenteditable=true]) {-webkit-user-select:text!important;user-select:text!important;}
 html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td,th,blockquote,label,figcaption,.mm-selectable,input,textarea) ::selection,
 html[data-memento-native] :is(p,li,h1,h2,h3,h4,h5,h6,address,dd,dt,small,time,td,th,blockquote,label,figcaption,.mm-selectable,input,textarea)::selection {background:color-mix(in srgb,var(--accent) 38%,transparent);color:var(--color-white);}
+@media (max-height:480px) {
+  :root {--brand-top:max(10px,env(safe-area-inset-top,0px));--brand-height:34px;--lang-height:30px;}
+}
 /* A long press on a link offers the system menu: open in a new tab, copy, share. */
 html[data-memento-native] a[href] {-webkit-touch-callout:default;}
 html[data-memento-native] :is(img,a,svg) {-webkit-user-drag:none;}
@@ -77,7 +83,7 @@ html[data-memento-native=start] .content-width {width:var(--content-width);max-w
 html[data-memento-native=start] .explore-section {padding-bottom:var(--memento-safe-bottom);}
 html[data-memento-native=projects] #main {padding-top:var(--memento-safe-top);padding-bottom:var(--memento-safe-bottom);}
 html[data-memento-native=services] #memento-catalogo,html[data-memento-native=levelup] #levelup {padding-bottom:var(--memento-safe-bottom);}
-html[data-memento-native=levelup] .bundle-opening,html[data-memento-native=services] .bundle-opening {padding-top:max(var(--memento-safe-top),7svh);}
+html[data-memento-native=levelup] .opening,html[data-memento-native=services] .bundle-opening {padding-top:max(var(--memento-safe-top),8svh);}
 html[data-memento-native] .mm-ready-section {width:var(--content-width);margin:clamp(64px,12vh,160px) auto 28px;}
 html[data-memento-native] .catalogue-frame .mm-ready-section {width:100%;}
 .mm-ready,.answer-frame {
@@ -291,7 +297,7 @@ html[data-memento-native] .mm-ready-section .mm-ready.mm-tab .mm-ready-art {filt
 }
 @keyframes filament-turn {from {--filament-angle:25deg;} to {--filament-angle:385deg;}}
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  .mm-ready[data-glowing]:not([data-electric]) .mm-ready-face::after {animation:filament-turn 7s linear infinite;}
+  .mm-ready[data-glowing]:not([data-electric]) .mm-ready-face::after {animation:filament-turn 12s linear infinite;}
   .mm-ready[data-glowing]:not([data-electric]) {filter:drop-shadow(0 0 3px #e66f0385);}
 }
 .mm-ready-section .mm-ready-media {isolation:isolate;}
@@ -331,7 +337,7 @@ html[data-memento-native] .mm-ready-section .mm-ready:is(:hover,:focus-visible,:
    Scripts that move things (slider, glyph field, intro, Studio, Home light) check the same setting. */
 @media (--reduced-motion) {
   html[data-memento-native] *,html[data-memento-native] *::before,html[data-memento-native] *::after {
-    animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:var(--dur-fast)!important;scroll-behavior:auto!important;
+    animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important;
   }
 }
 
@@ -350,19 +356,18 @@ html[data-memento-native] .mm-ready-section .mm-ready:is(:hover,:focus-visible,:
 .mm-button.is-quiet {color:var(--color-ink);background:var(--color-surface-3);}
 .mm-button.is-quiet:is(:hover,:focus-visible) {color:var(--accent-hover);background:var(--color-gray-300);}
 @media (--forced-colors) {.mm-button {border:1px solid ButtonText;clip-path:none;}}
-/* Ready to start, at rest: a diagonal sheen of small amber squares crosses the photograph on a loop.
-   Under the pointer the electric rim takes over and the sheen steps aside. */
+/* A broad, feathered pool of light travels under the lettering.
+   The face clips the pass to the cut corners. Only the transform animates. */
 .mm-ready-sweep {
-  --px:clamp(5px,.62cqw,10px);--gap:max(1px,calc(var(--px) * .18));
-  position:absolute;inset:0;z-index:-1;pointer-events:none;display:none;mix-blend-mode:screen;opacity:.62;
-  background:linear-gradient(112deg,transparent 45%,color-mix(in oklab,var(--amber-500) 45%,transparent) 47%,var(--amber-200) 49.2%,var(--amber-50) 50%,var(--amber-200) 50.8%,color-mix(in oklab,var(--amber-500) 45%,transparent) 53%,transparent 55%) 86% 0/320% 100% no-repeat;
-  --cols:repeating-linear-gradient(90deg,#000 0 calc(var(--px) - var(--gap)),transparent 0 var(--px));
-  --rows:repeating-linear-gradient(0deg,#000 0 calc(var(--px) - var(--gap)),transparent 0 var(--px));
-  -webkit-mask:var(--cols),var(--rows);-webkit-mask-composite:source-in;mask:var(--cols),var(--rows);mask-composite:intersect;
-  transition:opacity var(--dur-base) ease;
+  position:absolute;inset:-28% 0;z-index:-1;pointer-events:none;display:none;
+  background:radial-gradient(ellipse 49% 47% at 50% 50%,rgb(255 224 189 / .33),rgb(255 175 103 / .22) 29%,rgb(255 130 16 / .10) 59%,rgb(255 130 16 / 0) 100%);
+  mix-blend-mode:screen;opacity:.92;transition:opacity .55s ease;
 }
-@keyframes mm-ready-sweep {0% {background-position:86% 0;} 46%,100% {background-position:14% 0;}}
+@keyframes mm-ready-sweep {
+  0% {transform:translate3d(-105%,10%,0);}
+  78%,100% {transform:translate3d(105%,-10%,0);}
+}
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  .mm-ready-sweep {display:block;animation:mm-ready-sweep 3.4s cubic-bezier(.45,.05,.4,1) infinite;}
+  .mm-ready[data-glowing] .mm-ready-sweep {display:block;animation:mm-ready-sweep 8.6s cubic-bezier(.32,.08,.56,.96) infinite;}
   .mm-ready:is(:hover,:focus-visible) .mm-ready-sweep {opacity:0;}
 }

@@ -74,3 +74,34 @@ html[data-memento-native=studio], html[data-memento-native=studio] body { margin
   #experience[data-phase=ready] .studio-intro-title {font-size:18px;}
 }
 @media (--reduced-motion) {.studio-intro {transition:none;}}
+
+/* Short screens keep the introduction and start control in one safe area.
+   The poster remains pinned to the full viewport behind both. */
+@media (max-height:750px) {
+  #experience:not([data-phase=ready]) {
+    display:grid;grid-template-rows:minmax(0,auto) auto;align-content:start;gap:clamp(16px,5svh,32px);
+    box-sizing:border-box;padding:var(--memento-safe-top) max(20px,env(safe-area-inset-right)) var(--memento-safe-bottom) max(20px,env(safe-area-inset-left));
+  }
+  #experience:not([data-phase=ready]) .studio-intro {
+    position:relative;inset:auto;min-height:0;max-width:38em;overflow:auto;pointer-events:auto;
+    overscroll-behavior:contain;scrollbar-width:thin;
+  }
+  #experience:not([data-phase=ready]) #studio-boot {position:static;background:transparent;}
+  .studio-poster::after {
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(to bottom,transparent 4%,rgb(9 9 9 / .42) 22%,rgb(9 9 9 / .38) 59%,transparent 84%);
+  }
+  #experience[data-phase=error] #studio-retry {position:relative;top:auto;margin-top:8px;}
+  #experience[data-phase=ready] .studio-intro-copy {display:none;}
+}
+@media (max-height:520px) and (min-width:540px) {
+  #experience:not([data-phase=ready]) {
+    grid-template-columns:minmax(0,1fr) min(33vw,240px);grid-template-rows:minmax(0,1fr);
+    gap:clamp(14px,3vw,34px);align-items:center;
+  }
+  #experience:not([data-phase=ready]) .studio-intro {max-height:100%;gap:7px;}
+  .studio-intro-title {font-size:clamp(18px,2.4vw,22px);}
+  .studio-intro-copy,.studio-intro-more {font-size:13px;line-height:1.36;}
+  #studio-start {padding-inline:18px;}
+  .studio-poster::after {background:linear-gradient(to right,rgb(9 9 9 / .5),rgb(9 9 9 / .4) 50%,transparent 84%);}
+}

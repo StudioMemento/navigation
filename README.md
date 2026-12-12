@@ -1,6 +1,14 @@
-# Memento Design Studio · R84
+# Memento Design Studio · DEF14
 
-Il progetto contiene il sito statico per Vercel. I sorgenti pubblici sono in `public/`; la build li copia in `dist/`, che è la cartella pubblicata da Vercel.
+Il progetto contiene il sito statico per Vercel. La build parte da `public/` e genera la cartella di pubblicazione `dist/`.
+
+## Navigazione e interazioni · DEF14
+
+- **Bordi e ombre.** Home, Servizi, LevelUp e Portfolio usano lo stesso contorno SVG in `public/js/effects/edge-light.mjs`. La foto e il bordo si muovono insieme. Il tratto da 2,6 px segue gli angoli e ha 48 px di spazio esterno per la sfumatura. La faccia arretrata scurisce nel punto di contatto.
+- **Touch.** Lo scroll sposta una gradazione di luce locale. Durante il trascinamento la posa calcolata in `public/js/slider.mjs` controlla il colore, la luce e l’ombra delle due immagini.
+- **Comandi.** In `public/visuals.css` le variabili `--chevron-nav-size` e `--chevron-nav-gap` regolano la dimensione delle frecce e la distanza del loro centro dalla foto. Le cinque etichette della barra sono sempre visibili. Il selettore IT/EN usa lo spazio riservato da `--memento-safe-top` in `public/site.css`.
+- **Portfolio.** La griglia e la vista progetto hanno più spazio tra le righe. Nella galleria restano frecce, swipe e tastiera. Il conteggio delle immagini è disponibile per i lettori di schermo. Gli altri caroselli conservano i propri indicatori.
+- **Ready to Start.** Il riflesso radiale compie un ciclo in 8,6 secondi, compresa la pausa. La preferenza di movimento ridotto disattiva il passaggio.
 
 ## Avvio locale
 
@@ -44,7 +52,7 @@ Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con 
   - `names.json`: nomi propri che restano uguali; `patterns.json`: etichette composte (es. "Apri progetto X").
 - Non modificare a mano i file `strings-en.js`: sono generati da `scripts/i18n.mjs`.
 - Se un testo italiano nuovo non ha traduzione, la build lo elenca alla fine ("Testi senza traduzione"): basta aggiungerlo al JSON giusto e rilanciare la build. La pagina inglese intanto mostra il testo italiano.
-- Il toggle IT/EN è in alto a destra su ogni pagina; mantiene il progetto o il servizio aperto quando si cambia lingua.
+- Il selettore IT/EN si trova sotto il logo e conserva il progetto o il servizio aperto al cambio di lingua.
 
 ## Performance e mobile (DEF3, Sprint 2)
 
@@ -54,7 +62,7 @@ Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con 
 - Cache (`vercel.json`): un anno `immutable` per i file con hash nel nome (texture dello Studio, chunk, font); un giorno + stale-while-revalidate per `.glb`, `.gz`, `.bin`, `.wasm`, video, PDF e immagini.
 - Font: `InterVariable-<hash>.woff2` è un subset (stessi caratteri e assi, solo le funzioni tipografiche usate): da 98 a 62 KB. Se cambiate font, rigenerate il nome con l'hash.
 - Carosello Home e slider: subito solo la slide in primo piano; le vicine dopo il caricamento della pagina.
-- Dock con il nome delle sezioni (sempre visibile su touch, al passaggio del mouse su desktop); testi informativi ad almeno 11–12 px e frecce e pallini dei caroselli a 44 px su mobile.
+- Le etichette della barra sono sempre leggibili. Le frecce hanno un’area di tocco larga almeno 44 px.
 
 ## Sprint 3 (DEF4)
 
@@ -65,7 +73,7 @@ Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con 
 - **Un solo H1**: Legal, LevelUp e Start hanno un H1 con il testo una sola volta; le versioni a due righe per telefono sono copie decorative `aria-hidden`.
 - **Nomi con hash**: `scripts/fingerprint.mjs` copia `public/` in `dist/` e rinomina ogni `.js/.mjs/.css` in `nome.<hash>.ext` aggiornando import, worker, `<script>` e `<link>`. Questi file hanno cache di un anno (`immutable`); le pagine HTML restano sempre fresche.
 - **Sicurezza**: `vercel.json` imposta una Content-Security-Policy con `script-src` (solo file del sito, lo script inline dell'intro tramite hash e WebAssembly), `frame-ancestors 'self'`, `frame-src` limitato agli host usati (sito, *.vercel.app, Sketchfab, YouTube nocookie) e `Permissions-Policy`. Se cambi lo script inline nei template, la build si ferma e indica l'hash da aggiungere a `script-src`. Il visore 3D (`/projects/viewer/`) non ha `script-src` perché carica model-viewer da mementodev.vercel.app.
-- **Movimento ridotto**: con "riduci movimento" attivo la luce della home non segue il puntatore e animazioni e transizioni vengono azzerate.
+- La preferenza di movimento ridotto disattiva animazioni e transizioni automatiche.
 - `npm run preview` serve `dist/` con gli stessi header di `vercel.json`, così CSP e cache si provano in locale.
 
 ## Sistema unico (DEF5)
@@ -74,7 +82,7 @@ Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con 
 - **Breakpoint**: definiti una volta come `@custom-media` in cima a `site.css` (`--phone`, `--small-phone`, `--desktop`, `--reduced-motion`, `--forced-colors`, `--fine-hover`, `--touch`, …) e usati come `@media (--phone)`. La build li espande in `dist/`. Gli script usano gli stessi valori da `public/js/media.mjs` (`matchMedia(MEDIA.phone)`).
 - **Titoli di sezione**: classe `.mm-section-title` dentro `.mm-section-heading`, testo normale nel template (si traduce come gli altri testi). `public/js/section-title.mjs` lo dispone in maiuscolo sottile spaziato su tutta la larghezza e lo spezza su due righe sul telefono quando le lettere diventerebbero troppo piccole. Usato da Servizi, LevelUp e Contatti.
 - **Componenti**: `.mm-button` (e `.mm-button.is-quiet`) per le call to action, `.mm-eyebrow` per le etichette sopra i titoli, `.skip-link` unico in `site.css`.
-- **Effetti**: tutte le superfici `.mm-tab` sono in bianco e nero a riposo e prendono colore sotto il puntatore, Contatti compresi. Per lasciare un'immagine a colori aggiungi la classe `mm-true-colour`.
+- Le schede statiche prendono colore sotto il puntatore e al centro della finestra touch. La classe `mm-true-colour` mantiene il colore originale.
 - **Niente `<base href>`**: Servizi, Start e LevelUp sono scritti con indirizzi relativi alla loro cartella; la build li riscrive per intero (`scripts/absolute-urls.mjs`). Gli script di Servizi usano indirizzi completi (`/services/assets/…`).
 - **Slot dei template**: `<!--nome-->` riempiti con `fill()` e inserimenti con `insert()` in `scripts/build-site.mjs`; se un template perde uno slot la build si ferma con il nome mancante.
 
@@ -85,12 +93,6 @@ Il sito è bilingue: l'italiano resta la fonte, l'inglese vive sotto `/en/` con 
 - Gli effetti (edge glow, glyph, filamento Ready, shader) usano gli stessi valori della rampa; lo shader del Ready legge `--memento-orange`.
 - Restano fuori: carta e inchiostro della FAQ di Start e i materiali delle scene dello Studio 3D.
 
-## DEF8
+## Sfondo · DEF12
 
-- **Sfondo unico a più strati** (DEF12): una sola combinazione di glifi su un'unica griglia, un solo canvas e un solo orologio. Il muro (`glyph-field.mjs`) è lo strato 0; i posti vuoti della stessa griglia appartengono a due strati più profondi (`STRATA` in `glyph-cells.mjs`: disegnati più piccoli e più tenui nella propria cella, nessuna sovrapposizione). Ogni glifo acceso, su qualsiasi strato, è una cella dello stesso campo: decodifica, colore, luce e dissolvenza hanno le stesse proprietà ovunque. `neon-depth.mjs` contiene solo le reazioni (hover irregolare, reazione a catena a click/tocco e impulsi, eco negli strati profondi, easter egg "memento"/5 tocchi) ed è eseguito nel tick del muro (`handle.tick`). Uguale su tutte le pagine, Home compresa; sfuma verso il contenuto con la maschera del margine; niente parallasse. Corretto in DEF12: in DEF10–11 il muro finiva per disegnare sul canvas degli strati, che lo cancellava a ogni frame (artefatti e scatti).
-- **Motore unico del glow** (DEF11): `js/effects/glow-response.mjs` dà portata, raggio di prossimità e curve non lineari in pixel di schermo sia ai bordi delle card (`edge-light.mjs`) sia ai bordi del deck della Home (`home-lighting.mjs`). LevelUp: `.steps-sticky` ha 36px di margine laterale (`--carousel-bleed-inline`) perché il glow non venga tagliato.
-- **Token comuni** (DEF13): in `visuals.css` `--chevron-nav-size`/`--chevron-nav-gap` (frecce di caroselli e gallerie: stessa dimensione e stessa distanza dal contenuto), `--chevron-corner-size` (freccia diagonale nell'angolo delle card), `--carousel-bleed-*` a 48px, `--dither-ground` (fondo con rumore ±4 livelli usato da tutte le dissolvenze verso il fondo, niente banding). Le slide laterali visibili ricevono anche loro il glow all'hover (`acceptsLight`). Galleria progetto: lo stage è sempre largo quanto il contenuto, l'altezza è limitata a 88svh.
-- **Edge glow** (DEF9): alone più ampio e curva non lineare, ogni card con portata e luccichio suoi; i caroselli hanno 36px di margine sopra e sotto (`--carousel-bleed-*`) perché la luce non venga tagliata.
-- **Ready to start**: `.mm-ready-sweep`, fascia di quadratini ambra che attraversa la card in loop a riposo; sparisce sotto il puntatore.
-- **Chevron**: `chevronMark('diagonal', …)` aggiunge un alone ambra (`.mm-chevron-glow`) accanto alla chevron mascherata; i pulsanti freccia hanno un drop-shadow.
-- **Lingua**: piastra con tagli sotto il logotipo; `site.mjs` la fa salire e sparire al primo scroll della pagina.
+- Il sito usa una sola combinazione di glifi su un'unica griglia, un solo canvas e un solo orologio. Il muro (`glyph-field.mjs`) è lo strato 0; i posti vuoti della stessa griglia appartengono a due strati più profondi (`STRATA` in `glyph-cells.mjs`: disegnati più piccoli e più tenui nella propria cella, nessuna sovrapposizione). Ogni glifo acceso, su qualsiasi strato, è una cella dello stesso campo: decodifica, colore, luce e dissolvenza hanno le stesse proprietà ovunque. `neon-depth.mjs` contiene solo le reazioni (hover irregolare, reazione a catena a click/tocco e impulsi, eco negli strati profondi, easter egg "memento"/5 tocchi) ed è eseguito nel tick del muro (`handle.tick`). Uguale su tutte le pagine, Home compresa; sfuma verso il contenuto con la maschera del margine; niente parallasse. Corretto in DEF12: in DEF10–11 il muro finiva per disegnare sul canvas degli strati, che lo cancellava a ogni frame (artefatti e scatti).

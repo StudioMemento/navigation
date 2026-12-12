@@ -33,32 +33,9 @@ const layer = document.querySelector('.mm-glyph-field');
 export const field = layer ? mountGlyphField(layer) : null;
 if (field) import('./effects/neon-depth.mjs').then(({mountNeonDepth}) => mountNeonDepth(field, layer));
 
-if (root.dataset.mementoNative !== 'home') {
-  const {mountSurfaces} = await import('./effects/surfaces.mjs');
-  mountSurfaces(field);
-} else if (field) {
-  // The home deck has its own highlights, so only forward a completed tap to the wall.
-  let press = null;
-  const capture = {capture:true, passive:true};
-  const moved = event => Math.hypot(event.clientX - press.x, event.clientY - press.y) > 7;
-  const cancel = () => { press = null; };
-  document.addEventListener('pointerdown', event => {
-    press = event.isPrimary && event.button === 0 && !event.target.closest?.('.mm-scrollbar')
-      ? {id:event.pointerId, x:event.clientX, y:event.clientY} : null;
-  }, capture);
-  document.addEventListener('pointermove', event => {
-    if (press && press.id === event.pointerId && moved(event)) cancel();
-  }, capture);
-  document.addEventListener('pointerup', event => {
-    if (!press || press.id !== event.pointerId) return;
-    if (!moved(event)) field.impulse(press.x, press.y, {input:true});
-    cancel();
-  }, capture);
-  document.addEventListener('pointercancel', cancel, capture);
-  window.addEventListener('blur', cancel);
-  window.addEventListener('pagehide', cancel);
-}
+// The optional light module never blocks navigation, language selection or the reveal.
 if (root.getAttribute('data-mm-intro')==='') playIntro(field);
+import('./effects/surfaces.mjs').then(({mountSurfaces}) => mountSurfaces(field));
 const nativeBackdrop=CSS.supports('backdrop-filter','blur(1px)') || CSS.supports('-webkit-backdrop-filter','blur(1px)');
 let foreground=null,lastDialog=null;
 function frostBehind(dialog) {
@@ -124,10 +101,16 @@ if (languagePlate) {
     languagePlate.style.setProperty('--lang-fade',String(Math.max(0,1-y/40)));
     languagePlate.toggleAttribute('data-away',y>40);
   };
+  // The Portfolio viewer reuses the site chrome inside its own scrollport.
+  // Restoring a page or closing a viewer must also restore the correct plate position.
+  const owner=()=>document.querySelector('#project-view[open]') || document.scrollingElement;
+  const sync=()=>place(owner());
   document.addEventListener('scroll',event=>{
-    const target=event.target===document?document.scrollingElement:event.target;
-    // Only the page's own vertical scroll counts, not sliders or panels inside it.
-    if(!(target instanceof Element) || target.scrollHeight<=target.clientHeight+1 || target.clientHeight<innerHeight*.6) return;
-    place(target);
+    const scroller=event.target===document ? document.scrollingElement : event.target;
+    if(scroller===owner()) place(scroller);
   },{capture:true,passive:true});
+  document.addEventListener('memento:overlay-change',sync);
+  document.addEventListener('memento:view-change',sync);
+  window.addEventListener('pageshow',sync);
+  sync();
 }

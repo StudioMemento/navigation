@@ -9,7 +9,11 @@ html[data-memento-native=home] .mm-glyph-field::before {background-image:url('/n
 }
 #home-viewport,#scene {position:absolute;inset:0;pointer-events:none;}
 #home-viewport {z-index:0;}
-.home-defs {position:absolute;pointer-events:none;}
+/* Keep the upper wing in the scene without shining through IT / EN. */
+#home-viewport::after {
+  content:"";position:absolute;z-index:6;inset:0 0 auto;height:calc(var(--lang-top) + var(--lang-height) + 52px);
+  background:linear-gradient(#090909 0%,rgb(9 9 9 / .87) var(--lang-top),rgb(9 9 9 / .75) calc(var(--lang-top) + var(--lang-height) - 6px),transparent);
+}
 .home-card {
   --rim:1px;--diagonal:.414px;
   --cut-shape:polygon(var(--cut,15px) 0,100% 0,100% calc(100% - var(--cut,15px)),calc(100% - var(--cut,15px)) 100%,0 100%,0 var(--cut,15px));
@@ -17,7 +21,7 @@ html[data-memento-native=home] .mm-glyph-field::before {background-image:url('/n
     calc(var(--cut) + var(--diagonal)) var(--rim),var(--rim) calc(var(--cut) + var(--diagonal)),var(--rim) calc(100% - var(--rim)),
     calc(100% - var(--cut) - var(--diagonal)) calc(100% - var(--rim)),calc(100% - var(--rim)) calc(100% - var(--cut) - var(--diagonal)),
     calc(100% - var(--rim)) var(--rim),calc(var(--cut) + var(--diagonal)) var(--rim));
-  --rim-ink:linear-gradient(134deg,#969696,#5e5e5e 19%,#464646 43%,#383838 62%,#575757 86%,#858585);
+  --rim-ink:var(--frame-gradient);
   box-sizing:border-box;position:absolute;top:50%;left:50%;
   width:var(--card-w,min(var(--content-width),110vh));height:var(--card-h,min(42vw,50vh));
   transform:translate(-50%,-50%);transform-origin:center;
@@ -29,9 +33,7 @@ html[data-memento-native=home] .mm-glyph-field::before {background-image:url('/n
 #hub .home-card::after,#hub .home-card>.mm-slide-face::after {content:none;}
 .home-card picture,.home-card img {width:100%;height:100%;display:block;}
 html[data-memento-native=home] #hub .home-card img[data-slider-art] {object-fit:cover;object-position:center;filter:none;transition:none;}
-html[data-memento-native=home] #hub .home-card[data-active=false] :is(.home-photo,.home-front,.home-edging) {filter:grayscale(1);}
-html[data-memento-native=home] .mm-focus {display:none;}
-.home-photo,.home-exposure,.home-light,.home-film,.home-side-art,.home-front,.home-edging,.home-rim,.home-wing-rim {
+.home-photo,.home-exposure,.home-light,.home-film,.home-side-art,.home-front,.home-rim {
   display:block;position:absolute;inset:0;pointer-events:none;
 }
 .home-card {--caption-band:58%;}
@@ -100,28 +102,21 @@ html[data-memento-native=home] .mm-focus {display:none;}
   filter:blur(clamp(2.0px,.34vw,4.6px));
 }
 .home-side-art {
-  --contact-mask:url('/navigation/alpha-top.webp') top / 96px var(--contact-after,94%) repeat-x;
-  --outer-mask:url('/navigation/alpha-bottom.webp') bottom / 96px 24% repeat-x;
-  background:var(--color-ground);opacity:0;-webkit-mask:var(--contact-mask),var(--outer-mask);mask:var(--contact-mask),var(--outer-mask);
+  --side:to bottom;--span:var(--contact-after,94%);
+  opacity:var(--mm-depth-alpha,0);
+  background:linear-gradient(var(--side),#090909 0%,rgb(9 9 9 / .95) calc(var(--span) * .2),
+    rgb(9 9 9 / .68) calc(var(--span) * .44),rgb(9 9 9 / .2) calc(var(--span) * .8),transparent var(--span)),
+    linear-gradient(var(--side),transparent 66%,rgb(9 9 9 / .28) 84%,#090909 100%);
 }
-.home-card[data-depth-side=before] .home-side-art {
-  --contact-mask:url('/navigation/alpha-bottom.webp') bottom / 96px var(--contact-before,94%) repeat-x;
-  --outer-mask:url('/navigation/alpha-top.webp') top / 96px 24% repeat-x;
-}
-.home-front {z-index:3;}
+.home-card[data-depth-side=before] .home-side-art {--side:to top;--span:var(--contact-before,94%);}
+.home-front {z-index:3;opacity:var(--slide-focus,1);}
 .home-front::before {
   content:"";position:absolute;inset:0;clip-path:var(--cut-shape);background:var(--color-ground);opacity:.73;
   --caption-mask:linear-gradient(to bottom,transparent calc(100% - var(--caption-band)),#0005 calc(100% - var(--caption-band) * .74),
     #000c calc(100% - var(--caption-band) * .50),#000f calc(100% - var(--caption-band) * .23),#000 100%);
   -webkit-mask:var(--caption-mask);mask:var(--caption-mask);
 }
-.home-rim,.home-wing-rim {clip-path:var(--rim-shape);background:var(--rim-ink);}
-.home-wing-rim {z-index:2;clip-path:none;background:none;display:block;width:100%;height:100%;overflow:visible;}
-.home-card {--wing-stroke:url(#home-wing-after);}
-.home-card[data-depth-side=before] {--wing-stroke:url(#home-wing-before);}
-.home-wing-rim use {stroke:var(--wing-stroke);}
-.home-edging {z-index:4;}
-.home-glint {width:100%;height:100%;display:block;overflow:visible;opacity:0;transition:opacity var(--dur-fast) ease-out;}
+.home-rim {clip-path:var(--rim-shape);background:var(--rim-ink);}
 
 #hub .home-type {
   /* Keep the metal's paint box outside the glyphs. Inter's rounded caps extend
@@ -140,21 +135,19 @@ html[data-memento-native=home] .mm-brand:focus-visible .mm-glyph {color:var(--ac
 @media (--fine-hover) {
   html[data-memento-native=home] .mm-brand:hover .mm-glyph {color:var(--accent-hover);filter:drop-shadow(0 0 2px #ff821075);}
 }
-.home-arrow {
-  position:absolute;z-index:12;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;
-  width:clamp(64px,9vw,100px);height:var(--arrow-h,52px);margin:0;padding:0;border:0;background:transparent;
-  color:var(--color-ink-1);touch-action:manipulation;cursor:pointer;filter:drop-shadow(0 1px 2px #090909);
+html[data-memento-native=home] #hub .home-arrow {
+  position:absolute;left:50%;transform:translate(-50%,-50%);margin:0;
+  width:var(--chevron-nav-cross);height:var(--chevron-nav-hit);
 }
-#previous {top:var(--previous-y,16%);}
-#next {top:var(--next-y,84%);}
+html[data-memento-native=home] #hub #previous {top:calc(50% - var(--card-h) / 2);margin-top:calc(-1 * var(--chevron-nav-gap));}
+html[data-memento-native=home] #hub #next {top:calc(50% + var(--card-h) / 2);margin-top:var(--chevron-nav-gap);}
 .home-arrow-mark {
   --mm-warm:0;--ink-x:50%;--ink-y:50%;--ink-tile:18px;
-  display:block;width:clamp(48px,5.4vw,76px);aspect-ratio:2;font-size:clamp(18px,2.1vw,30px);
+  display:block;width:var(--chevron-nav-size);aspect-ratio:2;font-size:clamp(18px,2.1vw,30px);
   pointer-events:none;background:var(--mm-title-ink);
   clip-path:polygon(0 100%,50% 0,100% 100%,84.375% 82.8125%,50% 20.3125%,15.625% 82.8125%);
 }
 #next .home-arrow-mark {clip-path:polygon(0 0,50% 100%,100% 0,84.375% 17.1875%,50% 79.6875%,15.625% 17.1875%);}
-@media (max-height:420px) {.home-arrow-mark {width:42px;}}
 
 /* On a slow GPU keep the gradual falloff in the two fixed edge bands without
    resampling the whole animated viewport ten times per frame. */
@@ -167,10 +160,7 @@ html[data-mm-field-economy] .mm-blur i:last-child {
   --ramp:linear-gradient(var(--toward-edge),transparent,#000a 68%,#000);
 }
 html[data-memento-native=home] .mm-tile {-webkit-backdrop-filter:none;backdrop-filter:none;}
-@media (--reduced-motion) {
-  .home-glint {transition:none;}
-}
 @media (--forced-colors) {
-  #hub :is(.home-side-art,.home-film,.home-light,.home-edging,.home-diffusion,.home-code) {display:none;}
+  #hub :is(.home-side-art,.home-film,.home-light,.home-diffusion,.home-code) {display:none;}
   #hub .home-arrow-mark {forced-color-adjust:none;background:ButtonText;filter:none;}
 }

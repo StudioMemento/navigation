@@ -1,6 +1,10 @@
-// Recessed or moving slides do not receive foreground highlights.
+// Keep a stable coordinate system while each photograph folds around its hinge.
+// deckFrames is updated by the slider itself, so no frame needs a layout read during a swipe.
+const deckFrames = new WeakMap();
+export function setDeckFrame(deck,width,height,slides) {
+  deckFrames.set(deck,{width,height,slides});
+}
 const SLIDE = '.home-card,.gallery-slide,.showcase-card[data-slide]';
-export const MOVING = '[data-mm-slider].is-moving';
 export const slideOf = element => element?.closest(SLIDE);
 
 export function setDeckMoving(deck, moving) {
@@ -14,10 +18,34 @@ export function available(element) {
 }
 
 export function acceptsLight(element) {
-  if (!available(element) || element.closest(MOVING)) return false;
+  if (!available(element)) return false;
   const slide = slideOf(element);
-  // Side slides that are on screen light up too (DEF13): only slides out of view stay dark.
   return !slide || slide.dataset.active === 'true' || slide.hasAttribute('data-slide-visible');
+}
+
+// Observe one face per deck. The SVG is shared as a design, never as a fixed
+// overlay. Each adjacent slide has its own copy in its own local coordinates.
+export function* surfaceGroups(cards,scope,primary=null) {
+  const decks = new Set();
+  for(const candidate of cards) {
+    if(!acceptsLight(candidate) || (scope && !scope.contains(candidate))) continue;
+    const deck=slideOf(candidate)?.closest('[data-mm-slider]');
+    const frame=deck && deckFrames.get(deck);
+    if(frame) {
+      if(decks.has(deck) || !frame.slides.length) continue;
+      decks.add(deck);
+      const {width,height,slides}=frame;
+      const rect=deck.getBoundingClientRect();
+      if(!rect.width || !rect.height) continue;
+      const left=rect.left+(rect.width-width)/2, top=rect.top+(rect.height-height)/2;
+      const box={left,top,width,height,right:left+width,bottom:top+height};
+      const card=slides.includes(primary) ? primary : slides[0];
+      yield {card,box,slides,owner:deck};
+    } else if(!slideOf(candidate) && !candidate.matches('.mm-ready-section .mm-ready')) {
+      const box=faceOf(candidate).getBoundingClientRect();
+      if(box.width && box.height) yield {card:candidate,box,slides:[candidate],owner:candidate};
+    }
+  }
 }
 
 const faceSelector = ':scope > :is(.mm-slide-face,.flow-face,.tile-frame,.answer-face,.mm-ready-face)';

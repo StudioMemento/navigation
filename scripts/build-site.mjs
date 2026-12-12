@@ -1,7 +1,7 @@
 import { sharedLegal } from '../templates/legal.mjs';
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { navigation, scrollCue, pageScrollTargets, glyphField, glyphAtlas, navigationLabel } from '../templates/navigation.mjs';
-import { homeEdgeDefs, homeWordMetrics } from '../templates/home-type.mjs';
+import { homeWordMetrics } from '../templates/home-type.mjs';
 import { PAGES } from '../templates/home-config.mjs';
 import { readyCard, contactEnding } from '../templates/ready-card.mjs';
 import { startPage } from '../templates/start.mjs';
@@ -194,7 +194,6 @@ function homeCard(page,i) {
   const photo = campaignPicture('home-'+page.slug,
     `data-slider-art alt="${escape(page.alt)}" width="1440" height="720" decoding="async" draggable="false"${i ? '' : ' fetchpriority="high"'}`,i !== 0);
   const letters = Array.from(page.title, letter => `<span aria-hidden="true">${escape(letter)}</span>`).join('');
-  const gradients = ['rim','echo'].map(id => `<radialGradient id="${id}-${page.slug}" data-light="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" href="#home-edge-light"/>`).join('');
   return `<a class="home-card mm-tab" href="/${page.slug}/" draggable="false" aria-label="Apri ${navigationLabel(page.slug,page.label)}" data-page="${page.slug}"${i?' hidden':''}>
     <span class="mm-slide-face">
       <span class="home-photo">
@@ -204,14 +203,7 @@ function homeCard(page,i) {
       </span>
       <span class="home-side-art" aria-hidden="true"></span>
     </span>
-    <svg class="home-wing-rim" aria-hidden="true" focusable="false" preserveAspectRatio="none"><use href="#edge-${page.slug}" fill="none" stroke-width="1"/></svg>
     <div class="home-front"><span class="home-rim" aria-hidden="true"></span><h2 class="mm-type home-type" style="--ink-start:-${left}em;--ink-end:-${right}em" data-mm-ink-block aria-label="${escape(page.title)}">${letters}</h2></div>
-    <span class="home-edging" aria-hidden="true"><svg class="home-glint" aria-hidden="true" focusable="false" preserveAspectRatio="none">
-      <defs>${gradients}<path id="edge-${page.slug}" data-edge-path/></defs>
-      <g fill="none" stroke="url(#rim-${page.slug})" stroke-linejoin="round">
-        <use href="#edge-${page.slug}" stroke-width="8" opacity=".08"/><use href="#edge-${page.slug}" stroke-width="4" opacity=".19"/><use href="#edge-${page.slug}" stroke-width="1.7" opacity=".94"/>
-      </g><use href="#edge-${page.slug}" fill="none" stroke="url(#echo-${page.slug})" stroke-width="1.3" opacity=".60"/>
-    </svg></span>
   </a>`;
 }
 function arrow(id,label) {
@@ -223,7 +215,7 @@ await output('navigation/home-glyph-field.svg',glyphField(.80));
 await output('navigation/home-glyph-atlas.svg',glyphAtlas(.80));
 await output('navigation/type-facets.svg',facetTexture());
 await output('index.html',frame('home',`<main id="hub" style="--home-word-em:${homeWordEm.toFixed(5)}" aria-label="Esplora Memento" aria-roledescription="carosello" tabindex="-1"><h1 class="mm-sr">${escape(site.home.heading)}</h1>
-${homeEdgeDefs()}<div id="home-viewport"><div id="scene">${PAGES.map(homeCard).join('\n')}</div></div>${arrow('previous','Sezione precedente')}${arrow('next','Sezione successiva')}
+<div id="home-viewport"><div id="scene">${PAGES.map(homeCard).join('\n')}</div></div>${arrow('previous','Sezione precedente')}${arrow('next','Sezione successiva')}
 <p id="home-status" class="mm-sr" aria-live="polite" aria-atomic="true"></p></main>`,'/home.css','/js/home.mjs'));
 const studioAssets = '/studio/app';
 // A photograph of the studio stands in while the model loads (or until a phone asks for it).

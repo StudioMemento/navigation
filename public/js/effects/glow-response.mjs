@@ -1,6 +1,4 @@
-// One reaction engine for every glow on the site: the rims of the cards on the inner
-// pages (edge-light.mjs) and the bevels of the Home deck (home-lighting.mjs) use the
-// same reach, the same proximity range and the same non-linear curves, in screen pixels.
+// Shared response for the Home deck, horizontal sliders and stationary panels.
 export const GLOW = {
   radius:380,     // size of the lit spot along the rim
   fall:430,       // distance over which the light fades from the rim
