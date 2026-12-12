@@ -52,19 +52,24 @@ function makeEdge(card, band) {
   bloom.append(svg('feGaussianBlur',{stdDeviation:10}));
   defs.append(clip,blur,bloom);
 
-  // The bevel straddles the photo by 1.3px, covering the neutral hairline
-  // even on white artwork. Only the two soft lobes are clipped to the exterior.
+  // The glow lives outside the face. On touch, use a small stack of
+  // translucent contours, avoiding two full-size filter buffers per card.
   const clipped = svg('g',{'clip-path':'url(#'+clip.id+')'});
-  const halo = stroke(6,.79), wide = stroke(17,.44);
-  halo.setAttribute('filter','url(#'+blur.id+')');
-  wide.setAttribute('filter','url(#'+bloom.id+')');
-  clipped.append(wide,halo);
-  // The moving touch mask is on the outer SVG. The filter inputs never
-  // change as the card scrolls, and WebKit keeps both blur tails intact.
-  if(band) clipped.setAttribute('stroke','#ffb46e');
-  base.append(clipped,stroke(2.6,.98));
+  const weight=band ? 1.12 : 2.6;
+  if (band) {
+    clipped.setAttribute('stroke','#ffb46e');
+    for (const [width,alpha] of [[32,.018],[23,.032],[16,.045],[11,.066],[7,.09],[4,.15]]) {
+      clipped.append(stroke(width,alpha));
+    }
+  } else {
+    const halo = stroke(6,.79), wide = stroke(17,.44);
+    halo.setAttribute('filter','url(#'+blur.id+')');
+    wide.setAttribute('filter','url(#'+bloom.id+')');
+    clipped.append(wide,halo);
+  }
+  base.append(clipped,stroke(weight,.98));
   const pulse = svg('g',{opacity:0,stroke:'url(#'+flashGradient.id+')'});
-  pulse.append(stroke(2.6,.78));
+  pulse.append(stroke(weight,.78));
   root.append(defs,base,pulse);
   const face=faceOf(card);
   let holder = null;
@@ -167,16 +172,24 @@ export function edgeLight(cards) {
     const {box,slides}=group;
     const now=performance.now()/1000;
     for(const card of slides) {
+      // The centre box is stable while folding. At rest use the actual
+      // projected wing even if the pointer is still outside its hit target.
+      const projected=group.wings?.get(card);
+      const target=projected || box;
+      if (!target.width || !target.height) continue;
+      if (projected && boxDistance(projected,point)>=hintRange) {
+        const previous=live.get(card);
+        if (previous) fade(previous);
+        continue;
+      }
       const edge=getEdge(card,box);
       if(!edge)continue;
-      // Only a directly hovered wing needs its projected bounds. During a
-      // swipe the light keeps its local position as the face turns.
-      const directWing=primary && group.card===card && card.dataset.active==='false' && !group.owner.classList.contains('is-moving');
-      const target=directWing ? edge.face.getBoundingClientRect() : box;
-      if(!target.width || !target.height)continue;
       const gap=aimAt(edge,target,point,edge.gradient)*target.width/edge.width;
-      const level=primary ? rimLevel({inside:true,gap}) : rimLevel({inside:false,gap:distance});
+      const inside=primary && (group.card===card || !group.wings);
+      const away=projected ? boxDistance(target,point) : distance;
+      const level=rimLevel({inside,gap:inside ? gap : away});
       edge.base.style.opacity=Math.min(1,level*shimmer(now,edge.seed)*1.08).toFixed(3);
+      edge.faded=false;
     }
   }
   function finishTargets(next) {
@@ -208,15 +221,25 @@ export function edgeLight(cards) {
     const next = new Set();
     if (point) {
       const choices = [];
-      for (const group of surfaceGroups(primary && !hints ? [primary] : cards,scope,primary)) {
+      for (const group of surfaceGroups(primary && !hints ? [primary] : cards,scope,primary,true)) {
         const {box,card}=group;
         if (box.bottom<=0 || box.right<=0 || box.top>=innerHeight || box.left>=innerWidth) continue;
         const distance=boxDistance(box,point);
-        if (card!==primary && distance>=hintRange) continue;
+        let closest=distance;
+        if(group.slides.length>1 && !group.owner.classList.contains('is-moving')) {
+          group.wings=new Map();
+          for(const slide of group.slides) {
+            if(slide.dataset.active!=='false')continue;
+            const projected=faceOf(slide).getBoundingClientRect();
+            group.wings.set(slide,projected);
+            closest=Math.min(closest,boxDistance(projected,point));
+          }
+        }
+        if (card!==primary && closest>=hintRange) continue;
         if (getComputedStyle(card).visibility==='hidden')continue;
-        choices.push({group,distance,primary:card===primary});
+        choices.push({group,distance,closest,primary:card===primary});
       }
-      choices.sort((a,b)=>Number(b.primary)-Number(a.primary) || a.distance-b.distance);
+      choices.sort((a,b)=>Number(b.primary)-Number(a.primary) || a.closest-b.closest);
       for(const choice of choices.slice(0,3)) {
         for(const slide of choice.group.slides)next.add(slide);
         paint(choice.group,point,choice.primary,choice.distance);

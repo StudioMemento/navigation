@@ -18,7 +18,16 @@ function fitReady(action) {
   fitInk(label,width);
   action.style.setProperty('--ready-size',label.style.fontSize);
 }
-const readyObserver=new ResizeObserver(entries=>entries.forEach(({target})=>fitReady(target)));
+const pendingReady=new Set();
+let readyFrame=0;
+const readyObserver=new ResizeObserver(entries=>{
+  for(const {target} of entries) pendingReady.add(target);
+  if(!readyFrame) readyFrame=requestAnimationFrame(()=>{
+    readyFrame=0;
+    for(const action of pendingReady) if(action.isConnected) fitReady(action);
+    pendingReady.clear();
+  });
+});
 function watchReady() {
   for(const action of readyWidths.keys()) if(!action.isConnected){readyObserver.unobserve(action);readyWidths.delete(action);}
   for(const action of document.querySelectorAll('.mm-ready-action')) {

@@ -282,8 +282,8 @@ export function mountGlyphField(layer) {
   const listeners = {ready:new Set(), impulse:new Set(), press:new Set()};
   const emit = (name, ...args) => { for (const listener of listeners[name]) listener(...args); };
   const still = () => motion.matches || forced.matches;
-  let movingDeck = false;
-  const halted = () => movingDeck || still() || document.hidden || document.documentElement.hasAttribute('data-mm-modal');
+  let movingDeck = false,scrollTimer = 0;
+  const halted = () => scrollTimer || movingDeck || still() || document.hidden || document.documentElement.hasAttribute('data-mm-modal');
   function stop() {
     clearTimeout(timer); cancelAnimationFrame(frame); timer = frame = previous = 0;
     pointer = motionSample = null;
@@ -292,8 +292,7 @@ export function mountGlyphField(layer) {
   function rest() { stop(); layer.removeAttribute('data-live'); }
   function nextTick() {
     const interval = 1000 / (coarse.matches ? 18 : 30);
-    // Keep Home's canvas on a capped, independent clock while the slider
-    // owns the compositor frames. The visibility and motion policies still stop it.
+    // Use a capped clock for the ambient field between gestures.
     if (home || backdrop.distortion?.active) {
       timer = setTimeout(() => {timer = 0; tick(performance.now());}, interval);
     } else {
@@ -403,11 +402,17 @@ export function mountGlyphField(layer) {
   window.visualViewport?.addEventListener('resize', requestResize, {passive:true});
   document.addEventListener('visibilitychange', sync);
   document.addEventListener('memento:modal-visibility', sync);
-  // The Home wall keeps its own clock even while a face is being dragged or settling.
-  if (!home) document.addEventListener('memento:deck-motion', event => {
+  // Keep the last complete wall frame while the compositor turns the cards.
+  document.addEventListener('memento:deck-motion', event => {
     movingDeck = event.detail.moving || !!document.querySelector('[data-mm-slider].is-moving');
     if (movingDeck) stop(); else start();
   });
+  if (!home) window.addEventListener('scroll', () => {
+    if (!coarse.matches || still()) return;
+    if (!scrollTimer) stop();
+    clearTimeout(scrollTimer);
+    scrollTimer=setTimeout(()=>{scrollTimer=0;start();},105);
+  }, {passive:true});
   window.addEventListener('pagehide', stop);
   window.addEventListener('pageshow', requestResize);
   document.addEventListener('pointermove', event => {

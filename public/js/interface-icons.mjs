@@ -35,4 +35,4 @@ export function chevronMark(direction, className) {
   return direction === 'diagonal' ? chevronGlow(className) + mark : mark;
 }
 
-export const readyChevron = () => chevronMark('diagonal','mm-ready-corner');
+export const readyChevron = () => '<span class="mm-ready-next" aria-hidden="true">'+chevronMark('right','mm-ready-arrow')+'</span>';

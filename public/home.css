@@ -1,3 +1,7 @@
+/* Home is a standalone document. Only the front and its light need
+   the live pose. Do not cascade per-frame style changes to every glyph. */
+@property --slide-focus {syntax:'<number>';inherits:false;initial-value:0;}
+.home-card > :is(.home-front,.mm-edge) {--slide-focus:inherit;}
 html[data-memento-native=home],html[data-memento-native=home] body {
   height:100%; overflow:hidden; overscroll-behavior:none;
 }
@@ -103,7 +107,7 @@ html[data-memento-native=home] #hub .home-card img[data-slider-art] {object-fit:
 }
 .home-side-art {
   --side:to bottom;--span:var(--contact-after,94%);
-  opacity:var(--mm-depth-alpha,0);
+  opacity:0;
   background:linear-gradient(var(--side),#090909 0%,rgb(9 9 9 / .95) calc(var(--span) * .2),
     rgb(9 9 9 / .68) calc(var(--span) * .44),rgb(9 9 9 / .2) calc(var(--span) * .8),transparent var(--span)),
     linear-gradient(var(--side),transparent 66%,rgb(9 9 9 / .28) 84%,#090909 100%);
@@ -149,15 +153,20 @@ html[data-memento-native=home] #hub #next {top:calc(50% + var(--card-h) / 2);mar
 }
 #next .home-arrow-mark {clip-path:polygon(0 0,50% 100%,100% 0,84.375% 17.1875%,50% 79.6875%,15.625% 17.1875%);}
 
-/* On a slow GPU keep the gradual falloff in the two fixed edge bands without
-   resampling the whole animated viewport ten times per frame. */
-html[data-mm-field-economy] .mm-blur i {display:none;}
-html[data-mm-field-economy] .mm-blur {
-  background:linear-gradient(var(--toward-edge),transparent,#09090980 76%,#090909b8);
+/* Composite the colour change with the same decoded crop. Its monochrome
+   copy has a constant filter and can remain cached as the card turns. */
+#hub .home-card .home-photo {filter:none;}
+.home-mono {
+  position:absolute;inset:0;pointer-events:none;display:block;
+  background:var(--home-photo-image,none) center/cover no-repeat;filter:grayscale(1);
 }
-html[data-mm-field-economy] .mm-blur i:last-child {
-  display:block;inset:0;height:100%;--radius:2.4px;
-  --ramp:linear-gradient(var(--toward-edge),transparent,#000a 68%,#000);
+html[data-mm-field-economy] .mm-blur i {display:none;}
+@media (--coarse) {
+  html[data-memento-native=home] .mm-blur i,#hub .home-code {display:none;}
+  #hub .home-film::before,#hub .home-diffusion::before {content:none;}
+  #hub .home-light {mix-blend-mode:normal;opacity:.055;}
+  #hub .home-front::before {opacity:.78;}
+  #hub .home-card[data-slide-visible] :is(.home-front,.home-mono,.home-side-art) {will-change:opacity;}
 }
 html[data-memento-native=home] .mm-tile {-webkit-backdrop-filter:none;backdrop-filter:none;}
 @media (--forced-colors) {

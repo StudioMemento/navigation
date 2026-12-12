@@ -62,7 +62,7 @@ export function startPage(data, footer) {
         <div class="email-grid">${primary.map(contactCard).join('')}</div><nav class="channels" aria-label="Altri modi per contattarci">${channels.map(contactCard).join('')}</nav>
       </section>
       <section class="location-section content-width" aria-labelledby="location-title"><div class="mm-section-heading"><h2 class="mm-section-title mm-type" id="location-title">Siamo qui</h2></div>${entrance(data)}</section>
-      <section class="faq-section content-width" id="faq" aria-labelledby="faq-title"><div class="faq-panel cut-frame mm-tab">
+      <section class="faq-section content-width" id="faq" aria-labelledby="faq-title"><div class="faq-panel mm-tab"><span class="faq-paper cut-frame" aria-hidden="true"></span>
         <div class="faq-visual" aria-hidden="true">${faqPhotos}</div><h2 class="faq-title mm-type" id="faq-title">Domande frequenti</h2><div class="faq-list"><div class="faq-items">${questions}</div>${faqMeasure}</div>
       </div></section>
       <div class="start-ending"><nav class="explore-section content-width" aria-label="Esplora Memento"><a class="explore-link mm-type" id="mm-explore" data-mm-ink-block href="${escape(data.hubUrl)}" aria-label="Continua il viaggio"><span class="explore-words"><span class="explore-line">CONTINUA</span> <span class="explore-line">IL VIAGGIO</span></span><span class="explore-chevron" aria-hidden="true"></span></a></nav>${footer}</div>

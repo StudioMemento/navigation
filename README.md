@@ -1,14 +1,15 @@
-# Memento Design Studio · DEF14
+# Memento Design Studio · DEF15
 
 Il progetto contiene il sito statico per Vercel. La build parte da `public/` e genera la cartella di pubblicazione `dist/`.
 
-## Navigazione e interazioni · DEF14
+## Navigazione e interazioni · DEF15
 
-- **Bordi e ombre.** Home, Servizi, LevelUp e Portfolio usano lo stesso contorno SVG in `public/js/effects/edge-light.mjs`. La foto e il bordo si muovono insieme. Il tratto da 2,6 px segue gli angoli e ha 48 px di spazio esterno per la sfumatura. La faccia arretrata scurisce nel punto di contatto.
-- **Touch.** Lo scroll sposta una gradazione di luce locale. Durante il trascinamento la posa calcolata in `public/js/slider.mjs` controlla il colore, la luce e l’ombra delle due immagini.
-- **Comandi.** In `public/visuals.css` le variabili `--chevron-nav-size` e `--chevron-nav-gap` regolano la dimensione delle frecce e la distanza del loro centro dalla foto. Le cinque etichette della barra sono sempre visibili. Il selettore IT/EN usa lo spazio riservato da `--memento-safe-top` in `public/site.css`.
-- **Portfolio.** La griglia e la vista progetto hanno più spazio tra le righe. Nella galleria restano frecce, swipe e tastiera. Il conteggio delle immagini è disponibile per i lettori di schermo. Gli altri caroselli conservano i propri indicatori.
-- **Ready to Start.** Il riflesso radiale compie un ciclo in 8,6 secondi, compresa la pausa. La preferenza di movimento ridotto disattiva il passaggio.
+- Durante lo swipe in Home, la parete di glifi conserva l’ultimo fotogramma. Il colore della foto, l’ombra e la luce seguono la stessa rotazione. Sui telefoni il bordo misura 1,12 px. Il focus raggiunge anche le righe adiacenti con circa un terzo dell’intensità.
+- La prossimità del puntatore tiene conto delle card laterali. Nella galleria del Portfolio ogni piega ha un’ombra di contatto. Le etichette della barra restano visibili e l’ultima voce è START in entrambe le lingue.
+- Tutte le sezioni Servizi usano `--catalogue-gap` per titoli, griglia e indicatori. Il popup divide l’altezza disponibile fra tre pannelli e quattro spazi uguali, oltre alle aree di sicurezza. Sui telefoni in orizzontale il testo si dispone su due colonne.
+- Vision ha formato 21∶9. Ogni `vision.copy` in `public/projects/dati/` contiene tre righe separate da `\n`. Anche la traduzione in `i18n/en/projects.json` conserva i due a capo. La build controlla il numero di righe.
+- Ready to Start usa lo shader della DEF13 a velocità ridotta e una scia sfumata su una trama di piccoli quadrati. Il ciclo dura 7,8 secondi inclusa la pausa. La preferenza di movimento ridotto disattiva il passaggio. La freccia esterna a destra fa parte dello stesso link.
+- Le variabili `--chevron-nav-size` e `--chevron-nav-gap` in `public/visuals.css` regolano le frecce. Lo spazio del selettore IT/EN dipende da `--memento-safe-top` in `public/site.css`.
 
 ## Avvio locale
 

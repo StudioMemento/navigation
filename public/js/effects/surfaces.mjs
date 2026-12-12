@@ -34,15 +34,21 @@ export function mountSurfaces(field) {
     const {point,half}=phoneLightBand(),cy=point.y,matches=[],exposures=[];
     // All layout reads precede the colour and light writes. Work once per
     // slider, even on a long project with dozens of photographs.
+    const gaps=new Map();
     for(const group of surfaceGroups(cards,scope)) {
       const {box,owner}=group;
       if(box.right<=0 || box.left>=innerWidth)continue;
-      const gap=Math.max(box.top-cy,cy-box.bottom,0);
-      const offset=Math.max(0,Math.abs(box.top+box.height/2-cy)-Math.min(box.height*.25,half*.7));
-      const t=Math.max(0,1-offset/Math.max(box.height*.53,half*1.35));
-      exposures.push([owner,(t*t*(3-2*t)).toFixed(3)]);
-      const edgeMix=Math.max(0,1-gap/half);
-      if(edgeMix>.01)matches.push({...group,y:cy,strength:.84*edgeMix*edgeMix*(3-2*edgeMix)});
+      // Measure in rows. One row away from the centre retains a third of
+      // the exposure. Very tall panels stay lit while the centre is inside.
+      const distance=Math.abs(box.top+box.height/2-cy);
+      const parent=owner.parentElement;
+      if (!gaps.has(parent)) gaps.set(parent,parseFloat(getComputedStyle(parent).rowGap) || 14);
+      const pitch=Math.max(102,Math.min(box.height+gaps.get(parent),innerHeight*.5));
+      const inset=Math.max(0,(box.height-pitch)*.5);
+      const t=Math.max(0,Math.min(1,1-((distance-inset)/pitch-.12)/1.44));
+      const exposure=t*t*(3-2*t);
+      exposures.push([owner,exposure.toFixed(3)]);
+      if(exposure>.012)matches.push({...group,y:Math.max(box.top,Math.min(box.bottom,cy)),strength:.78*exposure});
     }
     const visible=new Set(exposures.map(([owner])=>owner));
     for(const owner of tinted)if(!visible.has(owner))owner.style.removeProperty('--mm-focus-saturation');

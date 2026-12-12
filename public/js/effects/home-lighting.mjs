@@ -2,7 +2,8 @@
 // Home-specific. The outline, text and input all belong to mountSurfaces.
 export function homeLighting(cards) {
   const entries = new Map(cards.map(card=>[card,{
-    face:card.querySelector('.mm-slide-face'), front:card.querySelector('.home-front')
+    face:card.querySelector('.mm-slide-face'),front:card.querySelector('.home-front'),
+    mono:card.querySelector('.home-mono'),shade:card.querySelector('.home-side-art')
   }]));
   // Sample the browser-selected crop, including after a change of orientation.
   for (const card of cards) {
@@ -24,6 +25,10 @@ export function homeLighting(cards) {
   function pose(card, p, geometry) {
     const e=entries.get(card);
     if (!e || !frame) return;
+    if (e.alpha!==p.shadow) {
+      e.alpha=p.shadow;
+      e.mono.style.opacity=e.shade.style.opacity=p.shadow.toFixed(3);
+    }
     // Some compositors flatten perspective even though CSS.supports returns
     // true. Check one folded face and keep its two hinges touching in 2D too.
     if(flatProjection !== false) {

@@ -21,7 +21,7 @@ export function scrollCue(label, target, hidden=false) {
 
 // Dock names in the page language (the English pages translate them); the section
 // brands Studio, Portfolio and LevelUp stay as they are.
-const DOCK_NAMES = {services:'Servizi', start:'Contatti'};
+const DOCK_NAMES = {services:'Servizi', start:'START'};
 export function navigationLabel(slug, label) { return DOCK_NAMES[slug] || label; }
 export function navigation(slug) {
   const home=slug==='home', missing=slug==='404';
@@ -35,7 +35,7 @@ export function navigation(slug) {
   const dock = `<nav class="mm-dock" aria-label="Navigazione principale">${links}</nav>`;
   const cue = pageScrollTargets[slug] ? scrollCue('Scorri la pagina', pageScrollTargets[slug]) : '';
   // The gradual blur under the logotype and over the dock: five layers a side, each twice the blur of the one before.
-  const blur = '<i></i>'.repeat(5);
+  const blur = '<i></i>'.repeat(2);
   const bands = slug==='studio' ? '' : `<div class="mm-blur mm-blur-top" aria-hidden="true">${blur}</div><div class="mm-blur mm-blur-bottom" aria-hidden="true">${blur}</div>`;
   const field = slug === 'studio' ? '' : '<div class="mm-glyph-field" aria-hidden="true"><canvas></canvas></div>';
   return `${field}<div class="mm-site-chrome">${bands}<header class="mm-header"><a class="mm-brand" href="${home||missing||slug==='legal'?'/':'/#'+slug}" aria-label="Memento — torna alla home"><span class="mm-letter-row">${mark}</span></a></header>

@@ -65,7 +65,7 @@ export function projectPage(project, {navigation, footer, head, og}) {
     <header class="service-page-head">
       <p class="mm-eyebrow">${escape(kicker)}</p>
       <h1 class="service-page-title mm-type">${escape(project.title)}</h1>
-      ${project.vision?.copy ? `<p class="service-page-lead">${escape(project.vision.copy)}</p>` : ''}
+      ${project.vision?.copy ? `<p class="service-page-lead">${escape(project.vision.copy).replaceAll('\n','<br>')}</p>` : ''}
       <p class="project-page-actions"><a class="mm-button" href="/portfolio/#progetto/${escape(project.id)}">Esplora il progetto interattivo</a></p>
     </header>
     ${story}

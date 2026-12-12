@@ -17,9 +17,10 @@ export function phoneLightBand() {
 function measure(title, box) {
   const sample = title.querySelector('.hero-line,.explore-line,.fit-line') || title;
   const em = parseFloat(getComputedStyle(sample).fontSize) || 16;
-  const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+  const block=title.matches('[data-mm-ink-block],.mm-ink-mark');
+  const walker = block ? null : document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
   const range = document.createRange(), words = [];
-  while (walker.nextNode()) {
+  while (walker?.nextNode()) {
     const node = walker.currentNode;
     for (const match of node.data.matchAll(/\S+/gu)) {
       range.setStart(node, match.index);
@@ -30,7 +31,7 @@ function measure(title, box) {
     }
   }
   // Include the symbol and the space between it and the words in the same lit region.
-  if (title.matches('[data-mm-ink-block],.mm-ink-mark')) words.push({left:0,top:0,right:box.width,bottom:box.height});
+  if (block) words.push({left:0,top:0,right:box.width,bottom:box.height});
   const reach = title.closest('.home-card') ? Math.min(42, Math.max(19, em * .36)) : Math.min(MAX_REACH,64+em*.85);
   return {words,em,reach,width:box.width,height:box.height,text:title.textContent};
 }
@@ -103,7 +104,7 @@ export function typeLight(titles, eligible = acceptsLight) {
       if (!title.isConnected) {remove(title);continue;}
       if (next.has(title) || cooling.has(title)) continue;
       title.style.setProperty('--mm-warm','0');
-      cooling.set(title,setTimeout(() => remove(title),220));
+      cooling.set(title,setTimeout(() => remove(title),110));
     }
   }
   function clear() {for (const title of lit) remove(title);}

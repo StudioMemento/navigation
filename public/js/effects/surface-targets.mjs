@@ -1,8 +1,8 @@
 // Keep a stable coordinate system while each photograph folds around its hinge.
 // deckFrames is updated by the slider itself, so no frame needs a layout read during a swipe.
 const deckFrames = new WeakMap();
-export function setDeckFrame(deck,width,height,slides) {
-  deckFrames.set(deck,{width,height,slides});
+export function setDeckFrame(deck,width,height,slides,visible) {
+  deckFrames.set(deck,{width,height,slides,visible});
 }
 const SLIDE = '.home-card,.gallery-slide,.showcase-card[data-slide]';
 export const slideOf = element => element?.closest(SLIDE);
@@ -25,7 +25,7 @@ export function acceptsLight(element) {
 
 // Observe one face per deck. The SVG is shared as a design, never as a fixed
 // overlay. Each adjacent slide has its own copy in its own local coordinates.
-export function* surfaceGroups(cards,scope,primary=null) {
+export function* surfaceGroups(cards,scope,primary=null,proximity=false) {
   const decks = new Set();
   for(const candidate of cards) {
     if(!acceptsLight(candidate) || (scope && !scope.contains(candidate))) continue;
@@ -34,7 +34,11 @@ export function* surfaceGroups(cards,scope,primary=null) {
     if(frame) {
       if(decks.has(deck) || !frame.slides.length) continue;
       decks.add(deck);
-      const {width,height,slides}=frame;
+      const {width,height}=frame;
+      let slides=frame.slides;
+      if (proximity && frame.visible.size>slides.length && !deck.classList.contains('is-moving')) {
+        slides=slides.concat([...frame.visible].map(item=>item.card).filter(card=>!slides.includes(card)));
+      }
       const rect=deck.getBoundingClientRect();
       if(!rect.width || !rect.height) continue;
       const left=rect.left+(rect.width-width)/2, top=rect.top+(rect.height-height)/2;
@@ -48,7 +52,7 @@ export function* surfaceGroups(cards,scope,primary=null) {
   }
 }
 
-const faceSelector = ':scope > :is(.mm-slide-face,.flow-face,.tile-frame,.answer-face,.mm-ready-face)';
+const faceSelector = ':scope > :is(.mm-slide-face,.flow-face,.tile-frame,.answer-face,.mm-ready-face,.faq-paper)';
 export const faceOf = card => card.querySelector(faceSelector) || card;
 
 // Resolve the polygons already used by the stylesheets, in the face's own CSS pixels.

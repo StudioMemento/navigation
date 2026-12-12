@@ -76,7 +76,10 @@ const portfolio = await Promise.all(projectFiles.map(async name => {
   if (name !== project.id + '.json' || !project.title || !project.gallery.length || !project.cover?.src ||
       !project.domains.length || project.domains.some(domain => !Object.hasOwn(portfolioDomains,domain)) ||
       !project.gallery[project.vision.index]) throw Error('Scheda Portfolio non valida: ' + name);
-  return projectText.localize(project);
+  const localized=projectText.localize(project);
+  const lines=localized.vision.copy.split('\n');
+  if (lines.length!==3 || lines.some(line=>!line.trim())) throw Error('Vision richiede tre righe per '+lang+'/'+project.id);
+  return localized;
 }));
 portfolio.sort((a,b) => a.order - b.order || a.id.localeCompare(b.id));
 
@@ -111,7 +114,7 @@ async function output(file,html) {
   // Pages written with folder-relative addresses get them in full (no <base>).
   if (['services/index.html','start/index.html','levelup/index.html'].includes(file)) html=absoluteURLs(html,'/'+file.split('/')[0]+'/');
   if (file === '404.html') html=insert(html,'</body>',generalLegal.footer,file);
-  if (html.includes('class="mm-ready-embers"')) {
+  if (html.includes('class="mm-ready-sweep"')) {
     html=insert(html,'</head>','<script type="module" src="/js/effects/ready-light.mjs"></script>',file);
   }
   if (file.endsWith('.html')) {
@@ -199,7 +202,7 @@ function homeCard(page,i) {
       <span class="home-photo">
         <span class="home-exposure">${photo}${homeCode(i)}<span class="mm-slide-blur home-diffusion" aria-hidden="true"></span></span>
         <span class="home-light" aria-hidden="true"></span>
-        <span class="home-film" aria-hidden="true"></span>
+        <span class="home-film" aria-hidden="true"></span><span class="home-mono" aria-hidden="true"></span>
       </span>
       <span class="home-side-art" aria-hidden="true"></span>
     </span>
@@ -285,7 +288,7 @@ for(const project of portfolio) {
     navigation:navigation('portfolio'),
     footer:generalLegal.footer,
     og:{url:sharingImage('project:'+project.id)},
-    head:sharingMeta('project:'+project.id,{title:project.title+' · Memento',description:project.vision?.copy||project.title,alt:project.title+' · Memento Design Studio'})
+    head:sharingMeta('project:'+project.id,{title:project.title+' · Memento',description:project.vision?.copy.replace(/\s+/g,' ')||project.title,alt:project.title+' · Memento Design Studio'})
       +commonHead+'<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/visuals.css"><script type="module" src="/js/site.mjs"></script>'
   }));
 }

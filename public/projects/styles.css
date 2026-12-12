@@ -43,7 +43,11 @@
 .tile-domains {max-width:100%;color:var(--color-ink-warm);font-size:clamp(11px,2.7cqw,12px);font-weight:var(--weight-medium);line-height:1.2;letter-spacing:var(--tracking-caps);text-shadow:0 1px 5px #111;opacity:0;transition:opacity var(--dur-fast) ease;}
 .project-tile:focus-visible .tile-domains {opacity:1;}
 @media (--fine-hover) {.project-tile:hover .tile-domains {opacity:1;}}
-@media (--no-hover), (--coarse) {.project-tile:is([data-phone-focus],:focus,:active) .tile-domains {opacity:1;}}
+@media (--no-hover), (--coarse) {
+  /* Use the same focus sample as the photo and edge, including between rows. */
+  .project-tile .tile-domains {opacity:clamp(0,calc((var(--mm-focus-saturation,0) - .38) * 2.4),1);transition:none;}
+  .project-tile:is(:focus,:active) .tile-domains {opacity:1;}
+}
 @media (--fine-hover) {.project-tile:is(:hover,[data-mm-hover]) .tile-visual img {transform:scale(1.025);}}
 .empty-state,#project-error {padding:30px 0;color:var(--muted);}
 .empty-state button,#project-error a {margin-left:.5em;color:var(--ink);text-decoration:underline;}
@@ -120,12 +124,23 @@ html[data-project-open] {overflow:hidden;overscroll-behavior:none;}
 .gallery-photo {position:relative;display:block;width:var(--art-width);height:var(--art-height);object-fit:contain;pointer-events:none;}
 .art-alpha,.experience-poster:has(.art-alpha),.vision-section:has(.art-alpha) {background-color:var(--color-black);}
 .gallery-slide .mm-slide-face::before {opacity:var(--slide-focus,0);}
-.vision-section {position:relative;isolation:isolate;display:flex;min-height:clamp(230px,24vw,420px);background:var(--color-surface);overflow:hidden;}
+/* A second fold needs contact shadow on both photographs at the seam.
+   The front face is exempt because its depth opacity is zero. */
+.gallery-carousel[data-mm-slider=x] .gallery-slide[data-depth-side]>.mm-slide-face::after {
+  background:linear-gradient(var(--contact-side,to right),#090909 0%,#090909eb 7%,#09090989 23%,#0909092e 54%,#09090936 74%,#09090980 92%,#090909ed 100%);
+}
+.vision-section {position:relative;isolation:isolate;display:flex;aspect-ratio:21/9;container-type:inline-size;flex:none;min-height:0;background:var(--color-surface);overflow:hidden;}
 .vision-image {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;}
-.vision-section::before {content:'';position:absolute;inset:0;z-index:1;clip-path:none;background:transparent;backdrop-filter:blur(7px);mask-image:linear-gradient(90deg,black,black 15%,transparent 70%);}
-.vision-body {position:relative;z-index:2;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:24px;width:100%;padding:var(--board-padding);background:linear-gradient(90deg,#0d0e0eed,#0c0d0dcc 28%,#0b0c0c70 56%,transparent 88%);}
-.vision-body h3 {font-size:clamp(24px,3.3vw,54px);letter-spacing:.015em;line-height:1.12;font-weight:var(--weight-book);}
-.vision-body p {max-width:min(42ch,72%);white-space:pre-line;text-wrap:pretty;color:var(--color-ink-1);font-size:clamp(13px,1.15vw,19px);line-height:1.45;}
+/* The cut-frame ::before draws only the hairline. Keep the scrim on
+   its own layer so interface text in the photo stays behind the copy. */
+.vision-section::after {
+  content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,#090909 0%,#090909f5 26%,#090909ce 41%,#09090940 67%,transparent 89%),
+    linear-gradient(0deg,#09090978,transparent 58%);
+}
+.vision-body {position:relative;z-index:2;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:4px;width:100%;padding:clamp(10px,4cqw,60px);}
+.vision-body h3 {font-size:clamp(16px,5.6cqw,54px);letter-spacing:.015em;line-height:1.12;font-weight:var(--weight-book);}
+.vision-body p {white-space:nowrap;letter-spacing:-.018em;color:var(--color-ink-1);font-size:clamp(11.5px,4.3cqw,clamp(16px,2.25cqw,24px));line-height:1.32;}
 .paper-reader {display:grid;grid-template-rows:minmax(0,1fr) auto;}
 .paper-stage {position:relative;min-width:0;min-height:0;overflow:hidden;}
 .paper-stage .paper-scrollbar {position:absolute;inset:0 0 0 auto;z-index:3;}
@@ -152,8 +167,10 @@ html[data-project-open] {overflow:hidden;overscroll-behavior:none;}
   .project-tile,.project-tile.wide {grid-column:auto;aspect-ratio:1;--cut:10px;}
   .experience-board:not(:fullscreen) {min-height:min(56vw,300px);}
   .experience-board[data-type=pdf] {height:min(65svh,112vw);}
-  .vision-section {min-height:clamp(220px,67vw,340px);}
-  .vision-body p {max-width:86%;}
+  .vision-section::after {
+    background:linear-gradient(90deg,#090909 0%,#090909f5 30%,#090909bd 48%,#09090920 75%,transparent),
+      linear-gradient(0deg,#090909ca,#09090990 40%,transparent 75%);
+  }
 }
 @media (--reduced-motion) {.tile-visual img {transition:none;}}
 

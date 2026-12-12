@@ -33,16 +33,25 @@ function updateCatalogue(next) {
   announce(visible + (visible === 1 ? t(' progetto') : t(' progetti')));
   document.dispatchEvent(new Event('memento:view-change'));
 }
-let headingWidth = 0;
+let headingWidth = 0, headingFrame = 0;
 function checkTitle() {
   if (active && view.open) fitProjectTitle(stack.querySelector('#selected-title'), projectName(active));
 }
 const titleObserver = new ResizeObserver(entries => {
   const width = entries.at(-1).contentRect.width;
-  if (width !== headingWidth) {headingWidth = width; checkTitle();}
+  if (width === headingWidth) return;
+  headingWidth = width;
+  // Fitting the title can change the observed heading's height. Defer that
+  // write until layout has finished and coalesce orientation changes.
+  if (!headingFrame) headingFrame = requestAnimationFrame(() => {
+    headingFrame = 0;
+    checkTitle();
+  });
 });
 function clearProject() {
-  titleObserver.disconnect(); headingWidth = 0;
+  titleObserver.disconnect();
+  cancelAnimationFrame(headingFrame);
+  headingFrame = headingWidth = 0;
   gallery?.destroy(); gallery = null;
   player.detach();
 }
@@ -179,28 +188,6 @@ grid.addEventListener('click', event => {
   history.pushState({mementoProjectEntry:true, mementoCatalogue:saved}, '', '#progetto/' + link.dataset.id);
   route();
 });
-// On touch the row under the middle of the screen receives the same labels as a desktop hover.
-const touchCards = matchMedia(MEDIA.touchAny);
-let tileObserver, bandHeight = -1;
-function measureFocusBand() {
-  const height = document.documentElement.clientHeight;
-  if (tileObserver && touchCards.matches && height === bandHeight) return;
-  tileObserver?.disconnect();
-  tileObserver = null;
-  bandHeight = height;
-  for (const tile of tiles.values()) tile.removeAttribute('data-phone-focus');
-  if (!touchCards.matches) return;
-  const center = Math.round(height * .45);
-  const above = Math.max(0,center-18);
-  const below = Math.max(0,height-center-18);
-  tileObserver = new IntersectionObserver(entries => {
-    for (const entry of entries) entry.target.toggleAttribute('data-phone-focus',entry.isIntersecting);
-  },{rootMargin:`-${above}px 0px -${below}px 0px`});
-  for (const tile of tiles.values()) tileObserver.observe(tile);
-}
-touchCards.addEventListener('change',measureFocusBand);
-window.addEventListener('resize',measureFocusBand,{passive:true});
-measureFocusBand();
 const rail = filters.parentElement;
 const prev = rail.querySelector('.rail-prev'), next = rail.querySelector('.rail-next');
 function syncRail() {

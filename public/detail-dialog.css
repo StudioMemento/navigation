@@ -1,23 +1,27 @@
 html[data-service-detail] {overflow:hidden;overscroll-behavior:none;}
 dialog.mm-detail-dialog {
   position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;
-  border:0;padding:0;background:transparent;color:var(--ink);overflow-x:hidden;overflow-y:auto;
-  overscroll-behavior:contain;touch-action:pan-y pinch-zoom;scrollbar-width:thin;scrollbar-color:var(--color-gray-500) transparent;
+  border:0;padding:0;background:transparent;color:var(--ink);overflow:hidden;overflow:clip;
+  overscroll-behavior:none;touch-action:pinch-zoom;
 }
 html[data-memento-native] .mm-detail-dialog::backdrop {
   background:color-mix(in srgb,var(--color-ground) 48%,transparent);-webkit-backdrop-filter:blur(11px);backdrop-filter:blur(11px);
 }
-.mm-detail-dialog .detail-stack {
-  --stack-top:max(12px,2.4dvh,env(safe-area-inset-top));--stack-bottom:max(12px,2.4dvh,env(safe-area-inset-bottom));
-  --detail-gap:clamp(8px,1.1dvh,16px);
-  --card-height:calc((100dvh - var(--stack-top) - var(--stack-bottom) - 2*var(--detail-gap))/3);
-  box-sizing:border-box;display:grid;gap:var(--detail-gap);width:var(--page-content);margin:auto;
-  padding-block:var(--stack-top) var(--stack-bottom);
+/* Only the modal fits the viewport. The indexable service pages flow normally.
+   Put the side gutters inside the clipping area to leave room for the arrow. */
+.mm-detail-dialog .detail-stack {display:grid;box-sizing:border-box;gap:clamp(10px,2.1dvh,22px);}
+dialog.mm-detail-dialog .detail-stack {
+  --detail-gap:clamp(7px,2.1dvh,22px);
+  width:100%;height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));
+  padding-inline:calc((100% - var(--page-content))/2);
+  padding-block:calc(var(--detail-gap) + env(safe-area-inset-top)) calc(var(--detail-gap) + env(safe-area-inset-bottom));
+  gap:var(--detail-gap);overflow:clip;
 }
-.mm-detail-dialog .mm-scrollbar::before {content:'';position:absolute;right:0;top:0;bottom:0;width:1px;background:#bca58c24;}
+dialog.mm-detail-dialog .answer-frame,dialog.mm-detail-dialog .answer-face {height:100%;min-height:0;}
+dialog.mm-detail-dialog .mm-scrollbar {display:none;}
 .mm-detail-dialog .answer-face {
   --panel-inset:clamp(14px,min(3.2cqw,2.9dvh),38px);--art-focus:50% 50%;
-  min-height:var(--card-height);height:auto;padding:var(--panel-inset);gap:clamp(8px,1.4dvh,18px);background:var(--color-surface);
+  min-height:var(--card-height,0);height:auto;padding:var(--panel-inset);gap:clamp(8px,1.4dvh,18px);background:var(--color-surface);
 }
 .detail-heading {width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
 .detail-close {order:2;flex:0 0 44px;display:grid;place-items:center;width:44px;height:44px;margin:-12px -12px 0 0;padding:0;border:0;background:transparent;color:var(--ink);}
@@ -33,7 +37,7 @@ html[data-memento-native] .mm-detail-dialog::backdrop {
   display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;width:100%;max-width:65%;color:var(--color-ink-2);
   font-size:clamp(13px,min(2cqw,2.1dvh),21px);line-height:1.34;letter-spacing:var(--tracking-title);
 }
-.mm-detail-dialog .answer-start .answer-copy {width:calc(100% - var(--corner-size) - 14px);}
+.mm-detail-dialog .answer-start .answer-copy {width:100%;}
 .mm-detail-dialog .answer-lines,.mm-detail-dialog .answer-list {max-width:100%;}
 .mm-detail-dialog .answer-lines span {display:block;white-space:normal;}
 .mm-detail-dialog .answer-media {position:absolute;inset:0;display:block;z-index:-3;pointer-events:none;}
@@ -58,9 +62,31 @@ html[data-memento-native] .mm-detail-dialog .answer-face :is(.answer-photo,.answ
   .mm-detail-dialog .answer-face::before {background:linear-gradient(90deg,#090909d6,#090909b5 26%,#09090949 58%,transparent 82%),linear-gradient(0deg,#090909a6,transparent 61%);}
   .mm-detail-dialog .answer-start .answer-face::before {background:linear-gradient(90deg,#090909d6,#090909a8 28%,#09090940 59%,transparent 82%),linear-gradient(180deg,#09090980,transparent 42%,#09090985);}
 }
-@media (forced-colors:none) {
-  html[data-service-detail] .mm-detail-dialog {scrollbar-width:none;}
-  html[data-service-detail] .mm-detail-dialog::-webkit-scrollbar {display:none;}
+dialog.mm-detail-dialog .answer-face {gap:min(1dvh,10px);--panel-inset:clamp(9px,min(4cqw,2.2dvh),38px);}
+dialog.mm-detail-dialog .answer-copy {max-width:90%;font-size:clamp(11px,min(4.15cqw,1.98dvh),21px);}
+dialog.mm-detail-dialog .answer-copy :is(.answer-list,.answer-lines) {font-size:inherit;}
+@media (min-width:768px) {
+  dialog.mm-detail-dialog .answer-copy {max-width:72%;}
+}
+@media (max-height:680px) {
+  dialog.mm-detail-dialog .detail-question {font-size:clamp(18px,3.55dvh,24px);}
+  dialog.mm-detail-dialog .answer-start .detail-question {font-size:clamp(16px,3dvh,21px);}
+  dialog.mm-detail-dialog .answer-copy {max-width:100%;line-height:1.22;}
+  dialog.mm-detail-dialog .answer-list {gap:.22em;}
+  dialog.mm-detail-dialog .detail-close {margin:-9px -9px -9px 0;}
+}
+@media (max-height:500px) and (orientation:landscape) {
+  dialog.mm-detail-dialog .answer-face {
+    display:grid;grid-template-columns:37% minmax(0,1fr);align-items:center;gap:1vw;
+    --panel-inset:clamp(7px,2.6dvh,13px);
+  }
+  dialog.mm-detail-dialog .answer-face::before {background:linear-gradient(90deg,#090909da,#0909098a);}
+  dialog.mm-detail-dialog .detail-close {position:absolute;top:7px;right:7px;}
+  dialog.mm-detail-dialog .detail-heading + .answer-copy {padding-inline-end:30px;}
+  dialog.mm-detail-dialog .detail-start-action {order:-1;margin:0;}
+  dialog.mm-detail-dialog .detail-question,dialog.mm-detail-dialog .answer-start .detail-question {font-size:clamp(13px,3.3cqw,22px);}
+  dialog.mm-detail-dialog .answer-copy {font-size:clamp(11px,2.35cqw,14px);}
+  dialog.mm-detail-dialog .answer-list {gap:.08em;}
 }
 @media (--forced-colors) {
   .mm-detail-dialog :is(.answer-photo,.answer-diffusion),.mm-detail-dialog .answer-face::before {visibility:hidden;}

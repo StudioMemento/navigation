@@ -1,5 +1,5 @@
 /* A Portfolio project on its own page: the text first, then the images in a simple grid. */
-.project-page .service-page-lead {margin-top:4px;}
+.project-page .service-page-lead {margin-top:4px;font-size:clamp(12px,4vw,20px);line-height:1.36;letter-spacing:-.018em;}
 .project-page-actions {margin:clamp(6px,1vh,12px) 0 0;}
 .project-page-story {margin-top:clamp(24px,4vh,48px);max-width:44em;}
 .project-page-story p {margin:0;color:var(--color-ink-2);font-size:clamp(15px,1.4vw,18px);line-height:1.5;}
@@ -10,3 +10,4 @@
 @media (--phone) {
   .project-page-gallery {grid-template-columns:1fr;}
 }
+

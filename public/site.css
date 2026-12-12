@@ -246,15 +246,19 @@ html[data-memento-native=services] main#memento-catalogo,html[data-memento-nativ
  .mm-ready-section .mm-ready-face {min-height:64cqw;justify-content:stretch;}
  .mm-ready-section .mm-ready-action {flex:1;align-self:stretch;width:100%;display:flex;align-items:stretch;}
  .mm-ready-section .mm-ready-action .mm-type {display:flex;flex-direction:column;justify-content:space-between;font-size:clamp(24px,15cqw,82px);letter-spacing:var(--tracking-display);line-height:1;}
- .mm-ready-section .mm-ready-action .mm-type span:first-child {padding-right:var(--corner-size);}
  .mm-ready-section .mm-ready-action .mm-type span:last-child {align-self:flex-end;}
 }
 
-/* The same diagonal Memento chevron marks the full-card Start link in every context. */
-.mm-ready-face,.answer-start .answer-face {--corner-size:clamp(29px,4.9cqw,63px);}
-.mm-ready-corner {
-  position:absolute;z-index:2;inset:var(--panel-inset) var(--panel-inset) auto auto;display:block;
-  width:var(--corner-size);height:var(--corner-size);pointer-events:none;
+/* The link and its visible destination arrow share one hit target. */
+.mm-ready-next {
+  position:absolute;z-index:6;left:calc(100% + var(--chevron-nav-gap) - var(--chevron-inset));top:50%;
+  box-sizing:border-box;display:grid;place-items:center;transform:translate(-50%,-50%);
+  width:var(--chevron-nav-hit);height:var(--chevron-nav-cross);padding-left:calc(2 * var(--chevron-inset));
+  filter:drop-shadow(0 1px 3px #090909) drop-shadow(0 0 6px #ff821057);
+}
+.mm-ready-next>.mm-ready-arrow {display:block;height:var(--chevron-nav-size);width:auto;}
+:is(.mm-ready,.answer-start):is(:hover,:focus-visible,:active) .mm-ready-next {
+  filter:drop-shadow(0 0 4px #ffb878bb) drop-shadow(0 0 10px #ff82108a);
 }
 
 /* Center the banner between the masthead clearance and the actual legal footer. */
@@ -287,10 +291,6 @@ html[data-memento-native] main .mm-ending > .mm-ready-section {
 }
 
 html[data-memento-native] .mm-ready-section .mm-ready.mm-tab .mm-ready-art {filter:none;}
-/* Light is registered to the photograph: only its existing highlights bloom. */
-@property --heat-x {syntax:'<percentage>';inherits:true;initial-value:66%;}
-@property --heat-y {syntax:'<percentage>';inherits:true;initial-value:53%;}
-.mm-ready-section .mm-ready {transition:--heat-x var(--dur-base) ease-out,--heat-y var(--dur-base) ease-out;}
 @property --filament-angle {syntax:'<angle>';inherits:false;initial-value:25deg;}
 .mm-ready-section .mm-ready-face::after {
   background:conic-gradient(from var(--filament-angle,25deg),#c35800,#ffe6d4 9%,#c35800 16%,#682b01 25%,#ffd0b0 38%,#ffb98a 46%,#964101 57%,#ffa05f 70%,#fef5ee 77%,#e66f03 85%,#c35800);
@@ -300,23 +300,6 @@ html[data-memento-native] .mm-ready-section .mm-ready.mm-tab .mm-ready-art {filt
   .mm-ready[data-glowing]:not([data-electric]) .mm-ready-face::after {animation:filament-turn 12s linear infinite;}
   .mm-ready[data-glowing]:not([data-electric]) {filter:drop-shadow(0 0 3px #e66f0385);}
 }
-.mm-ready-section .mm-ready-media {isolation:isolate;}
-html[data-memento-native] .mm-ready-section .mm-tab .mm-ready-embers {
-  position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;
-  filter:contrast(1.12) saturate(.87) blur(2.4px);
-  mix-blend-mode:screen;opacity:.14;pointer-events:none;
-  --heat:radial-gradient(ellipse 62% 83% at var(--heat-x,66%) var(--heat-y,53%),#000 8%,#000e 40%,#0005 72%,transparent);
-  -webkit-mask-image:var(--heat);mask-image:var(--heat);transition:opacity .85s ease;
-}
-.mm-ready-section .mm-ready-media::after {
-  content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;
-  background:radial-gradient(ellipse 50% 64% at var(--heat-x,66%) var(--heat-y,53%),#ebd0b93b 0%,#e66f0324 46%,transparent 100%);
-  opacity:.18;transition:opacity .85s ease;
-}
-html[data-memento-native] .mm-ready-section .mm-ready[data-glowing] .mm-ready-embers {opacity:.23;}
-.mm-ready-section .mm-ready[data-glowing] .mm-ready-media::after {opacity:.28;}
-html[data-memento-native] .mm-ready-section .mm-ready:is(:hover,:focus-visible,:active) .mm-ready-embers {opacity:.34;}
-.mm-ready-section .mm-ready:is(:hover,:focus-visible,:active) .mm-ready-media::after {opacity:.42;}
 .mm-ready-electric {
   position:absolute;z-index:5;pointer-events:none;left:calc(-1 * var(--electric-bleed,28px));top:calc(-1 * var(--electric-bleed,28px));
   width:calc(100% + 2 * var(--electric-bleed,28px));height:calc(100% + 2 * var(--electric-bleed,28px));max-width:none;
@@ -324,14 +307,12 @@ html[data-memento-native] .mm-ready-section .mm-ready:is(:hover,:focus-visible,:
 .mm-ready-section .mm-ready>.mm-edge {display:none;}
 @media (--reduced-motion), (--forced-colors) {.mm-ready-electric {display:none;}}
 @media (--phone) {
-  .mm-ready-section .mm-ready-face .mm-ready-art,
-  html[data-memento-native] .mm-ready-section .mm-tab .mm-ready-embers {object-position:72% center;}
+  .mm-ready-section .mm-ready-face .mm-ready-art {object-position:72% center;}
 }
-@media (--reduced-motion) {
-  .mm-ready-section .mm-ready,html[data-memento-native] .mm-ready-section .mm-ready .mm-ready-embers,.mm-ready-section .mm-ready-media::after {transition:none;}
+@media (--forced-colors) {
+  .mm-ready-next .mm-ready-arrow {background:LinkText;forced-color-adjust:none;}
+  .mm-ready-section .mm-ready-face::after {background:LinkText;opacity:1;}
 }
-@media (--forced-colors) {.mm-ready-embers,.mm-ready-media::after {display:none;}}
-@media (--forced-colors) {.mm-ready-corner.mm-ink-mark {background:LinkText;forced-color-adjust:none;}.mm-ready-section .mm-ready-face::after {background:LinkText;opacity:1;}}
 
 /* Reduced motion: a safety net for every page (transitions and keyframes collapse to an instant).
    Scripts that move things (slider, glyph field, intro, Studio, Home light) check the same setting. */
@@ -356,18 +337,28 @@ html[data-memento-native] .mm-ready-section .mm-ready:is(:hover,:focus-visible,:
 .mm-button.is-quiet {color:var(--color-ink);background:var(--color-surface-3);}
 .mm-button.is-quiet:is(:hover,:focus-visible) {color:var(--accent-hover);background:var(--color-gray-300);}
 @media (--forced-colors) {.mm-button {border:1px solid ButtonText;clip-path:none;}}
-/* A broad, feathered pool of light travels under the lettering.
-   The face clips the pass to the cut corners. Only the transform animates. */
+/* DEF13 pixel lattice. The glint has a short front and a long trailing edge.
+   Its mask is fixed to the photo so only the gradient texture travels. */
 .mm-ready-sweep {
-  position:absolute;inset:-28% 0;z-index:-1;pointer-events:none;display:none;
-  background:radial-gradient(ellipse 49% 47% at 50% 50%,rgb(255 224 189 / .33),rgb(255 175 103 / .22) 29%,rgb(255 130 16 / .10) 59%,rgb(255 130 16 / 0) 100%);
-  mix-blend-mode:screen;opacity:.92;transition:opacity .55s ease;
+  --px:clamp(5px,.62cqw,10px);--gap:max(1px,calc(var(--px) * .18));
+  position:absolute;inset:0;z-index:-1;pointer-events:none;display:none;mix-blend-mode:screen;opacity:.56;
+  --cols:repeating-linear-gradient(90deg,#000 0 calc(var(--px) - var(--gap)),transparent 0 var(--px));
+  --rows:repeating-linear-gradient(0deg,#000 0 calc(var(--px) - var(--gap)),transparent 0 var(--px));
+  -webkit-mask:var(--cols),var(--rows);-webkit-mask-composite:source-in;mask:var(--cols),var(--rows);mask-composite:intersect;
+  transition:opacity .28s ease;
+}
+.mm-ready-sweep::before {
+  content:"";position:absolute;inset:0 auto 0 0;width:73%;transform:translate3d(-105%,0,0);
+  background:linear-gradient(112deg,transparent 11%,rgb(255 130 16 / .04) 24%,rgb(255 130 16 / .18) 49%,
+    rgb(255 159 84 / .44) 64%,#ffd1aaae 74%,#fff2e3e3 79%,rgb(255 181 116 / .38) 83%,transparent 89%);
 }
 @keyframes mm-ready-sweep {
-  0% {transform:translate3d(-105%,10%,0);}
-  78%,100% {transform:translate3d(105%,-10%,0);}
+  0% {transform:translate3d(-105%,0,0);}
+  76%,100% {transform:translate3d(145%,0,0);}
 }
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  .mm-ready[data-glowing] .mm-ready-sweep {display:block;animation:mm-ready-sweep 8.6s cubic-bezier(.32,.08,.56,.96) infinite;}
-  .mm-ready:is(:hover,:focus-visible) .mm-ready-sweep {opacity:0;}
+  .mm-ready[data-glowing] .mm-ready-sweep {display:block;}
+  .mm-ready[data-glowing] .mm-ready-sweep::before {animation:mm-ready-sweep 7.8s cubic-bezier(.36,.1,.46,.91) infinite;}
+  .mm-ready:focus-visible .mm-ready-sweep {opacity:0;}
 }
+@media (--fine-hover) {.mm-ready:hover .mm-ready-sweep {opacity:0;}}

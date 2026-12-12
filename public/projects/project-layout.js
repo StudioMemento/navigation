@@ -52,6 +52,6 @@ export function detailMarkup(project) {
     ${galleryMarkup(project)}
     <section class="vision-section content-width cut-frame mm-tab" aria-labelledby="vision-heading">
       ${photo(project.gallery[vision.index],{className:project.gallery[vision.index].alpha?'vision-image art-alpha':'vision-image'})}
-      <div class="vision-body"><h3 id="vision-heading" class="mm-type">VISION</h3><p>${escapeHTML(vision.copy)}</p></div>
+      <div class="vision-body"><h3 id="vision-heading" class="mm-type">VISION</h3><p>${escapeHTML(vision.copy).replaceAll('\n','<br>')}</p></div>
     </section>`;
 }

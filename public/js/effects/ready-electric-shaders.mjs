@@ -192,9 +192,9 @@ void main() {
   float fadeAtCanvasEdge = smoothstep(0.0, 12.0, min(inset.x, inset.y));
   // Two overlapping heat waves travel continuously around the cut corners.
   float phase = 6.283185 * s / uPerimeter;
-  float wave = 0.5 + 0.5 * cos(2.0 * phase - t * 0.52 + 0.9 * sin(2.0 * phase + t * 0.23));
+  float wave = 0.5 + 0.5 * cos(3.0 * phase - t * 0.67 + 0.9 * sin(2.0 * phase + t * 0.23));
   float drift = 0.5 + 0.5 * cos(2.0 * phase + t * 0.34 - 0.7 * sin(phase - t * 0.19));
-  float hot = smoothstep(0.24, 0.86, 0.66 * wave + 0.34 * drift + heat * 0.22);
+  float hot = smoothstep(0.38, 0.85, 0.66 * wave + 0.34 * drift + heat * 0.22);
   float seam = smoothstep(0.10, 1.5, energy);
   float core = smoothstep(1.35, 2.9, energy);
   vec3 metal = mix(vec3(0.588,0.255,0.004), vec3(1.0,0.816,0.69), seam);
