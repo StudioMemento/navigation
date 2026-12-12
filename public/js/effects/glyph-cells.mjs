@@ -73,6 +73,8 @@ export class CellField {
     this.viewportUntil = 0;
     this.waveUntil = 0;
     this.onIgnite = null;
+    // Other strata of the same background listen to every glyph that lights up.
+    this.echoes = new Set();
   }
   get count() { return this.cols * this.rows; }
   // A front is still on its way, or its last cells are still falling.
@@ -156,6 +158,7 @@ export class CellField {
     };
     this.active.set(id, cell);
     this.onIgnite?.(id, strength, cell);
+    for (const echo of this.echoes) echo(id, strength, cell, options);
   }
   // Sample a fixed number of points along the expanding front. Cost depends
   // on the interaction, never on the number of pixels or glyphs in the window.

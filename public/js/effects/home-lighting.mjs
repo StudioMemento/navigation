@@ -1,6 +1,7 @@
 import { typeLight, phoneLightBand } from './type-light.mjs';
 import { available } from './surface-targets.mjs';
 import { MEDIA } from '../media.mjs';
+import { GLOW, rimLevel } from './glow-response.mjs';
 
 // The outline and the slider use the same local coordinates. Project the six
 // bevel vertices with the rail's camera; pointer input never measures a moving DOM node.
@@ -123,7 +124,6 @@ export function homeLighting(hub,cards) {
       const {point,half}=phoneLightBand();
       ink.target(point,{band:half,contact:pointer});
     } else ink.target(pointer);
-    const reach=limit(frame ? frame.width*.27 : 150,112,220);
     for (const e of entries.values()) {
       const {card}=e;
       let aim, level=0, engaged=false;
@@ -132,8 +132,11 @@ export function homeLighting(hub,cards) {
         const point=keyboard===card ? {x:cx,y:cy+frame.height*.5-2} : pointer;
         if(point) {
           aim=closestEdge(e.points,point.x,point.y);
-          // A Gaussian shoulder stays visible outside the face without drawing a hard range.
-          level=Math.exp(-2.7*(aim.gap/reach)**2);
+          const ymin0=Math.min(...e.points.map(v=>v.sy)), ymax0=Math.max(...e.points.map(v=>v.sy));
+          const xmin0=Math.min(...e.points.map(v=>v.sx)), xmax0=Math.max(...e.points.map(v=>v.sx));
+          const inside=point.x>=xmin0 && point.x<=xmax0 && point.y>=ymin0 && point.y<=ymax0;
+          // The shared reaction engine: same proximity range and curves as the inner pages.
+          level=rimLevel({inside,gap:aim.gap});
           const isFront=card.dataset.active==='true';
           if(!isFront){
             const ay=aim.y/frame.height;
@@ -156,7 +159,7 @@ export function homeLighting(hub,cards) {
       if(e.lastAim && Math.hypot(aim.x-e.lastAim.x,aim.y-e.lastAim.y)<.8 && aim.tx===e.lastAim.tx && aim.ty===e.lastAim.ty)continue;
       e.lastAim=aim;
       const {x,y,tx,ty}=aim;
-      const spread=limit(frame.width*.28,105,235);
+      const spread=GLOW.radius*.62;
       const offset=spread*(.38+.10*Math.sin(x*.025+y*.013));
       e.main.setAttribute('gradientTransform',matrix(tx,ty,spread,spread*.62,x,y));
       e.echo.setAttribute('gradientTransform',matrix(tx,ty,spread*.36,spread*.25,x+tx*offset,y+ty*offset));

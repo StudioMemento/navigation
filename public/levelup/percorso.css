@@ -15,6 +15,8 @@
 }
 .steps-section[data-stack] .steps-sticky {
   position:sticky;top:0;display:flex;flex-direction:column;justify-content:center;height:100svh;overflow:clip;
+  /* Room on both sides for the rim glow: the cards fill the width, so the clip must not touch them. */
+  margin-inline:calc(-1 * var(--carousel-bleed-inline,36px));padding-inline:var(--carousel-bleed-inline,36px);
 }
 .steps-section[data-stack] .section-heading {margin:0 0 var(--heading-gap);}
 .steps-section[data-stack] .steps-grid {

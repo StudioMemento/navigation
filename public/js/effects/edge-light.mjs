@@ -1,5 +1,7 @@
 import { acceptsLight, available, boxDistance, faceOf, MOVING, outlinePoints, slideOf } from './surface-targets.mjs';
 
+import { GLOW, rimLevel, shimmer } from './glow-response.mjs';
+
 const SVG = 'http://www.w3.org/2000/svg';
 let sequence = 0;
 
@@ -78,8 +80,8 @@ function makeEdge(card, band) {
     card.parentElement.append(holder);
   }
   return {card,face,root,base,band,holder,shape,exterior,blur,bloom,gradient,flashGradient,pulse,animation:null,lastPulse:0,until:0,key:'',timer:0,
-    // Each rim breathes a little differently: its own reach and its own shimmer.
-    seed:Math.random()*1000,reach:.85+.3*Math.random()};
+    // Each rim shimmers on its own phase; reach and curves come from the shared engine.
+    seed:Math.random()*1000};
 }
 
 function align(edge, box) {
@@ -114,7 +116,8 @@ function align(edge, box) {
       edge.bloom.setAttribute(key,value);
     }
     root.setAttribute('viewBox','0 0 '+width+' '+height);
-    const radius=Math.min(620,Math.max(190,Math.min(width,height)*1.3))*edge.reach;
+    // The same spot size on every card and every page (not scaled with the card).
+    const radius=GLOW.radius*width/Math.max(1,box.width);
     if (!edge.band) edge.gradient.setAttribute('r',radius);
     edge.flashGradient.setAttribute('r',Math.min(radius,300));
   }
@@ -122,7 +125,7 @@ function align(edge, box) {
 }
 
 export function edgeLight(cards) {
-  const hintRange = document.documentElement.dataset.mementoNative === 'home' ? 64 : 340;
+  const hintRange = GLOW.hint;
   const live = new Map();
   function drop(edge) {
     clearTimeout(edge.timer);
@@ -148,14 +151,12 @@ export function edgeLight(cards) {
     gradient.setAttribute('cx',aim.x.toFixed(2));gradient.setAttribute('cy',aim.y.toFixed(2));
     return aim.gap;
   }
-  function paint(card,point,box,strength) {
+  function paint(card,point,box,primary,distance) {
     const edge=getEdge(card,box);
     if(!edge)return;
-    const gap=aimAt(edge,box,point,edge.gradient);
-    // Non-linear with the distance from the rim, plus a slow irregular shimmer of its own.
-    const t=performance.now()/1000+edge.seed;
-    const shimmer=.86+.09*Math.sin(t*2.3)+.05*Math.sin(t*5.7+1.3);
-    edge.base.style.opacity=Math.min(1,strength*Math.max(.34,Math.exp(-((gap/430)**1.6)))*shimmer*1.08).toFixed(3);
+    const gap=aimAt(edge,box,point,edge.gradient)*box.width/edge.width;
+    const level=primary ? rimLevel({inside:true,gap}) : rimLevel({inside:false,gap:distance});
+    edge.base.style.opacity=Math.min(1,level*shimmer(performance.now()/1000,edge.seed)*1.08).toFixed(3);
   }
   function finishTargets(next) {
     for (const [card,edge] of live) {
@@ -195,7 +196,7 @@ export function edgeLight(cards) {
       for (const {card,box,distance} of choices.slice(0,3)) {
         next.add(card);
         // Proximity: the rim nearest the cursor starts to glow before the pointer arrives.
-        paint(card,point,box,card === primary ? 1 : .7*(1-distance/hintRange)**2.2);
+        paint(card,point,box,card === primary,distance);
       }
     }
     finishTargets(next);

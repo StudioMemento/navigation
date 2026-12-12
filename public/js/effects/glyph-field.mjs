@@ -1,6 +1,5 @@
 import { CellField, PITCH, WORD, TONE, range, clamp, hash, noise } from './glyph-cells.mjs';
 
-import { homeFold } from './home-glyph-motion.mjs';
 import { MEDIA } from '../media.mjs';
 
 function marginOpacity(distance, margin) {
@@ -16,12 +15,11 @@ const WORD_START = .85, LETTER_DELAY = .09;
 
 // The wall’s quiet lettering, travelling light, pointer trail and occasional decoded word.
 class Backdrop {
-  constructor(field, canvas, layer, home, onWord) {
+  constructor(field, canvas, layer, onWord) {
     this.field = field;
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.layer = layer;
-    this.home = home;
     this.onWord = onWord;
     this.distortion = null;
     this.baseCanvas = document.createElement('canvas');
@@ -48,7 +46,7 @@ class Backdrop {
     this.canvas.style.height = height + 'px';
     this.nextSwell = field.time + range(.8, 1.8);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.mask = new Float32Array(cols);
+    this.mask = field.mask = new Float32Array(cols);
     this.marginCols = [];
     for (let col = 0; col < cols; col++) {
       const x = (col + .5) * PITCH;
@@ -56,12 +54,11 @@ class Backdrop {
       if (this.mask[col] > .12) this.marginCols.push(col);
     }
     this.rate = Math.max(AMBIENT.rate[0], Math.min(AMBIENT.rate[1], this.marginCols.length * (view / PITCH) * AMBIENT.density));
-    if (this.home) this.rate *= .52;
     this.baseCanvas.width = this.canvas.width;
     this.baseCanvas.height = this.canvas.height;
     this.baseCanvas.style.height = this.canvas.style.height;
     this.baseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.drift = Array.from({length:this.home ? 28 : 24}, () => []);
+    this.drift = Array.from({length:26}, () => []);
     this.nextLetter = new Float32Array(count);
     this.period = new Float32Array(count);
     this.ink = new Float32Array(count);
@@ -82,7 +79,7 @@ class Backdrop {
     const f = this.field, tick = Math.floor(f.time * 10);
     if (tick === this.lastDrift) return;
     this.lastDrift = tick;
-    const lanes = this.home ? 1 : 3;
+    const lanes = 2;
     for (let lane = 0; lane < lanes; lane++) {
       for (const id of this.drift[(tick * lanes + lane) % this.drift.length]) {
         const col = id % f.cols, row = Math.floor(id / f.cols);
@@ -152,7 +149,7 @@ class Backdrop {
       const id = field.cellAt(x - ux*back - uy*side, y - uy*back + ux*side);
       const warm = Math.random() < .74;
       field.schedule(id, depth * .12, (.95 - .38*depth) * range(.70,1), {
-        life:'trail', warm, hot:warm && depth < .35, surface:this.home, feed:false, floor:.66
+        life:'trail', warm, hot:warm && depth < .35, surface:false, feed:false, floor:.66
       });
     }
     this.waveTravel = (this.waveTravel || 0) + step;
@@ -160,7 +157,7 @@ class Backdrop {
     this.waveTravel = 0;
     this.lastWave = field.time;
     field.impulse(x,y,{input:true,moving:true,power:.57+.16*speed,
-      reach:Math.min(field.width*.74,radius*1.95),speed:480,surface:this.home,feed:false});
+      reach:Math.min(field.width*.74,radius*1.95),speed:480,surface:false,feed:false});
   }
   decrypt() {
     const field = this.field;
@@ -259,13 +256,9 @@ class Backdrop {
     this.driftLetters();
     this.paintWord();
     if (field.time >= this.nextSwell) {
-      if (this.home) {
-        homeFold(field);
-        this.nextSwell = field.time + range(9,14);
-      } else {
-        this.swell();
-        this.nextSwell = field.time + range(2.6,4.1);
-      }
+      // The same travelling folds on every page, Home included.
+      this.swell();
+      this.nextSwell = field.time + range(3.2,5.4);
     }
     for (let n = (this.rate || AMBIENT.rate[0]) * dt; n > 0; n--) if (Math.random() < n) this.glitch();
     if (field.time >= this.wordAt) {this.decrypt(); this.wordAt = field.time + range(16, 30) + 3;}
@@ -339,10 +332,8 @@ export function mountGlyphField(layer) {
     if (!backdrop) {
       const canvas = layer.querySelector('canvas');
       if (!canvas.getContext('2d')) return;
-      backdrop = new Backdrop(field, canvas, layer, home, (x, y) => {
-        if (home) viewportWave(x, y, false);
-        else field.impulse(x, y, {quiet:true, warm:false, power:.35, reach:700});
-      });
+      // Once decoded, the word sets off a small chain reaction through the strata.
+      backdrop = new Backdrop(field, canvas, layer, (x, y) => emit('press', x, y, {power:.34}));
       field.renderers.unshift(backdrop);
     }
     if (sizeKey !== key || !layer.hasAttribute('data-live')) {
@@ -357,31 +348,28 @@ export function mountGlyphField(layer) {
   function requestResize() { if (!resizing) resizing = requestAnimationFrame(resize); }
   function sync() { if (still()) rest(); else if (halted()) stop(); else start(); }
   function changePolicy() { if (still()) rest(); else resize(); }
-  function viewportWave(x, y, fromTouch) {
-    emit('impulse', x, y, {input:fromTouch, surface:true, feed:false});
-    homeFold(field,{x,y},fromTouch);
-  }
   function impulse(x, y, options = {}) {
     if (halted()) return false;
     if (!backdrop) {
       if(options.input) {pending.push([x,y,options]);if(pending.length>3)pending.shift();}
       return false;
     }
-    if (home && options.intro) {
-      homeFold(field);
-      backdrop.nextSwell = field.time + range(9,14);
+    // Opening a page: a fold of grey glyphs crosses the wall, the same on every page.
+    if (options.intro) {
+      backdrop.swell();
+      backdrop.nextSwell = field.time + range(4,6);
       start();
       return true;
     }
     const now=performance.now();
     // A tap inside the 3D Studio can also report a model-edge reflection during the same input.
     if(options.input) {
-      if(now-lastInput < (home ? 150 : 60)) return false;
+      if(now-lastInput < 90) return false;
       lastInput=now;
       if (!options.moving) {
-        if (home) viewportWave(x, y, true);
-        // A press starts the chain reaction of the strata (neon-depth.mjs), not a ring of its own.
-        else emit('press', x, y, {touch:!!options.touch});
+        // A press starts the chain reaction of the strata (neon-depth.mjs) on every page.
+        emit('impulse', x, y, {input:true, surface:false, feed:false});
+        emit('press', x, y, {touch:!!options.touch});
         clearTimeout(timer);
         cancelAnimationFrame(frame);
         frame = 0;
@@ -391,12 +379,18 @@ export function mountGlyphField(layer) {
     }
     else if(options.feed===undefined && now-lastInput<95)return false;
     emit('impulse', x, y, options);
+    // Every other impulse (a card entering on scroll…) is a softer chain reaction, not a ring.
+    if (!options.cells) {
+      emit('press', x, y, {power:.3 * clamp(options.power ?? 1)});
+      start();
+      return true;
+    }
     const sent = field.impulse(x, y, options);
     start();
     return sent;
   }
   atlas.onload = resize;
-  atlas.src = home ? '/navigation/home-glyph-atlas.svg' : '/navigation/glyph-atlas.svg';
+  atlas.src = '/navigation/glyph-atlas.svg';
   for (const query of [motion, forced, coarse]) {
     if (query.addEventListener) query.addEventListener('change', changePolicy);
     else query.addListener(changePolicy);
@@ -443,6 +437,8 @@ export function mountGlyphField(layer) {
       field.renderers.push(renderer);
       if (field.cols) renderer.resize(field);
     },
-    on(name, listener) { listeners[name].add(listener); }
+    on(name, listener) { listeners[name].add(listener); },
+    // Easter egg: decode the word now.
+    word() { if (backdrop && !halted()) { backdrop.decrypt(); start(); } }
   };
 }

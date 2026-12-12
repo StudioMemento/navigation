@@ -2,7 +2,7 @@
 @property --mm-warm {syntax:'<number>';inherits:false;initial-value:0;}
 html[data-memento-native] {
   /* Carousels keep this much room above and below the cards so the rim glow is never cut flat. */
-  --carousel-bleed-top:36px;--carousel-bleed-bottom:36px;
+  --carousel-bleed-top:36px;--carousel-bleed-bottom:36px;--carousel-bleed-inline:36px;
   --mm-rail:min(320px,calc(100vw - 40px));
   --mm-nav-plate:40px;
   --mm-nav-gap:calc((var(--mm-rail) - 5 * var(--mm-nav-plate)) / 4);
@@ -54,7 +54,7 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
   --c:6px;--lang-cut:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));
   position:fixed;z-index:var(--z-chrome-top);top:calc(max(16px,env(safe-area-inset-top,0px)) + 44px);left:50%;
   transform:translate(-50%,var(--lang-shift,0px));opacity:var(--lang-fade,1);
-  display:flex;align-items:center;gap:0;margin:0;padding:1px;clip-path:var(--lang-cut);
+  display:flex;align-items:center;gap:6px;margin:0;padding:5px 9px;clip-path:var(--lang-cut);
   background:color-mix(in srgb,var(--color-ground) 40%,transparent);
 }
 .mm-lang::before {
@@ -65,7 +65,7 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 }
 .mm-lang[data-away] {visibility:hidden;pointer-events:none;}
 .mm-lang-link {
-  --c:4px;position:relative;display:grid;place-items:center;min-width:28px;height:18px;padding:0 4px;box-sizing:border-box;
+  --c:4px;position:relative;display:grid;place-items:center;min-width:30px;height:20px;padding:0 5px;box-sizing:border-box;
   clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));
   font:var(--weight-book) 9px/1 var(--mm-font,inherit);letter-spacing:.28em;text-indent:.28em;color:color-mix(in srgb,var(--color-ink) 42%,transparent);text-decoration:none;
   transition:color var(--dur-fast) ease,background-color var(--dur-fast) ease;touch-action:manipulation;
@@ -147,7 +147,7 @@ html[data-memento-native] body { isolation:isolate; position:relative; min-heigh
 .mm-nav-label {
   /* Capitals, small and spaced, never wider than the plate above (PORTFOLIO is the longest). */
   position:absolute;top:calc(50% + var(--plate-size) / 2 + 6px);left:50%;transform:translateX(-50%);
-  font:var(--weight-medium) calc(var(--plate-size) * var(--nav-label-scale,.15))/1 var(--font-sans);letter-spacing:.1em;text-indent:.1em;
+  font:var(--weight-medium) calc(var(--plate-size) * var(--nav-label-scale,.17))/1 var(--font-sans);letter-spacing:.17em;text-indent:.17em;
   text-transform:uppercase;white-space:nowrap;color:var(--color-ink);
   text-shadow:0 1px 3px #000,0 0 8px #000;opacity:0;transition:opacity var(--dur-fast) ease;pointer-events:none;
 }

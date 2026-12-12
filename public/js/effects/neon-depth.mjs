@@ -1,23 +1,19 @@
 import { PITCH, clamp, hash, noise } from './glyph-cells.mjs';
 import { MEDIA } from '../media.mjs';
 
-// One background, several strata. Stratum 0 is the wall of letters itself (the shared
-// cell field: its glyphs decode and settle on their own letter); strata 1 and 2 are
-// deeper grids of the same glyphs drawn behind it, larger and softer. Nothing drifts
-// and nothing follows the pointer with parallax.
-// - Hover: an irregular patch around the cursor. Its outline is shaped by slow noise
-//   (never a disc), the falloff is curved and each cell has its own threshold, so the
-//   strata wake up unevenly, with a slow local ripple running through them.
-// - Click / tap: a chain reaction. A few cells ignite, each one ignites some random
-//   neighbours a moment later, sometimes on another stratum, getting fainter at every step.
-const DEEP = [
-  {pitch:PITCH * 1.5, size:.6, halo:.6, offset:.31, gain:.7},
-  {pitch:PITCH * 2.25, size:.58, halo:.9, offset:.67, gain:.45}
-];
-const HOVER = {radius:[110, 160, 220], ripple:44};
-const CHAIN = {seeds:5, power:.5, decay:.8, generations:9, branch:[1, 3], step:[.05, .13], hop:.22};
-const FADE = 1.5;
+// One background: a single combination of glyphs on one lattice, spread over three
+// strata. Stratum 0 is the wall of letters (the shared cell field). The empty places
+// of the same lattice belong to two deeper strata, drawn behind the wall: smaller,
+// softer, with a wider halo. No glyph overlaps another and nothing moves with parallax.
+// Every reaction (hover, click/tap, impulses, folds, ambient runs, the decoded word,
+// the easter egg) runs through all strata in the same way, on every page, and fades
+// towards the content with the wall's own margin mask.
+const DEPTH = [null, {size:.8, gain:.82, halo:.55, fade:1.5, reach:1.18}, {size:.56, gain:.55, halo:.9, fade:2.1, reach:1.38}];
+const HOVER = {radius:[120, 175], ripple:46};
+const CHAIN = {seeds:5, decay:.8, generations:9, branch:[1, 3], step:[.05, .14]};
+const ECHO = {swell:.32, wave:.28, ambient:.22, word:.5, trail:0};
 const TONE = {warm:0, hot:1};
+const EGG = 'memento';
 
 export function mountNeonDepth(handle, layer) {
   const field = handle.cells;
@@ -28,10 +24,11 @@ export function mountNeonDepth(handle, layer) {
   layer.prepend(canvas);
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  let width = 0, height = 0, dpr = 1, slot = 0, glow = null, timer = 0, last = 0, time = 0;
+  let width = 0, height = 0, dpr = 1, slot = 0, glow = null, timer = 0, last = 0, time = 0, count = 0;
+  let depth = null, level = null, letter = null, next = null;
+  const live = new Set();
   const pointer = {x:0, y:0, on:false, energy:0, seed:Math.random() * 100, moved:0};
-  const queue = [];           // pending links of chain reactions
-  let grids = [];
+  const queue = [];
 
   function resize() {
     if (!field.sprites || !field.cols) return;
@@ -48,112 +45,115 @@ export function mountNeonDepth(handle, layer) {
     g.shadowBlur = slot * .5;
     for (let l = 0; l < 5; l++) g.drawImage(field.sprites, l * slot, TONE.warm * slot, slot, slot, l * (slot + 2 * pad) + pad, pad, slot, slot);
     glow.pad = pad;
-    grids = (coarse.matches ? DEEP.slice(0, 1) : DEEP).map((spec, index) => {
-      const cols = Math.ceil(width / spec.pitch) + 1, rows = Math.ceil(height / spec.pitch) + 1, count = cols * rows;
-      const letter = new Int8Array(count);
-      for (let id = 0; id < count; id++) letter[id] = Math.floor(hash(id, 31 + index) * 5);
-      return {...spec, index:index + 1, cols, rows, level:new Float32Array(count), letter, next:new Float32Array(count), live:new Set()};
-    });
-    queue.length = 0;
+    count = field.count;
+    // Each empty place of the wall belongs to a deeper stratum; a few stay void so the structure breathes.
+    depth = new Uint8Array(count); level = new Float32Array(count); letter = new Int8Array(count); next = new Float32Array(count);
+    for (let id = 0; id < count; id++) {
+      if (field.base[id] >= 0 || hash(id, 29) > .82) continue;
+      depth[id] = coarse.matches || hash(id, 23) < .58 ? 1 : 2;
+      letter[id] = Math.floor(hash(id, 31) * 5);
+    }
+    live.clear(); queue.length = 0;
     ctx.clearRect(0, 0, width, height);
   }
+  const mask = id => field.mask ? field.mask[id % field.cols] : 1;
+  const stratum = id => field.base[id] >= 0 ? 0 : depth[id] ? depth[id] : -1;
 
-  // Strata share one addressing: stratum 0 is the wall (the field's own cells).
-  const strata = () => grids.length + 1;
-  const geometry = s => s === 0 ? {pitch:PITCH, ox:0, oy:0, cols:field.cols, rows:field.rows}
-    : {pitch:grids[s - 1].pitch, ox:grids[s - 1].offset * grids[s - 1].pitch, oy:grids[s - 1].offset * .6 * grids[s - 1].pitch, cols:grids[s - 1].cols, rows:grids[s - 1].rows};
-  function cellAt(s, x, y) {
-    const {pitch, ox, oy, cols, rows} = geometry(s);
-    const c = Math.floor((x - ox) / pitch), r = Math.floor((y - oy) / pitch);
-    return c < 0 || r < 0 || c >= cols || r >= rows ? -1 : r * cols + c;
-  }
-  function centre(s, id) {
-    const {pitch, ox, oy, cols} = geometry(s), c = id % cols;
-    return {x:ox + (c + .5) * pitch, y:oy + ((id - c) / cols + .5) * pitch};
-  }
-  function light(s, id, value) {
-    if (id < 0 || value < .03) return;
+  function light(id, value) {
+    if (id < 0 || id >= count || value < .03) return;
+    const s = stratum(id);
+    if (s < 0) return;
     if (s === 0) {
-      if (field.base[id] < 0 || field.active.has(id)) return;
-      field.schedule(id, 0, Math.min(1, value), {life:'trail', warm:true, hot:value > .55, surface:false, feed:false, floor:.7});
+      if (field.active.has(id)) return;
+      // floor 0: the wall's margin mask fades the light towards the content, as for the deep strata.
+      field.schedule(id, 0, Math.min(1, value), {life:'trail', warm:true, hot:value > .55, surface:false, feed:false, floor:0, echo:false});
       handle.wake();
       return;
     }
-    const grid = grids[s - 1];
-    if (!grid || value <= grid.level[id]) return;
-    if (grid.level[id] < .05) grid.next[id] = time;
-    grid.level[id] = Math.min(1, value);
-    grid.live.add(id);
+    value *= DEPTH[s].gain;
+    if (value <= level[id]) return;
+    if (level[id] < .05) next[id] = time;
+    level[id] = Math.min(1, value);
+    live.add(id);
   }
 
-  // Hover: an irregular, breathing patch, different on every stratum.
+  // Hover: an irregular, breathing patch. Its outline follows slow noise (never a disc),
+  // the falloff is curved, each glyph has its own random threshold and deeper strata reach further.
   function hover(dt) {
     const e = pointer.energy;
     if (e <= 0) return;
-    for (let s = 0; s < strata(); s++) {
-      const base = HOVER.radius[s], {pitch, ox, oy} = geometry(s), reach = base * 1.35;
-      const c0 = Math.floor((pointer.x - reach - ox) / pitch), c1 = Math.ceil((pointer.x + reach - ox) / pitch);
-      const r0 = Math.floor((pointer.y - reach - oy) / pitch), r1 = Math.ceil((pointer.y + reach - oy) / pitch);
-      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
-        const id = cellAt(s, ox + (c + .5) * pitch, oy + (r + .5) * pitch);
-        if (id < 0) continue;
-        const p = centre(s, id), dx = p.x - pointer.x, dy = p.y - pointer.y, d = Math.hypot(dx, dy);
-        const angle = Math.atan2(dy, dx);
-        // Outline: low-frequency noise around the angle, moving slowly with time.
-        const shape = noise(Math.cos(angle) * 1.6 + time * .35 + pointer.seed, Math.sin(angle) * 1.6 + s * 7.3, 11 + s);
-        const radius = base * (.38 + .95 * shape);
-        const t = d / radius;
-        if (t >= 1) continue;
-        // Curved falloff, a per-cell threshold that changes every few tenths of a second, and a slow ripple.
-        const fall = Math.pow(1 - t * t, 1.8);
-        const chance = hash(id, Math.floor(time * 3.3) + 97 * s);
-        if (chance > .25 + .7 * fall) continue;
-        const ripple = .6 + .4 * Math.cos(d / HOVER.ripple * 6.283 - time * 2.4 - s);
-        const value = fall * ripple * e * (s === 0 ? .62 : grids[s - 1].gain);
-        if (s === 0) { if (Math.random() < dt * 5 * fall) light(0, id, value); }
-        else light(s, id, value);
-      }
+    const base = HOVER.radius[coarse.matches ? 0 : 1], reach = base * 1.35 * DEPTH[2].reach;
+    const c0 = Math.max(0, Math.floor((pointer.x - reach) / PITCH)), c1 = Math.min(field.cols - 1, Math.ceil((pointer.x + reach) / PITCH));
+    const r0 = Math.max(0, Math.floor((pointer.y - reach) / PITCH)), r1 = Math.min(field.rows - 1, Math.ceil((pointer.y + reach) / PITCH));
+    const beat = Math.floor(time * 3.3);
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      const id = r * field.cols + c, s = stratum(id);
+      if (s < 0) continue;
+      const dx = (c + .5) * PITCH - pointer.x, dy = (r + .5) * PITCH - pointer.y, d = Math.hypot(dx, dy);
+      const angle = Math.atan2(dy, dx);
+      const shape = noise(Math.cos(angle) * 1.6 + time * .35 + pointer.seed, Math.sin(angle) * 1.6 + s * 2.1, 11);
+      const t = d / (base * (s ? DEPTH[s].reach : 1) * (.36 + .95 * shape));
+      if (t >= 1) continue;
+      const fall = Math.pow(1 - t * t, 1.8);
+      if (hash(id, beat + 97 * s) > .22 + .7 * fall) continue;
+      const ripple = .6 + .4 * Math.cos(d / HOVER.ripple * 6.283 - time * 2.4 - s * .9);
+      const value = fall * ripple * e;
+      if (s === 0) { if (Math.random() < dt * 7 * fall) light(id, value * .9); }
+      else light(id, value);
     }
   }
-  // Click / tap: the first sparks of a chain reaction.
-  function ignite(x, y, power) {
-    const visited = new Set();
+
+  // A chain reaction: each glyph lights a few random neighbours a moment later, on any stratum, fainter each time.
+  function spark(id, power, spread = 3) {
+    const visited = new Set(), c = id % field.cols, r = (id - c) / field.cols;
     for (let i = 0; i < CHAIN.seeds; i++) {
-      const s = Math.floor(Math.random() * strata()), a = Math.random() * 6.283, d = Math.random() * 26;
-      const id = cellAt(s, x + Math.cos(a) * d, y + Math.sin(a) * d);
-      if (id >= 0) queue.push({t:time + Math.random() * .06, s, id, level:power * (.8 + .2 * Math.random()), gen:0, visited});
+      const cc = c + Math.round((Math.random() * 2 - 1) * spread), rr = r + Math.round((Math.random() * 2 - 1) * spread);
+      if (cc < 0 || rr < 0 || cc >= field.cols || rr >= field.rows) continue;
+      queue.push({t:time + Math.random() * .08, id:rr * field.cols + cc, level:power * (.8 + .2 * Math.random()), gen:0, visited});
     }
+    wake();
   }
+  function ignite(x, y, power) { const id = field.cellAt(x, y); if (id >= 0) spark(id, power); }
   function react() {
     for (let i = queue.length - 1; i >= 0; i--) {
       const link = queue[i];
       if (link.t > time) continue;
       queue.splice(i, 1);
-      const key = link.s + ':' + link.id;
-      if (link.visited.has(key)) continue;
-      link.visited.add(key);
-      light(link.s, link.id, link.level);
+      if (link.visited.has(link.id)) continue;
+      link.visited.add(link.id);
+      light(link.id, link.level);
       if (link.gen >= CHAIN.generations || link.level < .06) continue;
+      const c = link.id % field.cols, r = (link.id - c) / field.cols;
       const n = CHAIN.branch[0] + Math.floor(Math.random() * (CHAIN.branch[1] - CHAIN.branch[0] + 1));
-      const {pitch} = geometry(link.s), from = centre(link.s, link.id);
       for (let k = 0; k < n; k++) {
-        // Mostly a neighbour on the same stratum; sometimes a jump to a cell of another one.
-        const s = Math.random() < CHAIN.hop ? Math.floor(Math.random() * strata()) : link.s;
-        const a = Math.random() * 6.283, step = pitch * (1 + Math.random() * 1.2);
-        const id = cellAt(s, from.x + Math.cos(a) * step, from.y + Math.sin(a) * step);
-        if (id < 0) continue;
-        queue.push({t:time + CHAIN.step[0] + Math.random() * (CHAIN.step[1] - CHAIN.step[0]), s, id,
+        const a = Math.random() * 6.283, step = 1 + Math.random() * 1.6;
+        const cc = c + Math.round(Math.cos(a) * step), rr = r + Math.round(Math.sin(a) * step);
+        if (cc < 0 || rr < 0 || cc >= field.cols || rr >= field.rows) continue;
+        queue.push({t:time + CHAIN.step[0] + Math.random() * (CHAIN.step[1] - CHAIN.step[0]), id:rr * field.cols + cc,
           level:link.level * CHAIN.decay * (.75 + .3 * Math.random()), gen:link.gen + 1, visited:link.visited});
       }
     }
     if (queue.length > 900) queue.splice(0, queue.length - 900);
   }
+  // Whatever lights the wall (folds, waves, ambient runs, the word) resonates in the strata behind it.
+  field.echoes.add((id, strength, cell, options) => {
+    if (!depth || options.echo === false) return;
+    const share = ECHO[cell.life] ?? .2;
+    if (!share || Math.random() > share) return;
+    const c = id % field.cols, r = (id - c) / field.cols;
+    for (let k = 0; k < 2; k++) {
+      const cc = c + Math.round((Math.random() * 2 - 1) * 2), rr = r + Math.round((Math.random() * 2 - 1) * 2);
+      if (cc < 0 || rr < 0 || cc >= field.cols || rr >= field.rows) continue;
+      queue.push({t:time + .04 + Math.random() * .25, id:rr * field.cols + cc, level:strength * (.45 + .4 * Math.random()), gen:CHAIN.generations, visited:new Set()});
+    }
+    wake();
+  });
+
   function frame() {
     timer = 0;
     if (motion.matches || handle.blocked || !glow) { last = 0; return; }
     const now = performance.now(), dt = last ? Math.min(.1, (now - last) / 1000) : 0;
     last = now; time += dt;
-    // The patch lives while the pointer is in the window, and rests once it has been still for a few seconds.
     const present = pointer.on && now - pointer.moved < 3000;
     pointer.energy = present ? Math.min(1, pointer.energy + dt * 2.5) : Math.max(0, pointer.energy - dt * 1.4);
     hover(dt);
@@ -161,26 +161,25 @@ export function mountNeonDepth(handle, layer) {
     ctx.clearRect(0, 0, width, height);
     ctx.globalCompositeOperation = 'lighter';
     let busy = present || pointer.energy > 0 || queue.length > 0;
-    for (let g = grids.length - 1; g >= 0; g--) {
-      const grid = grids[g], p = grid.pitch, ox = grid.offset * p, oy = grid.offset * .6 * p, size = p * grid.size;
-      const halo = size * (1 + 2 * glow.pad / slot), hs = slot + 2 * glow.pad;
-      for (const id of grid.live) {
-        const level = grid.level[id] * Math.exp(-dt / (FADE * (.8 + .3 * g)));
-        if (level < .015) { grid.level[id] = 0; grid.live.delete(id); continue; }
-        grid.level[id] = level;
-        busy = true;
-        if (time >= grid.next[id] && level > .18) {
-          grid.letter[id] = (grid.letter[id] + 1 + Math.floor(Math.random() * 4)) % 5;
-          grid.next[id] = time + .1 + Math.random() * .4 + (1 - level) * .7;
-        }
-        const col = id % grid.cols, row = (id - col) / grid.cols;
-        const x = ox + (col + .5) * p, y = oy + (row + .5) * p;
-        const a = clamp(level * (1 - .1 * Math.random()));
-        ctx.globalAlpha = clamp(a * grid.halo * .65);
-        ctx.drawImage(glow, grid.letter[id] * hs, 0, hs, hs, x - halo / 2, y - halo / 2, halo, halo);
-        ctx.globalAlpha = clamp(a * (.95 - g * .25));
-        ctx.drawImage(field.sprites, grid.letter[id] * slot, (level > .7 ? TONE.hot : TONE.warm) * slot, slot, slot, x - size / 2, y - size / 2, size, size);
+    const hs = slot + 2 * glow.pad;
+    for (const id of live) {
+      const s = depth[id], spec = DEPTH[s];
+      const value = level[id] * Math.exp(-dt / spec.fade);
+      if (value < .012) { level[id] = 0; live.delete(id); continue; }
+      level[id] = value;
+      busy = true;
+      if (time >= next[id] && value > .16) {
+        letter[id] = (letter[id] + 1 + Math.floor(Math.random() * 4)) % 5;
+        next[id] = time + .1 + Math.random() * .4 + (1 - value) * .7;
       }
+      const a = clamp(value * mask(id) * (1 - .1 * Math.random()));
+      if (a < .01) continue;
+      const col = id % field.cols, row = (id - col) / field.cols;
+      const x = (col + .5) * PITCH, y = (row + .5) * PITCH, size = PITCH * spec.size, halo = size * (1 + 2 * glow.pad / slot);
+      ctx.globalAlpha = clamp(a * spec.halo * .7);
+      ctx.drawImage(glow, letter[id] * hs, 0, hs, hs, x - halo / 2, y - halo / 2, halo, halo);
+      ctx.globalAlpha = a;
+      ctx.drawImage(field.sprites, letter[id] * slot, (value > .62 ? TONE.hot : TONE.warm) * slot, slot, slot, x - size / 2, y - size / 2, size, size);
     }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
@@ -189,10 +188,32 @@ export function mountNeonDepth(handle, layer) {
   function schedule() { if (!timer) timer = setTimeout(() => requestAnimationFrame(frame), 1000 / (coarse.matches ? 24 : 40) - 4); }
   function wake() { if (!motion.matches && glow) schedule(); }
 
+  // Easter egg: type "memento", or tap five times quickly. The word decodes and the whole margin reacts.
+  function egg() {
+    if (!depth) return;
+    handle.word?.();
+    for (let i = 0; i < 6; i++) {
+      const side = i % 2 ? field.width - Math.random() * field.width * .16 : Math.random() * field.width * .16;
+      ignite(side, (i + .5) / 6 * height + (Math.random() - .5) * 60, .8);
+    }
+  }
+  let typed = '', taps = [];
+  document.addEventListener('keydown', event => {
+    if (event.target?.closest?.('input,textarea,select,[contenteditable]') || event.key.length !== 1) return;
+    typed = (typed + event.key.toLowerCase()).slice(-EGG.length);
+    if (typed === EGG) { typed = ''; egg(); }
+  });
+
   handle.on('ready', () => { resize(); wake(); });
   if (handle.ready) resize();
-  // The wall forwards presses here instead of drawing its own ring.
-  handle.on('press', (x, y, {touch}) => { ignite(x, y, CHAIN.power * (touch ? .9 : 1)); wake(); });
+  handle.on('press', (x, y, {touch, power} = {}) => {
+    if (power === undefined) {
+      const now = performance.now();
+      taps = taps.filter(t => now - t < 2200); taps.push(now);
+      if (taps.length >= 5) { taps = []; egg(); return; }
+    }
+    ignite(x, y, power ?? (touch ? .45 : .5));
+  });
   const move = event => {
     if (event.isPrimary === false) return;
     if (event.pointerType === 'touch' && !event.buttons) return;
