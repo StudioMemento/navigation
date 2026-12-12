@@ -1,6 +1,5 @@
 import { CellField, PITCH, WORD, TONE, range, clamp, hash, noise } from './glyph-cells.mjs';
 
-import { GlyphDistortion } from './glyph-distortion.mjs';
 import { homeFold } from './home-glyph-motion.mjs';
 import { MEDIA } from '../media.mjs';
 
@@ -284,7 +283,7 @@ export function mountGlyphField(layer) {
   let pointer = null, motionSample = null, nextMotionAt = 0;
   const pending=[];
   let lastInput=-Infinity, lateFrames=0;
-  const listeners = {ready:new Set(), impulse:new Set()};
+  const listeners = {ready:new Set(), impulse:new Set(), press:new Set()};
   const emit = (name, ...args) => { for (const listener of listeners[name]) listener(...args); };
   const still = () => motion.matches || forced.matches;
   let movingDeck = false;
@@ -317,10 +316,8 @@ export function mountGlyphField(layer) {
     const dt = Math.max(0,Math.min(.25,elapsed / 1000));
     previous = now;
     const started = performance.now();
-    if (motionSample && now >= nextMotionAt) {
-      backdrop.trail(motionSample,dt);
-      motionSample = null;
-    }
+    // The pointer's light on the wall is drawn by the strata of neon-depth.mjs (one background).
+    motionSample = null;
     field.step(dt,saveData ? null : () => backdrop.before(dt));
     backdrop.distortion?.paint(home ? field.time * 1000 : now);
     // Reserve time for scrolling and card transforms on a busy device.
@@ -383,11 +380,8 @@ export function mountGlyphField(layer) {
       lastInput=now;
       if (!options.moving) {
         if (home) viewportWave(x, y, true);
-        else {
-          backdrop.distortion ??= new GlyphDistortion(layer, field);
-          backdrop.distortion.press(x, y, now);
-          field.impulse(x,y,{input:true,warm:true,surface:false,feed:false,power:.65,reach:Math.min(420,field.width*.65)});
-        }
+        // A press starts the chain reaction of the strata (neon-depth.mjs), not a ring of its own.
+        else emit('press', x, y, {touch:!!options.touch});
         clearTimeout(timer);
         cancelAnimationFrame(frame);
         frame = 0;
