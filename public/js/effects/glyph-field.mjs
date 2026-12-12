@@ -271,6 +271,9 @@ export function mountGlyphField(layer) {
   const atlas = new Image();
   const field = new CellField(atlas);
   const home = document.documentElement.dataset.mementoNative === 'home';
+  // The wall's own canvas, taken before anything else is added to the layer.
+  const wallCanvas = layer.querySelector('canvas');
+  const tickers = new Set();
   field.ground = getComputedStyle(document.documentElement).getPropertyValue('--ground').trim() || '#090909';
   let backdrop = null, timer = 0, frame = 0, resizing = 0, previous = 0, sizeKey = '';
   let pointer = null, motionSample = null, nextMotionAt = 0;
@@ -311,7 +314,8 @@ export function mountGlyphField(layer) {
     const started = performance.now();
     // The pointer's light on the wall is drawn by the strata of neon-depth.mjs (one background).
     motionSample = null;
-    field.step(dt,saveData ? null : () => backdrop.before(dt));
+    // One clock for the whole background: the reactions (neon-depth.mjs) run inside the wall's tick.
+    field.step(dt,saveData ? null : () => {backdrop.before(dt); for (const ticker of tickers) ticker(dt);});
     backdrop.distortion?.paint(home ? field.time * 1000 : now);
     // Reserve time for scrolling and card transforms on a busy device.
     if (performance.now() - started > 11) nextMotionAt = now + 60;
@@ -330,8 +334,8 @@ export function mountGlyphField(layer) {
     const dpr = Math.max(1, Math.min(devicePixelRatio || 1, coarse.matches ? 1.5 : 2, Math.sqrt(6e6 / area)));
     const key = [width, view, dpr.toFixed(2)].join('/');
     if (!backdrop) {
-      const canvas = layer.querySelector('canvas');
-      if (!canvas.getContext('2d')) return;
+      const canvas = wallCanvas;
+      if (!canvas?.getContext('2d')) return;
       // Once decoded, the word sets off a small chain reaction through the strata.
       backdrop = new Backdrop(field, canvas, layer, (x, y) => emit('press', x, y, {power:.34}));
       field.renderers.unshift(backdrop);
@@ -438,6 +442,7 @@ export function mountGlyphField(layer) {
       if (field.cols) renderer.resize(field);
     },
     on(name, listener) { listeners[name].add(listener); },
+    tick(listener) { tickers.add(listener); },
     // Easter egg: decode the word now.
     word() { if (backdrop && !halted()) { backdrop.decrypt(); start(); } }
   };
