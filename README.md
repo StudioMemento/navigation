@@ -1,14 +1,23 @@
-# Memento Design Studio · DEF15
+# Memento Design Studio · DEF16
 
 Il progetto contiene il sito statico per Vercel. La build parte da `public/` e genera la cartella di pubblicazione `dist/`.
 
-## Navigazione e interazioni · DEF15
+## Navigazione e interazioni · DEF16
+
+- In Servizi i sei domini hanno altezza minima di una schermata stabile (`100svh`). La distanza interna tra titolo, immagine e indicatori resta indipendente da quella fra le sezioni. Su telefono i due titoli del catalogo sono sempre su due righe.
+- Le misure dei titoli usano il font Inter del sito e tengono conto dello spazio necessario a dipingere anche l’ultima lettera. Il calcolo si aggiorna al caricamento del font e al cambio di larghezza.
+- In Home la foto e il titolo condividono la stessa maschera. Sui telefoni il movimento viene calcolato una volta per fotogramma, con la stessa geometria di piega su WebKit e Chromium. Dopo il caricamento delle foto visibili, le altre due vengono preparate a bassa priorità se il risparmio dati è disattivato.
+- Sui dispositivi touch la luce diffusa del bordo viene disegnata una volta per sagoma. Durante lo scorrimento variano la posizione della maschera e l’intensità.
+- La X dei Servizi mantiene un tratto neutro, anche al focus. La X nel dettaglio Portfolio si trova sopra il titolo, sul margine destro del contenuto. Scorrendo resta sotto il marchio.
+- Il passaggio luminoso di Ready to Start attraversa una griglia fissa. Il ciclo automatico dura 7,8 secondi inclusa la pausa. A riposo il puntatore e il focus da tastiera avviano un passaggio più rapido. L’effetto si ferma fuori campo e con la preferenza di movimento ridotto.
+
+## Funzioni conservate dalla DEF15
 
 - Durante lo swipe in Home, la parete di glifi conserva l’ultimo fotogramma. Il colore della foto, l’ombra e la luce seguono la stessa rotazione. Sui telefoni il bordo misura 1,12 px. Il focus raggiunge anche le righe adiacenti con circa un terzo dell’intensità.
 - La prossimità del puntatore tiene conto delle card laterali. Nella galleria del Portfolio ogni piega ha un’ombra di contatto. Le etichette della barra restano visibili e l’ultima voce è START in entrambe le lingue.
-- Tutte le sezioni Servizi usano `--catalogue-gap` per titoli, griglia e indicatori. Il popup divide l’altezza disponibile fra tre pannelli e quattro spazi uguali, oltre alle aree di sicurezza. Sui telefoni in orizzontale il testo si dispone su due colonne.
+- Le distanze interne di Servizi usano `--catalogue-gap` per titoli, griglia e indicatori. Il popup divide l’altezza disponibile fra tre pannelli e quattro spazi uguali, oltre alle aree di sicurezza. Sui telefoni in orizzontale il testo si dispone su due colonne.
 - Vision ha formato 21∶9. Ogni `vision.copy` in `public/projects/dati/` contiene tre righe separate da `\n`. Anche la traduzione in `i18n/en/projects.json` conserva i due a capo. La build controlla il numero di righe.
-- Ready to Start usa lo shader della DEF13 a velocità ridotta e una scia sfumata su una trama di piccoli quadrati. Il ciclo dura 7,8 secondi inclusa la pausa. La preferenza di movimento ridotto disattiva il passaggio. La freccia esterna a destra fa parte dello stesso link.
+- Il bordo di Ready to Start usa lo shader della DEF13 a velocità ridotta. La freccia esterna a destra fa parte dello stesso link.
 - Le variabili `--chevron-nav-size` e `--chevron-nav-gap` in `public/visuals.css` regolano le frecce. Lo spazio del selettore IT/EN dipende da `--memento-safe-top` in `public/site.css`.
 
 ## Avvio locale

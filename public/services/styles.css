@@ -160,8 +160,16 @@ section[id] {scroll-margin-top:24px;}
   --slide-width:var(--page-content);
 }
 .category-section {
-  display:flex;
-  flex-direction:column;padding-block:clamp(48px, 6vw, 100px);
+  /* A domain owns one stable screen, even as the browser bars retract.
+     The title, slide and dots stay together. Short screens can grow. */
+  display:flex;flex-direction:column;justify-content:center;
+  min-height:100vh;min-height:100svh;
+  padding-block:max(46px,calc(var(--brand-top) + 32px)) var(--memento-safe-bottom);
+  scroll-margin-block-start:0;
+}
+.category-section > * {flex:none;}
+@media (--short-landscape) {
+  .category-section {padding-block:32px 48px;}
 }
 .category-heading {--section-width:var(--slide-width);}
 html[data-overlay-open='true'] {overflow:hidden;overscroll-behavior:none;}
@@ -305,13 +313,15 @@ dialog {color:var(--ink);overscroll-behavior:contain;}
 
 #memento-catalogo {--catalogue-gap:clamp(12px,calc(var(--page-content) * .018),24px);}
 .catalogue-group .mm-section-title {--spread-ratio:1.42;}
+@media (--phone), (--short-landscape) and (pointer:coarse) {
+  .catalogue-group .mm-section-title {--spread-rows:2;}
+  .catalogue-group .mm-section-title:not([data-spread-lines]) {
+    font-size:14.5cqw;word-spacing:100vw;line-height:1.16;
+  }
+}
 #memento-catalogo .mm-section-title {--section-title-gap:var(--catalogue-gap);}
 #memento-catalogo .carousel-controls {margin-block-start:calc(var(--catalogue-gap) - 19px);pointer-events:none;}
 #memento-catalogo .carousel-controls button {pointer-events:auto;}
-/* Measure from the visible diamond, without shrinking its touch target. */
-.category-section {padding-bottom:0;}
-.category-section + .category-section {padding-top:0;}
-.category-section + .category-section .mm-section-title {margin-top:calc(var(--catalogue-gap) - 19px - .255em);}
 
 .catalogue-group+.catalogue-group {margin-top:clamp(38px,7vw,100px);}
 .slide-description span {white-space:normal;}

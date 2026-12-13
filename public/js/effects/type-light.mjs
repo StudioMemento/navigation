@@ -59,7 +59,10 @@ export function typeLight(titles, eligible = acceptsLight) {
   function target(point, {focus=null,scope=null,band=0,contact=null} = {}) {
     const next = new Set();
     for (const title of focus ? [focus] : point ? titles : []) {
-      if (touchMarks.matches && title.classList.contains('mm-ink-mark')) continue;
+      // The Home deck has its own continuous light curve. A second, screen-space
+      // highlight would blink as a moving title enters or leaves the centre.
+      if ((band && title.classList.contains('home-type')) ||
+          (touchMarks.matches && title.classList.contains('mm-ink-mark'))) continue;
       if (!eligible(title) || (scope && !scope.contains(title))) continue;
       // A chevron samples the light across its link or disclosure, scaled to the small mark.
       const owner = title.matches('.mm-ink-mark') && title.closest('a,summary,button,.comparison');

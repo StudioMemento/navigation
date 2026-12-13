@@ -34,14 +34,15 @@ function layout(title, width) {
   const text = title.dataset.spread.toLocaleUpperCase(document.documentElement.lang || 'it');
   const ratio = parseFloat(css.getPropertyValue('--spread-ratio')) || 1.16;
   const minimum = parseFloat(css.getPropertyValue('--spread-min')) || 0;
+  const twoRows = css.getPropertyValue('--spread-rows').trim() === '2';
   const units = line => (measureInk(line, 100, css.fontWeight, css.fontFamily)?.advance || line.length * 60) / 100 * ratio;
   const sizeOf = lines => Math.min(width * MAX_RATIO, MAX_SIZE, ...lines.map(line => width / units(line)));
   let lines = [text], size = sizeOf(lines);
-  if (size < minimum && text.includes(' ')) {
+  if ((twoRows || size < minimum) && text.includes(' ')) {
     const spaces = [...text.matchAll(/ /g)].map(match => match.index);
     const best = spaces.map(index => [text.slice(0, index), text.slice(index + 1)])
       .map(pair => ({pair, size: sizeOf(pair)})).sort((a, b) => b.size - a.size)[0];
-    if (best.size > size) ({pair: lines, size} = best);
+    if (twoRows || best.size > size) ({pair: lines, size} = best);
   }
   const key = lines.join('\n');
   if (title.dataset.spreadLines !== key) {
@@ -54,8 +55,9 @@ function layout(title, width) {
     const first = line.firstElementChild, last = line.lastElementChild;
     const a = measureInk(first.textContent, size, css.fontWeight, css.fontFamily);
     const b = measureInk(last.textContent, size, css.fontWeight, css.fontFamily);
-    if (a) first.style.marginInlineStart = (a.left + .5).toFixed(2) + 'px';
-    if (b) last.style.marginInlineEnd = (b.right - b.advance + .5).toFixed(2) + 'px';
+    const guard = Math.max(1.5, size * .022);
+    if (a) first.style.marginInlineStart = (Math.max(-size*.1, a.left) + guard).toFixed(2) + 'px';
+    if (b) last.style.marginInlineEnd = (Math.max(-size*.1, b.right - b.advance) + guard).toFixed(2) + 'px';
   }
 }
 
@@ -64,6 +66,12 @@ export function mountSectionTitles(root = document) {
   for (const title of titles) prepare(title);
   fitOnResize(titles.map(title => title.parentElement), (box, width) => {
     for (const title of box.querySelectorAll(':scope > .mm-section-title')) layout(title, width);
+  });
+  // A phone can move in or out of a short landscape layout without
+  // changing the width of the catalogue (browser chrome or split view).
+  const landscape=matchMedia('(orientation:landscape) and (max-height:520px) and (pointer:coarse)');
+  landscape.addEventListener('change',()=>{
+    for(const title of titles) if(title.closest('.catalogue-group')) layout(title,title.parentElement.getBoundingClientRect().width);
   });
   return titles;
 }

@@ -25,11 +25,11 @@ main {position:relative;isolation:isolate;overflow:clip;}
 
 .hero {padding-top:max(calc(var(--memento-content-edge-space) * .85),var(--memento-safe-top));padding-bottom:clamp(38px,4vw,64px);}
 .hero-title,.explore-words {display:block;width:100%;font-weight:var(--weight-light);--fit-tracking:-.045;}
-.hero-title {margin:0;font-family:'Memento Start Title',var(--font-sans);font-kerning:normal;font-optical-sizing:none;}
+.hero-title {--fit-tracking:-.05;margin:0;font-family:'Memento Start Title',var(--font-sans);font-kerning:normal;font-optical-sizing:none;}
 .hero-line,.explore-line {display:block;width:100%;white-space:nowrap;line-height:1.04;font-size:18cqw;letter-spacing:var(--tracking-display);}
 /* Ink widths in em include kerning, tracking and the outer side bearings. */
-.hero-line {font-size:calc((100cqw - 1px) / 5.483262);text-indent:calc(.5px - .092123em);}
-.hero-line+.hero-line {margin-top:.055em;font-size:calc((100cqw - 1px) / 4.936464);text-indent:calc(.5px - .050293em);}
+.hero-line {font-size:calc((100cqw - 4px) / 5.483262);text-indent:calc(2px - .092123em);}
+.hero-line+.hero-line {margin-top:.055em;font-size:calc((100cqw - 4px) / 4.936464);text-indent:calc(2px - .050293em);}
 
 .contact-section {--card-pad:clamp(16px,2.7cqw,36px);--card-gap:clamp(8px,1.18cqw,16px);}
 .email-grid,.channels {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--card-gap);}

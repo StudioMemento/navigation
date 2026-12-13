@@ -8,7 +8,7 @@ const readyWidths=new Map();
 function fitReady(action) {
   if (matchMedia(MEDIA.phone).matches) {
     const mobileLabel=action.querySelector('.mm-type');
-    for (const prop of ['font-size','letter-spacing','margin-inline-start','transform','width']) mobileLabel.style.removeProperty(prop);
+    for (const prop of ['font-size','letter-spacing','margin-inline-start','transform','width','text-indent']) mobileLabel.style.removeProperty(prop);
     readyWidths.delete(action);
     return;
   }

@@ -46,7 +46,7 @@ const headings = [...document.querySelectorAll('[data-fit]')];
 const phone = matchMedia(MEDIA.phone);
 function fitHeading(heading, width) {
   for (const line of heading.querySelectorAll('.fit-line')) {
-    if (getComputedStyle(line).display !== 'none') fitInk(line, width);
+    if (line.clientWidth > 1) fitInk(line, width);
   }
 }
 // The first paint already has its final line breaks and approximate ink widths.

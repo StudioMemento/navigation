@@ -30,8 +30,8 @@ for (const question of questions) {
 }
 
 mountSectionTitles();
-fitOnResize(document.querySelectorAll('.explore-words'), (parent, width) => {
-  for (const line of parent.querySelectorAll('.explore-line')) fitInk(line,width);
+fitOnResize(document.querySelectorAll('.hero-title,.explore-words'), (parent, width) => {
+  for (const line of parent.querySelectorAll('.hero-line,.explore-line')) fitInk(line,width);
 });
 
 // Keep one type size on all four lines; distribute only the missing width

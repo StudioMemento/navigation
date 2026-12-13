@@ -1,11 +1,15 @@
 /* Home is a standalone document. Only the front and its light need
    the live pose. Do not cascade per-frame style changes to every glyph. */
 @property --slide-focus {syntax:'<number>';inherits:false;initial-value:0;}
-.home-card > :is(.home-front,.mm-edge) {--slide-focus:inherit;}
+.home-card > .mm-edge {--slide-focus:inherit;}
+/* Release the bright edge before a wing recedes. The halo texture and
+   the two clipped corners do not need to be rebuilt during a swipe. */
+#hub .home-card[data-home-projected] > .mm-edge {
+  opacity:clamp(0,calc((var(--slide-focus) - .85) / .15),1);
+}
 html[data-memento-native=home],html[data-memento-native=home] body {
   height:100%; overflow:hidden; overscroll-behavior:none;
 }
-html[data-memento-native=home] {-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 html[data-memento-native=home] .mm-glyph-field::before {background-image:url('/navigation/home-glyph-field.svg');}
 #hub {
   position:relative;height:100vh;height:var(--view-height,100dvh);touch-action:pan-x pinch-zoom;
@@ -31,13 +35,13 @@ html[data-memento-native=home] .mm-glyph-field::before {background-image:url('/n
   transform:translate(-50%,-50%);transform-origin:center;
   text-decoration:none;color:var(--paper);pointer-events:auto;
 }
-.home-card[data-slide-visible] {will-change:transform;}
+.home-card {will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;}
 .home-card[hidden],.home-arrow[hidden] {display:none;}
 #hub .home-card>.mm-slide-face {box-shadow:none;clip-path:var(--cut-shape);background:var(--color-ground);}
 #hub .home-card::after,#hub .home-card>.mm-slide-face::after {content:none;}
 .home-card picture,.home-card img {width:100%;height:100%;display:block;}
 html[data-memento-native=home] #hub .home-card img[data-slider-art] {object-fit:cover;object-position:center;filter:none;transition:none;}
-.home-photo,.home-exposure,.home-light,.home-film,.home-side-art,.home-front,.home-rim {
+.home-photo,.home-exposure,.home-light,.home-film,.home-recess,.home-side-art,.home-front,.home-rim {
   display:block;position:absolute;inset:0;pointer-events:none;
 }
 .home-card {--caption-band:58%;}
@@ -105,20 +109,27 @@ html[data-memento-native=home] #hub .home-card img[data-slider-art] {object-fit:
   --blur-ramp:linear-gradient(to bottom,transparent calc(100% - var(--caption-band) * .76),#0003 calc(100% - var(--caption-band) * .58),#000c calc(100% - var(--caption-band) * .26),#000 99%);
   filter:blur(clamp(2.0px,.34vw,4.6px));
 }
+.home-recess {opacity:0;background:var(--color-ground);}
+@media (prefers-reduced-motion:no-preference) {
+  /* On a cold cache, a late outer image fades into the contact shadow. */
+  #hub .home-card[data-slider-card] .home-mono {transition:opacity 145ms ease-out;}
+  #hub .home-card[data-slider-card]:not([data-art-ready]) .home-mono {opacity:0;}
+}
 .home-side-art {
   --side:to bottom;--span:var(--contact-after,94%);
-  opacity:0;
   background:linear-gradient(var(--side),#090909 0%,rgb(9 9 9 / .95) calc(var(--span) * .2),
     rgb(9 9 9 / .68) calc(var(--span) * .44),rgb(9 9 9 / .2) calc(var(--span) * .8),transparent var(--span)),
     linear-gradient(var(--side),transparent 66%,rgb(9 9 9 / .28) 84%,#090909 100%);
 }
 .home-card[data-depth-side=before] .home-side-art {--side:to top;--span:var(--contact-before,94%);}
-.home-front {z-index:3;opacity:var(--slide-focus,1);}
+/* The title and photo share one clipping plane. JS writes complementary
+   opacities directly so WebKit never has to inherit an animated property. */
+.home-front {z-index:3;opacity:1;}
 .home-front::before {
-  content:"";position:absolute;inset:0;clip-path:var(--cut-shape);background:var(--color-ground);opacity:.73;
-  --caption-mask:linear-gradient(to bottom,transparent calc(100% - var(--caption-band)),#0005 calc(100% - var(--caption-band) * .74),
-    #000c calc(100% - var(--caption-band) * .50),#000f calc(100% - var(--caption-band) * .23),#000 100%);
-  -webkit-mask:var(--caption-mask);mask:var(--caption-mask);
+  content:"";position:absolute;inset:0;opacity:.73;
+  --caption-mask:linear-gradient(to bottom,transparent calc(100% - var(--caption-band)),#09090955 calc(100% - var(--caption-band) * .74),
+    #090909cc calc(100% - var(--caption-band) * .50),#090909 calc(100% - var(--caption-band) * .23),#090909 100%);
+  background:var(--caption-mask);
 }
 .home-rim {clip-path:var(--rim-shape);background:var(--rim-ink);}
 
@@ -158,15 +169,16 @@ html[data-memento-native=home] #hub #next {top:calc(50% + var(--card-h) / 2);mar
 #hub .home-card .home-photo {filter:none;}
 .home-mono {
   position:absolute;inset:0;pointer-events:none;display:block;
-  background:var(--home-photo-image,none) center/cover no-repeat;filter:grayscale(1);
+  background:var(--color-ground) var(--home-photo-image,none) center/cover no-repeat;filter:grayscale(1);
 }
 html[data-mm-field-economy] .mm-blur i {display:none;}
 @media (--coarse) {
   html[data-memento-native=home] .mm-blur i,#hub .home-code {display:none;}
   #hub .home-film::before,#hub .home-diffusion::before {content:none;}
   #hub .home-light {mix-blend-mode:normal;opacity:.055;}
+  #hub .home-type {pointer-events:none;}
   #hub .home-front::before {opacity:.78;}
-  #hub .home-card[data-slide-visible] :is(.home-front,.home-mono,.home-side-art) {will-change:opacity;}
+  #hub :is(.home-front,.home-recess) {will-change:opacity;}
 }
 html[data-memento-native=home] .mm-tile {-webkit-backdrop-filter:none;backdrop-filter:none;}
 @media (--forced-colors) {

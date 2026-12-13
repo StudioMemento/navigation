@@ -38,7 +38,7 @@
 .tile-visual img {object-fit:cover;transition:transform var(--dur-slow) var(--project-ease),filter var(--dur-slow) ease-out;}
 .tile-visual::after {content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#000e,rgba(0,0,0,.36) 24%,transparent 49%),radial-gradient(ellipse at 100% 0%,rgba(0,0,0,.53),transparent 58%);}
 .tile-caption {position:absolute;z-index:3;left:var(--tile-inset);right:var(--tile-inset);bottom:var(--tile-inset);display:flex;flex-direction:column;align-items:flex-start;gap:clamp(3px,.9cqw,6px);pointer-events:none;}
-.tile-name {width:fit-content;max-width:100%;font-size:clamp(13px,7cqw,30px);line-height:1.07;letter-spacing:var(--tracking-display);font-weight:var(--weight-book);text-wrap:balance;overflow-wrap:anywhere;}
+.tile-name {width:fit-content;max-width:calc(100% + .16em);padding:.045em .12em .095em .04em;margin:-.045em -.12em -.095em -.04em;font-size:clamp(13px,7cqw,30px);line-height:1.07;letter-spacing:var(--tracking-display);font-weight:var(--weight-book);text-wrap:balance;overflow-wrap:anywhere;}
 .tile-arrow {position:absolute;top:var(--tile-inset);right:var(--tile-inset);height:var(--chevron-corner-size);z-index:3;}
 .tile-domains {max-width:100%;color:var(--color-ink-warm);font-size:clamp(11px,2.7cqw,12px);font-weight:var(--weight-medium);line-height:1.2;letter-spacing:var(--tracking-caps);text-shadow:0 1px 5px #111;opacity:0;transition:opacity var(--dur-fast) ease;}
 .project-tile:focus-visible .tile-domains {opacity:1;}
@@ -57,20 +57,22 @@ html[data-project-open] {overflow:hidden;overscroll-behavior:none;}
 #project-view {position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;padding:0;border:0;margin:0;overflow-x:clip;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;color:var(--ink);background:transparent;}
 #project-view::-webkit-scrollbar {display:none;}
 #project-view:not([open]) {display:none;}
-.project-stack {position:relative;width:100%;min-height:100%;overflow-x:clip;padding:max(var(--memento-safe-top),10svh) 0 max(var(--memento-safe-bottom),12svh);display:flex;flex-direction:column;align-items:center;gap:clamp(30px,3.8vw,64px);}
+.project-stack {position:relative;width:100%;min-height:100%;overflow-x:clip;padding:0 0 max(var(--memento-safe-bottom),12svh);display:flex;flex-direction:column;align-items:center;gap:clamp(30px,3.8vw,64px);}
 .project-stack>.content-width {width:var(--content-width);margin:0;}
 .project-heading {display:flex;flex-direction:column;align-items:stretch;container-type:inline-size;}
 #selected-title {width:100%;margin:0;padding:.045em .025em .11em 0;font-size:clamp(2.5rem,17.5cqw,11.5rem);font-weight:var(--weight-book);letter-spacing:var(--tracking-title);line-height:1.14;overflow:visible;}
 #selected-title .title-line {display:block;white-space:nowrap;}
-/* Leave the wordmark centred and give the close control a separate 44px column. */
-#project-view {
-  --close-inset:max(env(safe-area-inset-right,0px),calc((100vw - var(--content-width)) / 2 - 44px));
+/* A separate row directly above the project heading, on the same right guide.
+   Stick below the logo when reading a long project. The player has its own X. */
+#project-view > .project-close {
+  position:sticky;top:calc(var(--brand-top) + 24px);
+  margin:calc(max(var(--memento-safe-top),10svh) - 16px)
+    max(env(safe-area-inset-right),calc((100% - var(--content-width)) / 2 - 14px)) 0 auto;
+  touch-action:manipulation;
 }
-#project-view .mm-header {
-  width:min(var(--mm-rail),calc(100% - 2 * (var(--close-inset) + 52px)));
-}
+#project-view > .project-close svg {width:24px;height:24px;}
 .project-close {
-  position:fixed;top:max(0px,calc(var(--brand-top) - 13px));right:var(--close-inset);z-index:var(--z-overlay);
+  z-index:var(--z-overlay);
   display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--color-ink);
   filter:drop-shadow(0 1px 3px #000);transition:color var(--dur-fast) ease,filter var(--dur-fast) ease;
 }

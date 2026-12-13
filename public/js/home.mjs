@@ -16,10 +16,20 @@ function hashIndex() {
   const slug = location.hash.slice(1).toLowerCase();
   return cards.findIndex(card => card.dataset.page === (slug === 'memento' ? 'studio' : slug === 'projects' ? 'portfolio' : slug));
 }
+let lastWidth=0, lastHeight=0, resizeAfterMotion=false;
 function sizeHome() {
   const viewport = window.visualViewport;
   const height = viewport?.scale === 1 ? Math.min(innerHeight, viewport.height) : innerHeight;
-  const frame = layout(document.documentElement.clientWidth, height, {
+  const width = document.documentElement.clientWidth;
+  // Browser chrome can send several sub-pixel height changes per swipe.
+  // Keep the hinge under the finger, but always honour a real rotation.
+  if (width === lastWidth && hub.classList.contains('is-moving')) {
+    resizeAfterMotion=true;
+    return;
+  }
+  if (width === lastWidth && Math.abs(lastHeight-height)<.75) return;
+  lastWidth=width; lastHeight=height;
+  const frame = layout(width, height, {
     portrait:portrait.matches,
     logoBottom:document.querySelector('.mm-lang').getBoundingClientRect().bottom,
     arrowGap:parseFloat(getComputedStyle(next).marginTop),
@@ -68,6 +78,11 @@ document.addEventListener('keydown', event => {
 window.addEventListener('hashchange', () => {
   const index = hashIndex();
   if (index >= 0) slider.select(index);
+});
+hub.addEventListener('memento:deck-motion',event => {
+  if (event.detail.moving || !resizeAfterMotion) return;
+  resizeAfterMotion=false;
+  slider.scheduleMeasure();
 });
 window.visualViewport?.addEventListener('resize', () => slider.scheduleMeasure(), {passive:true});
 window.addEventListener('pageshow', () => slider.measure());

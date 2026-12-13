@@ -27,7 +27,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
   margin-bottom:-.13em;
 }
 .fitted-heading {width:100%;container-type:inline-size;font-weight:var(--weight-light);letter-spacing:var(--tracking-display);line-height:1.11;font-size:clamp(28px,7vw,150px);}
-#page-title,#page-title-phone {--fit-wide:11.5cqw;--fit-first:20.2cqw;--fit-last:28.45cqw;}
+#page-title,#page-title-phone {--fit-wide:10cqw;--fit-first:17.3cqw;--fit-last:24.6cqw;}
 .fit-line {--fit-tracking:-.055;display:block;white-space:nowrap;letter-spacing:var(--tracking-display);font-size:var(--fit-wide);}
 .fit-line.line-phone {display:none;}
 /* The h1 holds the text once; the two-line phone version is a decorative copy. */
@@ -80,7 +80,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
   opacity:clamp(0,(var(--slide-focus,1) - .18)/.82,1);
 }
 .benefit-copy h2 {
-  width:fit-content;max-width:100%;font-size:clamp(24px,4.85cqw,76px);
+  width:fit-content;max-width:calc(100% + .16em);padding:.045em .12em .095em .04em;margin:-.045em -.12em -.095em -.04em;
+  font-size:clamp(24px,4.85cqw,76px);
   font-weight:var(--weight-book);line-height:1.02;letter-spacing:var(--tracking-display);
 }
 .benefit-copy :is(h2,p) > span {display:block;white-space:nowrap;}

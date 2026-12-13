@@ -28,7 +28,10 @@ function nearest(points, x, y) {
 // On a stationary clipped panel a sibling provides room for the outside halo.
 function makeEdge(card, band) {
   const id = 'mm-edge-' + ++sequence;
-  const root = svg('svg', {class:'mm-edge','aria-hidden':'true',focusable:'false',preserveAspectRatio:'none'});
+  const vector = svg('svg', {'aria-hidden':'true',focusable:'false',preserveAspectRatio:'none'});
+  const root = band ? document.createElement('span') : vector;
+  root.classList.add('mm-edge');
+  root.setAttribute('aria-hidden','true');
   root.style.setProperty('--edge-bleed', BLEED+'px');
   if (band) root.classList.add('mm-edge-band');
   const defs = svg('defs'), shape = svg('path',{id});
@@ -52,25 +55,27 @@ function makeEdge(card, band) {
   bloom.append(svg('feGaussianBlur',{stdDeviation:10}));
   defs.append(clip,blur,bloom);
 
-  // The glow lives outside the face. On touch, use a small stack of
-  // translucent contours, avoiding two full-size filter buffers per card.
-  const clipped = svg('g',{'clip-path':'url(#'+clip.id+')'});
+  // The moving desktop spot uses live filters. Touch light only varies
+  // in position and opacity. Rasterise the ambient light once per outline,
+  // then move the mask over the stored pixels. Retain the fine vector rim.
   const weight=band ? 1.12 : 2.6;
+  let ambient;
   if (band) {
-    clipped.setAttribute('stroke','#ffb46e');
-    for (const [width,alpha] of [[32,.018],[23,.032],[16,.045],[11,.066],[7,.09],[4,.15]]) {
-      clipped.append(stroke(width,alpha));
-    }
+    ambient = document.createElement('canvas');
+    ambient.className = 'mm-edge-ambient';
+    root.append(ambient,vector);
   } else {
+    const clipped = svg('g',{'clip-path':'url(#'+clip.id+')'});
     const halo = stroke(6,.79), wide = stroke(17,.44);
     halo.setAttribute('filter','url(#'+blur.id+')');
     wide.setAttribute('filter','url(#'+bloom.id+')');
     clipped.append(wide,halo);
+    base.append(clipped);
   }
-  base.append(clipped,stroke(weight,.98));
+  base.append(stroke(weight,.98));
   const pulse = svg('g',{opacity:0,stroke:'url(#'+flashGradient.id+')'});
   pulse.append(stroke(weight,.78));
-  root.append(defs,base,pulse);
+  vector.append(defs,base,pulse);
   const face=faceOf(card);
   let holder = null;
   if (slideOf(card) === card || (face!==card && getComputedStyle(card).clipPath==='none')) {
@@ -82,9 +87,33 @@ function makeEdge(card, band) {
     holder.append(root);
     card.parentElement.append(holder);
   }
-  return {card,face,root,base,band,holder,shape,exterior,blur,bloom,gradient,flashGradient,pulse,animation:null,lastPulse:0,until:0,key:'',timer:0,
+  return {card,face,root,vector,ambient,base,band,holder,shape,exterior,blur,bloom,gradient,flashGradient,pulse,animation:null,lastPulse:0,until:0,key:'',timer:0,
     // Each rim shimmers on its own phase; reach and curves come from the shared engine.
     seed:Math.random()*1000};
+}
+
+// The broad glow can be sampled at one CSS pixel. Its fully opaque
+// interior is removed so dark areas on the photo stay untouched.
+function paintAmbient(canvas,width,height,path) {
+  canvas.width=width+2*BLEED;
+  canvas.height=height+2*BLEED;
+  const ctx=canvas.getContext('2d');
+  if (!ctx) return;
+  const shape=new Path2D(path);
+  ctx.translate(BLEED,BLEED);
+  ctx.fillStyle='#ffb46e';
+  for(const [blur,alpha] of [[22,.26],[7,.37]]) {
+    ctx.shadowColor='rgba(255,172,99,'+alpha+')';
+    ctx.shadowBlur=blur;
+    ctx.fill(shape);
+  }
+  ctx.shadowColor='transparent';
+  ctx.globalCompositeOperation='destination-out';
+  ctx.fill(shape);
+}
+function setLevel(edge,value) {
+  edge.base.style.opacity=value;
+  if(edge.ambient) edge.ambient.style.opacity=value;
 }
 
 function align(edge, box) {
@@ -109,7 +138,10 @@ function align(edge, box) {
   }
   const width = holder ? edge.localWidth : face.offsetWidth, height = holder ? edge.localHeight : face.offsetHeight;
   if (!width || !height) return false;
-  const clip = getComputedStyle(face).clipPath, key = [width,height,clip].join('/');
+  const clip = edge.card.hasAttribute('data-home-projected')
+    ? getComputedStyle(edge.card).getPropertyValue('--cut-shape').trim()
+    : getComputedStyle(face).clipPath;
+  const key = [width,height,clip].join('/');
   if (key !== edge.key) {
     edge.key = key; edge.width = width; edge.height = height;
     edge.points = outlinePoints(clip,width,height);
@@ -121,7 +153,8 @@ function align(edge, box) {
       edge.blur.setAttribute(key,value);
       edge.bloom.setAttribute(key,value);
     }
-    root.setAttribute('viewBox',[-pad,-pad,width+2*pad,height+2*pad].join(' '));
+    if(edge.ambient) paintAmbient(edge.ambient,width,height,path);
+    edge.vector.setAttribute('viewBox',[-pad,-pad,width+2*pad,height+2*pad].join(' '));
     // The same spot size on every card and every page (not scaled with the card).
     const radius=GLOW.radius*width/Math.max(1,box.width);
     edge.gradient.setAttribute('r',radius);
@@ -146,7 +179,7 @@ export function edgeLight(cards) {
   }
   function fade(edge) {
     if (edge.timer) return;
-    edge.base.style.opacity='0';edge.faded=true;
+    setLevel(edge,'0');edge.faded=true;
     edge.timer=setTimeout(()=>drop(edge),Math.max(165,edge.until-performance.now()+20));
   }
   function getEdge(card,box,band=false) {
@@ -156,7 +189,7 @@ export function edgeLight(cards) {
     clearTimeout(edge.timer);edge.timer=0;
     // A scroll only changes the origin. Do not query styles or resize the
     // filter surfaces while their local dimensions are unchanged.
-    const cut=edge.face.style.clipPath;
+    const cut=card.hasAttribute('data-home-projected') ? '' : edge.face.style.clipPath;
     if(!edge.holder && edge.boxW===box.width && edge.boxH===box.height && edge.cut===cut) return edge;
     edge.cut=cut;
     edge.boxW=box.width;edge.boxH=box.height;
@@ -211,7 +244,7 @@ export function edgeLight(cards) {
           edge.bandKey=key;
           edge.root.style.setProperty('--band-y',key+'px');
         }
-        if(edge.level!==level || edge.faded) {edge.base.style.opacity=level;edge.level=level;edge.faded=false;}
+        if(edge.level!==level || edge.faded) {setLevel(edge,level);edge.level=level;edge.faded=false;}
         next.add(card);
       }
     }

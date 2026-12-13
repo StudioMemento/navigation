@@ -226,6 +226,11 @@ html[data-memento-native=services] dialog[open]::backdrop {background:color-mix(
 .mm-chevron[data-chevron=left] {--chevron-shape:url('/start/icons/chevron-sinistra.svg');aspect-ratio:1/2;}
 .mm-chevron[data-chevron=diagonal] {--chevron-shape:url('/start/icons/chevron-uscita.svg');aspect-ratio:1;}
 @media (--forced-colors) {html[data-memento-native] .mm-chevron {background:ButtonText;forced-color-adjust:none;}}
+/* Use the bundled optical master for both measurement and paint. */
+html[data-memento-native] .mm-type {
+  font-optical-sizing:none;font-kerning:normal;text-rendering:geometricPrecision;
+}
+.mm-type:is(h1,h2,h3,p),.mm-spread-line,.fit-line,.explore-line,.hero-line,.legal-line {min-width:0;}
 /* The actual glyphs carry the pigment and the light, including inside transformed slides. */
 .home-card h2,#catalogue-title {font-weight:var(--weight-light);letter-spacing:var(--tracking-display);line-height:1.04;}
 @supports ((background-clip:text) or (-webkit-background-clip:text)) {
@@ -326,11 +331,13 @@ html[data-memento-native=services] dialog[open]::backdrop {background:color-mix(
 }
 /* Give the SVG a real transparent margin on every side. The mask and
    diffusion can then end at zero alpha even on WebKit's composited layers. */
-svg.mm-edge {
+svg.mm-edge,span.mm-edge {
   position:absolute;top:calc(-1 * var(--edge-bleed));left:calc(-1 * var(--edge-bleed));z-index:12;
   display:block;box-sizing:border-box;width:calc(100% + 2 * var(--edge-bleed));height:calc(100% + 2 * var(--edge-bleed));
   max-width:none;overflow:visible;pointer-events:none;fill:none;stroke:none;
 }
+.mm-edge-band > :is(canvas,svg) {display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;}
+.mm-edge-ambient {opacity:0;}
 .mm-edge-base {opacity:0;transition:opacity 85ms ease-out;}
 .mm-edge-band .mm-edge-base {transition:none;}
 /* No second line at a shared hinge. The incoming face is already painted
@@ -344,9 +351,8 @@ svg.mm-edge {
   opacity:var(--slide-focus,0);
   -webkit-mask-image:var(--edge-mask);mask-image:var(--edge-mask);
 }
-/* Keep the band in the expanded SVG viewport, outside all nested SVG
-   filter bounds. The second layer masks just the recessed contact edge. */
-svg.mm-edge.mm-edge-band {
+/* Keep the band in the expanded viewport around the outer glow. The second layer masks just the recessed contact edge. */
+.mm-edge.mm-edge-band {
   --band:linear-gradient(to bottom,
     transparent var(--band-y),
     rgb(0 0 0 / .05) calc(var(--band-y) + .11 * var(--band-size)),

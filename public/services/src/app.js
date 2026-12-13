@@ -57,12 +57,12 @@ for (const type of ['focusin','pointerdown','click','keydown']) {
 function fitSlideTitles() {
   for (const title of document.querySelectorAll('.slide-title')) {
     title.style.removeProperty('--fitted-size');
-    const available = title.parentElement.clientWidth - 2;
+    const available = title.parentElement.clientWidth - 4;
     if (available < 2) continue;
     const style = getComputedStyle(title);
     const nominal = parseFloat(style.fontSize);
     const tracking = (parseFloat(style.letterSpacing) || 0) / nominal;
-    const widthAt = size => measureInk(title.textContent, size, style.fontWeight, style.fontFamily, tracking * size, 'geometricPrecision')?.advance || 0;
+    const widthAt = size => measureInk(title.textContent, size, style.fontWeight, style.fontFamily, tracking * size)?.advance || 0;
     if (widthAt(nominal) <= available) continue;
     let low = Math.min(nominal, parseFloat(getComputedStyle(document.documentElement).fontSize)), high = nominal;
     for (let i = 0; i < 7; i++) {

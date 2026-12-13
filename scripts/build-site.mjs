@@ -198,15 +198,15 @@ function homeCard(page,i) {
     `data-slider-art alt="${escape(page.alt)}" width="1440" height="720" decoding="async" draggable="false"${i ? '' : ' fetchpriority="high"'}`,i !== 0);
   const letters = Array.from(page.title, letter => `<span aria-hidden="true">${escape(letter)}</span>`).join('');
   return `<a class="home-card mm-tab" href="/${page.slug}/" draggable="false" aria-label="Apri ${navigationLabel(page.slug,page.label)}" data-page="${page.slug}"${i?' hidden':''}>
-    <span class="mm-slide-face">
+    <div class="mm-slide-face">
       <span class="home-photo">
         <span class="home-exposure">${photo}${homeCode(i)}<span class="mm-slide-blur home-diffusion" aria-hidden="true"></span></span>
         <span class="home-light" aria-hidden="true"></span>
-        <span class="home-film" aria-hidden="true"></span><span class="home-mono" aria-hidden="true"></span>
+        <span class="home-film" aria-hidden="true"></span>
       </span>
-      <span class="home-side-art" aria-hidden="true"></span>
-    </span>
-    <div class="home-front"><span class="home-rim" aria-hidden="true"></span><h2 class="mm-type home-type" style="--ink-start:-${left}em;--ink-end:-${right}em" data-mm-ink-block aria-label="${escape(page.title)}">${letters}</h2></div>
+      <span class="home-recess" aria-hidden="true"><span class="home-mono"></span><span class="home-side-art"></span></span>
+      <div class="home-front"><span class="home-rim" aria-hidden="true"></span><h2 class="mm-type home-type" style="--ink-start:-${left}em;--ink-end:-${right}em" data-mm-ink-block aria-label="${escape(page.title)}">${letters}</h2></div>
+    </div>
   </a>`;
 }
 function arrow(id,label) {
