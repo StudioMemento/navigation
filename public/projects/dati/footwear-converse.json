@@ -1,6 +1,6 @@
 {
   "id": "footwear-converse",
-  "order": 50,
+  "order": 38,
   "title": "CONVERSE",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Una scarpa di tela pensata\nper diventare più personale\na ogni uscita.",
+    "copy": "La texture riproduce la trama della tela.\nIl dettaglio valorizza la finitura vissuta.",
     "index": 4
   }
 }

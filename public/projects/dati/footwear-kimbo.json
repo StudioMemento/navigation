@@ -1,6 +1,6 @@
 {
   "id": "footwear-kimbo",
-  "order": 56,
+  "order": 44,
   "title": "KIMBO",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Una scarpa tutta nera\nche si distingue per la forma\nanche da lontano.",
+    "copy": "La luce radente separa le superfici nere.\nLa suola alta caratterizza il modello.",
     "index": 4
   }
 }

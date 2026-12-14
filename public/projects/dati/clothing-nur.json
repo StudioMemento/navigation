@@ -1,6 +1,6 @@
 {
   "id": "clothing-nur",
-  "order": 71,
+  "order": 59,
   "title": "NUR",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Pelle e maglia per unire\nil carattere di una giacca\nal comfort di un maglione.",
+    "copy": "La luce separa la giacca dalla maglia.\nIl look propone toni di grigio.",
     "index": 4
   }
 }

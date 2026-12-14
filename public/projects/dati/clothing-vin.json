@@ -1,6 +1,6 @@
 {
   "id": "clothing-vin",
-  "order": 83,
+  "order": 71,
   "title": "VIN",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Un guardaroba essenziale\ndove pochi capi si prestano\na molti abbinamenti.",
+    "copy": "La luce separa il bianco dai toni grafite.\nIl look suggerisce un abbinamento.",
     "index": 4
   }
 }

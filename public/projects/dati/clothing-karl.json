@@ -1,6 +1,6 @@
 {
   "id": "clothing-karl",
-  "order": 63,
+  "order": 51,
   "title": "KARL",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Un tocco di rosso vino\nper dare ai bermuda\nun posto anche a cena.",
+    "copy": "Il modello abbina bordeaux e antracite.\nLa scheda propone un completo estivo.",
     "index": 4
   }
 }

@@ -1,4 +1,4 @@
-import { t } from '../js/lang.mjs';
+import { t, localPath } from '../js/lang.mjs';
 import {documentReader} from './paper.js';
 
 export class ExperiencePlayer {
@@ -52,7 +52,7 @@ export class ExperiencePlayer {
     const delayed = () => {
       if (this.generation !== generation) return;
       const link = document.createElement('a');
-      link.href = data.url;
+      link.href = localPath(data.url);
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       link.textContent = t('Apri in una nuova scheda');
@@ -71,7 +71,7 @@ export class ExperiencePlayer {
       if (data.type === 'web') {
         media.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-pointer-lock');
       }
-      media.src = data.embed;
+      media.src = localPath(data.embed);
     }
     this.media = media;
     status.textContent = t('Caricamento…');

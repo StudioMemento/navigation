@@ -1,6 +1,6 @@
 {
   "id": "hyperknife-sleek",
-  "order": 40,
+  "order": 28,
   "title": "HyperKnife Sleek",
   "domains": [
     "3d",
@@ -74,7 +74,7 @@
     }
   ],
   "vision": {
-    "copy": "Un’identità essenziale\nper un pubblico che apprezza\nl’eleganza delle linee pulite.",
+    "copy": "Un fascio di luce traccia il profilo in 3D.\nLo spot distingue la linea Sleek.",
     "index": 2
   }
 }

@@ -1,4 +1,4 @@
-import { depths, frontAxis, sideAxis, noiseTile, windAt, sampleBank, tint, tintLift } from './fog-banks.mjs';
+import { noiseTile, windAt, integrateFog } from './fog-banks.mjs';
 const clamp = (x, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
 function smooth(lo, hi, x) { const f = clamp((x - lo) / (hi - lo)); return f * f * (3 - 2 * f); }
 const square = x => x * x;
@@ -10,7 +10,20 @@ function sceneDistance(raw, frame) {
     const denom = 1 + frame.slope * raw;
     return denom > 1e-8 ? clamp((1 - frame.base * raw) / denom, 0.035, 145) : 145;
 }
+function orbitFog(rgba,p,grey,alpha){
+    const t=.12+.77*smooth(.03,.46,grey/255), a=255*alpha;
+    blend(rgba,p,grey*(.71+.29*t)+a*(.067-.048*t),grey*(.63-.134*t)+a*(.098-.054*t),
+        grey*(.54-.321*t)+a*(.119-.056*t),.998*alpha);
+}
 function blend(rgba, p, red, green, blue, a) {
+    if (rgba[p + 3] === 0) {
+        const inverse = 1 / a;
+        rgba[p] = red * inverse;
+        rgba[p + 1] = green * inverse;
+        rgba[p + 2] = blue * inverse;
+        rgba[p + 3] = 255 * a;
+        return;
+    }
     const inv = 1 - a;
     if (rgba[p + 3] === 255) {
         rgba[p] = red + inv * rgba[p];
@@ -85,11 +98,11 @@ function drawCoffee(frame, rgba, depth, origin, eyeWorld, seed, time) {
         }
 }
 export function createSoftwareAtmosphere(cups = []) {
-    let field = null, grid = null, cacheKey = '', cols = 0, rows = 0, xCell = null, xFrac = null, yCell = null, yFrac = null;
+    let firstRow = 0, field = null, grid = null, cacheKey = '', cols = 0, rows = 0, xCell = null, xFrac = null, yCell = null, yFrac = null;
     const sample = new Float32Array(2);
     function updateGrid(frame, depth, eyeWorld, time) {
         const { w, h, right, up, back, base, slope } = frame;
-        const width = Math.min(169, Math.max(65, Math.round(w / 8))), height = Math.min(115, Math.max(44, Math.round(h / 8)));
+        const width = Math.min(214, Math.max(64, Math.round(w / 6))), height = Math.min(143, Math.max(44, Math.round(h / 6)));
         const sizeChanged = width !== cols || height !== rows || xCell?.length !== w || yCell?.length !== h;
         if (sizeChanged) {
             cols = width;
@@ -110,12 +123,13 @@ export function createSoftwareAtmosphere(cups = []) {
                 yFrac[y] = f - k;
             }
         }
-        const key = [w, h, base, slope, ...back, ...right, ...frame.offset, frame.eyeDepth, Math.floor(time * 12)].join('/');
+        const key = [w, h, base, slope, ...back, ...right, ...frame.offset, frame.eyeDepth, frame.reduced, Math.floor(time * 12)].join('/');
         if (!sizeChanged && key === cacheKey)
             return;
         cacheKey = key;
         field ??= noiseTile();
         const wind=windAt(time);
+        firstRow = rows;
         let p = 0;
         for (let row = 0; row < rows; row++) {
             const sy = Math.round(row * (h - 1) / (rows - 1)), v = (h - 2 * (sy + .5)) / h;
@@ -125,27 +139,11 @@ export function createSoftwareAtmosphere(cups = []) {
                 const ox = eyeWorld[0] + base * x, oy = eyeWorld[1] + base * y, oz = eyeWorld[2] + base * z;
                 const dx = slope * x - back[0], dy = slope * y - back[1], dz = slope * z - back[2];
                 const end = sceneDistance(depth[sy * w + sx], frame);
-                const frontOrigin=ox*frontAxis[0]+oz*frontAxis[1];
-                const frontDir=dx*frontAxis[0]+dz*frontAxis[1];
-                const sideOrigin=ox*sideAxis[0]+oz*sideAxis[1];
-                const sideDir=dx*sideAxis[0]+dz*sideAxis[1];
-                grid[p]=0;
-                grid[p+1]=0;
-                grid[p+2]=end;
-                if(Math.abs(frontDir)<.00001) continue;
-                let trans=1, lum=0;
-                for(let layer=depths.length-1;layer>=0;layer--){
-                    const distance=(depths[layer]-frontOrigin)/frontDir;
-                    if(distance<.035 || distance>end) continue;
-                    sampleBank(layer,sideOrigin+distance*sideDir,oy+distance*dy,wind,field,sample);
-                    if(sample[0]<.0005) continue;
-                    const contribution=trans*sample[0];
-                    lum+=contribution*sample[1];
-                    trans-=contribution;
-                    if(trans<.005) break;
-                }
-                grid[p] = 1 - trans;
-                grid[p + 1] = lum * 255;
+                integrateFog(ox,oy,oz,dx,dy,dz,end,wind,field,sample);
+                grid[p] = sample[0];
+                grid[p + 1] = sample[1] * 255;
+                grid[p + 2] = end;
+                if (sample[0] >= .0004 && row < firstRow) firstRow = row;
             }
         }
     }
@@ -157,7 +155,10 @@ export function createSoftwareAtmosphere(cups = []) {
             if (!frame.inside) {
                 updateGrid(frame, depth, origin, time);
                 const { w, h } = frame;
-                for (let y = 0; y < h; y++) {
+                // Clear rows need no per-pixel interpolation. Retain one row
+                // of support for bilinear reconstruction at the upper boundary.
+                const top = Math.floor(Math.max(0, firstRow-1) * (h-1) / (rows-1));
+                for (let y = top; y < h; y++) {
                     const row = yCell[y] * cols, fy = yFrac[y];
                     for (let x = 0; x < w; x++) {
                         const i = row + xCell[x], a = i * 3, b = a + 3, c = a + cols * 3, d = c + 3;
@@ -176,7 +177,7 @@ export function createSoftwareAtmosphere(cups = []) {
                             if(alpha>=.0009){
                                 const u=grid[a+1]+fx*(grid[b+1]-grid[a+1]),l=grid[c+1]+fx*(grid[d+1]-grid[c+1]);
                                 const grey=u+fy*(l-u);
-                                blend(rgba,p*4,grey,grey*tint[1]+255*tintLift[1]*alpha,grey*tint[2]+255*tintLift[2]*alpha,alpha);
+                                orbitFog(rgba,p*4,grey,alpha);
                             }
                             continue;
                         }
@@ -192,7 +193,7 @@ export function createSoftwareAtmosphere(cups = []) {
                         if (alpha < .0009)
                             continue;
                         const grey = (wa * grid[a + 1] + wb * grid[b + 1] + wc * grid[c + 1] + wd * grid[d + 1]) / sum;
-                        blend(rgba,p*4,grey,grey*tint[1]+255*tintLift[1]*alpha,grey*tint[2]+255*tintLift[2]*alpha,alpha);
+                        orbitFog(rgba,p*4,grey,alpha);
                     }
                 }
             }

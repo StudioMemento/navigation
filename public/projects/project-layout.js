@@ -1,4 +1,4 @@
-import { t, isEnglish } from '../js/lang.mjs';
+import { t, isEnglish, localPath } from '../js/lang.mjs';
 import {escapeHTML, photo} from './media.js';
 import {icon, chevronMark} from '../js/interface-icons.mjs';
 
@@ -11,16 +11,17 @@ export function playerMarkup(project, index = 0) {
   const media = project.players[index];
   if (!media) return '';
   const [start,mark] = labels[media.type];
+  const poster = media.poster || project.gallery[media.posterIndex ?? 0];
   const name = escapeHTML(project.title + ' · ' + media.label);
   const tabs = project.players.length > 1 ? `<div class="media-picker" role="group" aria-label="${t('Contenuti del progetto')}">${project.players.map((m,i) =>
     `<button type="button" data-player-index="${i}" aria-pressed="${i === index}">${escapeHTML(m.label)}</button>`).join('')}</div>` : '';
   return `<div class="experience-tools">${tabs}
-    <a class="experience-tool" href="${escapeHTML(media.url)}" target="_blank" rel="noopener noreferrer" aria-label="${isEnglish ? `Open ${name} in a new tab` : `Apri ${name} in una nuova scheda`}" title="${t('Apri in una nuova scheda')}">${icon('link')}</a>
+    <a class="experience-tool" href="${escapeHTML(localPath(media.url))}" target="_blank" rel="noopener noreferrer" aria-label="${isEnglish ? `Open ${name} in a new tab` : `Apri ${name} in una nuova scheda`}" title="${t('Apri in una nuova scheda')}">${icon('link')}</a>
     <button class="experience-tool" type="button" data-action="experience-expand" aria-label="${t('Espandi')} ${name}" title="${t('Espandi')}">${icon('expand')}</button>
   </div>
   <dialog class="experience-dialog" role="group" aria-label="${name}">
     <div class="experience-board cut-frame mm-tab" data-type="${media.type}" aria-label="${name}" role="group">
-      <div class="experience-poster">${photo(media.poster || project.gallery[0],{eager:true,className:(media.poster || project.gallery[0]).alpha?'art-alpha':''})}</div>
+      <div class="experience-poster"${media.focusX != null ? ` style="--poster-x:${Number(media.focusX)}%"` : ''}>${photo(poster,{eager:true,className:poster.alpha?'art-alpha':''})}</div>
       <div class="experience-stage"></div>
       <button class="experience-start" type="button" data-action="experience-start"><span class="experience-play">${icon(mark)}</span><span class="experience-start-label">${escapeHTML(media.actionLabel || start)}</span></button>
       <p class="experience-status" role="status" hidden></p>
@@ -46,12 +47,13 @@ function galleryMarkup({gallery, title}) {
 export function detailMarkup(project) {
   const name = escapeHTML(project.title);
   const vision = project.vision;
+  const visionImage = (vision.useWideCover && project.cover?.wide) || project.gallery[vision.index];
   return `<header class="project-heading content-width">
     <h2 id="selected-title" class="mm-type" aria-label="${name}">${name}</h2></header>
     ${project.players.length ? `<section class="experience-section content-width" aria-label="${t('Player di')} ${name}">${playerMarkup(project)}</section>` : ''}
     ${galleryMarkup(project)}
     <section class="vision-section content-width cut-frame mm-tab" aria-labelledby="vision-heading">
-      ${photo(project.gallery[vision.index],{className:project.gallery[vision.index].alpha?'vision-image art-alpha':'vision-image'})}
+      ${photo(visionImage,{className:visionImage.alpha?'vision-image art-alpha':'vision-image'})}
       <div class="vision-body"><h3 id="vision-heading" class="mm-type">VISION</h3><p>${escapeHTML(vision.copy).replaceAll('\n','<br>')}</p></div>
     </section>`;
 }

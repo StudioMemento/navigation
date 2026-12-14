@@ -1,67 +1,75 @@
 {
   "id": "memento-fashion",
-  "order": 12,
+  "order": 9,
   "title": "Memento Fashion",
   "domains": [
     "web",
     "design"
   ],
-  "format": "Esperienza web",
+  "format": "Negozio e lookbook interattivo",
   "layout": "wide",
   "cover": {
     "src": "/projects/assets/memento-fashion/cover.webp",
-    "width": 640,
-    "height": 640,
+    "width": 768,
+    "height": 768,
     "small": "/projects/assets/memento-fashion/cover-small.webp",
-    "smallWidth": 320,
+    "smallWidth": 352,
     "wide": {
       "src": "/projects/assets/memento-fashion/cover-wide.webp",
-      "width": 960,
-      "height": 472,
+      "width": 1152,
+      "height": 564,
       "small": "/projects/assets/memento-fashion/cover-wide-small.webp",
-      "smallWidth": 480
+      "smallWidth": 560
     }
   },
   "gallery": [
     {
-      "src": "/projects/assets/memento-fashion/exp-01.webp",
-      "width": 1280,
-      "height": 720,
-      "alt": "Memento Fashion · Campagna menswear",
-      "small": "/projects/assets/memento-fashion/exp-01-small.webp",
-      "smallWidth": 650
+      "src": "/projects/assets/memento-fashion/home.webp",
+      "width": 1585,
+      "height": 892,
+      "small": "/projects/assets/memento-fashion/home-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Fashion · Campagna in città sulla home dello shop"
     },
     {
-      "src": "/projects/assets/memento-fashion/exp-02.webp",
-      "width": 1200,
-      "height": 750,
-      "alt": "Memento Fashion · Categorie del negozio",
-      "small": "/projects/assets/memento-fashion/exp-02-small.webp",
-      "smallWidth": 650
+      "src": "/projects/assets/memento-fashion/lookbook.webp",
+      "width": 1585,
+      "height": 892,
+      "small": "/projects/assets/memento-fashion/lookbook-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Fashion · Lookbook della collezione donna"
     },
     {
-      "src": "/projects/assets/memento-fashion/exp-03.webp",
-      "width": 700,
-      "height": 933,
-      "alt": "Memento Fashion · Giacca",
-      "small": "/projects/assets/memento-fashion/exp-03-small.webp",
-      "smallWidth": 488
+      "src": "/projects/assets/memento-fashion/denim.webp",
+      "width": 1585,
+      "height": 892,
+      "small": "/projects/assets/memento-fashion/denim-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Fashion · Campagna dedicata al denim"
     },
     {
-      "src": "/projects/assets/memento-fashion/exp-04.webp",
-      "width": 700,
-      "height": 933,
-      "alt": "Memento Fashion · Camicia",
-      "small": "/projects/assets/memento-fashion/exp-04-small.webp",
-      "smallWidth": 488
+      "src": "/projects/assets/memento-fashion/catalogo.webp",
+      "width": 1585,
+      "height": 892,
+      "small": "/projects/assets/memento-fashion/catalogo-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Fashion · Catalogo donna con filtri"
     },
     {
-      "src": "/projects/assets/memento-fashion/exp-05.webp",
-      "width": 1200,
-      "height": 750,
-      "alt": "Memento Fashion · Catalogo",
-      "small": "/projects/assets/memento-fashion/exp-05-small.webp",
-      "smallWidth": 650
+      "src": "/projects/assets/memento-fashion/taglie.webp",
+      "width": 1585,
+      "height": 892,
+      "small": "/projects/assets/memento-fashion/taglie-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Fashion · Scheda dei jeans e scelta della taglia"
+    },
+    {
+      "src": "/projects/assets/memento-fashion/negozio.webp",
+      "width": 1536,
+      "height": 1024,
+      "small": "/projects/assets/memento-fashion/negozio-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Fashion · Vetrina digitale su schermo"
     }
   ],
   "players": [
@@ -70,12 +78,16 @@
       "label": "Esperienza",
       "actionLabel": "Avvia l’esperienza",
       "url": "https://mementofashion.vercel.app/",
-      "embed": "https://mementofashion.vercel.app/"
+      "embed": "https://mementofashion.vercel.app/",
+      "posterIndex": 5,
+      "focusX": 50
     }
   ],
   "vision": {
     "index": 2,
-    "copy": "Gli abbinamenti di campagna\ncome suggerimenti di stile\nper chi acquista online."
+    "copy": "Ogni look rimanda alle schede dei capi.\nChi acquista trova taglie e abbinamenti.",
+    "useWideCover": true
   },
-  "experienceProject": true
+  "experienceProject": true,
+  "sharingIndex": 1
 }

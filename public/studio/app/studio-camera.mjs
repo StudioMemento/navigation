@@ -10,7 +10,7 @@ const OPENING_OFFSET_RIGHT = .0593533;
 const START_RADIUS = 9;
 const MAX_RADIUS = 10.8;
 export const CAMERA_CLEARANCE = .4;
-export const OUTSIDE_ANGLES = { minYaw: INITIAL_YAW - 100 * DEG, maxYaw: INITIAL_YAW + 100 * DEG, minPitch: 11 * DEG, maxPitch: 32 * DEG };
+export const OUTSIDE_ANGLES = { minYaw: 0, maxYaw: 90 * DEG, minPitch: 11 * DEG, maxPitch: 32 * DEG };
 const guard = CAMERA_CLEARANCE + .0005;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const smoothstep = x => x * x * (3 - 2 * x);
@@ -29,9 +29,13 @@ function overviewFraction(radius) {
 }
 function overviewFraming(aspect) {
   const ramp = Math.max(0, Math.min(1, (aspect - .75) / .32));
-  const lift = 1.15 + (OPENING_LIFT - 1.15) * smoothstep(ramp);
-  const widthShare = .89 - .44 * Math.max(0, Math.min(1, (aspect - .85) / .93));
-  const half = Math.max(OPENING_HALF_HEIGHT, 7.57 / (2 * widthShare * aspect), 6.35 / aspect);
+  const vertical = 1 - smoothstep(clamp((aspect - .49) / .48,0,1));
+  const lift = 1.15 + 1.13 * vertical + (OPENING_LIFT - 1.15) * smoothstep(ramp);
+  const widthShare = .89 - .156 * vertical - .44 * Math.max(0, Math.min(1, (aspect - .85) / .93));
+  // Reveal the terraces and the return of the viaduct on narrow displays.
+  // Blend back to the registered composition in landscape.
+  const rail = 4.18 + (6.35-4.18)*smoothstep(clamp((aspect-.735)/.59,0,1));
+  const half = Math.max(OPENING_HALF_HEIGHT, 7.57 / (2 * widthShare * aspect), rail / aspect);
   return { half, lift };
 }
 function outsideEye(yaw, pitch, radius, aspect) {
@@ -290,7 +294,13 @@ export class StudioCamera {
       this.opticalSlope = Math.min(mobile + (Math.tan(53 * DEG) / (16 / 9) - mobile) * u, Math.tan(59 * DEG) / aspect);
       this.opticalBase = 0;
     } else {
-      const distantFrame = overviewFraming(aspect).half;
+      const framing=overviewFraming(aspect);
+      // The independent viewer only has one control row. The site includes
+      // a second one as well as a wordmark over the opening view.
+      const fit=this.hasSiteDock
+        ? clamp(3.12/(.5-139/Math.max(520,this.height)),4.91,5.83)
+        : OPENING_HALF_HEIGHT;
+      const distantFrame = Math.max(framing.half,fit);
       const closeFrame = Math.max(10.05 / (aspect * (aspect < .9 ? 1.15 : 1)), 6.673828125) / 2;
       const half = closeFrame + (distantFrame - closeFrame) * overviewFraction(this.radius);
       const perspective = smoothstep(clamp((START_RADIUS - this.radius) / (START_RADIUS - 2), 0, 1));

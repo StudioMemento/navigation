@@ -1,6 +1,6 @@
 {
   "id": "clothing-kross",
-  "order": 65,
+  "order": 53,
   "title": "KROSS",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Un gesto di intesa\nper chi vede nella moda\nun modo per sentirsi vicini.",
+    "copy": "La vista obliqua rivela il taglio.\nIl cliente valuta la caduta del capo.",
     "index": 4
   }
 }

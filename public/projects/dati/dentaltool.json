@@ -1,61 +1,85 @@
 {
   "id": "dentaltool",
-  "order": 11,
-  "title": "Dental Tool",
+  "order": 8,
+  "title": "Memento Dental",
   "domains": [
     "web",
     "3d",
     "design"
   ],
-  "format": "Esperienza web",
+  "format": "Catalogo odontoiatrico interattivo",
   "layout": "square",
   "cover": {
     "src": "/projects/assets/dentaltool/cover.webp",
-    "width": 640,
-    "height": 640,
+    "width": 768,
+    "height": 768,
     "small": "/projects/assets/dentaltool/cover-small.webp",
-    "smallWidth": 320
+    "smallWidth": 352
   },
   "gallery": [
     {
-      "src": "/projects/assets/dentaltool/exp-01.webp",
-      "width": 820,
-      "height": 820,
-      "alt": "Dental Tool · Specchio nella scena 3D",
-      "small": "/projects/assets/dentaltool/exp-01-small.webp",
-      "smallWidth": 650
+      "src": "/projects/assets/dentaltool/postazione.webp",
+      "width": 1600,
+      "height": 900,
+      "small": "/projects/assets/dentaltool/postazione-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Dental · Postazione odontoiatrica e logo"
     },
     {
-      "src": "/projects/assets/dentaltool/exp-02.webp",
-      "width": 1200,
-      "height": 750,
-      "alt": "Dental Tool · Selezione degli strumenti",
-      "small": "/projects/assets/dentaltool/exp-02-small.webp",
-      "smallWidth": 650
+      "src": "/projects/assets/dentaltool/catalogo.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/dentaltool/catalogo-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Dental · Carosello degli strumenti"
     },
     {
-      "src": "/projects/assets/dentaltool/exp-03.webp",
-      "width": 1000,
-      "height": 650,
-      "alt": "Dental Tool · Vista frontale",
-      "small": "/projects/assets/dentaltool/exp-03-small.webp",
-      "smallWidth": 650
+      "src": "/projects/assets/dentaltool/mirror.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/dentaltool/mirror-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Dental · Scheda dello specchietto"
     },
     {
-      "src": "/projects/assets/dentaltool/exp-04.webp",
-      "width": 1000,
-      "height": 650,
-      "alt": "Dental Tool · Dettaglio dello strumento",
-      "small": "/projects/assets/dentaltool/exp-04-small.webp",
-      "smallWidth": 650
+      "src": "/projects/assets/dentaltool/silver.webp",
+      "width": 1440,
+      "height": 900,
+      "small": "/projects/assets/dentaltool/silver-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Dental · Marchio sulla finitura satinata"
     },
     {
-      "src": "/projects/assets/dentaltool/exp-05.webp",
-      "width": 1000,
-      "height": 650,
-      "alt": "Dental Tool · Capitolo finale",
-      "small": "/projects/assets/dentaltool/exp-05-small.webp",
-      "smallWidth": 650
+      "src": "/projects/assets/dentaltool/black.webp",
+      "width": 1440,
+      "height": 900,
+      "small": "/projects/assets/dentaltool/black-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Dental · Dettaglio della finitura nera"
+    },
+    {
+      "src": "/projects/assets/dentaltool/gold.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/dentaltool/gold-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Dental · Selezione della finitura dorata"
+    },
+    {
+      "src": "/projects/assets/dentaltool/astuccio.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/dentaltool/astuccio-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Dental · Confezione dello specchietto"
+    },
+    {
+      "src": "/projects/assets/dentaltool/forbici.webp",
+      "width": 1440,
+      "height": 810,
+      "small": "/projects/assets/dentaltool/forbici-small.webp",
+      "smallWidth": 680,
+      "alt": "Memento Dental · Selezione delle forbici nel catalogo"
     }
   ],
   "players": [
@@ -63,13 +87,16 @@
       "type": "web",
       "label": "Esperienza",
       "actionLabel": "Avvia l’esperienza",
-      "url": "https://dentaltool.vercel.app/",
-      "embed": "https://dentaltool.vercel.app/"
+      "url": "https://mementodental.vercel.app/",
+      "embed": "https://mementodental.vercel.app/",
+      "posterIndex": 3,
+      "focusX": 50
     }
   ],
   "vision": {
-    "index": 2,
-    "copy": "Un catalogo per orientarsi\ntra modelli simili e scegliere\nin base alle proprie esigenze."
+    "index": 4,
+    "copy": "Tre viste illustrano ogni strumento.\nIl catalogo facilita il confronto tra finiture."
   },
-  "experienceProject": true
+  "experienceProject": true,
+  "sharingIndex": 0
 }

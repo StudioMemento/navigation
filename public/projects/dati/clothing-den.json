@@ -1,6 +1,6 @@
 {
   "id": "clothing-den",
-  "order": 47,
+  "order": 35,
   "title": "DEN",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "L’indaco al posto del nero\nper dare al denim da sera\nun carattere tutto suo.",
+    "copy": "Le texture riproducono l’usura dei jeans.\nIl cliente sceglie il lavaggio dei jeans.",
     "index": 4
   }
 }

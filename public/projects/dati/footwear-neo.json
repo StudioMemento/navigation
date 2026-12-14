@@ -1,6 +1,6 @@
 {
   "id": "footwear-neo",
-  "order": 70,
+  "order": 58,
   "title": "NEO",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Uno stivale da indossare\ncome un gioiello, al centro\ndi un look da sera.",
+    "copy": "La vista obliqua rivela il motivo laterale.\nIl motivo valorizza lo stivale in vetrina.",
     "index": 4
   }
 }

@@ -1,6 +1,6 @@
 {
   "id": "clothing-vgo",
-  "order": 82,
+  "order": 70,
   "title": "VGO",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Un cardigan versatile\nper dare alla stessa camicia\nun tono più rilassato.",
+    "copy": "La vista 3D mostra i capi sovrapposti.\nIl look abbina maglia e cardigan.",
     "index": 4
   }
 }

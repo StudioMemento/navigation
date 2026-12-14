@@ -1,6 +1,6 @@
 {
   "id": "footwear-adidas",
-  "order": 48,
+  "order": 36,
   "title": "ADIDAS",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "L’identità del campo sportivo\nin una scarpa da portare\nanche in città.",
+    "copy": "La vista laterale isola le fasce in rilievo.\nIl profilo rende riconoscibile la sneaker.",
     "index": 4
   }
 }

@@ -1,6 +1,6 @@
 {
   "id": "footwear-mul4",
-  "order": 68,
+  "order": 56,
   "title": "MUL4",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Una scarpa che porta\nnella moda di oggi\nlo spirito ribelle del punk.",
+    "copy": "Il render mostra i bordi sfrangiati.\nLa finitura vissuta distingue MUL4.",
     "index": 4
   }
 }

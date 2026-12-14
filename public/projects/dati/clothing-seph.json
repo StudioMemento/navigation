@@ -1,6 +1,6 @@
 {
   "id": "clothing-seph",
-  "order": 81,
+  "order": 69,
   "title": "SEPH",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Il lilla come nuovo colore\ndel denim per chi cerca\nun’alternativa al blu.",
+    "copy": "Le texture tingono il denim di lilla.\nIl look presenta un nuovo lavaggio.",
     "index": 4
   }
 }

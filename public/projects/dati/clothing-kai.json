@@ -1,6 +1,6 @@
 {
   "id": "clothing-kai",
-  "order": 61,
+  "order": 49,
   "title": "KAI",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Una camicia per le sere\nin cui si cerca eleganza\nanche senza cravatta.",
+    "copy": "Il render definisce collo e pieghe.\nL’abbinamento propone un look da sera.",
     "index": 4
   }
 }

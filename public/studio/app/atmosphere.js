@@ -1,5 +1,6 @@
-// Four ordered, world-registered banks of backlit fog and the studio's two coffee cups.
-import { fieldGLSL, noiseTile, sheetGLSL, windAt } from './fog-banks.mjs';
+// Amber volume and the studio's two coffee cups. The volume is independent of
+// model size in pixels and uses no depth readbacks or floating-point extensions.
+import { fieldGLSL, noiseTile, windAt } from './fog-banks.mjs';
 const projectWorld = `
 vec4 projectWorld(vec3 p) {
   vec3 delta = p - eye;
@@ -13,32 +14,45 @@ vec4 projectWorld(vec3 p) {
 const cameraUniforms = `uniform vec3 eye, right, up, back, lens;`;
 const fogVS = `#version 300 es
 precision highp float;
-${cameraUniforms}
-${projectWorld}
-${sheetGLSL}
-out vec2 section;
-flat out int layerId;
+out vec2 uv;
 void main() {
-    layerId = gl_InstanceID;
-    float s = (gl_VertexID & 1) == 0 ? -19.0 : 19.0;
-    float y = gl_VertexID < 2 ? -19.0 : -.10;
-    section = vec2(s,y);
-    vec2 xz = across*s + towards*bankDepth[layerId];
-    gl_Position=projectWorld(vec3(xz.x,y,xz.y));
+    uv=vec2(float((gl_VertexID << 1) & 2),float(gl_VertexID & 2));
+    gl_Position=vec4(uv*2.-1.,1.,1.);
 }`;
 const fogFS = `#version 300 es
 precision highp float;
-uniform sampler2D cloud;
+${cameraUniforms}
+uniform highp sampler2D cloud;
 uniform vec4 wind;
-in vec2 section;
-flat in int layerId;
+in vec2 uv;
 out vec4 outputColour;
 ${fieldGLSL}
 void main() {
-    vec2 optical=sampleBank(layerId,section.x,section.y);
-    if(optical.x<.0005) discard;
-    vec3 tint=vec3(1.,.432,.177)*optical.y+vec3(0.,.006,.008);
-    outputColour=vec4(clamp(tint,0.,1.),optical.x);
+    vec2 p=uv*2.-1.;
+    vec3 screen=right*(p.x*lens.x)+up*p.y;
+    vec4 integral=integrateFog(eye+lens.y*screen,lens.z*screen-back);
+    // Square-root encoding preserves the dark end of the fade in RGBA8.
+    outputColour=sqrt(integral);
+}`;
+const composeFS = `#version 300 es
+precision highp float;
+uniform highp sampler2D integralMap;
+uniform bool sky;
+in vec2 uv;
+out vec4 outputColour;
+void main(){
+    vec4 data=texture(integralMap,uv);
+    vec2 optics=sky ? data.ba : data.rg;
+    optics*=optics;
+    float a=optics.y;
+    // Static sub-code dither at final resolution, no temporal sparkle.
+    float n=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
+    vec3 light=vec3(1.,.496,.219)*optics.x+vec3(.019,.044,.063)*a;
+    float warmth=smoothstep(.03,.46,optics.x);
+    vec3 mist=vec3(.067,.098,.119)*a+vec3(.71,.63,.54)*optics.x;
+    light=mix(mist,light,.12+.77*warmth);
+    a*=.998;
+    outputColour=vec4(clamp(light+n*min(1.,a*128.)/255.,0.,a),a);
 }`;
 const steamVS = `#version 300 es
 precision highp float;
@@ -123,16 +137,23 @@ function setCamera(gl, material, camera) {
 }
 export function createAtmosphere(gl, cups = [], ownedProgram = null) {
     const mist = program(gl, fogVS, fogFS, ['cloud', 'wind']);
+    const compose = program(gl, fogVS, composeFS, ['integralMap', 'sky']);
     const steam = program(gl, steamVS, steamFS, ['cups[0]', 'phase']);
     const vao=gl.createVertexArray();
     const density=gl.createTexture(), previousTexture=gl.getParameter(gl.TEXTURE_BINDING_2D);
     gl.bindTexture(gl.TEXTURE_2D,density);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,256,256,0,gl.RED,gl.UNSIGNED_BYTE,noiseTile());
-    gl.generateMipmap(gl.TEXTURE_2D);
+    const integrals=gl.createTexture(), buffer=gl.createFramebuffer();
+    gl.bindTexture(gl.TEXTURE_2D,integrals);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    let targetW=0, targetH=0, lastKey='';
     gl.bindTexture(gl.TEXTURE_2D,previousTexture);
     const cupPositions = new Float32Array(6);
     const count = Math.min(2, cups.length);
@@ -149,33 +170,70 @@ export function createAtmosphere(gl, cups = [], ownedProgram = null) {
             // and texture unit zero active. Avoid synchronous GPU state reads while orbiting.
             const state = ownedProgram ? null : {
               program:gl.getParameter(gl.CURRENT_PROGRAM), vao:gl.getParameter(gl.VERTEX_ARRAY_BINDING),
-              depthMask:gl.getParameter(gl.DEPTH_WRITEMASK), depthTest:gl.isEnabled(gl.DEPTH_TEST),
+              framebuffer:gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING), viewport:gl.getParameter(gl.VIEWPORT),
+              depthFunc:gl.getParameter(gl.DEPTH_FUNC), depthMask:gl.getParameter(gl.DEPTH_WRITEMASK), depthTest:gl.isEnabled(gl.DEPTH_TEST),
               cull:gl.isEnabled(gl.CULL_FACE), blending:gl.isEnabled(gl.BLEND),
               srcRGB:gl.getParameter(gl.BLEND_SRC_RGB), dstRGB:gl.getParameter(gl.BLEND_DST_RGB),
               srcAlpha:gl.getParameter(gl.BLEND_SRC_ALPHA), dstAlpha:gl.getParameter(gl.BLEND_DST_ALPHA),
               eqRGB:gl.getParameter(gl.BLEND_EQUATION_RGB), eqAlpha:gl.getParameter(gl.BLEND_EQUATION_ALPHA)
             };
-            gl.enable(gl.DEPTH_TEST);
             gl.depthMask(false);
             gl.disable(gl.CULL_FACE);
-            gl.enable(gl.BLEND);
             gl.blendEquation(gl.FUNC_ADD);
-            gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+            gl.bindVertexArray(vao);
             if (outside) {
                 const active=ownedProgram ? gl.TEXTURE0 : gl.getParameter(gl.ACTIVE_TEXTURE);
                 gl.activeTexture(gl.TEXTURE2);
                 const oldTexture=ownedProgram ? null : gl.getParameter(gl.TEXTURE_BINDING_2D);
-                gl.bindTexture(gl.TEXTURE_2D,density);
-                gl.bindVertexArray(vao);
-                setCamera(gl,mist,camera);
-                gl.uniform1i(mist.uniforms.cloud,2);
-                gl.uniform4fv(mist.uniforms.wind,windAt(t));
-                gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,4);
+                // Refresh on every camera change. In idle this very slow flow is
+                // sampled at 20 Hz. A fixed pose in reduced motion reuses one map.
+                const ratio=camera.width/camera.height;
+                const scale=Math.min(.36,432/width,252/height);
+                const w=Math.max(2,Math.round(width*scale)), h=Math.max(2,Math.round(height*scale));
+                const key=[w,h,ratio,...camera.eye,...camera.right,...camera.forward,
+                    camera.opticalBase,camera.opticalSlope,Math.floor(t*20),reduced].join('/');
+                if (lastKey!==key) {
+                    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,buffer);
+                    if (targetW!==w || targetH!==h) {
+                        gl.bindTexture(gl.TEXTURE_2D,integrals);
+                        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+                        gl.framebufferTexture2D(gl.DRAW_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,integrals,0);
+                        targetW=w; targetH=h;
+                    }
+                    gl.viewport(0,0,w,h);
+                    gl.disable(gl.BLEND);
+                    gl.disable(gl.DEPTH_TEST);
+                    gl.bindTexture(gl.TEXTURE_2D,density);
+                    setCamera(gl,mist,camera);
+                    gl.uniform1i(mist.uniforms.cloud,2);
+                    gl.uniform4fv(mist.uniforms.wind,windAt(t));
+                    gl.drawArrays(gl.TRIANGLES,0,3);
+                    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,state?.framebuffer || null);
+                    if (state) gl.viewport(...state.viewport); else gl.viewport(0,0,width,height);
+                    lastKey=key;
+                }
+                // The depth buffer was untouched. EQUAL at far depth selects
+                // clear samples only. GREATER selects the complementary samples.
+                gl.enable(gl.DEPTH_TEST);
+                gl.enable(gl.BLEND);
+                gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+                gl.bindTexture(gl.TEXTURE_2D,integrals);
+                gl.useProgram(compose.object);
+                gl.uniform1i(compose.uniforms.integralMap,2);
+                gl.depthFunc(gl.EQUAL);
+                gl.uniform1i(compose.uniforms.sky,1);
+                gl.drawArrays(gl.TRIANGLES,0,3);
+                gl.depthFunc(gl.GREATER);
+                gl.uniform1i(compose.uniforms.sky,0);
+                gl.drawArrays(gl.TRIANGLES,0,3);
+                gl.depthFunc(state ? state.depthFunc : gl.LEQUAL);
                 gl.bindTexture(gl.TEXTURE_2D,oldTexture);
                 gl.activeTexture(active);
             }
+            gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
             if (count) {
-                gl.bindVertexArray(vao);
+                gl.enable(gl.DEPTH_TEST);
+                gl.enable(gl.BLEND);
                 setCamera(gl, steam, camera);
                 gl.uniform3fv(steam.uniforms['cups[0]'], cupPositions);
                 gl.uniform1f(steam.uniforms.phase, 2 * Math.PI * (t % 5.0) / 5.0);
@@ -196,7 +254,10 @@ export function createAtmosphere(gl, cups = [], ownedProgram = null) {
             if (disposed)
                 return;
             disposed = true;
+            gl.deleteFramebuffer(buffer);
+            gl.deleteTexture(integrals);
             gl.deleteTexture(density);
+            gl.deleteProgram(compose.object);
             gl.deleteVertexArray(vao);
             gl.deleteProgram(mist.object);
             gl.deleteProgram(steam.object);

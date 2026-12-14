@@ -1,6 +1,6 @@
 {
   "id": "clothing-rayden",
-  "order": 77,
+  "order": 65,
   "title": "RAYDEN",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Un’idea di moda urbana\nche prende i suoi colori\ndalle strade della città.",
+    "copy": "Il render accosta grigio e nero.\nIl look propone una felpa bicolore.",
     "index": 4
   }
 }

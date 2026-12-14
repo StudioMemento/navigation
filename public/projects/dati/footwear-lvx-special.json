@@ -1,6 +1,6 @@
 {
   "id": "footwear-lvx-special",
-  "order": 62,
+  "order": 50,
   "title": "LVX SPECIAL",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Un dettaglio in argento\nper chi cerca la rarità\nin un’edizione speciale.",
+    "copy": "La texture riproduce i riflessi argentati.\nIl decoro distingue l’edizione speciale.",
     "index": 4
   }
 }

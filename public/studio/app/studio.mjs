@@ -1,3 +1,5 @@
+import {installFocus} from './facade-focus.mjs';
+import {facadeZ} from './facade.mjs';
 import { t } from '/js/lang.mjs';
 import {installJoystick} from '../joystick.mjs';
 import {modelBytes as studioBytes} from './studio-stream.mjs';
@@ -12,7 +14,9 @@ class mt {
     // The swept Dyson column also covers its animated positions between rest samples.
     const across = Math.max(0, Math.hypot(x-C.centerXZ[0],z-C.centerXZ[1])-C.radius);
     const above = Math.max(0,C.minY-y,y-C.maxY);
-    return Math.min(this.surface.distance(x,y,z), Math.hypot(across,above));
+    const xPanel=Math.max(-1.952,Math.min(x,1.264));
+    const distance=Math.hypot(x-xPanel,Math.max(-2.605-y,0,y+.53),Math.max(0,Math.abs(z-facadeZ(xPanel)-.067)-.071));
+    return Math.min(this.surface.distance(x,y,z), Math.hypot(across,above), distance*.986);
   }
 }
 const te={room:Ut,shell:Et};async function ee(e,t){const i=await fetch(e,{signal:t,credentials:"same-origin"});if(!i.ok)throw Error("Caricamento del modello interrotto ("+i.status+")");return studioBytes(i,()=>{},e)}const X=new Map;async function localClearance(e){const t=await fetch(e,{credentials:"same-origin"});if(!t.ok)throw Error("Dati metrici non disponibili");if(typeof DecompressionStream=="function"&&t.body){const a=t.body.pipeThrough(new DecompressionStream("gzip"));return new mt(await new Response(a).arrayBuffer())}const{gunzipSync:i}=await it(async()=>{const{gunzipSync:a}=await import("./fflate.module-C8a6xEvh.js");return{gunzipSync:a}},[],import.meta.url),n=i(new Uint8Array(await t.arrayBuffer()));return new mt(n.buffer.slice(n.byteOffset,n.byteOffset+n.byteLength))}async function Dt(url) {
@@ -48,9 +52,11 @@ const reduced = matchMedia(MEDIA.reducedMotion);
 // Rounded outward from the root of the final collision tree. Until the tree is
 // available the camera can orbit and dolly safely outside this enclosure.
 const envelope = { distance(x, y, z) {
-  return Math.hypot(Math.max(-3.3495 - x, 0, x - 3.2375), Math.max(-13.0645 - y, 0, y - 2.697), Math.max(-3.108 - z, 0, z - 2.0425));
+  return Math.hypot(Math.max(-3.3495 - x, 0, x - 3.2375), Math.max(-13.0645 - y, 0, y - 2.697), Math.max(-3.108 - z, 0, z - 2.1825));
 } };
 const camera = new Bt(envelope, coarse ? .4 : .6);
+// Keep the two site navigation rows clear of the lower edge of the display.
+camera.hasSiteDock=!!document.querySelector('.mm-dock');
 camera.setInteriorField(envelope);
 let canvas = studio.querySelector('canvas.surface'), backend, aborter, fieldTask;
 let view = 'outside', viewVersion = 0, generation = 0;
@@ -100,11 +106,16 @@ function outsideField() {
   }
   return fieldTask;
 }
+const screenFocus = installFocus(studio,camera,experience.querySelector('.studio-intro a'),open=>{
+  if(open)stopFrame();
+  else { priorTime=0;requestDraw(); }
+});
 function draw(time) {
   frame = 0;
-  if (closed || !visible) return;
+  if (closed || !visible || screenFocus.open) return;
   // An input handler can run after this frame's rAF timestamp was sampled.
-  const dt = priorTime ? Math.max(.001, Math.min((time - priorTime) / 1000, .12)) : 1/60;
+  const elapsed=priorTime?Math.max(.001,(time-priorTime)/1000):1/60;
+  const dt=Math.min(.12,elapsed);
   priorTime = time;
   const cameraMoved = camera.step(dt, reduced.matches);
   const stride = 1.25 * Math.min(.085, dt);
@@ -112,7 +123,7 @@ function draw(time) {
     && camera.walk(walkX * stride, walkForward * stride);
   const stepped = cameraMoved || walked;
   const live = drawable && !reduced.matches && (Tt(camera) || hasSceneMotion(camera));
-  if (live) seconds += dt;
+  if (live) seconds += Math.min(.5,elapsed);
   if (dirty || stepped || moving || live) {
     dirty = false;
     const cap = coarse ? 1650000 : 2850000;

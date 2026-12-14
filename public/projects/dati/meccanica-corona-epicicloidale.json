@@ -1,6 +1,6 @@
 {
   "id": "meccanica-corona-epicicloidale",
-  "order": 46,
+  "order": 34,
   "title": "Corona epicicloidale",
   "domains": [
     "3d",
@@ -56,7 +56,7 @@
     }
   ],
   "vision": {
-    "copy": "Una corona dentata\nracconta la cura necessaria\nper produrre pezzi in serie.",
+    "copy": "Il render evidenzia la dentatura interna.\nIl cliente vede anche i dettagli interni.",
     "index": 1
   }
 }

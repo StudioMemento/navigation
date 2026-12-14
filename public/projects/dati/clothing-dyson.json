@@ -1,6 +1,6 @@
 {
   "id": "clothing-dyson",
-  "order": 51,
+  "order": 39,
   "title": "DYSON",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Il volume di un piumino\npuò diventare la firma\ndi una linea invernale.",
+    "copy": "Le cuciture 3D strutturano il piumino.\nLa silhouette distingue la linea invernale.",
     "index": 4
   }
 }

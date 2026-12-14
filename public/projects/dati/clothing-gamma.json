@@ -1,6 +1,6 @@
 {
   "id": "clothing-gamma",
-  "order": 55,
+  "order": 43,
   "title": "GAMMA",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Una giacca per chi sceglie\ndi dare ai propri tatuaggi\nun posto nel look.",
+    "copy": "La luce fa risaltare la stampa sul nero.\nLa grafica distingue la serie Gamma.",
     "index": 4
   }
 }

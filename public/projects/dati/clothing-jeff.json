@@ -1,6 +1,6 @@
 {
   "id": "clothing-jeff",
-  "order": 59,
+  "order": 47,
   "title": "JEFF",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Polo e cargo per viaggiare\ndalla città alla costa\ncon un solo completo.",
+    "copy": "La vista laterale mostra le tasche cargo.\nIl look abbina polo e bermuda.",
     "index": 4
   }
 }

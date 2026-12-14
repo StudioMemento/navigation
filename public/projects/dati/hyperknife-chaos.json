@@ -1,6 +1,6 @@
 {
   "id": "hyperknife-chaos",
-  "order": 42,
+  "order": 30,
   "title": "HyperKnife Chaos",
   "domains": [
     "3d",
@@ -8,13 +8,20 @@
     "visual"
   ],
   "format": "Film di prodotto",
-  "layout": "square",
+  "layout": "wide",
   "cover": {
     "src": "/projects/assets/hyperknife-chaos/cover.webp",
     "width": 640,
     "height": 640,
     "small": "/projects/assets/hyperknife-chaos/cover-small.webp",
-    "smallWidth": 320
+    "smallWidth": 320,
+    "wide": {
+      "src": "/projects/assets/hyperknife-chaos/cover-wide.webp",
+      "width": 1152,
+      "height": 564,
+      "small": "/projects/assets/hyperknife-chaos/cover-wide-small.webp",
+      "smallWidth": 560
+    }
   },
   "gallery": [
     {
@@ -163,7 +170,9 @@
     }
   ],
   "vision": {
-    "copy": "Un colore inatteso\nper distinguere una variante\nnella stessa famiglia.",
+    "copy": "I frammenti si ricompongono in 3D.\nLa sequenza presenta la linea Chaos.",
     "index": 8
-  }
+  },
+  "sharingIndex": 0,
+  "mobileWide": true
 }

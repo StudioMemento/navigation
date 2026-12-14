@@ -1,6 +1,6 @@
 {
   "id": "footwear-nos",
-  "order": 72,
+  "order": 60,
   "title": "NOS",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "I toni della terra portano\nil fascino dei sentieri\nnel guardaroba di città.",
+    "copy": "La luce evidenzia la grana della tomaia.\nI toni naturali evocano un look outdoor.",
     "index": 4
   }
 }

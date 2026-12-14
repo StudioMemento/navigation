@@ -1,6 +1,6 @@
 {
   "id": "cardoheaven",
-  "order": 24,
+  "order": 13,
   "title": "Cardoheaven",
   "domains": [
     "branding",
@@ -497,7 +497,7 @@
     }
   ],
   "vision": {
-    "copy": "La passione di chi colleziona\nmerita un simbolo da cercare\nsulle carte e in fiera.",
+    "copy": "Il logo si adatta a carte, scatole e stand.\nI collezionisti riconoscono il marchio.",
     "index": 28
   }
 }

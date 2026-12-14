@@ -1,6 +1,6 @@
 {
   "id": "footwear-monk",
-  "order": 66,
+  "order": 54,
   "title": "MONK",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "L’eleganza di una scarpa\nda sera con il carattere\ndi uno stivale da montagna.",
+    "copy": "Il 3D accosta pelle e gomma opaca.\nChi acquista confronta le due finiture.",
     "index": 4
   }
 }

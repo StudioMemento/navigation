@@ -1,6 +1,6 @@
 {
   "id": "hyperknife-epic",
-  "order": 31,
+  "order": 20,
   "title": "HyperKnife Epic",
   "domains": [
     "3d",
@@ -74,7 +74,7 @@
     }
   ],
   "vision": {
-    "copy": "Il fascino del cinema\nper dare al lancio di gamma\nil valore di un evento.",
+    "copy": "Il controluce scolpisce i volumi in 3D.\nIl film introduce la collezione Epic.",
     "index": 2
   }
 }

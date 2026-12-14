@@ -1,6 +1,6 @@
 {
   "id": "footwear-phonk",
-  "order": 74,
+  "order": 62,
   "title": "PHONK",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Il ritmo della scena musicale\ncome identità per una linea\ndi scarpe da club.",
+    "copy": "Il render evidenzia i riflessi sulle fibbie.\nIl metallo distingue la serie Phonk.",
     "index": 4
   }
 }

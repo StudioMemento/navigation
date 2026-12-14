@@ -66,7 +66,7 @@ export function createGPUTextureCache(gl, redraw, coarse, ext, aniso, program, d
     if(native) {
       const rank=surfacePriority(names);
       const promoteEarly=queue.add(async()=>{
-      const original=await native.read();
+      const original=await (skip ? native.readMip() : native.read());
       if(disposed)return;
       const bitmap=await bitmapAt(original,w,h,decode);
       try {
@@ -163,6 +163,9 @@ export function createGPUTextureCache(gl, redraw, coarse, ext, aniso, program, d
       return;
     }
     sampled=now;previous=pose;
+    if(camera.mode==='outside' && camera.radius>=8.25 && width<2200){
+      acceptScores([]);return;
+    }
     sampling.query(camera,width,height);
   }
   function acceptScores(entries){

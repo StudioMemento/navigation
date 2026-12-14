@@ -1,19 +1,26 @@
 {
   "id": "coricama-dark",
-  "order": 41,
+  "order": 29,
   "title": "Coricama Dark",
   "domains": [
     "3d",
     "video"
   ],
   "format": "Film di prodotto",
-  "layout": "square",
+  "layout": "wide",
   "cover": {
     "src": "/projects/assets/coricama-dark/cover.webp",
     "width": 640,
     "height": 640,
     "small": "/projects/assets/coricama-dark/cover-small.webp",
-    "smallWidth": 320
+    "smallWidth": 320,
+    "wide": {
+      "src": "/projects/assets/coricama-dark/cover-wide.webp",
+      "width": 1152,
+      "height": 564,
+      "small": "/projects/assets/coricama-dark/cover-wide-small.webp",
+      "smallWidth": 560
+    }
   },
   "gallery": [
     {
@@ -98,7 +105,9 @@
     }
   ],
   "vision": {
-    "copy": "Un’immagine di alta gamma\nper chi riconosce la qualità\nnei dettagli più piccoli.",
+    "copy": "Le particelle brillano sul fondo nero.\nLo spot presenta la finitura Dark.",
     "index": 4
-  }
+  },
+  "sharingIndex": 0,
+  "mobileWide": true
 }

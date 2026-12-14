@@ -1,6 +1,6 @@
 {
   "id": "clothing-gordo",
-  "order": 57,
+  "order": 45,
   "title": "GORDO",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Il fascino del denim vissuto\nper chi cerca un capo\nche sembri già suo.",
+    "copy": "Le texture ricreano l’usura del denim.\nIl lavaggio dà carattere al completo.",
     "index": 4
   }
 }

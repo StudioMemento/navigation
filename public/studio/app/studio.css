@@ -55,53 +55,77 @@ html[data-memento-native=studio], html[data-memento-native=studio] body { margin
 @media (--reduced-motion) { .studio-mark i, #experience[data-phase=ready] #studio-boot { transition:none; } }
 @media (--forced-colors) { .studio-controls button { border:1px solid ButtonText; } .studio-controls .switch [aria-pressed=true] { border:2px solid Highlight; } .stick-thumb { background:ButtonText; } }
 
-/* The studio introduces itself in text: readable while the model loads, a compact caption once it is ready. */
-.studio-intro {
-  position:absolute;z-index:4;top:var(--memento-safe-top,76px);left:max(24px,env(safe-area-inset-left));max-width:min(28em,calc(100vw - 48px));
-  display:grid;gap:10px;color:var(--color-ink);font-family:var(--font-sans);pointer-events:none;
-  transition:opacity var(--dur-slow) ease-out;
+/* Keep the title and contact fallback in the document. At first paint only
+   the loading mark is visible; the studio text lives on the active screen. */
+#experience[data-phase=loading] .studio-poster {visibility:hidden;}
+#experience[data-phase=loading] .studio-intro,
+#experience[data-phase=poster] .studio-intro {display:none}
+#experience[data-phase=error] .studio-intro {
+  position:absolute;z-index:4;top:var(--memento-safe-top,76px);inset-inline:6%;
+  margin:auto;max-width:38ch;max-height:34dvh;overflow:auto;color:var(--color-ink);
+  text-align:center;line-height:1.45;font:400 16px/1.45 var(--font-sans)
 }
-.studio-intro :is(h1,p) {margin:0;}
-.studio-intro-title {font-size:clamp(22px,2.4vw,34px);font-weight:var(--weight-book);letter-spacing:var(--tracking-display);line-height:1.1;}
-.studio-intro-copy,.studio-intro-more {font-size:clamp(14px,1.1vw,16px);line-height:1.45;letter-spacing:var(--tracking-title);color:var(--color-ink-soft);text-shadow:0 1px 8px #000;}
-.studio-intro a {color:var(--accent-text);text-decoration:none;pointer-events:auto;}
-.studio-intro a:is(:hover,:focus-visible) {text-decoration:underline;}
-#experience[data-phase=ready] .studio-intro-more {display:none;}
-#experience[data-phase=ready] .studio-intro {opacity:.82;}
-@media (--phone) {
-  .studio-intro {left:20px;right:20px;max-width:none;}
-  #experience[data-phase=ready] .studio-intro-copy {display:none;}
-  #experience[data-phase=ready] .studio-intro-title {font-size:18px;}
+#experience[data-phase=error] .studio-intro-title{font:500 24px/1.1 var(--font-sans)}
+#experience[data-phase=error] .studio-intro a{color:var(--accent-text)}
+/* When live, the monolith is the single visual home of the introduction. */
+#experience[data-phase=ready] .studio-intro,
+.facade-launch:not(:focus-visible){
+  position:absolute; inset:auto; width:1px; height:1px; max-width:1px; overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;margin:0;padding:0;border:0;
 }
-@media (--reduced-motion) {.studio-intro {transition:none;}}
+#experience[data-phase=ready] .studio-intro a{visibility:hidden}
+#studio[data-screen]:not([data-dragging]){cursor:pointer}
+#experience:not([data-phase=ready]) .facade-launch{display:none}
+.facade-launch:focus-visible{
+  position:absolute;z-index:5;left:50%;top:20%;transform:translateX(-50%);
+  color:white;background:#141313;border:1px solid #ff9358;padding:14px 18px;font:inherit
+}
+.facade-focus{
+  margin:auto; padding:0; border:1px solid #5e4d44; color:#f4f1ed;
+  width:min(660px,calc(100% - 32px)); max-width:calc(100% - 32px);
+  max-height:calc(100dvh - 44px);overflow:auto;overscroll-behavior:contain;
+  background:#0b0b0c;box-shadow:0 10px 80px #000b,0 1px 14px #eb712320;
+  font:430 clamp(16px,2.4vmin,21px)/1.35 var(--font-sans);letter-spacing:-.03em;
+  scrollbar-color:#675344 transparent
+}
+.facade-focus::backdrop{background:#030304bf;backdrop-filter:blur(8px)}
+.facade-info{
+  position:relative; isolation:isolate; overflow:hidden;
+  padding:clamp(22px,6vw,48px);
+  background:radial-gradient(ellipse at 116% 39%,#97451658,transparent 46%),
+    linear-gradient(148deg,#1d1b19,transparent 53%,#161211);
+}
+.facade-info::before {
+  content:""; position:absolute; inset:0 0 0 auto; width:53%;z-index:-1;
+  background-image:url('./facade-glass.webp'); background-repeat:no-repeat;
+  background-size:100% auto; background-position:right center;
 
-/* Short screens keep the introduction and start control in one safe area.
-   The poster remains pinned to the full viewport behind both. */
-@media (max-height:750px) {
-  #experience:not([data-phase=ready]) {
-    display:grid;grid-template-rows:minmax(0,auto) auto;align-content:start;gap:clamp(16px,5svh,32px);
-    box-sizing:border-box;padding:var(--memento-safe-top) max(20px,env(safe-area-inset-right)) var(--memento-safe-bottom) max(20px,env(safe-area-inset-left));
-  }
-  #experience:not([data-phase=ready]) .studio-intro {
-    position:relative;inset:auto;min-height:0;max-width:38em;overflow:auto;pointer-events:auto;
-    overscroll-behavior:contain;scrollbar-width:thin;
-  }
-  #experience:not([data-phase=ready]) #studio-boot {position:static;background:transparent;}
-  .studio-poster::after {
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(to bottom,transparent 4%,rgb(9 9 9 / .42) 22%,rgb(9 9 9 / .38) 59%,transparent 84%);
-  }
-  #experience[data-phase=error] #studio-retry {position:relative;top:auto;margin-top:8px;}
-  #experience[data-phase=ready] .studio-intro-copy {display:none;}
+  mask-image:radial-gradient(ellipse at 100% 32%,black 0%,transparent 71%);opacity:.64;
 }
-@media (max-height:520px) and (min-width:540px) {
-  #experience:not([data-phase=ready]) {
-    grid-template-columns:minmax(0,1fr) min(33vw,240px);grid-template-rows:minmax(0,1fr);
-    gap:clamp(14px,3vw,34px);align-items:center;
-  }
-  #experience:not([data-phase=ready]) .studio-intro {max-height:100%;gap:7px;}
-  .studio-intro-title {font-size:clamp(18px,2.4vw,22px);}
-  .studio-intro-copy,.studio-intro-more {font-size:13px;line-height:1.36;}
-  #studio-start {padding-inline:18px;}
-  .studio-poster::after {background:linear-gradient(to right,rgb(9 9 9 / .5),rgb(9 9 9 / .4) 50%,transparent 84%);}
+
+.facade-mast,.facade-address,.facade-info a{display:flex;align-items:center;justify-content:space-between}
+.facade-wordmark{display:block;width:min(71%,304px);aspect-ratio:25 / 1;background: url('./signature.svg') left center / contain no-repeat}
+.facade-mast button{
+  display:grid;place-items:center; margin:-8px -10px -8px 0; background:none;color:inherit;
+  width:44px;height:44px;cursor:pointer;padding:0;border:none
 }
+.facade-info h2 {
+  margin:clamp(32px,6.6vh,60px) 0 18px; font-size:clamp(44px,11vw,84px);
+  line-height:1;font-weight:510;letter-spacing:-.066em;
+}
+.facade-info p {margin:0;color:#d4d0cb;text-wrap:balance;max-width:21em}
+.facade-info .facade-names {font-weight:550;color:#fff;margin-bottom:.54em}
+.facade-address{margin:clamp(24px,5vh,46px) 0 12px;border-top:1px solid #ffffff36;padding-top:1em;gap:8px;flex-wrap:wrap}
+.facade-address strong {font-weight:540;color:#f4f1ed}
+.facade-info a{width:max-content;text-decoration:none;min-height:44px;color:#ff9a5c;gap:.48em;font-weight:550}
+.facade-info a:hover,.facade-info button:hover {color:white}
+.facade-info :focus-visible{outline:2px solid #ff9a5c;outline-offset:3px}
+.facade-info button:focus-visible{border-radius:50%;outline-width:1px;outline-offset:0}
+@media (max-width:580px){.facade-info::before{opacity:.34;mask-image:radial-gradient(ellipse 75% 35% at 100% 17%,black,transparent)}}
+@media (prefers-reduced-motion:no-preference) {
+ .facade-focus[open]{animation:glass-in .32s cubic-bezier(.15,.83,.25,1) both}
+ .facade-focus[open] h2,.facade-focus[open] .facade-names{animation:title-in .52s cubic-bezier(.17,.8,.2,1) both}
+ .facade-focus[open] .facade-names{animation-delay:.06s}
+}
+@keyframes glass-in{from{transform:translateY(3%) scale(.97);opacity:0}}
+@keyframes title-in{from{opacity:0;clip-path:inset(0 0 100%);transform:translateY(14px)}to{opacity:1;clip-path:inset(0);transform:translateY(0)}}

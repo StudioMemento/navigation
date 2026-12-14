@@ -23,7 +23,7 @@ import { absoluteURLs } from './absolute-urls.mjs';
 import { localizeText, localizeLinks, localizeStructuredData, languageLinks } from './page-i18n.mjs';
 import { organization, website, breadcrumbs, webPage, faq, jsonLd } from '../templates/structured-data.mjs';
 import { servicePage, servicePath } from '../templates/service-page.mjs';
-import { filtersMarkup, tileMarkup } from '../templates/portfolio-cards.mjs';
+import { filtersMarkup, portfolioMarkup } from '../templates/portfolio-cards.mjs';
 import { domains as portfolioDomains } from '../public/projects/catalogue.js';
 
 const root=new URL('../',import.meta.url);
@@ -76,9 +76,16 @@ const portfolio = await Promise.all(projectFiles.map(async name => {
   if (name !== project.id + '.json' || !project.title || !project.gallery.length || !project.cover?.src ||
       !project.domains.length || project.domains.some(domain => !Object.hasOwn(portfolioDomains,domain)) ||
       !project.gallery[project.vision.index]) throw Error('Scheda Portfolio non valida: ' + name);
+  if (project.sharingIndex != null && !project.gallery[project.sharingIndex]) throw Error('Anteprima di condivisione non valida per '+project.id);
   const localized=projectText.localize(project);
   const lines=localized.vision.copy.split('\n');
-  if (lines.length!==3 || lines.some(line=>!line.trim())) throw Error('Vision richiede tre righe per '+lang+'/'+project.id);
+  if (lines.length !== 2 || lines.some(line => !/^[^.!?]+\.$/u.test(line.trim()))) {
+    throw Error('Vision richiede due frasi su due righe per '+lang+'/'+project.id);
+  }
+  for (const player of project.players) {
+    if (player.posterIndex != null && !project.gallery[player.posterIndex]) throw Error('Poster non disponibile per '+project.id);
+  }
+  if (project.layout === 'wide' && !project.cover.wide) throw Error('Manca la copertina orizzontale per '+project.id);
   return localized;
 }));
 portfolio.sort((a,b) => a.order - b.order || a.id.localeCompare(b.id));
@@ -255,7 +262,7 @@ for(const slug of ['services','projects','levelup']) {
   }
   if(slug==='projects'){
     html=populate(html,'filters',filtersMarkup());
-    html=populate(html,'project-grid',portfolio.map((project,i) => tileMarkup(project,i<4)).join(''));
+    html=populate(html,'project-grid',portfolioMarkup(portfolio));
     html=fill(html,{'project-scroll-cue':scrollCue('Scorri il progetto','project-view',true),'projects-cta':cta('projects-contact','projects-start','/start/')},'projects.html');
   }
   if(slug==='levelup'){

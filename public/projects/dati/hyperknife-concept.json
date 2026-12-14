@@ -1,6 +1,6 @@
 {
   "id": "hyperknife-concept",
-  "order": 39,
+  "order": 27,
   "title": "HyperKnife Concept",
   "domains": [
     "design",
@@ -10,10 +10,10 @@
   "layout": "square",
   "cover": {
     "src": "/projects/assets/hyperknife-concept/cover.webp",
-    "width": 640,
-    "height": 640,
+    "width": 768,
+    "height": 768,
     "small": "/projects/assets/hyperknife-concept/cover-small.webp",
-    "smallWidth": 320
+    "smallWidth": 352
   },
   "gallery": [
     {
@@ -99,7 +99,8 @@
   ],
   "players": [],
   "vision": {
-    "copy": "Una forma riconoscibile\npuò dare unità a una gamma\nfin dalla prima idea.",
+    "copy": "Tre viste ortogonali descrivono la forma.\nIl cliente valuta il concept prima del 3D.",
     "index": 5
-  }
+  },
+  "sharingIndex": 5
 }

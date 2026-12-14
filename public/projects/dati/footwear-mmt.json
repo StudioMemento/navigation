@@ -1,6 +1,6 @@
 {
   "id": "footwear-mmt",
-  "order": 64,
+  "order": 52,
   "title": "MMT",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Una curva inconfondibile\nper riconoscere il marchio\nanche di profilo.",
+    "copy": "La vista di profilo mostra la suola a onde.\nLa curva rende il modello riconoscibile.",
     "index": 4
   }
 }

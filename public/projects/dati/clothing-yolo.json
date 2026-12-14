@@ -1,6 +1,6 @@
 {
   "id": "clothing-yolo",
-  "order": 85,
+  "order": 73,
   "title": "YOLO",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Il denim azzurro e il bianco\nper una linea estiva\nispirata ai capi da lavoro.",
+    "copy": "Il render accosta denim chiaro e bianco.\nIl look presenta la collezione estiva.",
     "index": 4
   }
 }

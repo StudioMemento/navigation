@@ -1,6 +1,6 @@
 {
   "id": "clothing-leon",
-  "order": 67,
+  "order": 55,
   "title": "LEON",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Un solo segno deciso\npuò rendere inconfondibili\ni pantaloni di una collezione.",
+    "copy": "Il 3D mostra il taglio dei pantaloni.\nLa scheda aiuta a scegliere la vestibilità.",
     "index": 4
   }
 }

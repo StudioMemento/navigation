@@ -1,6 +1,13 @@
-# Memento Design Studio · DEF16
+# Memento Design Studio · DEF17
 
 Il progetto contiene il sito statico per Vercel. La build parte da `public/` e genera la cartella di pubblicazione `dist/`.
+
+## Portfolio · DEF17
+
+- Le 73 schede hanno una Vision in italiano e inglese. La prima frase descrive il lavoro tecnico, la seconda il suo valore per il cliente. La build controlla il punto finale e la separazione con un solo `\n`.
+- Le prime undici esperienze hanno tra sei e nove immagini ciascuna. In una scheda, `vision.index` indica la foto dietro il testo, `players[].posterIndex` seleziona il poster del player e `sharingIndex` controlla la foto di condivisione. Gli indici partono da zero. Con `vision.useWideCover` la Vision usa la copertina orizzontale per evitare scritte sovrapposte.
+- I nomi cambiano senza modificare gli indirizzi delle schede esistenti. `pairNext` accosta le fotografie dello studio. `mobileWide` assegna due colonne anche su telefono alle schede Coricama Dark e HyperKnife Chaos.
+- Nella galleria il lato della scheda intermedia a contatto con quella esterna rimane libero da ombre interne.
 
 ## Navigazione e interazioni · DEF16
 
@@ -14,9 +21,8 @@ Il progetto contiene il sito statico per Vercel. La build parte da `public/` e g
 ## Funzioni conservate dalla DEF15
 
 - Durante lo swipe in Home, la parete di glifi conserva l’ultimo fotogramma. Il colore della foto, l’ombra e la luce seguono la stessa rotazione. Sui telefoni il bordo misura 1,12 px. Il focus raggiunge anche le righe adiacenti con circa un terzo dell’intensità.
-- La prossimità del puntatore tiene conto delle card laterali. Nella galleria del Portfolio ogni piega ha un’ombra di contatto. Le etichette della barra restano visibili e l’ultima voce è START in entrambe le lingue.
+- La prossimità del puntatore tiene conto delle card laterali. Le etichette della barra restano visibili e l’ultima voce è START in entrambe le lingue.
 - Le distanze interne di Servizi usano `--catalogue-gap` per titoli, griglia e indicatori. Il popup divide l’altezza disponibile fra tre pannelli e quattro spazi uguali, oltre alle aree di sicurezza. Sui telefoni in orizzontale il testo si dispone su due colonne.
-- Vision ha formato 21∶9. Ogni `vision.copy` in `public/projects/dati/` contiene tre righe separate da `\n`. Anche la traduzione in `i18n/en/projects.json` conserva i due a capo. La build controlla il numero di righe.
 - Il bordo di Ready to Start usa lo shader della DEF13 a velocità ridotta. La freccia esterna a destra fa parte dello stesso link.
 - Le variabili `--chevron-nav-size` e `--chevron-nav-gap` in `public/visuals.css` regolano le frecce. Lo spazio del selettore IT/EN dipende da `--memento-safe-top` in `public/site.css`.
 

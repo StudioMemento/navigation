@@ -1,6 +1,6 @@
 {
   "id": "clothing-rs3",
-  "order": 79,
+  "order": 67,
   "title": "RS3 Clothing",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Il senso di appartenenza\ndi una divisa sportiva\nin un capo da tutti i giorni.",
+    "copy": "La texture segue le pieghe della giacca.\nLe fiamme rosse distinguono RS3.",
     "index": 4
   }
 }

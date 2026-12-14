@@ -1,6 +1,6 @@
 {
   "id": "hyperknife-cloudy",
-  "order": 43,
+  "order": 31,
   "title": "HyperKnife Cloudy",
   "domains": [
     "3d",
@@ -259,7 +259,7 @@
   ],
   "players": [],
   "vision": {
-    "copy": "I toni di un cielo coperto\nper una linea dedicata\na chi ama i colori discreti.",
+    "copy": "Le nuvole diffondono la luce sul set 3D.\nI render svelano i colori di Cloudy.",
     "index": 14
   }
 }

@@ -1,6 +1,6 @@
 {
   "id": "footwear-rs3",
-  "order": 76,
+  "order": 64,
   "title": "RS3 Footwear",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Due colori per abbinare\nscarpe e abbigliamento\ndella stessa linea sportiva.",
+    "copy": "Il render separa i pannelli bianchi e neri.\nLa scarpa completa il look RS3.",
     "index": 4
   }
 }

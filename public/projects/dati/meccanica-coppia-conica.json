@@ -1,6 +1,6 @@
 {
   "id": "meccanica-coppia-conica",
-  "order": 45,
+  "order": 33,
   "title": "Coppia conica",
   "domains": [
     "3d",
@@ -56,7 +56,7 @@
     }
   ],
   "vision": {
-    "copy": "Il valore di una fornitura\nsta anche nella precisione\ncon cui due pezzi combaciano.",
+    "copy": "Il 3D mostra i due ingranaggi in presa.\nIl cliente può valutarne la geometria.",
     "index": 1
   }
 }

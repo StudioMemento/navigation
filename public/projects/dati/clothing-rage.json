@@ -1,6 +1,6 @@
 {
   "id": "clothing-rage",
-  "order": 73,
+  "order": 61,
   "title": "RAGE",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Un rosa caldo sul blu notte\nper chi vuole osare col colore\nanche dopo il tramonto.",
+    "copy": "Il render separa i toni rosa dal blu scuro.\nIl contrasto distingue la variante.",
     "index": 4
   }
 }

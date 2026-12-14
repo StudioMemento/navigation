@@ -1,6 +1,6 @@
 {
   "id": "hyperknife-aurora",
-  "order": 37,
+  "order": 26,
   "title": "HyperKnife Aurora",
   "domains": [
     "3d",
@@ -235,7 +235,7 @@
   ],
   "players": [],
   "vision": {
-    "copy": "I colori dell’aurora boreale\nper dare alla collezione\nun’identità legata al Nord.",
+    "copy": "Il cielo colora i riflessi del render.\nLa luce boreale firma la linea Aurora.",
     "index": 13
   }
 }

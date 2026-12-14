@@ -1,6 +1,6 @@
 {
   "id": "hyperwatch",
-  "order": 30,
+  "order": 19,
   "title": "HyperWatch",
   "domains": [
     "design",
@@ -59,7 +59,7 @@
   ],
   "players": [],
   "vision": {
-    "copy": "La firma di un orologio\nsi riconosce nelle proporzioni\nprima ancora che nel nome.",
+    "copy": "Gli schizzi variano la forma della cassa.\nIl brand sceglie il profilo da sviluppare.",
     "index": 2
   }
 }

@@ -1,6 +1,6 @@
 {
   "id": "antica-coltelleria",
-  "order": 32,
+  "order": 21,
   "title": "Antica Coltelleria",
   "domains": [
     "design",
@@ -274,7 +274,7 @@
     }
   ],
   "vision": {
-    "copy": "Una carta con il carattere\ndella pizzeria rende la scelta\nparte del piacere a tavola.",
+    "copy": "Titoli e colonne organizzano il menù.\nI clienti trovano subito piatti e prezzi.",
     "index": 8
   }
 }

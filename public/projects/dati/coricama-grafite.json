@@ -1,6 +1,6 @@
 {
   "id": "coricama-grafite",
-  "order": 28,
+  "order": 16,
   "title": "Coricama Grafite",
   "domains": [
     "video",
@@ -218,7 +218,7 @@
     }
   ],
   "vision": {
-    "copy": "La precisione delle finiture\ncome segno distintivo\ndi una linea professionale.",
+    "copy": "I primi piani isolano i riflessi sul metallo.\nLo spot presenta la finitura Grafite.",
     "index": 11
   }
 }

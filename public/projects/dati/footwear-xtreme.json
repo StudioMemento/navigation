@@ -1,6 +1,6 @@
 {
   "id": "footwear-xtreme",
-  "order": 80,
+  "order": 68,
   "title": "XTREME",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Un piccolo pendente\nper dare un tocco personale\na una scarpa imponente.",
+    "copy": "Il modello 3D riproduce il pendente.\nIl dettaglio dà personalità alla sneaker.",
     "index": 4
   }
 }

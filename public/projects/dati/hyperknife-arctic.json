@@ -1,6 +1,6 @@
 {
   "id": "hyperknife-arctic",
-  "order": 23,
+  "order": 12,
   "title": "HyperKnife Arctic",
   "domains": [
     "3d",
@@ -114,7 +114,7 @@
     }
   ],
   "vision": {
-    "copy": "Il ghiaccio come richiamo\nalla purezza di una finitura\npensata per la linea Arctic.",
+    "copy": "Il render riproduce i riflessi del ghiaccio.\nLa luce fredda distingue la linea Arctic.",
     "index": 5
   }
 }

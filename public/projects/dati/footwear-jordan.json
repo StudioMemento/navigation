@@ -1,6 +1,6 @@
 {
   "id": "footwear-jordan",
-  "order": 54,
+  "order": 42,
   "title": "JORDAN",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "La cultura del basket\ncome punto d’incontro\ntra sport e moda urbana.",
+    "copy": "La texture imita il tratto a matita.\nLa grafica distingue la sneaker in vetrina.",
     "index": 4
   }
 }

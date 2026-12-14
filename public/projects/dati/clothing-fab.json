@@ -1,6 +1,6 @@
 {
   "id": "clothing-fab",
-  "order": 53,
+  "order": 41,
   "title": "FAB",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Un bomber dal gusto vintage\nper chi vuole portare oggi\nlo stile dei college.",
+    "copy": "La luce rivela le coste del bomber.\nIl catalogo propone un look da college.",
     "index": 4
   }
 }

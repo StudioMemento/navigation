@@ -1,7 +1,7 @@
 {
   "id": "packaging-concept",
-  "order": 33,
-  "title": "Packaging Concept",
+  "order": 22,
+  "title": "Packaging sketch",
   "domains": [
     "design",
     "branding"
@@ -10,10 +10,10 @@
   "layout": "square",
   "cover": {
     "src": "/projects/assets/packaging-concept/cover.webp",
-    "width": 640,
-    "height": 640,
+    "width": 768,
+    "height": 768,
     "small": "/projects/assets/packaging-concept/cover-small.webp",
-    "smallWidth": 320
+    "smallWidth": 352
   },
   "gallery": [
     {
@@ -22,7 +22,7 @@
       "height": 956,
       "small": "/projects/assets/packaging-concept/06-small.webp",
       "smallWidth": 680,
-      "alt": "Packaging Concept · Tavola 6"
+      "alt": "Packaging sketch · Tavola 6"
     },
     {
       "src": "/projects/assets/packaging-concept/01.webp",
@@ -30,7 +30,7 @@
       "height": 956,
       "small": "/projects/assets/packaging-concept/01-small.webp",
       "smallWidth": 680,
-      "alt": "Packaging Concept · Tavola 1"
+      "alt": "Packaging sketch · Tavola 1"
     },
     {
       "src": "/projects/assets/packaging-concept/02.webp",
@@ -38,7 +38,7 @@
       "height": 956,
       "small": "/projects/assets/packaging-concept/02-small.webp",
       "smallWidth": 680,
-      "alt": "Packaging Concept · Tavola 2"
+      "alt": "Packaging sketch · Tavola 2"
     },
     {
       "src": "/projects/assets/packaging-concept/03.webp",
@@ -46,7 +46,7 @@
       "height": 956,
       "small": "/projects/assets/packaging-concept/03-small.webp",
       "smallWidth": 680,
-      "alt": "Packaging Concept · Tavola 3"
+      "alt": "Packaging sketch · Tavola 3"
     },
     {
       "src": "/projects/assets/packaging-concept/04.webp",
@@ -54,7 +54,7 @@
       "height": 956,
       "small": "/projects/assets/packaging-concept/04-small.webp",
       "smallWidth": 680,
-      "alt": "Packaging Concept · Tavola 4"
+      "alt": "Packaging sketch · Tavola 4"
     },
     {
       "src": "/projects/assets/packaging-concept/05.webp",
@@ -62,7 +62,7 @@
       "height": 956,
       "small": "/projects/assets/packaging-concept/05-small.webp",
       "smallWidth": 680,
-      "alt": "Packaging Concept · Tavola 5"
+      "alt": "Packaging sketch · Tavola 5"
     },
     {
       "src": "/projects/assets/packaging-concept/07.webp",
@@ -70,7 +70,7 @@
       "height": 956,
       "small": "/projects/assets/packaging-concept/07-small.webp",
       "smallWidth": 680,
-      "alt": "Packaging Concept · Tavola 7"
+      "alt": "Packaging sketch · Tavola 7"
     },
     {
       "src": "/projects/assets/packaging-concept/08.webp",
@@ -78,7 +78,7 @@
       "height": 956,
       "small": "/projects/assets/packaging-concept/08-small.webp",
       "smallWidth": 680,
-      "alt": "Packaging Concept · Tavola 8"
+      "alt": "Packaging sketch · Tavola 8"
     },
     {
       "src": "/projects/assets/packaging-concept/09.webp",
@@ -86,7 +86,7 @@
       "height": 956,
       "small": "/projects/assets/packaging-concept/09-small.webp",
       "smallWidth": 680,
-      "alt": "Packaging Concept · Tavola 9"
+      "alt": "Packaging sketch · Tavola 9"
     },
     {
       "src": "/projects/assets/packaging-concept/10.webp",
@@ -94,12 +94,13 @@
       "height": 956,
       "small": "/projects/assets/packaging-concept/10-small.webp",
       "smallWidth": 680,
-      "alt": "Packaging Concept · Tavola 10"
+      "alt": "Packaging sketch · Tavola 10"
     }
   ],
   "players": [],
   "vision": {
-    "copy": "Il piacere di un regalo\npuò cominciare dal modo\nin cui si apre la confezione.",
-    "index": 5
-  }
+    "copy": "Gli schizzi mostrano tagli e pieghe.\nIl cliente sceglie il formato da testare.",
+    "index": 2
+  },
+  "sharingIndex": 2
 }

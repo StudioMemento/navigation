@@ -1,6 +1,6 @@
 {
   "id": "desk",
-  "order": 26,
+  "order": 15,
   "title": "Desk",
   "domains": [
     "3d",
@@ -227,7 +227,7 @@
     }
   ],
   "vision": {
-    "copy": "Una scrivania che lascia\nspazio al lavoro e tiene\nl’essenziale a portata di mano.",
+    "copy": "Il modello 3D ruota nel browser.\nChi arreda valuta ingombri e proporzioni.",
     "index": 10
   }
 }

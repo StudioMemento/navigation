@@ -22,6 +22,6 @@ export function photo(image, {gallery = false, eager = false, alt = '', classNam
 
 export function coverPicture(project, eager) {
   const {cover} = project;
-  const wide = cover.wide ? `<source media="(min-width:768px)" srcset="${srcset(cover.wide)}" sizes="${wideSizes}">` : '';
+  const wide = cover.wide ? `<source media="${project.mobileWide ? 'all' : '(min-width:768px)'}" srcset="${srcset(cover.wide)}" sizes="${project.mobileWide ? '(max-width:767px) 80vw, ' : ''}${wideSizes}">` : '';
   return `<picture>${wide}${photo(cover, {eager, sizes:tileSizes})}</picture>`;
 }

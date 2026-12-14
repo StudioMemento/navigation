@@ -1,6 +1,6 @@
 {
   "id": "coricama-light",
-  "order": 34,
+  "order": 23,
   "title": "Coricama Light",
   "domains": [
     "3d",
@@ -169,7 +169,7 @@
     }
   ],
   "vision": {
-    "copy": "Colori delicati per dare\nun volto più accogliente\nalla precisione clinica.",
+    "copy": "Il render accosta acciaio e toni pastello.\nLa palette identifica la gamma Light.",
     "index": 8
   }
 }

@@ -1,6 +1,6 @@
 {
   "id": "hyperknife-modeling",
-  "order": 35,
+  "order": 24,
   "title": "HyperKnife Modeling",
   "domains": [
     "3d",
@@ -74,7 +74,7 @@
     }
   ],
   "vision": {
-    "copy": "Una base digitale comune\nper mantenere coerenti\ncatalogo e materiali di vendita.",
+    "copy": "Le viste 3D mettono a fuoco i volumi.\nIl cliente valuta il design da ogni lato.",
     "index": 3
   }
 }

@@ -1,6 +1,6 @@
 {
   "id": "clothing-nad",
-  "order": 69,
+  "order": 57,
   "title": "NAD",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Un filo di ocra lega\ni capi di stagione e aiuta\na creare nuovi abbinamenti.",
+    "copy": "La mappa colore isola i toni ocra.\nI colori suggeriscono abbinamenti.",
     "index": 4
   }
 }

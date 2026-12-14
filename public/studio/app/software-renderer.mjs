@@ -5,7 +5,7 @@ const guard = 1.10;
 
 function capture(camera) {
   return {
-    eye: camera.eye.slice(), right: camera.right.slice(), up: camera.up.slice(), back: camera.forward.slice(),
+    radius: camera.radius, eye: camera.eye.slice(), right: camera.right.slice(), up: camera.up.slice(), back: camera.forward.slice(),
     base: camera.opticalBase, slope: camera.opticalSlope, half: camera.halfHeight, mode: camera.mode
   };
 }
@@ -56,7 +56,7 @@ export function createCPU(canvas, redraw, fail, coarse, {startupURL, onPresent} 
     worker.postMessage({
       type: "draw", serial, w: renderW, h: renderH,
       offset: [dot(pose.eye, pose.right), dot(pose.eye, pose.up)], eyeDepth: dot(pose.eye, pose.back),
-      right: pose.right, up: pose.up, back: pose.back, base: pose.base * overscan,
+      radius: pose.radius, overscan, right: pose.right, up: pose.up, back: pose.back, base: pose.base * overscan,
       slope: pose.slope * overscan, half: pose.half, inside: pose.mode === "inside",
       seconds: options.seconds, reduced: options.reduced, settled: options.settled
     });
@@ -121,7 +121,7 @@ export function createCPU(canvas, redraw, fail, coarse, {startupURL, onPresent} 
     if(disposed)throw Error('Visore chiuso');
     return new Promise((resolve, reject) => {
       pending[type+"Ready"] = { resolve, reject };
-      worker.postMessage({type,url,bytes,coarse,startup:!!startupURL},bytes?[bytes]:[]);
+      worker.postMessage({type,url,bytes,coarse,en:document.documentElement.lang.startsWith("en"),startup:!!startupURL},bytes?[bytes]:[]);
     });
   }
   return {

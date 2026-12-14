@@ -1,3 +1,6 @@
+import {createWallBounce} from './screen-light.mjs';
+const wallBounce=createWallBounce();
+import {createFacade,atlasURL} from './facade.mjs';
 import {createSoftwareBloom} from "./bloom-software.mjs";
 import {modelBytes} from './studio-stream.mjs';
 import {fixedBounds,viewPlanes,inView} from "./visibility.mjs";
@@ -25,7 +28,44 @@ function Ce(a){return{turntable:firstRoomFrame.then(()=>Sa(Oe,a)),television:fir
   }
   return result;
 }
-function Ne(a,e,o){const n=!o&&Ke(a),b=(a.materialName==="V8 | pen"||a.materialName==="V8 | ink")?0:n?n.staticCount:!o&&sa.has(a.image)?0:a.indices.length,t=ca(n?n.indices:a.indices);return{frontOrder:a.materialName==="V8 | rock"?ca(sortedRockIndices(a)):0,bounds:fixedBounds(a),pos:ca(a.world),proj:K(a.world.byteLength),n:a.world.length/4,uv:ca(a.uv),tex:e+a.image,indices:t,total:a.indices.length,motionAnisotropy:/floor|gr[eè]s|paviment|paper/i.test(a.materialName)?2:1,anisotropy:/floor|gr[eè]s|paviment|paper|furnishings|rock/i.test(a.materialName)?2:1,fixed:b,ranges:a.materialName==="V8 | pen"?[[0,a.world.length/4]]:n?.ranges,...prepareSoftwareDetail(a)}}async function Ve(a,e,o,startup,prepared){const n=prepared || await Ya(await modelBytes(await Oa(a),value=>self.postMessage({type:"progress",value}),a),[0,0,0]);e?N=va:(M=(await WebAssembly.instantiate(await(await Oa(La)).arrayBuffer())).instance.exports,textureCache=createStaticTextureCache(M.memory,K,()=>{oa="";self.postMessage({type:"refresh"})}),Qa=Je(n.batches,[0,0,0]),sa=startup?{has:()=>false,update(){}}:await Te(n,K,ca,()=>M.memory.buffer,Ce(),()=>self.postMessage({type:"refresh"})),na=K(60));const b=aa.length;for(const[i,c]of n.images.entries())if(e||!sa.has(i)){const names=n.batches.filter(batch=>batch.image===i).map(batch=>batch.materialName);await textureCache.load(b+i,c,names,o,aa,e?"shell":"room",i)}const t=n.batches.map(i=>Ne(i,b,e));e?Da=t:W=t,va=N,E=T=0}const atmoCPU=createSoftwareAtmosphere(steamOrigins),opticalBloom=createSoftwareBloom();function Ie(a){(E!==a.w||T!==a.h)&&(E=a.w,T=a.h,N=va,Q=K(E*T*4),ba=K(E*T*4),ia=ba-Q+E*T*4,ta=K(ia),edgeRows=K(E*12),oa="",ka=new OffscreenCanvas(E,T),Ha=ka.getContext("2d",{alpha:!0}));const e=[...a.right,...a.up,...a.back,T/2,...a.offset,a.eyeDepth,a.base,a.slope];new Float32Array(M.memory.buffer,na,15).set(e),sa.update(aa,a.seconds,a.reduced,a.half,a),Qa.update(a.seconds,i=>new Float32Array(M.memory.buffer,W[i].pos,W[i].n*4));const stroke=strokeAt(a.seconds,a.reduced);animateSoftwareDetail(W,M.memory.buffer,stroke);const o=a.inside?[...Da,...W]:W,n=e.join("/")+"/"+a.inside;const full=!a.settled||n!==oa;const planes=viewPlanes(a);for(const batch of o)batch.visible=inView(batch.bounds,planes);textureCache.begin();function b(i,c,s){if(!i.visible)return;if(i.inkTimes)s=Math.min(s,visibleInkIndexCount(i,stroke));if(s){const tex=aa[i.tex];M.drawLens(Q,ba,E,T,i.proj,i.uv,((i.frontOrder&&!a.inside&&!a.settled)?i.frontOrder:i.indices)+c*4,s,tex.ptr,tex.count,.035,i.inkTimes?stroke.opacity:1,a.settled?i.anisotropy:i.motionAnisotropy,tex.demandLevel??-1,textureCache.paint(i.tex));if(full)textureCache.record(i.tex,M.textureDemand())}}if(full){M.clearFrame(Q,ba,E*T);for(const i of o){if(i.visible){M.projectLens(i.pos,i.proj,i.n,na);b(i,0,a.settled?i.fixed:i.total);}}oa="",a.settled&&(new Uint8Array(M.memory.buffer).copyWithin(ta,Q,Q+ia),oa=n)}else{new Uint8Array(M.memory.buffer).copyWithin(Q,ta,ta+ia);for(const i of W)if(i.ranges)for(const[c,s]of i.ranges)M.projectLens(i.pos+c*16,i.proj+c*16,s,na)}if(a.settled)for(const i of W)b(i,i.fixed,i.total-i.fixed);if(full)textureCache.finish(aa,E*T);opticalBloom.draw(a,new Uint8ClampedArray(M.memory.buffer,Q,E*T*4),new Float32Array(M.memory.buffer,ba,E*T));atmoCPU.draw(a,new Uint8ClampedArray(M.memory.buffer,Q,E*T*4),new Float32Array(M.memory.buffer,ba,E*T));M.smoothEdges(Q,ba,E,T,edgeRows);Ha.putImageData(new ImageData(new Uint8ClampedArray(M.memory.buffer,Q,E*T*4),E,T),0,0);const focusDepth=subjectDepth(new Float32Array(M.memory.buffer,ba,E*T),E,T,a.base,a.slope);const t=ka.transferToImageBitmap();self.postMessage({type:"frame",serial:a.serial,image:t,focusDepth},[t]);if(startScreenMedia){setTimeout(startScreenMedia,250);startScreenMedia=null}}
+function Ne(a,e,o){const n=!o&&Ke(a),b=(a.materialName==="V8 | pen"||a.materialName==="V8 | ink")?0:n?n.staticCount:!o&&sa.has(a.image)?0:a.indices.length,t=ca(n?n.indices:a.indices);return{frontOrder:a.materialName==="V8 | rock"?ca(sortedRockIndices(a)):0,bounds:fixedBounds(a),pos:ca(a.world),proj:K(a.world.byteLength),n:a.world.length/4,uv:ca(a.uv),tex:e+a.image,indices:t,total:a.indices.length,motionAnisotropy:/floor|gr[eè]s|paviment|paper/i.test(a.materialName)?2:1,anisotropy:/floor|gr[eè]s|paviment|paper|furnishings|rock/i.test(a.materialName)?2:1,fixed:b,ranges:a.materialName==="V8 | pen"?[[0,a.world.length/4]]:n?.ranges,...prepareSoftwareDetail(a)}}let facadeSurface,facadeBatch,facadeFetch;
+import {requestOrbit,makeOrbit} from './orbit-software.mjs';
+let street,streetFetch;
+async function addOrbit(batches,ix,coarse){
+  const data=await streetFetch;
+  if(!data)return;
+  street=await makeOrbit(data,M,mesh=>Ne(mesh,ix,true),
+      blob=>textureCache.load(ix,blob,['Orbit'],coarse,aa,'orbit',0));
+  batches.push(street.crown);
+}
+
+async function addFacade(t,tex,coarse){
+  const payload=await facadeFetch;
+  if(!payload)return;
+  const mesh=createFacade();
+  mesh.image=0;
+  await textureCache.load(tex,payload,[mesh.materialName],coarse,aa,"facade",0);
+  facadeSurface=mesh;
+  facadeBatch=Ne(mesh,tex,true);
+  // Only moving lettering is re-projected over the cached static shell.
+  facadeBatch.fixed=mesh.shellCount;
+  facadeBatch.anisotropy=2;
+  facadeBatch.ranges=[[mesh.first,facadeBatch.n-mesh.first]];
+  t.push(facadeBatch);
+}
+function advanceFacade(frame){
+  if(!facadeSurface || frame.inside || !facadeSurface.update(frame.seconds,frame.reduced))return;
+  const {first,positions,coords}=facadeSurface;
+  new Float32Array(M.memory.buffer,facadeBatch.pos+first*16,positions.length).set(positions);
+  new Float32Array(M.memory.buffer,facadeBatch.uv+first*8,coords.length).set(coords);
+}
+async function Ve(a,e,o,startup,prepared){const n=prepared || await Ya(await modelBytes(await Oa(a),value=>self.postMessage({type:"progress",value}),a),[0,0,0]);e?N=va:(M=(await WebAssembly.instantiate(await(await Oa(La)).arrayBuffer())).instance.exports,textureCache=createStaticTextureCache(M.memory,K,()=>{oa="";self.postMessage({type:"refresh"})}),Qa=Je(n.batches,[0,0,0]),sa=startup?{has:()=>false,update(){}}:await Te(n,K,ca,()=>M.memory.buffer,Ce(),()=>self.postMessage({type:"refresh"})),na=K(60));const b=aa.length;for(const[i,c]of n.images.entries())if(e||!sa.has(i)){const names=n.batches.filter(batch=>batch.image===i).map(batch=>batch.materialName);await textureCache.load(b+i,c,names,o,aa,e?"shell":"room",i)}const t=n.batches.map(i=>Ne(i,b,e));if(!e){
+    try{await addFacade(t,b+n.images.length,o)}catch(err){console.warn("Display Memento",err)}
+    facadeFetch=null;
+    try{await addOrbit(t,b+n.images.length+1,o)}catch(err){console.warn("Orbit",err)}
+    streetFetch=null;
+  }
+  e?Da=t:W=t,va=N,E=T=0}const atmoCPU=createSoftwareAtmosphere(steamOrigins),opticalBloom=createSoftwareBloom();function Ie(a){(E!==a.w||T!==a.h)&&(E=a.w,T=a.h,N=va,Q=K(E*T*4),ba=K(E*T*4),ia=ba-Q+E*T*4,ta=K(ia),edgeRows=K(E*12),oa="",ka=new OffscreenCanvas(E,T),Ha=ka.getContext("2d",{alpha:!0}));const e=[...a.right,...a.up,...a.back,T/2,...a.offset,a.eyeDepth,a.base,a.slope];new Float32Array(M.memory.buffer,na,15).set(e),sa.update(aa,a.seconds,a.reduced,a.half,a),Qa.update(a.seconds,i=>new Float32Array(M.memory.buffer,W[i].pos,W[i].n*4));advanceFacade(a);const stroke=strokeAt(a.seconds,a.reduced);animateSoftwareDetail(W,M.memory.buffer,stroke);const o=a.inside?[...Da,...W]:W,n=e.join("/")+"/"+a.inside;const full=!a.settled||n!==oa;const planes=viewPlanes(a);for(const batch of o)batch.visible=!(a.inside&&(batch===facadeBatch||batch===street?.crown))&&inView(batch.bounds,planes);textureCache.begin();function b(i,c,s){if(!i.visible)return;if(i.inkTimes)s=Math.min(s,visibleInkIndexCount(i,stroke));if(s){const tex=aa[i.tex];M.drawLens(Q,ba,E,T,i.proj,i.uv,((i.frontOrder&&!a.inside&&!a.settled)?i.frontOrder:i.indices)+c*4,s,tex.ptr,tex.count,.035,i.inkTimes?stroke.opacity:1,a.settled?i.anisotropy:i.motionAnisotropy,tex.demandLevel??-1,textureCache.paint(i.tex));if(full)textureCache.record(i.tex,M.textureDemand())}}if(full){M.clearFrame(Q,ba,E*T);if(street&&!a.inside)street.draw(a,Q,ba,na,e,aa[street.crown.tex]);for(const i of o){if(i.visible){M.projectLens(i.pos,i.proj,i.n,na);b(i,0,a.settled?i.fixed:i.total);}}oa="",a.settled&&(new Uint8Array(M.memory.buffer).copyWithin(ta,Q,Q+ia),oa=n)}else{new Uint8Array(M.memory.buffer).copyWithin(Q,ta,ta+ia);for(const i of W)if(i.ranges)for(const[c,s]of i.ranges)M.projectLens(i.pos+c*16,i.proj+c*16,s,na)}if(a.settled)for(const i of W)b(i,i.fixed,i.total-i.fixed);if(full && (a.inside || a.half<4.2))textureCache.finish(aa,E*T);wallBounce(a,new Uint8ClampedArray(M.memory.buffer,Q,E*T*4),new Float32Array(M.memory.buffer,ba,E*T));opticalBloom.draw(a,new Uint8ClampedArray(M.memory.buffer,Q,E*T*4),new Float32Array(M.memory.buffer,ba,E*T));atmoCPU.draw(a,new Uint8ClampedArray(M.memory.buffer,Q,E*T*4),new Float32Array(M.memory.buffer,ba,E*T));M.smoothEdges(Q,ba,E,T,edgeRows);Ha.putImageData(new ImageData(new Uint8ClampedArray(M.memory.buffer,Q,E*T*4),E,T),0,0);const focusDepth=subjectDepth(new Float32Array(M.memory.buffer,ba,E*T),E,T,a.base,a.slope);const t=ka.transferToImageBitmap();self.postMessage({type:"frame",serial:a.serial,image:t,focusDepth},[t]);if(startScreenMedia){setTimeout(startScreenMedia,250);startScreenMedia=null}}
 let renderQueue = Promise.resolve();
 function reportFailure(error, phase) { self.postMessage({type:'error',phase,message:String(error.message || error)}); }
 function enqueue(op, phase) { renderQueue = renderQueue.then(op).catch(error => reportFailure(error, phase)); }
@@ -36,6 +76,8 @@ self.onmessage = ({data}) => {
       enqueue(async () => { await Ve(data.url,true,data.coarse,false,model); self.postMessage({type:'insideReady'}); }, 'inside');
     }).catch(error => reportFailure(error,'inside'));
   } else if (data.type === 'init') {
+    streetFetch=requestOrbit(Oa).catch(()=>null);
+    facadeFetch=Oa(atlasURL(data.en)).then(r=>r.blob()).catch(()=>null);
     enqueue(async () => { await Ve(data.url,false,data.coarse,data.startup,data.bytes?await Ya(data.bytes,[0,0,0]):undefined); self.postMessage({type:'initReady'}); }, 'init');
   } else enqueue(() => Ie(data), 'draw');
 };

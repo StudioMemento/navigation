@@ -1,6 +1,6 @@
 {
   "id": "footwear-hyqos",
-  "order": 52,
+  "order": 40,
   "title": "HYQOS",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Uno stivale dal profilo forte\nper chi costruisce il look\na partire dalle scarpe.",
+    "copy": "La luce disegna i rilievi della suola.\nIl profilo massiccio distingue lo stivale.",
     "index": 4
   }
 }

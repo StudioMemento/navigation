@@ -1,5 +1,5 @@
 import {hasPaint, readWallField} from "./wall-field.mjs";
-import { surfaceQueue, nativeSurface, surfacePriority } from './studio-surfaces.mjs';
+import { surfaceQueue, nativeSurface, surfacePriority, lightDevice } from './studio-surfaces.mjs';
 // Externally baked opaque paintings are kept as RGB8. Animated screen canvases
 // have their own RGBA update path in the worker.
 const aligned = n => (n + 3) & ~3;
@@ -65,7 +65,11 @@ function writeLevels(bitmap, levels, memory) {
   bitmap.close();
   for (let i=0; i<levels.length; i++) {
     const level=levels[i];
-    pack(ctx.getImageData(0, 0, level.w, level.h).data, memory, level.address);
+    // Bound one temporary readback to 128 scanlines, even for the 4K head.
+    for(let y=0;y<level.h;y+=128){
+      const h=Math.min(128,level.h-y);
+      pack(ctx.getImageData(0,y,level.w,h).data,memory,level.address+y*level.w*3);
+    }
     const next=levels[i+1];
     if (next) ctx.drawImage(canvas, 0, 0, level.w, level.h, 0, 0, next.w, next.h);
   }
@@ -85,7 +89,7 @@ function assignLevels(levels, start) {
   });
 }
 
-// Floor remains full resolution. All other opaque materials have a permanent
+// The floor participates in the same demand cache. Opaque materials have a permanent
 // mip tail, plus the single native head used by the most visibly magnified atlas.
 // The native head reuses the resident tail, retaining a bounded working set.
 export function createStaticTextureCache(memory, alloc, changed) {
@@ -93,19 +97,21 @@ export function createStaticTextureCache(memory, alloc, changed) {
   const records = new Map(), scores = new Map(), early = new Map();
   let active=-1, desired=-1, decoding=false, slot=null;
   const slotsize = levelsOf(edge,edge).slice(0,3).reduce((s,l)=>s+l.bytes, 0);
-  function ensureSlot() {
-    if (!slot) slot={ address:alloc(slotsize), desc:alloc(16*12) };
+  function ensureSlot(coarse) {
+    if (!slot) {
+      const capacity=coarse ? levelsOf(2048,2048).slice(0,3).reduce((s,l)=>s+l.bytes,0) : slotsize;
+      slot={address:alloc(capacity),capacity,desc:alloc(16*12)};
+    }
   }
   async function load(index, blob, names, coarse, textures, kind, sourceIndex) {
-    const native=nativeSurface(kind,sourceIndex);
+    const native=nativeSurface(kind,sourceIndex,coarse);
     const paint=hasPaint(names)?readWallField(blob):null;
     const [previewW,previewH]=await sizeOf(blob);
     const [nativeW,nativeH]=native?[native.width,native.height]:[previewW,previewH];
     const factor=Math.min(1,edge/Math.max(nativeW,nativeH));
     const sizes=levelsOf(Math.max(1,Math.round(nativeW*factor)), Math.max(1,Math.round(nativeH*factor)));
     const memoryGB=navigator.deviceMemory || (coarse?4:8);
-    const floor=names.some(name=>/floor|gr[eè]s|paviment/i.test(name));
-    const cap=floor ? edge : memoryGB<=2 ? 1280 : memoryGB<=4 || coarse ? 1536 : 2048;
+    const cap=kind==='facade' ? 2048 : memoryGB<=2 ? 1280 : memoryGB<=4 || coarse ? 1536 : 2048;
     let skip=0;
     while (skip+1<sizes.length && Math.max(sizes[skip].w,sizes[skip].h)>cap) skip++;
     const tail=sizes.slice(skip);
@@ -125,14 +131,14 @@ export function createStaticTextureCache(memory, alloc, changed) {
       paintByIndex.set(index,desc);
     }
     textures[index]=first?makeDescriptor(memory,alloc(preview.length*12),preview,rank ? 0 : -1):resident;
-    if(skip)ensureSlot();
+    if(skip)ensureSlot(coarse || lightDevice);
     function setNative() {
       textures[index]=resident;
       if(skip)records.set(index,{index,blob,native,head:sizes.slice(0,skip),levels,skip,resident});
     }
     if(native){
       const promoteEarly=queue.add(async()=>{
-      const bitmap=await makeBitmap(await native.read(),levels[0]);
+      const bitmap=await makeBitmap(await (skip ? native.readMip() : native.read()),levels[0]);
       writeLevels(bitmap,levels,memory);
       setNative(); changed();
       });
@@ -142,7 +148,7 @@ export function createStaticTextureCache(memory, alloc, changed) {
   async function upgrade(textures) {
     if(decoding || desired<0 || desired===active)return;
     const target=records.get(desired);
-    if(!target)return;
+    if(!target || !slot || target.head.reduce((n,l)=>n+l.bytes,0)>slot.capacity)return;
     decoding=true;
     try {
       const bitmap=await makeBitmap(target.native?await target.native.read():target.blob,target.head[0]);

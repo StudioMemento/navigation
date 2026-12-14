@@ -1,6 +1,6 @@
 {
   "id": "clothing-raul",
-  "order": 75,
+  "order": 63,
   "title": "RAUL",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "La felpa di tutti i giorni\ncome punto di partenza\nper uno stile di strada.",
+    "copy": "Le pieghe in 3D danno peso al tessuto.\nIl look mostra come abbinarlo ai jeans.",
     "index": 4
   }
 }

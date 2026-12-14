@@ -1,6 +1,6 @@
 {
   "id": "clothing-diut",
-  "order": 49,
+  "order": 37,
   "title": "DIUT",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "Una polo tra sport e sartoria\nper chi ama vestire comodo\nanche in ufficio.",
+    "copy": "La vista frontale rivela il taglio della polo.\nIl look abbina polo e pantaloni chiari.",
     "index": 4
   }
 }

@@ -1,6 +1,6 @@
 {
   "id": "memento-brochure",
-  "order": 36,
+  "order": 25,
   "title": "Memento Brochure",
   "domains": [
     "design",
@@ -83,7 +83,7 @@
   ],
   "players": [],
   "vision": {
-    "copy": "Una brochure da conservare\nper ritrovare l’idea giusta\nanche dopo il primo incontro.",
+    "copy": "Le pieghe scandiscono immagini e testi.\nLa brochure presenta i nostri servizi.",
     "index": 4
   }
 }

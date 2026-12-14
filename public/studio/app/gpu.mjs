@@ -1,3 +1,6 @@
+import {createOrbit} from "./orbit-gpu.mjs";
+import {portfolioSpill} from './screen-light.mjs';
+import {createFacade,atlasURL} from './facade.mjs';
 import {createOpticalBloom} from "./bloom-gpu.mjs";
 import {fixedBounds,viewPlanes,inView} from "./visibility.mjs";
 import {createGPUTextureCache} from "./gpu-textures.mjs";
@@ -13,7 +16,7 @@ uniform vec3 eye, cameraRight, cameraUp, cameraBack;
 uniform vec4 lens;
 uniform vec3 penOffset;
 uniform mat4 joints[${te.length+1}];
-out vec2 texcoord;
+out vec2 texcoord; out vec3 worldPoint;
 void main(){
   vec3 p=position+penOffset;
   if(joint>0.5) p=(joints[int(joint)]*vec4(p,1.)).xyz;
@@ -24,13 +27,60 @@ void main(){
   float farW=lens.y+lens.z*145.;
   float depthScale=(farW+nearW)/(145.-${ae.toFixed(3)});
   gl_Position=vec4(dot(delta,cameraRight)/lens.x,dot(delta,cameraUp),depthScale*(depth-${ae.toFixed(3)})-nearW,w);
-  texcoord=uv;
+  texcoord=uv; worldPoint=p;
 }`,vt=`#version 300 es
 precision highp float;
 precision highp int;
 uniform highp sampler2D colourMap; uniform highp sampler2D detailMap; uniform float detailMix; uniform vec2 inkState; in vec2 texcoord; out vec4 outColour;
 uniform highp sampler2D paintGradient;
 uniform bool usePaintGradient;
+uniform vec3 cameraBack;
+in vec3 worldPoint;
+// A separate draw flag keeps the cost of the glass restricted to its own pixels.
+// This is an analytical spill on the facade, not a second shadow pass.
+uniform vec2 facadeState;
+uniform vec3 screenBounce;
+vec3 finishFacade(vec3 c) {
+  vec2 p=worldPoint.xy-vec2(-.34384,-1.5676);
+  float seconds=facadeState.y;
+  if(facadeState.x==4.0){
+    vec3 n=normalize(cross(dFdx(worldPoint),dFdy(worldPoint)));
+    float sheen=abs(dot(n,normalize(cameraBack*vec3(.91,.18,1.)+vec3(-.35,.17,.55))));
+    float key=pow(sheen,36.);
+    float bounce=.40*max(0.,n.y)+.15*abs(n.z);
+    c*=vec3(.82,.804,.798);
+    c+=vec3(.086,.126,.159)*(key*.47+bounce);
+    c+=vec3(.24,.122,.035)*smoothstep(.42,.93,c.r);
+    c+=vec3(.12,.05,.01)*max(0.,1.-abs(worldPoint.y+.38)*3.2)*pow(sheen,6.);
+  } else if(facadeState.x==3.0 && abs(worldPoint.z+3.0404)<.0022) {
+    vec2 gap=max(vec2(0.),abs(worldPoint.xy-vec2(.374,1.722))-vec2(.731,.419));
+    c+=screenBounce*exp(-7.8*length(gap))*(1./255.);
+  } else if(facadeState.x==1.0) {
+    // The amber diffusers are part of the original baked stone atlas.
+    float lit=smoothstep(.35,.91,c.r)*smoothstep(.0,.32,c.r-c.b);
+    c+=vec3(.47,.19,.075)*lit;
+    if(worldPoint.z<=1.45)return c;
+    vec2 d=abs(p)-vec2(1.605,.998);
+    float sdf=length(max(d,0.0))+min(max(d.x,d.y),0.0);
+    float edge=max(0.0,sdf);
+    float spill=(.86+.14*cos(seconds*1.1423973))*(.74+.26*smoothstep(-1.5,1.3,p.x));
+    c*=1.0-.54*exp(-15.0*max(sdf+.015,0.0));
+    c+=vec3(.39,.149,.046)*spill*(.7*exp(-17.0*edge)+.24*exp(-6.3*edge));
+  } else if(facadeState.x==2.0) {
+    float x=(p.x+.48*p.y)*.5;
+    float glint=x+.7-cameraBack.x*1.53+cameraBack.y*.8;
+    float grazing=pow(clamp(1.0-abs(cameraBack.z-.12*cameraBack.x),0.0,1.0),3.);
+    c+=vec3(.94,.80,.69)*(.034*exp(-glint*glint*19.)+.042*grazing);
+    if(texcoord.y<.90) {
+      // Soft travelling reflection across the diagonal of the etched mark.
+      vec2 q=vec2(texcoord.x*912.-8.,mod(texcoord.y*1920.,576.)-8.);
+      float stripe=abs(q.x+q.y-970.);
+      float flare=(q.x-741.-126.*sin(seconds*1.1423973))*.014;
+      c+=vec3(.34,.187,.055)*exp(-stripe*.054-flare*flare)*smoothstep(595.,703.,q.x);
+    }
+  }
+  return c;
+}
 
 // Four randomly permuted strata across neighbouring physical screen pixels.
 // The integer hash has no short repetition and is independent of animation time.
@@ -58,9 +108,47 @@ vec3 finishPaint(vec3 ordinary, vec2 st) {
   return floor(clamp(codes+delta*useField,0.0,255.0)+paintThreshold(uvec2(gl_FragCoord.xy)))/255.0;
 }
 
-void main(){if(inkState.x>=0.0 && texcoord.x>inkState.x) discard; vec3 painted=texture(colourMap,texcoord).rgb;if(detailMix>0.0){vec2 p=texcoord*vec2(textureSize(colourMap,0));vec2 u=dFdx(p),v=dFdy(p);float major=max(length(u),length(v));float minor=abs(u.x*v.y-u.y*v.x)/max(.0001,major);float quality=1.0-smoothstep(.55,1.05,max(minor,major/8.0));painted=mix(painted,texture(detailMap,texcoord).rgb,quality*detailMix);}if(usePaintGradient)painted=finishPaint(painted,texcoord);outColour=vec4(painted,inkState.x<0.0?1.0:inkState.y);}`;function wt(e){const t=e.createProgram();for(const[a,i]of[[e.VERTEX_SHADER,Tt],[e.FRAGMENT_SHADER,vt]]){const o=e.createShader(a);if(e.shaderSource(o,i),e.compileShader(o),!e.getShaderParameter(o,e.COMPILE_STATUS))throw Error(e.getShaderInfoLog(o));e.attachShader(t,o),e.deleteShader(o)}if(e.linkProgram(t),!e.getProgramParameter(t,e.LINK_STATUS))throw Error(e.getProgramInfoLog(t));return t}async function Et(e){if(typeof createImageBitmap=="function")try{return await createImageBitmap(e)}catch{}const t=URL.createObjectURL(e),a=new Image;try{return await new Promise((i,o)=>{a.onload=i,a.onerror=o,a.src=t}),a}finally{URL.revokeObjectURL(t)}}function St(e){let t;const a=new Map;function i(){for(const o of a.values())o.reject(Error("Decodifica interrotta"));a.clear(),t?.terminate(),t=null}try{t=new Worker(new URL(""+new URL("decode.worker-l4Hm-GXP.js",import.meta.url).href,import.meta.url),{type:"module"}),t.onerror=i,t.onmessage=({data:o})=>{if(o.progress!=null){window.dispatchEvent(new CustomEvent('studio-model-progress',{detail:o.progress}));return}const r=a.get(o.url);r&&(a.delete(o.url),o.error?r.reject(Error(o.error)):r.resolve(o.asset))}}catch{}return e.addEventListener("abort",i,{once:!0}),async o=>{const bytes=await document.getElementById("studio").arrivalInput.takeOverview(o);if(e.aborted)throw Error("Visore chiuso");if(t)try{return await new Promise((n,s)=>{a.set(o,{resolve:n,reject:s}),t.postMessage({url:o,bytes},bytes?[bytes]:[])})}catch(n){if(e.aborted)throw n}const{readStudio:r}=await Ae(async()=>{const{readStudio:n}=await import("./read-glb-CVvc2hRX.js");return{readStudio:n}},[],import.meta.url);return r(bytes?.byteLength?bytes:await xe(o,e),[0,0,0])}}function Mt(e,t,a,i,o){const r=wt(t),atmosphere=createAtmosphere(t,steamOrigins,r),opticalBloom=createOpticalBloom(t,r);t.useProgram(r);const n=Object.fromEntries(["eye","cameraRight","cameraUp","cameraBack","lens","joints[0]","penOffset","inkState"].map(b=>[b,t.getUniformLocation(r,b)]));t.enable(t.DEPTH_TEST),t.depthFunc(t.LEQUAL),t.clearColor(0,0,0,0);const s=t.getExtension("EXT_texture_filter_anisotropic"),m=s?Math.min(8,t.getParameter(s.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):1,f=St(i),u={room:[],shell:[]},p=[],v=[],M=[],S=[],y=new Float32Array((te.length+1)*16),k=Fe(),quality=createGPUTextureCache(t,a,o,s,m,r,Et);let z=null,V=-1,q,N=!1;const textureStorage=new WeakSet;function J(b,x){t.bindTexture(t.TEXTURE_2D,x);if(!textureStorage.has(x)){const levels=1+Math.floor(Math.log2(Math.max(b.width,b.height)));t.texStorage2D(t.TEXTURE_2D,levels,t.RGBA8,b.width,b.height);textureStorage.add(x)}t.texSubImage2D(t.TEXTURE_2D,0,0,0,t.RGBA,t.UNSIGNED_BYTE,b);t.generateMipmap(t.TEXTURE_2D)}function ee(b){const x=t.createTexture();return S.push(x),t.bindTexture(t.TEXTURE_2D,x),t.texParameteri(t.TEXTURE_2D,t.TEXTURE_MIN_FILTER,t.LINEAR_MIPMAP_LINEAR),t.texParameteri(t.TEXTURE_2D,t.TEXTURE_MAG_FILTER,t.LINEAR),t.texParameteri(t.TEXTURE_2D,t.TEXTURE_WRAP_S,t.CLAMP_TO_EDGE),t.texParameteri(t.TEXTURE_2D,t.TEXTURE_WRAP_T,t.CLAMP_TO_EDGE),s&&t.texParameterf(t.TEXTURE_2D,s.TEXTURE_MAX_ANISOTROPY_EXT,m),J(b,x),x}function C(b,x,I,U,c=0){const P=t.createBuffer();v.push(P),t.bindBuffer(t.ARRAY_BUFFER,P),t.bufferData(t.ARRAY_BUFFER,x,t.STATIC_DRAW),t.enableVertexAttribArray(b),t.vertexAttribPointer(b,I,U,!1,c,0)}function A(b,x){const I=t.createVertexArray();M.push(I),t.bindVertexArray(I);const U=_e(b.materialName,b.world.length/4);if(C(0,b.world,3,t.FLOAT,16),C(1,b.uv,2,t.FLOAT),U){const D=new Uint8Array(b.world.length/4);for(const{motor:R,spans:L}of U.runs)ge(L,(E,B)=>D.fill(R,E,B));C(2,D,1,t.UNSIGNED_BYTE)}else t.disableVertexAttribArray(2),t.vertexAttrib1f(2,0);const c=t.createBuffer();v.push(c),t.bindBuffer(t.ELEMENT_ARRAY_BUFFER,c);const P=b.world.length/4<=65535;return t.bufferData(t.ELEMENT_ARRAY_BUFFER,P?new Uint16Array(b.indices):b.indices,t.STATIC_DRAW),{bounds:fixedBounds(b),kind:b.materialName,vao:I,texture:x,count:b.indices.length,type:P?t.UNSIGNED_SHORT:t.UNSIGNED_INT}}async function G(b){const x=new URL(Ue[b],document.baseURI).href,I=await f(x);if(N)throw Error("Visore chiuso");const U=[],extents=screenBounds(I.batches);let sliceStart=performance.now();for(const c of I.batches){
+void main(){if(inkState.x>=0.0 && texcoord.x>inkState.x) discard; vec3 painted=texture(colourMap,texcoord).rgb;if(detailMix>0.0){vec2 p=texcoord*vec2(textureSize(colourMap,0));vec2 u=dFdx(p),v=dFdy(p);float major=max(length(u),length(v));float minor=abs(u.x*v.y-u.y*v.x)/max(.0001,major);float quality=1.0-smoothstep(.55,1.05,max(minor,major/8.0));painted=mix(painted,texture(detailMap,texcoord).rgb,quality*detailMix);}if(usePaintGradient)painted=finishPaint(painted,texcoord);if(facadeState.x>0.)painted=finishFacade(painted);outColour=vec4(painted,inkState.x<0.0?1.0:inkState.y);}`;function wt(e){const t=e.createProgram();for(const[a,i]of[[e.VERTEX_SHADER,Tt],[e.FRAGMENT_SHADER,vt]]){const o=e.createShader(a);if(e.shaderSource(o,i),e.compileShader(o),!e.getShaderParameter(o,e.COMPILE_STATUS))throw Error(e.getShaderInfoLog(o));e.attachShader(t,o),e.deleteShader(o)}if(e.linkProgram(t),!e.getProgramParameter(t,e.LINK_STATUS))throw Error(e.getProgramInfoLog(t));return t}async function Et(e){if(typeof createImageBitmap=="function")try{return await createImageBitmap(e)}catch{}const t=URL.createObjectURL(e),a=new Image;try{return await new Promise((i,o)=>{a.onload=i,a.onerror=o,a.src=t}),a}finally{URL.revokeObjectURL(t)}}function St(e){let t;const a=new Map;function i(){for(const o of a.values())o.reject(Error("Decodifica interrotta"));a.clear(),t?.terminate(),t=null}try{t=new Worker(new URL(""+new URL("decode.worker-l4Hm-GXP.js",import.meta.url).href,import.meta.url),{type:"module"}),t.onerror=i,t.onmessage=({data:o})=>{if(o.progress!=null){window.dispatchEvent(new CustomEvent('studio-model-progress',{detail:o.progress}));return}const r=a.get(o.url);r&&(a.delete(o.url),o.error?r.reject(Error(o.error)):r.resolve(o.asset))}}catch{}return e.addEventListener("abort",i,{once:!0}),async o=>{const bytes=await document.getElementById("studio").arrivalInput.takeOverview(o);if(e.aborted)throw Error("Visore chiuso");if(t)try{return await new Promise((n,s)=>{a.set(o,{resolve:n,reject:s}),t.postMessage({url:o,bytes},bytes?[bytes]:[])})}catch(n){if(e.aborted)throw n}const{readStudio:r}=await Ae(async()=>{const{readStudio:n}=await import("./read-glb-CVvc2hRX.js");return{readStudio:n}},[],import.meta.url);return r(bytes?.byteLength?bytes:await xe(o,e),[0,0,0])}}function Mt(e,t,a,i,o){const r=wt(t),atmosphere=createAtmosphere(t,steamOrigins,r),opticalBloom=createOpticalBloom(t,r);t.useProgram(r);const n=Object.fromEntries(["eye","cameraRight","cameraUp","cameraBack","lens","joints[0]","penOffset","inkState","facadeState","screenBounce"].map(b=>[b,t.getUniformLocation(r,b)]));t.enable(t.DEPTH_TEST),t.depthFunc(t.LEQUAL),t.clearColor(0,0,0,0);const s=t.getExtension("EXT_texture_filter_anisotropic"),m=s?Math.min(8,t.getParameter(s.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):1,f=St(i),u={room:[],shell:[]},p=[],v=[],M=[],S=[],y=new Float32Array((te.length+1)*16),k=Fe(),quality=createGPUTextureCache(t,a,o,s,m,r,Et);let z=null,V=-1,q,N=!1;
+  let display,crown;
+  const orbit=createOrbit(t,r,i,Et,ee,A);
+  async function loadFacade(){
+    const atlas=await fetch(atlasURL(document.documentElement.lang.startsWith("en")),{signal:i});
+    if(!atlas.ok)throw Error('Display Memento '+atlas.status);
+    const image=await Et(await atlas.blob());
+    try {
+      if(N)return;
+      const model=createFacade(), texture=ee(image);
+      const start=v.length, item=A(model,texture);
+      display={model,item,positions:v[start],uv:v[start+1]};
+      t.bindVertexArray(null);
+    } finally {image.close?.()}
+  }
+  function drawFacade(seconds,reduced){
+    if(!display)return;
+    const {model,positions,uv}=display;
+    if(model.update(seconds,reduced)){
+      t.bindBuffer(t.ARRAY_BUFFER,positions);t.bufferSubData(t.ARRAY_BUFFER,model.first*16,model.positions);
+      t.bindBuffer(t.ARRAY_BUFFER,uv);t.bufferSubData(t.ARRAY_BUFFER,model.first*8,model.coords);
+    }
+  }
+const textureStorage=new WeakSet;function J(b,x){t.bindTexture(t.TEXTURE_2D,x);if(!textureStorage.has(x)){const levels=1+Math.floor(Math.log2(Math.max(b.width,b.height)));t.texStorage2D(t.TEXTURE_2D,levels,t.RGBA8,b.width,b.height);textureStorage.add(x)}t.texSubImage2D(t.TEXTURE_2D,0,0,0,t.RGBA,t.UNSIGNED_BYTE,b);t.generateMipmap(t.TEXTURE_2D)}function ee(b){const x=t.createTexture();return S.push(x),t.bindTexture(t.TEXTURE_2D,x),t.texParameteri(t.TEXTURE_2D,t.TEXTURE_MIN_FILTER,t.LINEAR_MIPMAP_LINEAR),t.texParameteri(t.TEXTURE_2D,t.TEXTURE_MAG_FILTER,t.LINEAR),t.texParameteri(t.TEXTURE_2D,t.TEXTURE_WRAP_S,t.CLAMP_TO_EDGE),t.texParameteri(t.TEXTURE_2D,t.TEXTURE_WRAP_T,t.CLAMP_TO_EDGE),s&&t.texParameterf(t.TEXTURE_2D,s.TEXTURE_MAX_ANISOTROPY_EXT,m),J(b,x),x}function C(b,x,I,U,c=0){const P=t.createBuffer();v.push(P),t.bindBuffer(t.ARRAY_BUFFER,P),t.bufferData(t.ARRAY_BUFFER,x,t.STATIC_DRAW),t.enableVertexAttribArray(b),t.vertexAttribPointer(b,I,U,!1,c,0)}function A(b,x){const I=t.createVertexArray();M.push(I),t.bindVertexArray(I);const U=_e(b.materialName,b.world.length/4);if(C(0,b.world,3,t.FLOAT,16),C(1,b.uv,2,t.FLOAT),U){const D=new Uint8Array(b.world.length/4);for(const{motor:R,spans:L}of U.runs)ge(L,(E,B)=>D.fill(R,E,B));C(2,D,1,t.UNSIGNED_BYTE)}else t.disableVertexAttribArray(2),t.vertexAttrib1f(2,0);const c=t.createBuffer();v.push(c),t.bindBuffer(t.ELEMENT_ARRAY_BUFFER,c);const P=b.world.length/4<=65535;return t.bufferData(t.ELEMENT_ARRAY_BUFFER,P?new Uint16Array(b.indices):b.indices,t.STATIC_DRAW),{bounds:fixedBounds(b),kind:b.materialName,vao:I,texture:x,count:b.indices.length,type:P?t.UNSIGNED_SHORT:t.UNSIGNED_INT}}async function G(b){const x=new URL(Ue[b],document.baseURI).href,I=await f(x);if(N)throw Error("Visore chiuso");const U=[],extents=screenBounds(I.batches);let sliceStart=performance.now();for(const c of I.batches){
       if(performance.now()-sliceStart>7){
         if(globalThis.scheduler?.yield) await scheduler.yield(); else await new Promise(done=>setTimeout(done,0));
         if(N) throw Error("Visore chiuso");
         sliceStart=performance.now();
-      }const P=c.materialName.split(" | ")[1],D=me[P];if(!U[c.image]){if(D){const R=await Et(I.images[c.image]);if(N)throw R.close?.(),Error("Visore chiuso");const L=Te(P,R,o?.9:1.13);L.draw(3.4,null),U[c.image]=ee(L.canvas),p.push({kind:P,image:R,texture:U[c.image],bounds:extents.get(c.image),phase:c.image*.37%1,sheet:L,stamp:null})}else{const names=I.batches.filter(b=>b.image===c.image).map(b=>b.materialName);U[c.image]=await quality.load(I.images[c.image],names,ee,b,c.image)}}if(D?.count>1){const R=Array.from({length:c.world.length/4},(E,B)=>c.world[B*4]),L=dt(R);for(let E=0;E<R.length;E++){const B=E*2;c.uv.set(ft(P,+(R[E]>L),c.uv[B],c.uv[B+1]),B)}}u[b].push(A(c,U[c.image]))}t.bindVertexArray(null);await quality.addScene(b,I.batches,U,x)}async function Me(){await G("room"),z=ct(ht(i),()=>{for(const b of p)b.stamp=null;a()})}function Pe(b,x,I,U){if(!(!U&&!I))for(const c of p){if(!screenVisible(c.bounds,b))continue;const P=b.mode==="inside"||b.radius<4;const D=P?c.kind==="tv"?15:10:o?5:7,R=I?-1:Math.floor(x*D+c.phase);c.stamp!==R&&(c.sheet.draw(I?3.4:Math.max(0,(R-c.phase)/D),z),J(c.sheet.canvas,c.texture),c.stamp=R)}}function ye(b,x){const{width:I,height:U,seconds:c,reduced:P,live:D}=x;if((e.width!==I||e.height!==U)&&(e.width=I,e.height=U,t.viewport(0,0,I,U)),t.useProgram(r),t.clear(t.COLOR_BUFFER_BIT|t.DEPTH_BUFFER_BIT),V!==c){const L=k(c);for(let E=0;E<te.length;E++){const B=te[E];Ie(y,(E+1)*16,B.pivot,B.axis,Ce(E+1,E===0?c:L))}t.uniformMatrix4fv(n["joints[0]"],!1,y),V=c}t.uniform3fv(n.eye,b.eye),t.uniform3fv(n.cameraRight,b.right),t.uniform3fv(n.cameraUp,b.up),t.uniform3fv(n.cameraBack,b.forward),t.uniform4f(n.lens,b.width/b.height,b.opticalBase,b.opticalSlope,0),Pe(b,c,P,D);quality.advance(b,I,U);const planes=viewPlanes(b);const stroke=strokeAt(c,P);function R(L){for(const E of L){if(!inView(E.bounds,planes))continue;const ink=E.kind==="V8 | ink";if(ink&&stroke.opacity<.001)continue;t.uniform3fv(n.penOffset,E.kind==="V8 | pen"?stroke.offset:[0,0,0]);t.uniform2f(n.inkState,ink?stroke.progress:-1,ink?stroke.opacity:1);if(ink&&stroke.opacity<.999){t.enable(t.BLEND);t.blendFunc(t.SRC_ALPHA,t.ONE_MINUS_SRC_ALPHA);t.depthMask(false)}t.bindVertexArray(E.vao);t.bindTexture(t.TEXTURE_2D,quality.bind(E.texture));t.drawElements(t.TRIANGLES,E.count,E.type,0);if(ink){t.disable(t.BLEND);t.depthMask(true)}}}b.mode==="inside"&&R(u.shell),R(u.room),t.bindVertexArray(null),opticalBloom.draw(b,I,U),atmosphere.draw(b,c,P,I,U)}function ke(){if(!N){N=!0,quality.dispose(),opticalBloom.dispose(),atmosphere.dispose(),z?.close();for(const b of p)b.sheet.dispose(),b.image.close?.();for(const b of S)t.deleteTexture(b);for(const b of v)t.deleteBuffer(b);for(const b of M)t.deleteVertexArray(b);t.deleteProgram(r)}}return{name:"gpu",init:Me,draw:ye,dispose:ke,prepareInside(){return q??(q=G("shell").catch(b=>{throw q=null,b}))}}}export{Mt as createGPU};
+      }const P=c.materialName.split(" | ")[1],D=me[P];if(!U[c.image]){if(D){const R=await Et(I.images[c.image]);if(N)throw R.close?.(),Error("Visore chiuso");const L=Te(P,R,o?.9:1.13);L.draw(3.4,null),U[c.image]=ee(L.canvas),p.push({kind:P,image:R,texture:U[c.image],bounds:extents.get(c.image),phase:c.image*.37%1,sheet:L,stamp:null})}else{const names=I.batches.filter(b=>b.image===c.image).map(b=>b.materialName);U[c.image]=await quality.load(I.images[c.image],names,ee,b,c.image)}}if(D?.count>1){const R=Array.from({length:c.world.length/4},(E,B)=>c.world[B*4]),L=dt(R);for(let E=0;E<R.length;E++){const B=E*2;c.uv.set(ft(P,+(R[E]>L),c.uv[B],c.uv[B+1]),B)}}u[b].push(A(c,U[c.image]))}t.bindVertexArray(null);await quality.addScene(b,I.batches,U,x)}async function Me(){
+    const block=orbit.init().catch(err=>{if(!N)console.warn("Orbit",err)});
+    const screen=loadFacade().catch(err=>{if(!N)console.warn("Display Memento",err)});
+    await G("room"); await screen; crown=await block;
+    if(crown)u.room.push(crown);
+    if(display)u.room.push(display.item);
+    z=ct(ht(i),()=>{for(const b of p)b.stamp=null;a()})}function Pe(b,x,I,U){if(!(!U&&!I))for(const c of p){if(!screenVisible(c.bounds,b))continue;const P=b.mode==="inside"||b.radius<4;const D=P?c.kind==="tv"?15:10:o?5:7,R=I?-1:Math.floor(x*D+c.phase);c.stamp!==R&&(c.sheet.draw(I?3.4:Math.max(0,(R-c.phase)/D),z),J(c.sheet.canvas,c.texture),c.stamp=R)}}function ye(b,x){const{width:I,height:U,seconds:c,reduced:P,live:D}=x;if((e.width!==I||e.height!==U)&&(e.width=I,e.height=U,t.viewport(0,0,I,U)),t.useProgram(r),t.clear(t.COLOR_BUFFER_BIT|t.DEPTH_BUFFER_BIT),V!==c){const L=k(c);for(let E=0;E<te.length;E++){const B=te[E];Ie(y,(E+1)*16,B.pivot,B.axis,Ce(E+1,E===0?c:L))}t.uniformMatrix4fv(n["joints[0]"],!1,y),V=c}t.uniform3fv(n.eye,b.eye),t.uniform3fv(n.cameraRight,b.right),t.uniform3fv(n.cameraUp,b.up),t.uniform3fv(n.cameraBack,b.forward),t.uniform4f(n.lens,b.width/b.height,b.opticalBase,b.opticalSlope,0),Pe(b,c,P,D);t.uniform3fv(n.screenBounce,portfolioSpill(c,P));quality.advance(b,I,U);orbit.draw(b,P?1.35:c,I,U);const planes=viewPlanes(b);const stroke=strokeAt(c,P);function R(L){for(const E of L){if(!inView(E.bounds,planes))continue;
+    const face=display && E===display.item;
+    if(face) {
+      if(b.mode==="inside")continue;
+      drawFacade(c,P);
+    }
+    if(E===crown&&b.mode==="inside")continue;
+    const kind=E===crown?4:face?2:display&&E.kind.includes("Monolite")?1:E.kind==="Baked | architecture"?3:0;
+    t.uniform2f(n.facadeState,kind,c);
+    const ink=E.kind==="V8 | ink";if(ink&&stroke.opacity<.001)continue;t.uniform3fv(n.penOffset,E.kind==="V8 | pen"?stroke.offset:[0,0,0]);t.uniform2f(n.inkState,ink?stroke.progress:-1,ink?stroke.opacity:1);if(ink&&stroke.opacity<.999){t.enable(t.BLEND);t.blendFunc(t.SRC_ALPHA,t.ONE_MINUS_SRC_ALPHA);t.depthMask(false)}t.bindVertexArray(E.vao);t.bindTexture(t.TEXTURE_2D,quality.bind(E.texture));t.drawElements(t.TRIANGLES,E.count,E.type,0);if(ink){t.disable(t.BLEND);t.depthMask(true)}}}b.mode==="inside"&&R(u.shell),R(u.room),t.bindVertexArray(null),opticalBloom.draw(b,I,U),atmosphere.draw(b,c,P,I,U)}function ke(){if(!N){N=!0,quality.dispose(),orbit.dispose(),opticalBloom.dispose(),atmosphere.dispose(),z?.close();for(const b of p)b.sheet.dispose(),b.image.close?.();for(const b of S)t.deleteTexture(b);for(const b of v)t.deleteBuffer(b);for(const b of M)t.deleteVertexArray(b);t.deleteProgram(r)}}return{name:"gpu",init:Me,draw:ye,dispose:ke,prepareInside(){return q??(q=G("shell").catch(b=>{throw q=null,b}))}}}export{Mt as createGPU};

@@ -1,6 +1,6 @@
 {
   "id": "footwear-lvx",
-  "order": 60,
+  "order": 48,
   "title": "LVX",
   "domains": [
     "3d",
@@ -75,7 +75,7 @@
     }
   ],
   "vision": {
-    "copy": "L’energia dei motori\nin una linea di scarpe\nper chi ama la velocità.",
+    "copy": "La grafica avvolge la tomaia in 3D.\nLe fiamme firmano la linea LVX.",
     "index": 4
   }
 }
