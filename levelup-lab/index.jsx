@@ -1,0 +1,60 @@
+import {Component,useState,useLayoutEffect,useEffect,lazy,Suspense} from 'react'
+import {createRoot} from 'react-dom/client'
+import {createPortal} from 'react-dom'
+import {useVisibility,tr} from './ui'
+import icons from './icons.svg'
+import {models,lines} from './media'
+import {Shorts} from './reels'
+import {Edit} from './motion'
+import {Turntable,Campaign,viewAt} from './product'
+const Pack=lazy(()=>import('./pack'))
+const Food=lazy(()=>import('./menu'))
+const Collection=lazy(()=>import('./collection'))
+const parts={shorts:Shorts,modello:Turntable,montaggio:Edit,campagna:Campaign,packaging:Pack,'menu-food':Food,merch:Collection,layout:Collection}
+class SafeSection extends Component{
+ state={failed:false}
+ static getDerivedStateFromError(){return {failed:true}}
+ componentDidCatch(error){console.warn(this.props.node.dataset.lab,error);this.props.retry(this.props.node)}
+ render(){return this.state.failed?null:this.props.children}
+}
+// Hide the image only after a section has committed. If the component
+// suspends again or unmounts on error the static artwork comes back.
+function Mounted({node,children}){
+ useLayoutEffect(()=>{
+  node.setAttribute('data-live','')
+  return ()=>node.removeAttribute('data-live')
+ },[node])
+ return children
+}
+function Island({node,...props}){
+ const {active,near}=useVisibility(node)
+ const name=node.dataset.lab,Part=parts[name]
+ return near?<Suspense fallback={null}><Mounted node={node}><Part key={name==='campagna'?props.model.profile:name} {...props} name={name} active={active}/></Mounted></Suspense>:null
+}
+function Lab({nodes,retry}){
+ const [product,pick]=useState(0)
+ const [selected,choose]=useState([0,0])
+ const tone=selected[product]
+ const model=lines[product][tone]
+ const [captures,save]=useState(()=>models.map(m=>({url:m.views[0],angle:m.angle})))
+ const setShot=(url,angle)=>save(all=>all.map((v,i)=>i===product?{url,angle,captured:true}:v))
+ const shot=captures[product]
+ // Share only the local image with the print view. Keep it out of message URLs.
+ useEffect(()=>{
+  const title=[model.name,model.label&&tr(model.label.name,model.label.en)].filter(Boolean).join(' · ')
+  const detail=shot.captured?{src:shot.url,title}:null
+  document.dispatchEvent(new CustomEvent('levelup:shot',{detail}))
+ },[model,shot])
+ function variant(i){
+  if(i===tone)return
+  choose(a=>a.map((v,k)=>k===product?i:v))
+  save(all=>all.map((v,k)=>k===product?{angle:v.angle,url:viewAt(lines[product][i],v.angle)}:v))
+ }
+ const [options,change]=useState({theme:4,motif:0,vfx:0})
+ return <><svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}><defs dangerouslySetInnerHTML={{__html:icons}}/></svg>
+ {nodes.map(node=>createPortal(<SafeSection node={node} retry={retry}><Island node={node} captures={captures} selected={selected} model={model} tone={tone} editions={lines[product]} variant={variant} pickModel={pick} angle={shot.angle} shot={shot.url} setShot={setShot} options={options} change={change}/></SafeSection>,node,node.dataset.lab))}</>
+}
+export function mount(retry){
+ const nodes=[...document.querySelectorAll('[data-lab]')]
+ createRoot(document.getElementById('lu-mount')).render(<Lab nodes={nodes} retry={retry}/>)
+}

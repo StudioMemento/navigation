@@ -1,5 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { posix } from 'node:path';
+import { labAssets } from '../levelup-lab/media.js';
 import { detailMarkup, playerMarkup } from '../public/projects/project-layout.js';
 import { detail } from '../public/services/src/render.js';
 import { catalogue } from '../public/services/src/content.js';
@@ -63,11 +64,17 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
     if (html.includes('id="service-detail"')) {
       for (const item of [...catalogue.services, ...catalogue.bundles]) markup(detail(item), from);
     }
+    if (html.includes('id="lu-mount"')) {
+      for (const asset of labAssets) add(asset,from);
+    }
     if (html.includes('id="demo-panel"')) {
       for (const {id} of experiences) {
         const art = experienceArt(id);
         add(art.icon, from);
         add(art.source, from);
+        add(art.phone, from);
+        add(art.desk, from);
+        add(art.mid, from);
         sources(art.srcset, from);
       }
     }

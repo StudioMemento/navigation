@@ -92,7 +92,10 @@ export function mountSurfaces(field) {
     }
     trail = null;
   }
+  const quietScroll=document.documentElement.dataset.mementoNative==='levelup'
+  let settleTimer=0
   function schedule() {
+    if(settleTimer)return
     if (!frame && !document.hidden && !forced.matches) frame = requestAnimationFrame(paint);
   }
   function changed() {
@@ -167,6 +170,12 @@ export function mountSurfaces(field) {
     changed();
   });
   document.addEventListener('scroll',event => {
+    if(quietScroll&&(touchInput||innerWidth<=767)){
+      if(!settleTimer)glyphs?.release()
+      clearTimeout(settleTimer)
+      settleTimer=setTimeout(()=>{settleTimer=0;schedule()},155)
+      return
+    }
     glyphs?.release();
     schedule();
   },{capture:true,passive:true});

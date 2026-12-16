@@ -1,6 +1,31 @@
-# Memento Design Studio · DEF17
+# Memento Design Studio · DEF25
 
-Il progetto contiene il sito statico per Vercel. La build parte da `public/` e genera la cartella di pubblicazione `dist/`.
+Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
+
+## LevelUp · DEF25
+
+Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `templates/levelup.html`. I testi provengono da `public/levelup/src/content.js`, `public/levelup/src/strings-en.js` e `i18n/en/pages.json`. Modifica i componenti React in `levelup-lab/`. A ogni build `scripts/levelup-lab.mjs` rigenera i moduli in `public/levelup/lab/` e il foglio `public/levelup/lab.css`.
+
+### Sequenza e contenuti
+
+Le sei immagini tecniche di apertura sono in `public/levelup/assets/desktop/` e `mobile/`. Le tre campagne Memento Studio, Food e Via Roma usano filmati MP4 locali senza audio e copertine WebP in `public/levelup/assets/lab/reels/`. Le nove posizioni del carosello ripetono i tre contenuti. Si riproduce solo il video centrale e i lati mostrano le copertine. Lo scorrimento orizzontale, i tasti freccia e il tocco sullo schermo adiacente selezionano una campagna. Con movimento ridotto o risparmio dati si avvia al tocco. Aggiorna i riferimenti in `levelup-lab/media.js`.
+
+Le otto esperienze hanno ciascuna cinque formati di copertina in `public/levelup/assets/preview/` e un’icona in `icons/`. Le otto sezioni interattive usano anteprime in `public/levelup/assets/stills/` in attesa del caricamento. Rinnova entrambe le taglie quando aggiorni la grafica. `scripts/finish.mjs` controlla queste immagini dopo la build. Gli iframe esterni richiedono connettività.
+
+### Fotografia, video e packaging
+
+- I modelli in `public/levelup/assets/lab/model/` comprendono la sneaker OFF bianca sulla scatola, con cinque atlanti colore e iPhone con cinque finiture. Il materiale del file off.glb si completa nel visualizzatore con le mappe esterne. Ogni combinazione ha 24 viste WebP senza WebGL. Conserva i crediti in `levelup-lab/credits.txt` e `public/levelup/lab/credits.txt`.
+- Ruota il soggetto e usa la fotocamera per passare alla composizione coordinata. Il pulsante di ripristino mostra insieme poster, negozio e storia. I controlli successivi isolano un formato.
+- Il montaggio in `motion.jsx` usa le cinque regie in `scene.js`. Trascina una clip per spostarla, la maniglia superiore per regolare la durata (0,75–4,5 s) e il cursore arancione per spostare la testina. Puoi anche usare le frecce della tastiera. Con WebGL 2 e WebCodecs l’esportazione verticale locale produce un video silenzioso a 720 × 1280, 24 fps, in MP4 o WebM secondo il browser.
+- La confezione OFF è un modello dimostrativo a due elementi. Le icone e il cursore controllano la piegatura della base e del coperchio. Trascina la scatola per ruotarla. Il visualizzatore in board.js usa WebGL 2 e dispone di una versione Canvas 2D di riserva. La vista piana mostra in rosso i cordoni e in nero i tagli. La build controlla 1.001 posizioni dei pannelli in `carton.js`. I codici e le etichette sono illustrativi.
+
+### Menù, merch e richieste
+
+- Il menù aperto e il telefono usano quattro piatti locali sincronizzati. La X nel telefono riporta alla lista. Il cartoncino visualizza sempre il QR della home https://mementofood.vercel.app/ e non apre finestre.
+- I controlli del merch si trasferiscono al negozio dimostrativo. Il logo PNG, JPG, WebP o SVG fino a 5 MB viene elaborato nel browser e rimane nella pagina. Il carrello permette di provare taglia e quantità e di preparare una richiesta. Non acquisisce ordini o pagamenti.
+- Il finale “Partiamo dalla tua idea” in `public/levelup/src/brief.js` usa quattro obiettivi e tre fasce indicative di investimento, più “Da definire”. I limiti di 1.500 e 5.000 euro sono parametri di esempio, da adattare all’offerta. La data di partenza e i riferimenti scelti, inclusi il sito esplorato e il carrello dimostrativo, entrano nel riepilogo. Le proposte non impegnano lo studio su un costo o una scadenza.
+- WhatsApp ed email aprono bozze sui contatti di Start. Solo il visitatore decide se inviarle. Il sito non raccoglie le risposte in un database. Anche il collegamento a Start mantiene il riepilogo.
+- Il pulsante email usa il gestore configurato nel dispositivo. Dopo il clic si può aprire la bozza in Gmail o Outlook, copiare il testo oppure scaricare il file .eml. La pagina non invia automaticamente messaggi.
 
 ## Portfolio · DEF17
 
@@ -35,7 +60,7 @@ npm ci
 npm run dev
 ```
 
-Apri `http://localhost:5173/portfolio`. Con `npm run build` il generatore aggiorna le pagine e controlla i riferimenti alle risorse. `npm run preview` serve la build. Su Vercel la directory di output è `dist/` (generata dalla build, non va modificata a mano).
+Apri `http://localhost:5173/levelup/#lu-shorts`. Con `npm run build` il generatore aggiorna le pagine e controlla i riferimenti alle risorse. `npm run preview` serve la build. Su Vercel la directory di output è `dist/` (generata dalla build, non va modificata a mano).
 
 Le destinazioni della navbar sono in `templates/home-config.mjs`, le cinque icone in `public/navigation/` e lo stile dei box in `public/visuals.css`.
 
@@ -48,7 +73,7 @@ Le destinazioni della navbar sono in `templates/home-config.mjs`, le cinque icon
 | Ready to Start | Fotografia e varianti responsive in `public/assets/ready/`, componente in `templates/ready-card.mjs`, bordo elettrico in `public/js/effects/ready-electric-shaders.mjs`. |
 | Servizi | Catalogo in `public/services/src/content.js`. Ogni servizio o bundle ha una propria cartella in `public/services/assets/`, con le immagini delle schede, le miniature e le varianti per il carosello. |
 | Portfolio | Griglia e popup in `public/projects/`. Ogni scheda ha un file in `dati/` e una cartella in `assets/` per copertine responsive, galleria e documenti. |
-| LevelUp | Esperienze, confronti e percorsi in `public/levelup/src/content.js`. Le tre coppie di fotografie dei confronti sono in `public/levelup/assets/vision/`. Ogni coppia serve tutti i formati. |
+| LevelUp | Esperienze, confronti e percorsi in `public/levelup/src/content.js`. Le tre coppie di fotografie dei confronti sono in `public/levelup/assets/vision-creative22/`. Ogni coppia serve tutti i formati. |
 | Start | Recapiti e FAQ in `templates/start.json`. Le immagini sono in `public/start/assets/contatti/`, `faq/` e `ingresso/`. |
 | Studio 3D | Visore, modelli compressi e texture in `public/studio/app/`. |
 

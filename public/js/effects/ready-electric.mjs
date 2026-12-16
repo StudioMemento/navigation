@@ -60,6 +60,7 @@ function createRenderer(canvas, face) {
 }
 
 function mount(canvas) {
+  if(document.documentElement.dataset.mementoNative==='levelup'&&matchMedia(MEDIA.coarse+', '+MEDIA.phone).matches)return;
   const card = canvas.parentElement, face = card.querySelector('.mm-ready-face');
   canvas.style.setProperty('--electric-bleed',bleed+'px');
   let renderer, attempted = false, inView = false, sizeChanged = true;

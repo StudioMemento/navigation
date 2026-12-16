@@ -267,7 +267,7 @@ class Backdrop {
 
 export function mountGlyphField(layer) {
   const motion = matchMedia(MEDIA.reducedMotion), forced = matchMedia(MEDIA.forcedColors);
-  const coarse = matchMedia(MEDIA.coarse), saveData = navigator.connection?.saveData;
+  const coarse = matchMedia(document.documentElement.dataset.mementoNative==='levelup'?MEDIA.coarse+', '+MEDIA.phone:MEDIA.coarse), saveData = navigator.connection?.saveData;
   const atlas = new Image();
   const field = new CellField(atlas);
   const home = document.documentElement.dataset.mementoNative === 'home';
@@ -328,7 +328,9 @@ export function mountGlyphField(layer) {
     if (!atlas.complete || !atlas.naturalWidth) return;
     const width = document.documentElement.clientWidth;
     // On touch screens the browser bars come and go while scrolling: keep the window unless the width changes.
-    const view = coarse.matches && field.cols && field.width === width ? Math.max(innerHeight, field.view) : innerHeight;
+    const fixedPhone=coarse.matches&&document.documentElement.dataset.mementoNative==='levelup';
+    const view = fixedPhone ? (field.cols&&field.width===width?field.view:Math.max(innerHeight,layer.clientHeight||0))
+      : coarse.matches && field.cols && field.width === width ? Math.max(innerHeight, field.view) : innerHeight;
     const area = width * view * 1.3;
     const dpr = Math.max(1, Math.min(devicePixelRatio || 1, coarse.matches ? 1.5 : 2, Math.sqrt(6e6 / area)));
     const key = [width, view, dpr.toFixed(2)].join('/');

@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {fold} from '../levelup-lab/carton.js'
+import {models,lines,reels,menu,labAssets,foodQR} from '../levelup-lab/media.js'
+const unique=(items,count)=>assert.equal(new Set(items).size,count)
+unique(reels.map(r=>r.video),3)
+unique(models.map(m=>m.file),2)
+unique(lines[0].map(m=>m.map),5)
+unique(lines[1].map(m=>m.light),5)
+unique(lines.flat().flatMap(m=>m.views),240)
+for(const m of lines.flat())for(const p of m.views)assert.ok(labAssets.includes(p))
+const glb=readFileSync(new URL('../public'+models[0].file,import.meta.url))
+assert.equal(glb.toString('ascii',0,4),'glTF')
+assert.equal(glb.readUInt32LE(8),glb.length)
+const scene=JSON.parse(glb.toString('utf8',20,20+glb.readUInt32LE(12)))
+assert.deepEqual(scene.nodes.map(n=>n.name).sort(),['BoxBottom','BoxTop','OFF_Emblems','OFF_White'])
+assert.equal(foodQR,'/levelup/assets/lab/food/memento-food.svg')
+for(const dish of menu)assert.ok(labAssets.includes(dish.photo))
+const distances=f=>f.p.map((p,i)=>Math.hypot(...p.map((x,j)=>x-f.p[(i+1)%4][j])))
+const rest=fold(0)
+for(let t=0;t<=1000;t++){
+ const faces=fold(t/1000);assert.equal(faces.length,18)
+ for(const lid of [true,false]){
+  const main=faces.find(f=>f.id==='main'&&f.lid===lid)
+  for(const f of faces.filter(f=>f.lid===lid)){
+   assert.ok(f.p.flat().every(Number.isFinite))
+   if(f.id==='ear')continue
+   const ref=distances(rest.find(o=>o.id===f.id&&o.lid===lid))
+   distances(f).forEach((x,i)=>assert.ok(Math.abs(x-ref[i])<1e-6))
+   if(f.id!=='main')assert.equal(f.p.filter(p=>main.p.some(v=>v.every((x,j)=>Math.abs(x-p[j])<1e-6))).length,2)
+  }
+ }
+}
+console.log('LevelUp · OFF singola, 240 viste, 3 video locali, 1 QR e 1001 posizioni della scatola verificate')
