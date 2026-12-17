@@ -41,6 +41,7 @@ export async function makeView(canvas,model,studio=false) {
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
   if(!gl) throw Error('WebGL2')
   const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true})
+  renderer.setClearColor(0,0)
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(18,2,.1,65)
   const rig=new T.Group()
   const key=new T.DirectionalLight('#fff9f3',1.56),rim=new T.DirectionalLight('#e4efff',3.8)
@@ -51,9 +52,9 @@ export async function makeView(canvas,model,studio=false) {
   key.position.set(4,5,2)
   rim.position.set(-4,2,-3)
   scene.add(key,rim,new T.HemisphereLight(0xf6faff,0x423e38,.5),rig)
-  let object
+  let object,serial=0
   function destroy(){
-    if(object)serial++
+    serial++
     const refs=new Set()
     scene.traverse(o=>{ if(o.geometry)refs.add(o.geometry)
       if(o.material) for(const m of [o.material].flat()){refs.add(m);for(const v of Object.values(m))if(v?.isTexture)refs.add(v)}
@@ -66,8 +67,9 @@ export async function makeView(canvas,model,studio=false) {
   }catch(e){destroy();throw e}
   // UV cells have fixed borders. Only the base colour atlas changes with the edition.
   const layout={UPPER:[0,0,3],SOLE:[3,0,3],TONGUE:[0,3,2],CERNIERA:[2,3,2],LACES:[4,3,2],LOGODX:[0,5,1],LOGOSX:[1,5,1],TIP:[2,5,1],BACK:[3,5,1],INNER:[4,5,1]}
-  const textile=[],anodized=[],coatings=[]
-  let currentMap=null,serial=0,applied=-1
+  const textile=[],anodized=[],coatings=[],screens=[]
+  const rubber={value:0}
+  let currentMap=null,applied=-1
   const texture=async (url,normal=false)=>{
    const tex=await new T.TextureLoader().loadAsync(url)
    tex.flipY=false
@@ -83,12 +85,41 @@ export async function makeView(canvas,model,studio=false) {
     const m=o.material,k=m.name.split('_')[0]
     m.color.set(0xffffff);m.side=T.DoubleSide
     if(!layout[k]){
-     m.map=k==='BoxTop1'?top:bottom;m.roughness=.76;return
+     m.map=k==='BoxTop1'?top:bottom;m.roughness=.76
+     if(k==='BoxBottom1'){
+       // The supplied back face points to the kraft side of the atlas.
+       // Remap that island only, preserving the front lettering and end label.
+       const {uv,position}=o.geometry.attributes
+       for(let p=0;p<uv.count;p++){
+         const x=uv.getX(p)*1280,y=uv.getY(p)*1280
+         if(x>279&&x<441&&y>386&&y<832&&position.getZ(p)+.296*position.getX(p)<-1.28){
+          uv.setXY(p,(989-(x-280.75)*.942)/1280,(1277-(y-389)*.985)/1280)
+         }
+       }
+       uv.needsUpdate=true
+     }
+     return
     }
     const uv=o.geometry.attributes.uv,[x,y,w]=layout[k]
     if(!remapped.has(uv)){
      for(let i=0;i<uv.count;i++)uv.setXY(i,(x+uv.getX(i)*w)/6,(y+uv.getY(i)*w)/6)
      uv.needsUpdate=true;remapped.add(uv)
+    }
+    // Replace just the gum rubber on the sole. The stitched edge, grain,
+    // normal map, coloured uppers and the metallic emblems keep their detail.
+    if(k==='SOLE'){
+     m.onBeforeCompile=shader=>{
+      shader.uniforms.uRubber=rubber
+      shader.fragmentShader='uniform float uRubber;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+       #include <map_fragment>
+       vec3 albedo=diffuseColor.rgb;
+       float gum=smoothstep(.04,.23,(albedo.r-albedo.b)/max(.028,albedo.r));
+       float grain=dot(albedo,vec3(.3,.56,.14));
+       vec3 finish=uRubber>0.0?vec3(.69,.69,.685)*clamp(.65+grain,.57,1.27):
+                                 vec3(.022,.022,.024)*clamp(.53+grain*1.6,.36,1.7);
+       diffuseColor.rgb=mix(albedo,finish,gum*abs(uRubber));
+      `)
+     }
     }
     m.normalMap=normal;m.normalScale.set(.46,.46)
     m.roughness=k==='SOLE'?.77:k.startsWith('LOGO')?.39:.67
@@ -100,6 +131,12 @@ export async function makeView(canvas,model,studio=false) {
     if(!o.isMesh||seen.has(o.material))return
     const m=o.material
     seen.add(m)
+    if(m.name==='BsXHDwLKqtDOfrW'){
+     screens.push(m)
+     m.emissiveIntensity=1.18
+     m.roughness=.38
+     m.clearcoat=.08
+    }
     if(['SMUhrjUPCjJkPUK','hqDUrVMlYhzYusu'].includes(m.name)){
      const tone={value:new T.Color()},coat={value:0}
      m.onBeforeCompile=shader=>{
@@ -117,20 +154,27 @@ export async function makeView(canvas,model,studio=false) {
   }
   async function tint(i=0){
    const ticket=++serial
-   if(applied===i)return
+   if(applied===i)return true
    if(model.profile==='off'){
     const next=await texture(lines[0][i].map)
-    if(ticket!==serial){next.dispose();return}
-    textile.forEach(m=>{m.map=next;m.needsUpdate=!currentMap})
+    if(ticket!==serial){next.dispose();return false}
+    rubber.value=lines[0][i].rubber
+    textile.forEach(m=>{m.map=next;m.needsUpdate=true})
     currentMap?.dispose();currentMap=next
+   }
+   if(model.profile==='phone'&&screens.length){
+    const wallpaper=await texture(lines[1][i].screen)
+    if(ticket!==serial){wallpaper.dispose();return false}
+    for(const m of screens){m.emissiveMap?.dispose();m.emissiveMap=wallpaper;m.needsUpdate=true}
    }
    if(model.profile==='phone')for(const [m,c] of anodized){
     if(i===0)m.color.copy(c)
     else m.color.set(lines[1][i].light).multiplyScalar(.3+.81*c.r)
    }
    for(const [tone,coat] of coatings){tone.value.set(lines[1][i].light);coat.value=i?1:0}
-   applied=i
+   applied=i;return true
   }
+  object.traverse(o=>{if(o.isMesh)for(const m of [o.material].flat())m.dithering=!m.transparent})
   await tint(model.id)
   const bounds=new T.Box3().setFromObject(object,true),size=bounds.getSize(new T.Vector3())
   const mid=bounds.getCenter(new T.Vector3())
@@ -152,7 +196,7 @@ export async function makeView(canvas,model,studio=false) {
   rig.add(object);rig.scale.setScalar(unit)
   // Contact on the base in object space. The sole of the phone and the
   // rotated footprint of BoxBottom stay locked to the same plane at every angle.
-  if(studio){
+  {
     const box=model.profile==='off'
     const width=box?4.225:size.x,depth=box?2.633:size.z
     const map=document.createElement('canvas')
@@ -166,15 +210,60 @@ export async function makeView(canvas,model,studio=false) {
     const plane=new T.Mesh(new T.PlaneGeometry(2*width,2*depth),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,opacity:.94}))
     plane.rotation.order='YXZ';plane.rotation.set(-Math.PI/2,box?.285:0,0)
     plane.position.set(box?-.028:0,-.0002,box?-.039:0)
-    rig.add(plane)
+    const contact=new T.Group()
+    contact.add(plane)
+    contact.name='floor';rig.add(contact)
   }
   const centerY=size.y*unit*.5
-  function render(deg, tilt=13, zoom=1, panX=0, panY=0, mirror=null){
+  // Project the corners of each actual mesh in rig space. Shadows are excluded.
+  // Compute once per load and reuse for every camera move, pose and colour.
+  const corners=[],eye=new T.Vector3(),matrix=new T.Matrix4()
+  if(studio){
+   object.updateWorldMatrix(true,true)
+   const inv=rig.matrixWorld.clone().invert()
+   object.traverse(o=>{
+    if(!o.isMesh||o.material.isMeshBasicMaterial)return
+    const g=o.geometry
+    if(!g.boundingBox)g.computeBoundingBox()
+    const {min,max}=g.boundingBox
+    const local=inv.clone().multiply(o.matrixWorld)
+    for(const x of [min.x,max.x])for(const y of [min.y,max.y])for(const z of [min.z,max.z])
+     corners.push(new T.Vector3(x,y,z).applyMatrix4(local))
+   })
+  }
+  function aperture(tall,zoom){
+   const {width:w,height:h}=canvas
+   if(!tall){
+    renderer.setViewport(0,0,w,h)
+    camera.aspect=16/9;camera.fov=T.MathUtils.radToDeg(2*Math.atan(3.025/(9.35*camera.aspect)))
+    camera.updateProjectionMatrix();return
+   }
+   const pw=Math.round(h*9/16)
+   renderer.setViewport(0,0,pw,h)
+   camera.updateMatrixWorld();rig.updateMatrixWorld()
+   matrix.multiplyMatrices(camera.matrixWorldInverse,rig.matrixWorld)
+   let left=Infinity,right=-Infinity,bottom=Infinity,top=-Infinity
+   for(const p of corners){
+    eye.copy(p).applyMatrix4(matrix)
+    const x=eye.x/-eye.z,y=eye.y/-eye.z
+    left=Math.min(left,x);right=Math.max(right,x)
+    bottom=Math.min(bottom,y);top=Math.max(top,y)
+   }
+   const aspect=pw/h,fill=.825+.083*Math.tanh((zoom-1)*3)
+   const span=Math.max((right-left)/aspect,top-bottom)/fill
+   camera.aspect=aspect;camera.fov=T.MathUtils.radToDeg(2*Math.atan(span*.5))
+   camera.updateProjectionMatrix()
+   camera.projectionMatrix.elements[8]=(right+left)/(span*aspect)
+   camera.projectionMatrix.elements[9]=(top+bottom)/span-.018
+   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  }
+  function render(deg, tilt=13, zoom=1, panX=0, panY=0, isolated=false, tall=false){
     const ang=T.MathUtils.degToRad(tilt),r=9.35/zoom
     camera.position.set(panX,centerY+r*Math.sin(ang)+panY,r*Math.cos(ang))
     camera.lookAt(panX,centerY+panY,0)
     rig.rotation.y=T.MathUtils.degToRad(deg)
-    if(mirror)reflect(mirror)
+    rig.getObjectByName("floor").visible=!isolated
+    if(studio)aperture(tall,zoom)
     renderer.render(scene,camera)
     // Project the base and the edge of its orbit through the exact same camera as the model.
     const bottom=new T.Vector3().project(camera)
@@ -185,21 +274,12 @@ export async function makeView(canvas,model,studio=false) {
     return {cx:(bottom.x+1)*50,cy:(1-bottom.y)*50,ry:Math.abs(near.y-far.y)*25,rx:Math.abs(end.x-bottom.x)*50}
 
   }
-  function reflect(target){
-    // Mirror about world Y=0 and project back with the original camera.
-    rig.scale.y=-unit
-    renderer.render(scene,camera)
-    const ctx=target.getContext('2d')
-    ctx.clearRect(0,0,target.width,target.height)
-    ctx.drawImage(canvas,0,0,target.width,target.height)
-    rig.scale.y=unit
-  }
   function resize(w,h,framing=w/h){
     renderer.setSize(w,h,false);camera.aspect=w/h
     camera.fov=T.MathUtils.radToDeg(2*Math.atan(3.025/(9.35*framing)))
     camera.updateProjectionMatrix()
   }
   if(renderer.extensions.has('KHR_parallel_shader_compile'))await renderer.compileAsync(scene,camera)
-  return {renderer,render,reflect,resize,destroy,rig,scene,camera,key,rim,centerY,tint}
+  return {get tone(){return applied},profile:model.profile,renderer,render,resize,destroy,rig,scene,camera,key,rim,centerY,tint}
 }
 

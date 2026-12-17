@@ -1,33 +1,40 @@
-# Memento Design Studio · DEF25
+# Memento Design Studio · DEF30
 
-Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
+Il progetto contiene il sito completo per Vercel. Usa Node 24 oppure Node 22 da 22.12. Esegui `npm ci --include=dev`, `npm run build` e `npm run preview`. La cartella pubblicata è `dist/`. La configurazione è in `vercel.json`.
 
-## LevelUp · DEF25
+Dopo aver estratto DEF30, seleziona la cartella che contiene `package.json` e `vercel.json` come radice del progetto. Tutti i sorgenti e le risorse sono inclusi nello ZIP. Il comando di build crea `dist/` direttamente su Vercel.
+
+## Studio 3D · V30
+
+Le pagine `/studio/` e `/en/studio/` usano la scena V30, la città, gli avatar di Nuru e Gian, il pannello Azioni e l’audio locale. Il template è in `templates/studio.html` e i file del visore sono in `public/studio/v30/`. Il modulo `studio-stream.mjs` controlla la lunghezza dei modelli GLB sia compressi sia decompressi. Aggiorna entrambe le misure se cambi i modelli.
+
+## LevelUp · DEF30
 
 Apri `/levelup/` oppure `/en/levelup/`. La sequenza e i titoli sono in `templates/levelup.html`. I testi provengono da `public/levelup/src/content.js`, `public/levelup/src/strings-en.js` e `i18n/en/pages.json`. Modifica i componenti React in `levelup-lab/`. A ogni build `scripts/levelup-lab.mjs` rigenera i moduli in `public/levelup/lab/` e il foglio `public/levelup/lab.css`.
 
-### Sequenza e contenuti
+### Contenuti e interazioni
 
-Le sei immagini tecniche di apertura sono in `public/levelup/assets/desktop/` e `mobile/`. Le tre campagne Memento Studio, Food e Via Roma usano filmati MP4 locali senza audio e copertine WebP in `public/levelup/assets/lab/reels/`. Le nove posizioni del carosello ripetono i tre contenuti. Si riproduce solo il video centrale e i lati mostrano le copertine. Lo scorrimento orizzontale, i tasti freccia e il tocco sullo schermo adiacente selezionano una campagna. Con movimento ridotto o risparmio dati si avvia al tocco. Aggiorna i riferimenti in `levelup-lab/media.js`.
+- Lo slider condivide gli effetti al passaggio del mouse con le altre pagine e usa sei composizioni di vetro e interfacce sospese, ciascuno con un ritaglio per desktop e uno per telefono. Design illustra la costruzione del simbolo e Branding presenta l’immagine coordinata dello studio.
+- Memento Reel usa otto video locali 9∶16 in `public/levelup/assets/lab/reels/`. Tre reel alla volta, con le anteprime laterali a filo della colonna e il video attivo alto 80 svh dove la larghezza consente di mantenere il 9∶16. Si avvia solo il filmato centrale, inizialmente con audio disattivato. Scorri lateralmente, scegli una delle anteprime vicine o usa le frecce della tastiera. Le frecce ai lati cambiano video. Sette reel hanno una traccia audio attivabile dall’altoparlante. OFF è muto.
+- Il player e la barra delle esperienze occupano insieme 80 svh. La sfocatura si applica alla copertina e scompare avviando la demo. Solo l’icona selezionata è a colori. Le otto esperienze usano icone in vetro WebP in `public/levelup/assets/icons/` e cinque proporzioni di copertina per ogni progetto in `preview/`. Le demo esterne richiedono una connessione. Le 16 immagini in `stills/` mostrano il contenuto durante il caricamento dei componenti.
 
-Le otto esperienze hanno ciascuna cinque formati di copertina in `public/levelup/assets/preview/` e un’icona in `icons/`. Le otto sezioni interattive usano anteprime in `public/levelup/assets/stills/` in attesa del caricamento. Rinnova entrambe le taglie quando aggiorni la grafica. `scripts/finish.mjs` controlla queste immagini dopo la build. Gli iframe esterni richiedono connettività.
+### Configuratore, montaggio e scatola
 
-### Fotografia, video e packaging
+- La suola di OFF è bianca per White · Decal e Oltremare, nera per Ossidiana e Menta, beige per Mandarino. Ogni finitura di iPhone mostra una diversa slide della home. Ogni prodotto ha cinque varianti e ogni variante ha 24 viste WebP per i dispositivi senza WebGL. I modelli, gli atlanti OFF e il cartone sono in `public/levelup/assets/lab/model/`. Le attribuzioni sono in `levelup-lab/credits.txt`.
+- Ruota il soggetto e usa la fotocamera. Poster, negozio e storia condividono lo scatto e la variante. Seleziona un’altra inquadratura nel negozio per applicarla ai tre formati.
+- `levelup-lab/scene.js` contiene dodici inquadrature. Il montaggio iniziale ha cinque clip. Il pulsante “+” dopo Play aggiunge una ripresa. Per rimuovere quella selezionata usa la croce o il tasto Canc. Mescola conserva il numero di clip e le durate. Su telefono resta visibile il monitor verticale. Anteprima verticale ed esportazione calcolano l’inquadratura da tutte le parti del prodotto a ogni fotogramma. Trascina un bordo per impostare una durata tra 0,75 e 4,5 secondi. Seleziona una clip e usa le frecce interne per spostarla. La scintilla centrale cambia ripresa e movimento per la sola clip selezionata e mantiene la durata. Il cursore a rombo controlla la posizione. L’esportazione locale richiede WebGL 2 e WebCodecs e genera un video verticale senza audio a 720 × 1280, 24 fps, in MP4 o WebM secondo il browser.
+- La scatola automontante ha un singolo foglio con coperchio, risvolti e linguette. Le patelle si inseriscono all’interno dei fianchi. Le linguette della patella anteriore si piegano prima di entrare nelle guide. La camera ortografica tiene in vista la fustella durante il montaggio e la rotazione. Il packaging usa gli atlanti della scatola OFF, il marchio vettoriale dello studio e una mappa delle fibre. I comandi agli estremi avviano l’animazione. Il rombo permette di fermarsi in qualsiasi posizione. Trascina il modello per ruotarlo. Su touch avvia il gesto in orizzontale, poi ruota su entrambi gli assi. Un doppio tocco o il tasto Home ricentrano il modello. Con la fustella aperta compaiono solo i tratteggi delle pieghe sul lato stampato. La build controlla gli spigoli e le possibili intersezioni fra tutti i 19 pannelli con spessore in 1.001 posizioni. Le misure e l’etichetta sono dimostrative.
 
-- I modelli in `public/levelup/assets/lab/model/` comprendono la sneaker OFF bianca sulla scatola, con cinque atlanti colore e iPhone con cinque finiture. Il materiale del file off.glb si completa nel visualizzatore con le mappe esterne. Ogni combinazione ha 24 viste WebP senza WebGL. Conserva i crediti in `levelup-lab/credits.txt` e `public/levelup/lab/credits.txt`.
-- Ruota il soggetto e usa la fotocamera per passare alla composizione coordinata. Il pulsante di ripristino mostra insieme poster, negozio e storia. I controlli successivi isolano un formato.
-- Il montaggio in `motion.jsx` usa le cinque regie in `scene.js`. Trascina una clip per spostarla, la maniglia superiore per regolare la durata (0,75–4,5 s) e il cursore arancione per spostare la testina. Puoi anche usare le frecce della tastiera. Con WebGL 2 e WebCodecs l’esportazione verticale locale produce un video silenzioso a 720 × 1280, 24 fps, in MP4 o WebM secondo il browser.
-- La confezione OFF è un modello dimostrativo a due elementi. Le icone e il cursore controllano la piegatura della base e del coperchio. Trascina la scatola per ruotarla. Il visualizzatore in board.js usa WebGL 2 e dispone di una versione Canvas 2D di riserva. La vista piana mostra in rosso i cordoni e in nero i tagli. La build controlla 1.001 posizioni dei pannelli in `carton.js`. I codici e le etichette sono illustrativi.
+### Merch, layout, menù e richieste
 
-### Menù, merch e richieste
+- Il telefono apre una copia integrata del player Memento Food V18 in `public/levelup/food/`. Il cartaceo ha cinque proposte selezionabili. La foto e gli ingredienti sulla destra si sincronizzano in entrambe le direzioni con il telefono. Il telefono ne mostra gli ingredienti separati. Il pulsante “+” aggiorna il carrello del player. Il QR apre [Memento Food](https://mementofood.vercel.app/).
+- Colore, grafica e finitura hanno otto opzioni ciascuno. Su telefono si apre una categoria alla volta, con il nome delle selezioni visibile e il campione attivo evidenziato da un contorno ambra. La personalizzazione passa anche a Responsive Layout. Il confronto tra struttura e grafica si applica al negozio e ai suoi pannelli. Il logo PNG, JPG, WebP o SVG fino a 5 MB viene elaborato nel browser. Il carrello del merch serve a preparare una richiesta e non acquisisce ordini o pagamenti.
+- Le tre domande sono facoltative. Le schede hanno tre motivi a mezzatinta distinti. Copia e Reset precedono i collegamenti a email e WhatsApp. Con movimento ridotto la trama rimane ferma. Il codice in `public/levelup/src/brief.js` aggiorna la bozza conservando le note personali. Si può copiare la bozza, aprire WhatsApp o usare il gestore di posta configurato per i link mailto. Il reset conserva le aggiunte scritte a mano. I pulsanti non inviano automaticamente la bozza. Il riepilogo è disponibile anche nella pagina Start.
+- Il banner condiviso Ready to Start usa tre risoluzioni della nuova immagine `ignition` in `public/assets/ready/`.
 
-- Il menù aperto e il telefono usano quattro piatti locali sincronizzati. La X nel telefono riporta alla lista. Il cartoncino visualizza sempre il QR della home https://mementofood.vercel.app/ e non apre finestre.
-- I controlli del merch si trasferiscono al negozio dimostrativo. Il logo PNG, JPG, WebP o SVG fino a 5 MB viene elaborato nel browser e rimane nella pagina. Il carrello permette di provare taglia e quantità e di preparare una richiesta. Non acquisisce ordini o pagamenti.
-- Il finale “Partiamo dalla tua idea” in `public/levelup/src/brief.js` usa quattro obiettivi e tre fasce indicative di investimento, più “Da definire”. I limiti di 1.500 e 5.000 euro sono parametri di esempio, da adattare all’offerta. La data di partenza e i riferimenti scelti, inclusi il sito esplorato e il carrello dimostrativo, entrano nel riepilogo. Le proposte non impegnano lo studio su un costo o una scadenza.
-- WhatsApp ed email aprono bozze sui contatti di Start. Solo il visitatore decide se inviarle. Il sito non raccoglie le risposte in un database. Anche il collegamento a Start mantiene il riepilogo.
-- Il pulsante email usa il gestore configurato nel dispositivo. Dopo il clic si può aprire la bozza in Gmail o Outlook, copiare il testo oppure scaricare il file .eml. La pagina non invia automaticamente messaggi.
+## Portfolio · DEF30
 
-## Portfolio · DEF17
+- Portfolio Hero V2 aggiorna 52 WebP per 23 progetti. I percorsi delle immagini aggiornate usano il parametro `v=30` per rinnovare la cache in entrambe le lingue. Le gallerie e le altre 50 copertine restano invariate.
 
 - Le 73 schede hanno una Vision in italiano e inglese. La prima frase descrive il lavoro tecnico, la seconda il suo valore per il cliente. La build controlla il punto finale e la separazione con un solo `\n`.
 - Le prime undici esperienze hanno tra sei e nove immagini ciascuna. In una scheda, `vision.index` indica la foto dietro il testo, `players[].posterIndex` seleziona il poster del player e `sharingIndex` controlla la foto di condivisione. Gli indici partono da zero. Con `vision.useWideCover` la Vision usa la copertina orizzontale per evitare scritte sovrapposte.
@@ -75,7 +82,7 @@ Le destinazioni della navbar sono in `templates/home-config.mjs`, le cinque icon
 | Portfolio | Griglia e popup in `public/projects/`. Ogni scheda ha un file in `dati/` e una cartella in `assets/` per copertine responsive, galleria e documenti. |
 | LevelUp | Esperienze, confronti e percorsi in `public/levelup/src/content.js`. Le tre coppie di fotografie dei confronti sono in `public/levelup/assets/vision-creative22/`. Ogni coppia serve tutti i formati. |
 | Start | Recapiti e FAQ in `templates/start.json`. Le immagini sono in `public/start/assets/contatti/`, `faq/` e `ingresso/`. |
-| Studio 3D | Visore, modelli compressi e texture in `public/studio/app/`. |
+| Studio 3D | Visore, modelli compressi e texture in `public/studio/v30/`. |
 
 Ogni servizio e ogni bundle ha una pagina indicizzabile in `/services/servizio/<id>/` e `/services/bundle/<id>/`, generata da `templates/service-page.mjs` con lo stesso contenuto del popup. Dal catalogo il clic normale apre ancora il popup, mentre il link diretto, la condivisione e i crawler ricevono la pagina completa. I dati strutturati schema.org sono in `templates/structured-data.mjs` e leggono recapiti e orari da `templates/start.json`.
 

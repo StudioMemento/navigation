@@ -1,5 +1,5 @@
 import {handheld,scrolling,whenRested,horizontal,grip} from './mobile'
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useRef,useState,useLayoutEffect} from 'react'
 export const en=document.documentElement.lang.startsWith('en')
 export const tr=(it,eng)=>en?eng:it
 export const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n))
@@ -98,3 +98,20 @@ export function useVisibility(node){
  return {near,active}
 }
 export const goTo=id=>document.getElementById('lu-'+id)?.scrollIntoView({block:'center',behavior:still.matches?'instant':'smooth'})
+
+// During a rotation or window resize, update only the visible renderer.
+// Inactive scenes consume the latest size once, on their next activation.
+export function useStageResize(active){
+ const awake=useRef(active),pending=useRef(null)
+ useLayoutEffect(()=>{
+   awake.current=active
+   if(active&&pending.current){const apply=pending.current;pending.current=null;apply()}
+ },[active])
+ return callback=>{
+   const observer=new ResizeObserver(rows=>{
+     if(awake.current)callback(rows)
+     else pending.current=()=>callback(rows)
+   })
+   return {observe:el=>observer.observe(el),disconnect:()=>{pending.current=null;observer.disconnect()}}
+ }
+}

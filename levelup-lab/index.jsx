@@ -36,9 +36,9 @@ function Lab({nodes,retry}){
  const [selected,choose]=useState([0,0])
  const tone=selected[product]
  const model=lines[product][tone]
- const [captures,save]=useState(()=>models.map(m=>({url:m.views[0],angle:m.angle})))
- const setShot=(url,angle)=>save(all=>all.map((v,i)=>i===product?{url,angle,captured:true}:v))
- const shot=captures[product]
+ const [captures,save]=useState(()=>models.map(m=>({edition:0,url:m.views[0],angle:m.angle})))
+ const setShot=(url,angle)=>save(all=>all.map((v,i)=>i===product?{edition:model.id,url,angle,captured:true}:v))
+ const saved=captures[product],shot=saved.edition===tone?saved:{edition:tone,url:viewAt(model,saved.angle),angle:saved.angle}
  // Share only the local image with the print view. Keep it out of message URLs.
  useEffect(()=>{
   const title=[model.name,model.label&&tr(model.label.name,model.label.en)].filter(Boolean).join(' · ')
@@ -48,7 +48,7 @@ function Lab({nodes,retry}){
  function variant(i){
   if(i===tone)return
   choose(a=>a.map((v,k)=>k===product?i:v))
-  save(all=>all.map((v,k)=>k===product?{angle:v.angle,url:viewAt(lines[product][i],v.angle)}:v))
+  save(all=>all.map((v,k)=>k===product?{edition:i,angle:v.angle,url:viewAt(lines[product][i],v.angle)}:v))
  }
  const [options,change]=useState({theme:4,motif:0,vfx:0})
  return <><svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}><defs dangerouslySetInnerHTML={{__html:icons}}/></svg>

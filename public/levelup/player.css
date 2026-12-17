@@ -13,8 +13,7 @@
   position:relative;
   width:100%;
   height:80vh;
-  height:min(78svh, max(74svh, 68vw));
-  max-height:calc(var(--page-content) * 1.65 + 92px);
+  height:80svh;
 }
 #demo-dialog {
   display:block;
@@ -189,7 +188,6 @@ html[data-demo-expanded="true"] {overflow:hidden;}
   .experience-app {font-size:clamp(11px,2.85vw,12px);}
 }
 @media (max-width:767px) and (orientation:portrait) and (max-height:800px) {
-  .experience-player #demo-slot {height:clamp(315px,calc(100svh - 224px - env(safe-area-inset-bottom,0px)),74svh)}
   .experiences-section .section-heading {margin-bottom:12px}
   .demo-art #demo-poster {object-fit:contain}
 }
@@ -218,24 +216,58 @@ html[data-demo-expanded="true"] {overflow:hidden;}
 #demo-panel .demo-actions>:is(a,button):hover{background:#713419;color:#ffaf81}
 #demo-panel #demo-poster{object-fit:cover;min-width:100%;min-height:100%}
 #demo-panel .demo-art{inset:-1px;overflow:hidden}
-#demo-panel .demo-picker{width:min(100%,614px);--tile-size:clamp(42px,4.1vw,54px);margin-top:5px}
-#demo-panel .app-symbol{isolation:isolate;background:linear-gradient(145deg,#4243486b,#111214af 45%,#202126);box-shadow:inset 0 0 0 1px #fff2}
-#demo-panel .app-symbol .mm-nav-symbol{width:88%;height:88%;filter:none;opacity:1;mix-blend-mode:screen;z-index:2}
-#demo-panel .app-symbol:before{opacity:.42}
-#demo-panel .app-symbol:after{opacity:.16}
-#demo-panel .experience-app .app-name{font-size:clamp(10px,.8vw,12px);color:#dadada}
-#demo-panel .experience-app[data-selected] .app-name{color:#ff926e}
-#demo-panel .experience-app[data-selected] .app-symbol{box-shadow:inset 0 0 0 1px #ff9469}
-@media(max-width:767px){#demo-panel .demo-actions{right:7px;bottom:10px}#demo-panel .demo-picker{--tile-size:42px;width:calc(100% + 16px)}}
-#demo-panel .demo-actions{grid-row:1/2;grid-column:1/2;bottom:14px}
+
 #demo-viewport{grid-area:1/1}
-#demo-panel .demo-picker{grid-row:2}
-@media(min-width:768px){.experience-player #demo-slot{height:73svh}}
-#demo-panel .experience-app .app-symbol{background:#1010109c;box-shadow:none;filter:grayscale(1) brightness(.98);transition:transform .32s,filter .32s}
-#demo-panel .experience-app .app-symbol:before,#demo-panel .experience-app .app-symbol:after{display:none}
-#demo-panel .experience-app .app-symbol .mm-nav-symbol{width:100%;height:100%;mix-blend-mode:normal;object-fit:contain}
-#demo-panel .experience-app[data-selected] .app-symbol{filter:none;box-shadow:none}
-#demo-panel .experience-app:not([data-selected]):hover .app-symbol{filter:grayscale(1) brightness(1.34)}
-#demo-panel .experience-app[data-selected] .app-name{color:white;opacity:1}
-#demo-panel .experience-app .app-symbol .lens{opacity:.42}
-#demo-panel .demo-actions:has(>[hidden]:only-child){display:none}
+#demo-panel .demo-actions{bottom:14px}
+#demo-panel .demo-picker{grid-row:2;width:min(100%,745px);--tile-size:clamp(50px,4.35vw,66px);margin-top:8px}
+#demo-panel .experience-app .app-name{letter-spacing:-.025em;font-size:clamp(11px,.94vw,13px);color:#dadada}
+#demo-panel .experience-app[data-selected] .app-name{color:white;font-weight:555}
+@container(max-width:660px){#demo-panel .demo-app-slider{--slots:5}}
+@container(max-width:460px){#demo-panel .demo-app-slider{--slots:3}}
+#demo-panel [data-experience=productvis]{--gel:88 150 212}
+#demo-panel [data-experience=viaroma]{--gel:228 93 71}
+#demo-panel [data-experience=knives]{--gel:70 165 179}
+#demo-panel [data-experience=auren]{--gel:161 107 225}
+#demo-panel [data-experience=food]{--gel:236 129 49}
+#demo-panel [data-experience=gamma]{--gel:97 99 228}
+#demo-panel [data-experience=elite]{--gel:205 170 92}
+#demo-panel [data-experience=fashion]{--gel:219 99 158}
+
+
+/* The glass and pictogram are one asset. Only the specular streak moves. */
+#demo-panel .experience-app .app-symbol{
+ position:relative;display:grid;place-items:center;isolation:isolate;width:min(86%,var(--tile-size));
+ height:auto;aspect-ratio:1;border-radius:20%;overflow:hidden;clip-path:none;transform:scale(.87);
+ filter:grayscale(1) brightness(.71);transition:transform .28s var(--ease),filter .24s
+}
+#demo-panel .experience-app .app-symbol .mm-nav-symbol{
+ position:static;object-fit:contain;display:block;width:100%;height:100%;transform:none;
+ opacity:1;mix-blend-mode:normal;filter:none
+}
+#demo-panel .experience-app .app-symbol .lens{
+ background:linear-gradient(112deg,transparent 21%,#fff5 32%,#fff1 34%,transparent 42%);opacity:.4;mix-blend-mode:screen
+}
+#demo-panel .experience-app:not([data-selected]):is(:hover,:focus-visible) .app-symbol{
+ filter:grayscale(1) brightness(.99);transform:scale(.95)
+}
+#demo-panel .experience-app[data-selected] .app-symbol{
+ transform:scale(1);filter:drop-shadow(0 2px 6px rgb(var(--gel) / .31))
+}
+@media(max-width:767px){
+ #demo-panel .demo-actions{right:7px;bottom:10px}
+ #demo-panel .demo-picker{--tile-size:clamp(42px,12.5vw,56px);width:100%;margin-top:5px}
+}
+@media(max-width:359px){#demo-panel .experience-app .app-name{font-size:10px}}
+@media(max-height:500px){
+ #demo-panel .demo-picker{--tile-size:36px;margin-top:3px}
+ #demo-panel .demo-app-slider{height:60px}
+}
+@media(prefers-reduced-motion:reduce){
+ #demo-panel .experience-app :is(.app-symbol,.lens){transition:none!important}
+}
+
+/* Only the static cover is softened. Play, picker and live iframe stay sharp. */
+#demo-panel .demo-art #demo-poster{
+ filter:blur(clamp(4px,.54vw,10px)) brightness(.86);transform:scale(1.055)
+}
+#demo-panel .demo-art:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,#0001 34%,#0004)}

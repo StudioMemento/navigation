@@ -13,31 +13,62 @@ const el=(tag,cls,label)=>{
  if(tag==='button')n.type='button'
  return n
 }
+// Print the halftone once. The browser only moves it while the answer is on screen.
+function printWave(canvas,index){
+ const g=canvas?.getContext('2d')
+ if(!g)return
+ const w=canvas.width,h=canvas.height
+ g.clearRect(0,0,w,h)
+ g.fillStyle='#fff'
+ // One halftone screen, with a different motif for goal, timing and budget.
+ for(let y=0;y<h;y+=6){
+  g.beginPath()
+  for(let x=0;x<w;x+=6){
+   const u=x/w,v=y/h
+   const phase=index===0?19*(v+.29*Math.sin(u*6.6-1.6)+.13*Math.cos(v*3)):
+     index===1?52*Math.hypot((u-.83)*1.48,(v-.36)*.76):
+     36*(u+.19*v+.085*Math.cos(v*4+u*2))
+   const a=.5+.5*Math.cos(phase),r=(.42+2.35*a*a)*(.11+.89*u)
+   if(index===2)g.rect(x-r,y-r,2*r,2*r)
+   else {g.moveTo(x+r,y);g.arc(x,y,r,0,Math.PI*2)}
+  }
+  g.fill()
+ }
+}
 export function mountBrief(list){
  const cards=Array.from(list.querySelectorAll('article'))
+ const draw=()=>cards.forEach((card,i)=>printWave(card.querySelector('canvas'),i))
+ if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(rows=>{if(rows[0].isIntersecting){observer.disconnect();draw()}},{rootMargin:'320px'})
+  observer.observe(list)
+ }else draw()
  const section=list.closest('section'),ready=document.querySelector('#contact-link')
- const draft=el('div','lead-draft'),caption=el('label','',t('Il tuo messaggio','Your message')),text=el('textarea','lead-text')
- caption.htmlFor=text.id='lead-message';text.rows=4;text.maxLength=1200
- const links=el('div','lead-links'),wa=el('a','lead-whatsapp','WhatsApp'),mail=el('a','lead-mail',t('Invia email','Send email'))
- const reset=el('button','lead-reset')
- reset.setAttribute('aria-label',t('Azzera le scelte','Reset choices'))
- reset.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7.8M3 4v7h7"/></svg>'
+ const draft=el('div','lead-draft'),text=el('textarea','lead-text')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const pad=el('div','lead-pad')
+ text.setAttribute('aria-label',t('Bozza del progetto','Project draft'));text.id='lead-message';text.rows=3;text.maxLength=1200;text.placeholder=t('Raccontaci la tua idea…','Tell us about your idea…')
+ const addr=section.dataset.mail.trim(),digits=section.dataset.wa.replace(/\D/g,'')
+ const phone='+'+digits.replace(/^(39)(\d{3})(\d{3})(\d{4})$/,'$1 $2 $3 $4')
+ const links=el('div','lead-links'),wa=el('a','lead-whatsapp'),mail=el('a','lead-mail')
+ const reset=el('button','lead-reset',t('Reset','Reset'))
+ reset.title=t('Azzera le scelte e conserva le tue note','Reset choices and keep your notes')
  const status=el('div','lead-status');status.setAttribute('aria-live','polite')
- const ref=el('button','lead-ref'),fallback=el('div','lead-fallback')
- const copy=el('button','',t('Copia messaggio','Copy message')),file=el('button','',t('Salva bozza .eml','Save draft .eml'))
- const addr=section.dataset.mail.trim()
- const gmail=el('a','','Gmail'),outlook=el('a','','Outlook')
- for(const link of [wa,gmail,outlook]){link.target='_blank';link.rel='noopener noreferrer'}
- for(const link of [mail,wa])link.insertAdjacentHTML('beforeend',sharpChevron('diagonal','lead-arrow'))
- fallback.hidden=true;fallback.append(el('span','',addr),gmail,outlook,copy,file)
- fallback.setAttribute('aria-live','polite')
+ const copyLabel=t('Copia','Copy')
+ const copy=el('button','lead-copy',copyLabel)
+ copy.setAttribute('aria-live','polite')
+ wa.target='_blank';wa.rel='noopener noreferrer'
+ for(const [a,title,detail] of [[mail,t('Invia email','Send email'),addr],[wa,'WhatsApp',phone]]){
+   const label=el('span','lead-address')
+   label.append(el('strong','',title),el('small','',detail))
+   a.append(label);a.insertAdjacentHTML('beforeend',sharpChevron('diagonal','lead-arrow'))
+ }
  mail.target='_self'
- mail.addEventListener('click',e=>{
-   // Preserve the native link and the initiating gesture, including on iOS.
-   e.stopPropagation()
-   if(mail.hasAttribute('href'))fallback.hidden=false
- })
- links.append(mail,wa);draft.append(caption,text,links,fallback);list.after(status,draft)
+ pad.append(text);links.append(copy,reset,mail,wa)
+ draft.append(pad,links);list.after(status,draft)
+ if('IntersectionObserver' in window){
+  const show=new IntersectionObserver(rows=>{for(const r of rows)r.target.classList.toggle('onstage',r.isIntersecting)})
+  cards.forEach(card=>show.observe(card))
+ }else cards.forEach(card=>card.classList.add('onstage'))
  let picks=[-1,-1,-1],example=null,bag='',previous='',custom=false,subject=''
  function fit(){
    if(draft.hidden)return
@@ -47,52 +78,66 @@ export function mountBrief(list){
  let prevWidth=-1
  new ResizeObserver(([e])=>{if(e.contentRect.width!==prevWidth){prevWidth=e.contentRect.width;fit()}}).observe(text)
  document.fonts.ready.then(fit)
- file.onclick=()=>{
-  const mime=s=>btoa(Array.from(new TextEncoder().encode(s),ch=>String.fromCharCode(ch)).join(''))
-  const raw=['X-Unsent: 1','To: '+addr,'Subject: =?UTF-8?B?'+mime(subject)+'?=','MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',mime(text.value.replace(/\r?\n/g,'\r\n')).match(/.{1,76}/g)?.join('\r\n')||'',''].join('\r\n')
-  const a=el('a','');a.href=URL.createObjectURL(new Blob([raw],{type:'message/rfc822'}));a.download='Memento.eml';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
- }
+ let revert=0,revision=0
+ const restoreCopy=()=>{clearTimeout(revert);copy.textContent=copyLabel;delete copy.dataset.copied}
  copy.onclick=async()=>{
-  try{await navigator.clipboard.writeText(text.value)}catch{
-   text.focus({preventScroll:true});text.select()
-   if(!document.execCommand('copy'))return
+  const version=revision
+  let copied=false
+  try{await navigator.clipboard.writeText(text.value);copied=true}catch{
+    const before=document.activeElement
+    text.focus({preventScroll:true});text.select()
+    try{copied=!!document.execCommand?.('copy')}catch{}
+    if(copied)before?.focus({preventScroll:true})
   }
-  copy.textContent=t('Copiato','Copied');setTimeout(()=>copy.textContent=t('Copia messaggio','Copy message'),2000)
+  if(version!==revision)return
+  clearTimeout(revert)
+  if(copied)copy.dataset.copied=''
+  copy.textContent=copied?t('Copiato ✓','Copied ✓'):t('Testo selezionato','Text selected')
+  revert=setTimeout(restoreCopy,2000)
  }
- // Three related wire forms are small static vector meshes. The light is CSS.
- cards.forEach((card,i)=>{
-  const geometry=['<ellipse rx="39" ry="76"/>','<rect x="-52" y="-52" width="104" height="104" rx="8"/>','<path d="M0 -77L73 0 0 77 -73 0Z"/>']
-  const bands=Array.from({length:21},(_,j)=>'<g transform="rotate('+(j*(i+2.35)-29)+') scale('+(1-j*.026)+')">'+geometry[i]+'</g>').join('')
-  card.insertAdjacentHTML('afterbegin','<svg class="lead-volume" aria-hidden="true" viewBox="-80 -80 160 160" fill="none" stroke="currentColor" stroke-width=".72">'+bands+'</svg>')
- })
+ // Keep the selected row on screen. Reveal only the part of the next block
+ // hidden under the fixed dock and never take over an ongoing touch scroll.
+ let revealTimer
+ function revealNext(i){
+   const next=picks.findIndex((v,k)=>v<0&&k>i)
+   if(next===-1&&picks.includes(-1))return
+   const target=next===-1?draft:cards[next]
+   const origin=scrollY
+   revealTimer=setTimeout(()=>{
+     if(Math.abs(origin-scrollY)>4||document.hidden)return
+     const rect=target.getBoundingClientRect()
+     const room=innerHeight-(innerWidth<768?84:110)
+     const delta=Math.min(rect.bottom-room,rect.top-62)
+     if(delta>2)window.scrollBy({top:Math.ceil(delta),behavior:reduced.matches?'instant':'smooth'})
+   },reduced.matches?0:245)
+ }
+ for(const name of ['pointerdown','wheel','keydown'])window.addEventListener(name,()=>clearTimeout(revealTimer),{passive:true})
  const controls=cards.map((a,i)=>steps[i].map((s,j)=>{
-   const b=el('button','',s);b.insertAdjacentHTML('beforeend',sharpChevron('right','lead-chevron'));a.querySelector('.lead-options').append(b)
+   const b=el('button','');b.append(el('span','',s));b.insertAdjacentHTML('beforeend',sharpChevron('right','lead-chevron'));a.querySelector('.lead-options').append(b)
    b.onclick=e=>{
-    picks[i]=j;update()
-    const next=picks.findIndex((v,k)=>v<0&&k>i)
-    const go=next>=0?next:picks.indexOf(-1)
-    if(e.detail===0){
-     if(go>=0)controls[go][0].focus({preventScroll:true})
-     else text.focus({preventScroll:true})
-    }
-    const target=go<0?draft:cards[go]
-    const rect=target.getBoundingClientRect()
-    if(rect.top<20||rect.bottom>innerHeight-88)target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+    clearTimeout(revealTimer)
+    const was=picks[i]
+    if(was!==j){const ink=a.querySelector('.lead-ink');ink?.getAnimations?.().forEach(m=>{m.currentTime=0})}
+    picks[i]=was===j?-1:j;update()
+    if(was===-1&&e.detail)revealNext(i)
    }
    return b
  }))
  function sync(){
-  const body=text.value.trim(),goal=steps[0][picks[0]],url=new URL(contactUrl(example))
-  if(body)url.searchParams.set('idea',body)
+  revision++
+  restoreCopy()
+  const body=text.value,hasBody=!!body.trim(),goal=steps[0][picks[0]],url=new URL(contactUrl(example))
+  if(hasBody&&(picks.some(x=>x!==-1)||custom||example||bag))url.searchParams.set('idea',body)
+  else url.searchParams.delete('idea')
   ready.href=url.href
   fit()
-  if(!body){for(const link of [wa,mail,gmail,outlook])link.removeAttribute('href');fallback.hidden=true;return}
+  copy.disabled=!hasBody
+  for(const link of [wa,mail])link.setAttribute('aria-disabled',String(!hasBody))
+  if(!hasBody){for(const link of [wa,mail])link.removeAttribute('href');return}
   subject=(goal||'LevelUp')+' · Memento'
   const enc=encodeURIComponent,txt=enc(body.replace(/\r?\n/g,'\r\n'))
-  wa.href='https://wa.me/'+section.dataset.wa.replace(/\D/g,'')+'?text='+enc(body)
+  wa.href='https://wa.me/'+digits+'?text='+enc(body)
   mail.href='mailto:'+addr+'?subject='+enc(subject)+'&body='+txt
-  gmail.href='https://mail.google.com/mail/?view=cm&fs=1&to='+enc(addr)+'&su='+enc(subject)+'&body='+txt
-  outlook.href='https://outlook.live.com/mail/0/deeplink/compose?to='+enc(addr)+'&subject='+enc(subject)+'&body='+txt
  }
  function update(){
   const at=picks.indexOf(-1),values=picks.map((v,i)=>steps[i][v])
@@ -101,40 +146,51 @@ export function mountBrief(list){
    card.classList.toggle('next',i===at);card.setAttribute('aria-current',i===at?'step':'false')
    controls[i].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===picks[i])))
   })
-  const total=picks.filter(i=>i>=0).length
-  draft.hidden=at!==-1
+  draft.hidden=false
   status.replaceChildren()
-  fallback.hidden=true
   list.classList.toggle('complete',at===-1)
-  if(example||bag){ref.textContent=(bag?t('Shop di prova','Demo shop'):example.title)+' ×';status.append(ref)}
-  if(total)status.append(reset)
+  function reference(label,clear){
+   const ref=el('button','lead-ref',label+' ×')
+   ref.setAttribute('aria-label',t('Rimuovi ','Remove ')+label)
+   ref.onclick=()=>{clear();update()}
+   status.append(ref)
+  }
+  if(example)reference(example.title,()=>{example=null})
+  if(bag)reference(t('Shop di prova','Demo shop'),()=>{bag=''})
   const line=t(['Obiettivo','Partenza','Budget indicativo'],['Goal','Start','Approximate budget'])
-  const body=[t('Ciao Memento,\nvorrei parlare con voi di un progetto.','Hello Memento,\nI’d like to discuss a project with you.'),
+  const body=[t('Ciao Memento, vorrei parlarvi di un progetto.','Hello Memento, I’d like to discuss a project with you.'),
    values.map((v,i)=>v&&line[i]+' · '+v).filter(Boolean).join('\n'),
    example&&t('Mi è piaciuta l’esperienza ','I liked the ')+example.title+t('.',' experience.'),
    bag&&t('Mi interessa uno shop come quello provato con ','I’m interested in a store like the one I tried with ')+bag+'.',
-   t('Possiamo sentirci per una proposta e una stima dei tempi?','Could we discuss a proposal and timeline?')].filter(Boolean).join('\n\n')
+   t('Quando possiamo sentirci?','Could we discuss a proposal and timeline?')].filter(Boolean).join('\n\n')
   if(!custom||text.value===previous)text.value=body
   else{
-   const rows=text.value.split('\n'),incoming=body.split('\n')
-   const was=previous.split('\n')
-   for(const label of line){
-    const old=was.find(s=>s.startsWith(label+' · ')),next=incoming.find(s=>s.startsWith(label+' · '))
-    if(old&&next&&rows.includes(old))rows[rows.indexOf(old)]=next
+   // Merge only the generated lines. Private notes and edited wording survive
+   // option changes, deselections, and clearing the choices.
+   const rows=text.value.split('\n'),incoming=body.split('\n'),was=previous.split('\n')
+   const keys=[...line.map(label=>label+' · '),t('Mi è piaciuta l’esperienza ','I liked the '),t('Mi interessa uno shop ','I’m interested in a store ')]
+   for(const key of keys){
+    const old=was.find(r=>r.startsWith(key)),next=incoming.find(r=>r.startsWith(key))
+    const pos=old?rows.indexOf(old):-1
+    if(pos>=0){if(next)rows[pos]=next;else rows.splice(pos,1)}
+    else if(next&&!old&&!rows.includes(next)){
+     const end=rows.findIndex(r=>r===incoming.at(-1))
+     const at=end<0?rows.length:end
+     rows.splice(at,0,next)
+    }
    }
-   for(const old of was.slice(6,-1))if(old&&!incoming.includes(old)&&rows.includes(old))rows.splice(rows.indexOf(old),1)
-   for(const n of incoming.slice(6,-1))if(n&&!was.includes(n))rows.push('',n)
-   text.value=rows.join('\n').replace(/\n{3,}/g,'\n\n')
+   text.value=rows.join('\n').replace(/\n{3,}/g,'\n\n').trim()
   }
   previous=body;sync()
  }
  text.addEventListener('input',()=>{custom=true;sync()})
- reset.onclick=()=>{picks.fill(-1);example=null;bag='';custom=false;update();controls[0][0].focus({preventScroll:true})}
- ref.onclick=()=>{if(bag)bag='';else example=null;update()}
+ reset.onclick=()=>{clearTimeout(revealTimer);picks.fill(-1);example=null;bag='';update();reset.focus({preventScroll:true})}
  document.addEventListener('levelup:brief',e=>{
   e.preventDefault();bag=e.detail
   if(picks[0]===-1)picks[0]=0
-  update();section.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+  update()
+  const target=list.offsetHeight>innerHeight*.9?cards[0]:list.parentElement
+  target.scrollIntoView({block:target===cards[0]?'start':'center',behavior:reduced.matches?'instant':'smooth'})
  })
  update()
  return item=>{example=item;update()}

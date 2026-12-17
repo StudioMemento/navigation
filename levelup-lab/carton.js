@@ -1,41 +1,90 @@
-// Two-piece carton in 3D space. Coordinates are in the same proportions as OFF.
+// One sheet. x is across the lid, y is along the blank, z is board height.
+// All angles are absolute in the blank's frame. Only hinges rotate.
 const pi=Math.PI,s=Math.sin,c=Math.cos
+// A double side wall forms the collar for the two front locking ears.
+// Coordinates refer to the unprinted face. The stock grows outwards by .016.
+const W=2.53,D=1.2,H=1.02,S=H-.030,bridge=.118,inner=S-.022
+const front=W-.069,cap=W-bridge-.035,lip=W-.033,length=2*D+.032,apron=H-.047
+const span=2*(W+S+bridge+inner)
+// Two smooth lens moves follow the folded side walls and then the lid.
+// Leave the lens fixed during an orbit unless a corner would leave the frame.
+export function viewWidth(canvas,t,faces){
+ const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight)
+ const field=span*1.065-1.82*ramp(t,.30,.57)-1.29*ramp(t,.73,1)
+ let bound=0
+ for(const f of faces)for(const [x,y] of f.p)
+  bound=Math.max(bound,Math.abs(x),Math.abs(y)*aspect)
+ return Math.max(field,bound*2.08)
+}
 function ramp(t,a=0,b=1){const f=Math.max(0,Math.min(1,(t-a)/(b-a)));return f*f*(3-2*f)}
-export function fold(t=0,yaw=0,ordered=false){
- const lift=ramp(t,0,.68),close=ramp(t,.68,1),theta=pi/2*ramp(t,.05,.62)
- const spin=(-.03-lift*.49+close*.03)+yaw
- const tilt=.095+lift*.9+close*.055
+export function fold(t=0,yaw=0,ordered=false,pitch=0){
+ const turn=(a,b)=>pi/2*ramp(t,a,b)
+ const end=turn(.025,.206),tab=turn(.206,.333),side=turn(.333,.48)
+ const roll=side+turn(.48,.558),tuck=roll+turn(.558,.65)
+ // Tuck both dust flaps into the cavity. Fold both locking tabs *before*
+ // the apron swings over the front edge, then slide them between the layers.
+ const lid=end+turn(.724,.881),wing=turn(.65,.724)
+ const lock=lid+turn(.882,1),tongue=turn(.711,.844)
+ // Track the hinge and ease over the rim. Keep the orthographic lens fixed.
+ const lift=ramp(t,.025,.245),seal=ramp(t,.72,.90)
+ const spin=yaw-.43*ramp(t,.045,.36)-.145*ramp(t,.62,.94)
+ const tilt=pi+pitch-1.95*ramp(t,.04,.47)-.34*ramp(t,.48,.76)+.13*ramp(t,.78,1)
+ const cy=-(D+(apron+.032)/2)*(1-lift)-.52*lift*(1-seal)+.33*ramp(t,.73,.85)*(1-ramp(t,.87,1))
+ const cz=lift*(1.74-1.23*seal)-.23*ramp(t,.74,.80)*(1-ramp(t,.80,.88))
+ function P([x,y,z]){
+  const v=x*s(spin)+(y-cy)*c(spin)
+  if(ordered==='local')return [x,y,z]
+  return [x*c(spin)-(y-cy)*s(spin),v*c(tilt)-(z-cz)*s(tilt),v*s(tilt)+(z-cz)*c(tilt)]
+ }
  const faces=[]
- for(const lid of [false,true]){
-  const w=lid?4.37:4.26,d=lid?2.73:2.63,h=lid?.362:1.52
-  const x0=(lid?3.9:-2.75)*(1-lift)
-  const alpha=lid?pi*(.82*ramp(t,.24,.68)+.18*close):0
-  const z0=lid?3.62*ramp(t,.035,.43)-2.08*close:0
-  const y0=lid?-1.35*lift*(1-close):0
-  function P(x,y,z){
-   const X=x0+x,Y=y0+c(alpha)*y-s(alpha)*z,Z=z0+s(alpha)*y+c(alpha)*z
-   const v=X*s(spin)+Y*c(spin)
-   return [X*c(spin)-Y*s(spin),v*c(tilt)-Z*s(tilt),v*s(tilt)+Z*c(tilt)]
-  }
-  function face(id,a,b,m,n,crease=[]){
-   const p=[a,b,m,n]
-   faces.push({key:faces.length,id,lid,p,depth:p.reduce((q,v)=>q+v[2],0)/4,crease})
-  }
-  const W=w/2,D=d/2,H=h*s(theta),r=h*c(theta)
-  face('main',P(-W,-D,0),P(W,-D,0),P(W,D,0),P(-W,D,0),[0,1,2,3])
+ function add(id,parent,points,crease=[],top=false){
+  const key=faces.length,p=points.map(P)
+  faces.push({key,id,lid:top,parent,p,depth:p.reduce((q,v)=>q+v[2],0)/4,crease})
+  return key
+ }
+ // The first and last point of every side piece lie on the parent hinge.
+ function wingPanel(id,parent,fn,k,b0,b1,r,trim=0,crease=[],top=false){
+  const pts=[fn(0,b0),fn(r,b0+trim),fn(r,b1-trim),fn(0,b1)]
+  return add(id,parent,k>0?pts:pts.reverse(),crease,top)
+ }
+ const base=add('main',null,[[-W,-D,0],[W,-D,0],[W,D,0],[-W,D,0]],[0,1,2,3])
+ let back
+ for(const j of [-1,1]){
+  const A=(x,r)=>[x,j*(D+r*c(end)),r*s(end)]
+  const wall=add(j===1?'front':'back',base,[A(-front*j,0),A(front*j,0),A(front*j,H),A(-front*j,H)],[1,3,...(j===-1?[2]:[])])
+  if(j===-1)back=wall
   for(const k of [-1,1]){
-   const side=(a,b)=>P(k*(W+r*a),D*b,H*a)
-   const end=(a,b)=>P(W*b,k*(D+r*a),H*a)
-   face(k>0?'right':'label',side((1-k)/2,-1),side((1+k)/2,-1),side((1+k)/2,1),side((1-k)/2,1),[0,2])
-   face(k>0?'front':'back',end((1-k)/2,-1),end((1-k)/2,1),end((1+k)/2,1),end((1+k)/2,-1))
-   // Locking ears are children of the two side walls.
-   const beta=pi/2*ramp(t,.075,.49),L=h*.62
-   for(const j of [-1,1]){
-    const ear=(a,b)=>P(k*(W+r*a-s(beta)*s(theta)*L*b),j*(D+c(beta)*L*b-.026*b),H*a+s(beta)*c(theta)*L*b)
-    face('ear',ear(0,0),ear(1,0),ear(.94,1),ear(.06,1))
-    faces[faces.length-1].flip=k*j<0
-   }
+   const flap=(r,u)=>[k*(front+r*c(tab)),j*(D+u*c(end)-r*s(end)*s(tab)),u*s(end)+r*c(end)*s(tab)]
+   const pts=[flap(0,.045),flap(1.05,.095),flap(1.05,H-.108),flap(0,H-.074)]
+   if(j*k<0)pts.reverse()
+   add('ear',wall,pts)
   }
+ }
+ for(const k of [-1,1]){
+  const outer=(r,y)=>[k*(W+r*c(side)),y,r*s(side)]
+  const ridge=(r,y)=>[k*(W+S*c(side)+r*c(roll)),y,S*s(side)+r*s(roll)]
+  const tuckIn=(r,y)=>[k*(W+S*c(side)+bridge*c(roll)+r*c(tuck)),y,S*s(side)+bridge*s(roll)+r*s(tuck)]
+  const edge=wingPanel(k<0?'label':'right',base,outer,k,-D+.015,D-.015,S,0,[1])
+  const lipEdge=wingPanel('ridge',edge,ridge,k,-D+.015,D-.015,bridge,0,[1])
+  wingPanel('return',lipEdge,tuckIn,k,-D+.015,D-.015,inner,.032)
+ }
+ const L=(x,r)=>[x,-D-H*c(end)-r*c(lid),H*s(end)+r*s(lid)]
+ const top=add('main',back,[L(-cap,length),L(cap,length),L(cap,0),L(-cap,0)],[0,1,3],true)
+ function extension(k,r,u,x,y,z,angle,theta){
+  return [k*(x+r*c(theta)),y-u*c(angle)+r*s(theta)*s(angle),z+u*s(angle)+r*s(theta)*c(angle)]
+ }
+ for(const k of [-1,1]){
+  const flap=(r,u)=>extension(k,r,u,...L(cap,0),lid,wing)
+  // Relief at the leading corner clears the front panel through the entire arc.
+  const pts=[flap(0,2*D-.045),flap(.9,2*D-.244),flap(.9,.134),flap(0,.045)]
+  add('dust',top,k>0?pts:pts.reverse(),[],true)
+ }
+ const [,y,z]=L(lip,length)
+ const T=(x,u)=>[x,y-u*c(lock),z+u*s(lock)]
+ const clasp=add('lock',top,[T(-lip,apron),T(lip,apron),T(lip,0),T(-lip,0)],[1,3],true)
+ for(const k of [-1,1]){
+  const flap=(r,v)=>extension(k,r,-v,lip,y,z,lock,tongue)
+  wingPanel('tongue',clasp,flap,k,-apron+.058,-.12,.59,.152,[],true)
  }
  return ordered?faces:faces.sort((a,b)=>a.depth-b.depth)
 }

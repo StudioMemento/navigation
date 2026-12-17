@@ -1,87 +1,126 @@
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useRef,useState,useLayoutEffect} from 'react'
+import {tr,mod,clamp,lite,still} from './ui'
 import {horizontal,grip} from './mobile'
-import {tr,mod,clamp,Icon,Logo,still,lite} from './ui'
 import {reels} from './media'
+import {sharpChevronPath} from '../public/js/interface-icons.mjs'
 
-function Bar(){
- return <><span className="r-status"><b>9:41</b>
- <svg viewBox="0 0 64 16" aria-hidden="true"><path fill="currentColor" d="M1 13V9h3v4zm4 0V7h3v6zm4 0V5h3v8zm4 0V3h3v10z"/>
- <text x="19" y="12.5" fontSize="11" fill="white" fontWeight="650">5G</text>
- <rect x="38" y="3" width="22" height="10" rx="3" fill="none" stroke="#fff9"/><rect x="39.7" y="4.6" width="17" height="6.8" rx="1.5" fill="#fff"/><path d="M62 6v4" stroke="white"/></svg></span>
- <span className="lu-island"/><i className="r-home"/></>
+// Project the inclined edges onto the actual two column guides.
+function measure(rail){
+ const w=rail.clientWidth,h=rail.clientHeight,card=h*9/16,available=(w-card)/2
+ const gap=Math.min(available*.34,Math.max(28,Math.min(w*.058,78)))
+ const side=Math.min(available-gap,card*.82)
+ const angle=Math.min(.91,Math.max(.29,Math.acos(Math.min(1,side/(card*.88)))))
+ const focal=w*1.72,scale=.87
+ // Solve the width of the plane from the projected width of its two edges.
+ const tan=Math.tan(angle),d=side/(1+Math.hypot(1,side*tan/focal))
+ const front=d/(1-d*tan/focal),back=d/(1+d*tan/focal)
+ const x=w/2-back
+ rail.parentElement.style.setProperty('--step-x',((x-front+card/2)/2)+'px')
+ return {w,h,card,angle,x,scale,focal,size:2*d/scale/Math.cos(angle)}
 }
 export function Shorts({active}){
- const wrap=useRef(),hand=useRef(),motion=useRef(),position=useRef(0),to=useRef(0),block=useRef(false),videos=useRef([])
- const [at,select]=useState(0),[paused,pause]=useState(lite)
- const n=9
- function paint(pos){
-  position.current=pos
-  for(const [i,el] of [...wrap.current.children].entries()){
-   const d=mod(i-pos+n/2,n)-n/2,a=Math.abs(d),x=Math.sin(d*Math.PI*2/n),p=(1-Math.cos(d*Math.PI*2/n))*.5
-   const scale=1-.32*p,angle=d*360/n
-   el.style.transform='translate3d(calc(-50% + '+(x*45.9)+'cqw),'+(-50-3.1*p)+'%,0) scale('+scale+') rotateY('+angle+'deg)'
-   el.style.zIndex=String(100-Math.round(p*85))
-   el.style.setProperty('--muted',String(.26*p))
-   el.style.pointerEvents=a>1.49?'none':'auto'
-
+ const [index,select]=useState(0),[sound,audio]=useState(false),[paused,pause]=useState(lite)
+ const clip=useRef(),rail=useRef(),hand=useRef(),frame=useRef(),busy=useRef(false),offset=useRef(0)
+ const item=reels[index],count=reels.length
+ const audible=sound&&item.hasAudio
+ const sizes=useRef()
+ function paint(progress){
+  offset.current=progress
+  const {card,angle,x,scale,focal,size,w}=sizes.current
+  for(const [i,el] of [...rail.current.children].entries()){
+   const delta=mod(i-index-progress+count/2,count)-count/2
+   const dist=Math.abs(delta),side=clamp(dist),exit=clamp(dist-1)
+   const visible=exit<1
+   el.style.visibility=visible?'visible':'hidden'
+   if(!visible)continue
+   const sign=Math.sign(delta),center=sign*(side*x+w*.22*exit)
+   const width=card+(size-card)*side
+   el.style.width=width+'px'
+   el.style.transform='translate3d(calc(-50% + '+center+'px),-50%,0) perspective('+focal+'px) rotateY('+(angle*sign*side)+'rad) scale('+(1-(1-scale)*side-.11*exit)+')'
+   el.style.zIndex=String(90-Math.round(19*dist))
+   el.style.setProperty('--exposure',String(1-exit))
   }
  }
- function snap(k){
-  cancelAnimationFrame(motion.current)
-  to.current=k;select(mod(k,n));
-  const prev=wrap.current.querySelector('.selected .r-video');if(prev)prev.style.removeProperty('--played')
-  const from=position.current,t=performance.now()
-  const step=now=>{
-   let f=still.matches?1:clamp((now-t)/520)
-   paint(from+(k-from)*(1-(1-f)**3))
-   if(f<1)motion.current=requestAnimationFrame(step)
+ useLayoutEffect(()=>{
+   const resize=()=>{sizes.current=measure(rail.current);paint(offset.current)}
+   offset.current=0;resize()
+   const r=new ResizeObserver(resize);r.observe(rail.current)
+   return()=>r.disconnect()
+ },[index])
+ function go(n){
+  if(busy.current)return
+  const start=performance.now(),from=offset.current
+  const duration=still.matches?0:Math.min(570,225+180*Math.abs(n-from))
+  busy.current=true
+  function move(now){
+   const f=duration?clamp((now-start)/duration):1
+   paint(from+(n-from)*(1-(1-f)**3))
+   if(f<1){frame.current=requestAnimationFrame(move);return}
+   busy.current=false
+   if(n){select(i=>mod(i+n,count));pause(lite)}
   }
-  motion.current=requestAnimationFrame(step)
+  frame.current=requestAnimationFrame(move)
  }
- useEffect(()=>{paint(0);return()=>cancelAnimationFrame(motion.current)},[])
+ useEffect(()=>()=>cancelAnimationFrame(frame.current),[])
  useEffect(()=>{
-  let dead=false
-  videos.current.forEach((v,i)=>{
-   if(!v)return
-   if(i===at&&active&&!paused){
-    if(v.ended)v.currentTime=0
-    v.play().catch(e=>{if(!dead&&e.name!=='AbortError')pause(true)})
-   }else v.pause()
+  let live=true
+  const v=clip.current
+  v.muted=!audible
+  if(!active||paused){v.pause();return}
+  v.play().catch(e=>{
+    if(!live||e.name==='AbortError')return
+    if(audible&&e.name==='NotAllowedError'){v.muted=true;audio(false)}
+    else pause(true)
   })
-  return()=>{dead=true}
- },[active,at,paused])
- return <div className="r-deck" role="region" aria-label="Memento Reel" tabIndex={0}
- onKeyDown={e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();snap(to.current+(e.key==='ArrowRight'?1:-1))}}}
- onPointerDown={e=>{if(e.button||!e.isPrimary)return;block.current=false;hand.current={id:e.pointerId,x:e.clientX,y:e.clientY,from:position.current,w:wrap.current.firstChild.offsetWidth}}}
+  return ()=>{live=false;v.pause()}
+ },[active,index,sound,paused])
+ function finish(e){
+  const a=hand.current
+  if(!a||e.pointerId!==a.id)return
+  hand.current=null
+  horizontal(a,e)
+  if(a.axis==='x'){
+   const drift=e.timeStamp-a.t<85?a.velocity*80:0
+   const dx=e.clientX-a.x+drift
+   go(Math.abs(dx)>a.w*.17?-Math.sign(dx):0)
+  }else if(!a.axis&&Math.abs(e.clientY-a.y)<6){
+    if(a.target)go(a.target)
+    else pause(p=>!p)
+  }
+ }
+ return <div className="short-loop" role="region" tabIndex={0} aria-roledescription={tr('Carosello','Carousel')} aria-label={'Memento Reel · '+item.title}
+ onKeyDown={e=>{if(e.target!==e.currentTarget&&!e.key.startsWith('Arrow'))return
+  if(['ArrowRight','ArrowLeft',' ','Enter'].includes(e.key)){e.preventDefault();if(e.key.startsWith('Arrow'))go(e.key==='ArrowRight'?1:-1);else pause(p=>!p)}}}
+ onPointerDown={e=>{
+  if(busy.current||!e.isPrimary||e.button||e.target.closest('button'))return
+  const r=rail.current.children[index].getBoundingClientRect()
+  hand.current={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientX,t:e.timeStamp,velocity:0,w:r.width,target:e.clientX<r.left?-1:e.clientX>r.right?1:0}
+  grip(e)
+ }}
  onPointerMove={e=>{const a=hand.current;if(!horizontal(a,e))return
-   if(!block.current){block.current=true;cancelAnimationFrame(motion.current);grip(e);}
-   paint(a.from+clamp((a.x-e.clientX)/a.w,-1.2,1.2))}}
- onPointerUp={e=>{const a=hand.current;hand.current=null;if(!a||!block.current)return
-   const dx=a.x-e.clientX;snap(Math.round(a.from)+(Math.abs(dx)>Math.min(a.w*.18,36)?Math.sign(dx):0))}}
- onPointerCancel={()=>{hand.current=null;snap(to.current)}}
- onClickCapture={e=>{if(block.current&&e.detail){e.preventDefault();e.stopPropagation();block.current=false}}}>
- <div className="r-track" ref={wrap}>{Array.from({length:n},(_,i)=>{
-  const clip=reels[i%reels.length]
-  const current=i===at
-  return <div className={'r-unit'+(current?' selected':'')} key={i}>
-   <div className="r-shell">
-    <div className="r-rear"><div className="r-lenses"><i/><i/><i/><b/></div><Logo/></div>
-    {Array.from({length:4},(_,k)=><div className="r-rim" key={k} style={{transform:'translateZ('+(-k*1.35)+'cqw)'}}/>)}
-    <div className="r-front"><div className="r-video">
-     <img className="r-cover" src={clip.cover} alt="" draggable="false"/>
-     {current&&<video playsInline muted disablePictureInPicture disableRemotePlayback poster={clip.cover} ref={v=>videos.current[i]=v} preload="none" src={clip.video} onTimeUpdate={e=>{
-       const v=e.currentTarget
-       v.parentNode.style.setProperty('--played',(v.duration?v.currentTime/v.duration:0)*100+'%')
-     }} onEnded={()=>{if(current&&!hand.current)snap(to.current+1)}}/>}
-     <span className="story-bars" aria-hidden="true">{reels.map((r,k)=><i key={k} className={k===i%3&&current?'running':k<i%3?'seen':''}/>)}</span>
-     <Bar/>
-     {current&&paused&&<span className="r-play"><Icon id="play"/></span>}
-     <a className="r-owner" tabIndex={current?0:-1} href="https://www.instagram.com/mementostudio.it/" target="_blank" rel="noopener noreferrer"><span className="r-avatar"><Logo/></span>mementostudio.it<svg viewBox="0 0 24 24" className="r-verified" aria-label={tr('Verificato','Verified')}><path fill="#2097ff" d="M12 0l3 2 3.6-.3L20 5l3 1.8-.6 3.6L24 13l-2.2 2.8-.1 3.5-3.6.9-2 2.9L12 22l-3.4 1-2.3-3-3.5-.7-.3-3.6L0 13l1.6-3L1 6.8 4 5l1.4-3.3L9 2z"/><path d="m6.8 12.3 3.35 3.35 7.1-7.25" fill="none" stroke="white" strokeWidth="2.4"/></svg></a>
-    </div></div>
-   </div>
-   <button type="button" tabIndex={Math.abs(mod(i-at+4,n)-4)<=1?0:-1} className="r-select" aria-label={current?(paused?tr('Riproduci','Play'):tr('Pausa','Pause'))+' · '+clip.title:clip.title}
-   onClick={()=>current?pause(!paused):snap(to.current+mod(i-at+4,n)-4)}/>
+  a.velocity=.5*a.velocity+.5*(e.clientX-a.last)/Math.max(1,e.timeStamp-a.t)
+  a.last=e.clientX;a.t=e.timeStamp;paint(clamp((a.x-e.clientX)/a.w,-1,1))}}
+ onPointerUp={finish} onLostPointerCapture={()=>{if(hand.current?.axis==='x')go(0);hand.current=null}}
+ onPointerCancel={()=>{if(hand.current?.axis==='x')go(0);hand.current=null}}>
+ <div ref={rail} className="short-rail">{reels.map((r,i)=>
+  <div key={r.key} className="short-frame" data-center={index===i?'':undefined} aria-hidden={i!==index}>
 
+   <div className="short-front">
+    <img alt="" draggable="false" loading={Math.min(mod(index-i,count),mod(i-index,count))>2?'lazy':'eager'} src={r.cover}/>
+    {i===index&&<><video ref={clip} poster={item.cover} src={item.video} playsInline loop muted={!audible} preload={active?'metadata':'none'} aria-label={item.title}/>
+     {paused&&<span className="short-play" aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="currentColor" d="M8 3 28 16 8 29Z"/></svg></span>}
+     {item.hasAudio&&<button type="button" className="short-audio" aria-pressed={sound} aria-label={sound?tr('Disattiva audio','Mute'):tr('Attiva audio','Unmute')} onClick={()=>{
+      const v=clip.current;v.muted=sound;audio(!sound)
+      if(!sound){pause(false);v.play().catch(()=>audio(false))}
+     }}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d={sound?'M15 8q4 4 0 8M18 5q7 7 0 14':'m16 9 6 6m0-6-6 6'}/></svg></button>}</>}
+   </div>
   </div>
- })}</div></div>
+ )}</div>
+ {[-1,1].map(n=><button key={n} type="button" className={'short-step '+(n<0?'prev':'next')}
+   aria-label={n<0?tr('Reel precedente','Previous reel'):tr('Reel successivo','Next reel')}
+   onClick={()=>go(n)}>
+   <svg viewBox="0 0 32 64" aria-hidden="true"><path fill="currentColor" d={sharpChevronPath} transform={n<0?'translate(0 64) rotate(-90)':'translate(32 0) rotate(90)'}/></svg>
+ </button>)}
+ <span className="sr-only" aria-live="polite" aria-atomic="true">{item.title} · {index+1} / {count}</span>
+ </div>
 }

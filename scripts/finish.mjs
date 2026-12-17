@@ -51,7 +51,7 @@ const renamed = await fingerprint(new URL('public/', root), new URL('dist/', roo
   const name=renamed.get('levelup/lab.css');
   const sheet=new URL('dist/'+name,root);
   const css=(await transform(await readFile(sheet,'utf8'),{loader:'css',minify:true,target:'es2020'})).code;
-  const stages=['shorts','modello','campagna','montaggio','packaging','menu-food','merch','layout'];
+  const stages=['shorts','modello','campagna','montaggio','packaging','merch','layout','menu-food'];
   for(const locale of ['','en/']){
     const file=new URL('dist/'+locale+'levelup/index.html',root);
     const html=await readFile(file,'utf8');
@@ -89,6 +89,6 @@ const fileCount = await checkAssets(new URL('dist/', root), routes, ORIGIN, port
   if (unknown.size) throw Error('Script inline non ammessi dalla Content-Security-Policy. Aggiungi a script-src in vercel.json:\n' + [...unknown].join('\n'));
 }
 const revision = (await readJSON('package.json')).version.split('.')[0];
-console.log(`Memento R${revision} · ${pages.length} pagine indicizzabili per lingua (IT + EN) · ${fileCount} file pubblici verificati · ${renamed.size} script e CSS con hash in dist/.`);
+console.log(`Memento DEF30 · R${revision} · ${pages.length} pagine indicizzabili per lingua (IT + EN) · ${fileCount} file pubblici verificati · ${renamed.size} script e CSS con hash in dist/.`);
 const missing = [...new Set([...en.missing])];
 if (missing.length) console.log(`Testi senza traduzione nelle pagine inglesi (${missing.length}). Aggiungili a i18n/en/pages.json:\n` + missing.slice(0, 40).map(s => '  · ' + s).join('\n') + (missing.length > 40 ? '\n  …' : ''));

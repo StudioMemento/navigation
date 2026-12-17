@@ -16,7 +16,7 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
   const extensions = /\.(?:avif|bin|css|gif|glb(?:\.gz)?|gltf|html|ico|jpe?g|js|json|ktx2|mjs|mp[34]|ogg|otf|pdf|png|svg|ttf|txt|wasm|webm|webp|woff2?|xml)$/i;
   const notices = {
     'assets/fonts/InterVariable-61fb6b13d8.woff2': 'assets/fonts/Inter-OFL.txt',
-    'studio/app/studio.mjs': 'studio/app/THIRD-PARTY-LICENSES.txt',
+    'studio/v30/engine30-chibi.js': 'studio/v30/THIRD-PARTY-LICENSES.txt',
   };
   // Hashed names (dist/) are looked up by the name they have in public/.
   const named = file => original.get(file) || file;
@@ -37,7 +37,7 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
     for (const [,value] of text.matchAll(/@import\s+["']([^"']+)["']/gi)) add(value, from);
   }
   function markup(text, from) {
-    for (const [,attr,,value] of text.matchAll(/\s((?:data-)?(?:srcset|src|preview)|href|poster)=(["'])(.*?)\2/gs)) {
+    for (const [,attr,,value] of text.matchAll(/\s((?:data-)?(?:srcset|src|preview|oven)|href|poster)=(["'])(.*?)\2/gs)) {
       if (attr.endsWith('srcset')) sources(value, from);
       else add(value, from);
     }
@@ -66,6 +66,7 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
     }
     if (html.includes('id="lu-mount"')) {
       for (const asset of labAssets) add(asset,from);
+      add('/levelup/food/fx/LICENSE.md',from);
     }
     if (html.includes('id="demo-panel"')) {
       for (const {id} of experiences) {
@@ -81,6 +82,14 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
   }
   for (const file of required) {
     if (notices[named(file)]) add('/'+notices[named(file)], file);
+    if (file==='levelup/food/catalog.json') {
+      const catalogue=JSON.parse(await readFile(new URL(file,root),'utf8'));
+      for(const row of catalogue.items) for(const key of ['image','reveal','thumbnail','cardImage','cardReveal']) if(row[key])add(row[key],file);
+      for(const category of catalogue.categories)add('assets/categories/'+category.id+'.webp',file);
+    }
+    if(named(file)==='levelup/food/venue.js') {
+      for(const [,path] of (await readFile(new URL(file,root),'utf8')).matchAll(/'(venue\/[\w/-]+)'/g))add('assets/'+path+'.webp',file);
+    }
     if (!/\.(?:html|svg|css|js|mjs|json)$/i.test(file)) continue;
     const text = await readFile(new URL(file, root),'utf8');
     if (/\.(?:html|svg)$/i.test(file)) {
@@ -95,11 +104,13 @@ export async function checkAssets(root, routes, origin, portfolio, renamed = new
       // filename painted on the studio's virtual monitors is ordinary text.
       for (const [,value] of text.matchAll(/["'`]((?:\/(?!\/)|(?:\.\.?\/)+)[\w./%+@-]+(?:[?#][\w&%=./-]+)?)["'`]/gi)) add(value,file);
       for (const [,value] of text.matchAll(/\b(?:new URL|new Worker|fetch|import|importScripts)\(\s*["'`]([^"'`$\n]+)["'`]/g)) add(value,file);
-      if (named(file) === 'studio/app/studio-texture-sources.mjs') {
-        const {sources: scenes} = await import(new URL(file,root));
-        for (const images of Object.values(scenes)) {
-          for (const [filename,,,lighter] of Object.values(images)) { add(filename,file); if (lighter) add(lighter,file); }
-        }
+      if (named(file) === 'studio/v30/engine30-chibi.js') {
+        // V30 streams both resolutions and chooses actor files and LOD at runtime.
+        for (const [,name] of text.matchAll(/"(surface-[a-f0-9]+(?:-2048)?\.webp|pocket\.png|preludes\.png)"/g)) add(name,file);
+        const dir = text.match(/"(\.\/chibi-[a-f0-9]+\/)"/)?.[1];
+        if (!dir) throw Error('Cartella personaggi di Studio V30 non trovata');
+        for (const name of ['gian','nuru']) for(const ext of ['.webp','.rig.gz']) add(dir+name+ext,file);
+        for (const name of ['studio','motion']) add(dir+name+'-lod.bin.gz',file);
       }
     }
   }

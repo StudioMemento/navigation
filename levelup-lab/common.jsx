@@ -17,7 +17,6 @@ export const themes = [
  {name:"Memento",ink:"#ff7950",hi:"#ffe3c3",mid:"#b3401a",paper:"#f4ecdf"},
  {name:en?"Copper":"Rame",ink:"#cc4923",hi:"#ffdfc5",mid:"#782607",paper:"#ffe4d5"},
  {name:en?"Ice":"Ghiaccio",ink:"#b4dbff",hi:"#efffff",mid:"#3b79a3",paper:"#e5f4ff"},
- {name:en?"Azure":"Azzurro",ink:"#638dff",hi:"#e0f6ff",mid:"#2343be",paper:"#eceefa"},
  {name:en?"Cobalt":"Cobalto",ink:"#325ad6",hi:"#cadaff",mid:"#0c2054",paper:"#e7ebfc"}
 ];
 export const items = ["T-shirt", "Shopper", "Cappellino", "Tazza"];

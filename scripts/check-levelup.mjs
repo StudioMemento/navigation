@@ -1,12 +1,42 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {checkPanels} from './check-carton.mjs'
 import {fold} from '../levelup-lab/carton.js'
 import {models,lines,reels,menu,labAssets,foodQR} from '../levelup-lab/media.js'
 const unique=(items,count)=>assert.equal(new Set(items).size,count)
-unique(reels.map(r=>r.video),3)
+unique(reels.map(r=>r.video),8)
+unique(reels.map(r=>r.cover),reels.length)
+assert.deepEqual(reels.filter(r=>!r.hasAudio).map(r=>r.key),['off'])
+assert.equal(lines[0][0].label.name,'White · Decal')
+unique(lines[1].map(m=>m.screen),5)
+for (const [i,m] of lines[1].entries()){
+ assert.ok(labAssets.includes(m.screen))
+ assert.ok(m.screen.endsWith('home-'+i+'.webp'))
+ m.views.forEach((v,j)=>assert.ok(v.endsWith('phone-28v'+i+'-'+j+'.webp')))
+}
+assert.deepEqual(lines[0].map(m=>m.rubber),[1,0,1,-1,-1])
 unique(models.map(m=>m.file),2)
 unique(lines[0].map(m=>m.map),5)
 unique(lines[1].map(m=>m.light),5)
+for (const [i,key] of ['decal','tangerine','ocean','obsidian','mint'].entries()){
+ const model=lines[0][i]
+ assert.ok(model.id===i&&model.map.endsWith('off-28-'+key+'.webp'))
+ model.views.forEach((v,j)=>assert.ok(v.endsWith((i===1?'off-28v':'off-30v')+i+'-'+j+'.webp')))
+}
+for(const r of reels){
+ const bytes=readFileSync(new URL('../public'+r.video,import.meta.url))
+ assert.ok(bytes.includes(Buffer.from('vide')))
+ assert.equal(bytes.includes(Buffer.from('soun')),r.hasAudio)
+}
+const food=JSON.parse(readFileSync(new URL('../public/levelup/food/catalog.json',import.meta.url)))
+for(const d of menu){
+ const item=food.items.find(it=>it.id===d.key)
+ assert.deepEqual(d.ingredients,item.ingredients.it)
+ assert.deepEqual(d.english,item.ingredients.en)
+ assert.ok(item&&d.photo.endsWith(item.image)&&item.reveal&&item.priceCents===d.price*100)
+}
+for(const item of food.items)assert.equal(item.image,'assets/menu/'+item.id+'-a.webp')
+
 unique(lines.flat().flatMap(m=>m.views),240)
 for(const m of lines.flat())for(const p of m.views)assert.ok(labAssets.includes(p))
 const glb=readFileSync(new URL('../public'+models[0].file,import.meta.url))
@@ -17,18 +47,45 @@ assert.deepEqual(scene.nodes.map(n=>n.name).sort(),['BoxBottom','BoxTop','OFF_Em
 assert.equal(foodQR,'/levelup/assets/lab/food/memento-food.svg')
 for(const dish of menu)assert.ok(labAssets.includes(dish.photo))
 const distances=f=>f.p.map((p,i)=>Math.hypot(...p.map((x,j)=>x-f.p[(i+1)%4][j])))
-const rest=fold(0)
+const rest=fold(0,0,true)
+const sub=(x,y)=>x.map((v,i)=>v-y[i])
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0)
+function hinged(parent,child){
+ // A return or tab can be narrower than the parent edge.
+ return parent.crease.some(i=>{
+  const a=parent.p[i],u=sub(parent.p[(i+1)%4],a)
+  const l=dot(u,u)
+  const values=child.p.map(p=>sub(p,a)).filter(v=>Math.abs(dot(v,v)*l-dot(v,u)**2)<1e-8).map(v=>dot(v,u)/l)
+  return values.length===2&&Math.min(1,Math.max(...values))-Math.max(0,Math.min(...values))>.1
+ })
+}
 for(let t=0;t<=1000;t++){
- const faces=fold(t/1000);assert.equal(faces.length,18)
- for(const lid of [true,false]){
-  const main=faces.find(f=>f.id==='main'&&f.lid===lid)
-  for(const f of faces.filter(f=>f.lid===lid)){
-   assert.ok(f.p.flat().every(Number.isFinite))
-   if(f.id==='ear')continue
-   const ref=distances(rest.find(o=>o.id===f.id&&o.lid===lid))
-   distances(f).forEach((x,i)=>assert.ok(Math.abs(x-ref[i])<1e-6))
-   if(f.id!=='main')assert.equal(f.p.filter(p=>main.p.some(v=>v.every((x,j)=>Math.abs(x-p[j])<1e-6))).length,2)
-  }
+ const faces=fold(t/1000,0,true);assert.equal(faces.length,19)
+ checkPanels(faces,t/1000)
+ for(const f of faces){
+  assert.ok(f.p.flat().every(Number.isFinite))
+  const ref=distances(rest[f.key])
+  distances(f).forEach((x,i)=>assert.ok(Math.abs(x-ref[i])<1e-6))
+  if(f.key===0)assert.equal(f.parent,null)
+  else assert.ok(f.parent<f.key&&hinged(faces[f.parent],f),'Detached panel '+f.key+' at '+t)
  }
 }
-console.log('LevelUp · OFF singola, 240 viste, 3 video locali, 1 QR e 1001 posizioni della scatola verificate')
+// Check the assembly itself in the box frame, independently of the orbit.
+const local=t=>fold(t,0,'local')
+const closed=local(1)
+const wallX=Math.abs(closed[7].p[0][0]),insideX=Math.abs(closed[9].p[0][0])
+const gapX=Math.abs(closed[5].p[0][0]),frontY=closed[4].p[0][1]
+for(const f of closed.filter(f=>f.id==='dust')){
+ for(const [x,y,z] of f.p){
+  assert.ok(Math.abs(x)+.032<insideX && Math.abs(y)<frontY && z>0,'Dust flap must tuck inside both rims')
+ }
+}
+for(const f of closed.filter(f=>f.id==='tongue')){
+ for(const [x,,z] of f.p)assert.ok(Math.abs(x)>gapX+.016 && Math.abs(x)+.016<wallX && z>0)
+ assert.ok(f.p.filter(([,y])=>y<frontY-.44).length===2,'Tongue must enter the locking pocket')
+ for(let i=850;i<=1000;i++){
+  const xs=local(i/1000)[f.key].p.map(([x])=>x)
+  assert.ok(Math.max(...xs)-Math.min(...xs)<1e-6,'Locking tongue must already be folded')
+ }
+}
+console.log('LevelUp · 5 schermi, 240 viste, 8 reel locali, QR, 19 pannelli collegati senza intersezioni in 1.001 posizioni')
