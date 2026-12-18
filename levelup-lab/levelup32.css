@@ -1,0 +1,4 @@
+.lu-examples[data-product=porsche] :is(.lu-print,.lu-social) b{font-size:32cqw}
+.lu-examples[data-product=porsche] :is(.lu-print,.lu-social) img:not(.lu-client-logo){width:116%;left:50%;top:53%;transform:none}
+.lu-examples[data-product=porsche] .lu-shop-car img{width:114%;top:54%}
+.lu-examples[data-product=porsche] .lu-shop-car b{font-size:21cqw}

@@ -115,3 +115,28 @@ export function useStageResize(active){
    return {observe:el=>observer.observe(el),disconnect:()=>{pending.current=null;observer.disconnect()}}
  }
 }
+
+// A short trip to a neighbouring chapter can reuse the display. If a
+// different 3D chapter is actually entered, retire hidden contexts first.
+// Two simultaneously visible sections keep their independent controls.
+const waitingForRelease=new Set(),inView3D=new Set()
+export function useRendererLifetime(active,release){
+ const last=useRef(release)
+ last.current=release
+ useEffect(()=>{
+  if(active){
+   for(const free of waitingForRelease)free()
+   inView3D.add(last)
+   return ()=>{inView3D.delete(last)}
+  }
+  if(inView3D.size||document.hidden){last.current();return}
+  let timer
+  function cancel(){
+   clearTimeout(timer);waitingForRelease.delete(free)
+  }
+  function free(){cancel();last.current()}
+  waitingForRelease.add(free)
+  timer=setTimeout(free,handheld.matches?2400:5000)
+  return cancel
+ },[active])
+}

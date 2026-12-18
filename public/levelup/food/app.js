@@ -1177,7 +1177,11 @@ document.addEventListener('contextmenu', (e) => {if (!editable(e.target)) e.prev
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==parent||!byId.has(e.data?.id))return
  const {type,id}=e.data
- if(type==='levelup:show')openPlayer(id,false)
+ // The printed item and its layered view on the phone form one selection.
+ if(type==='levelup:browse'){
+  if(active?.id!==id)openPlayer(id,false)
+  parent.postMessage({type:'food:browsed',id},location.origin)
+ }
  if(type==='levelup:add'){if(active?.id!==id)openPlayer(id,false);addItem(id)}
 })
 

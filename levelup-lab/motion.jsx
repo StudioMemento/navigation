@@ -1,6 +1,6 @@
-import {handheld,scrolling,horizontal,grip} from './mobile'
-import {useState,useEffect,useRef} from 'react'
-import {useStageResize,tr,mod,clamp,Button,lite,Scrub,Icon} from './ui'
+import {handheld,scrolling,whenRested,horizontal,grip} from './mobile'
+import {useState,useEffect,useRef,useLayoutEffect} from 'react'
+import {useRendererLifetime,useStageResize,tr,mod,clamp,Button,lite,Scrub,Icon} from './ui'
 import {viewAt} from './product'
 import {sets,cuts,lens,light,compose} from './scene'
 
@@ -12,9 +12,10 @@ const value=c=>c.seconds+'s'
 export function Edit({active,model,angle}){
  const watch=useStageResize(active)
  const [list,set]=useState(defaults),[playing,run]=useState(!lite),[clip,select]=useState(0),[over,target]=useState(-1),[loaded,mark]=useState(false)
- const [bound,bind]=useState(model.profile)
+ const [bound,bind]=useState(active?model.profile:null)
  const [edition,applied]=useState(null)
  const rendered=edition===model&&loaded&&bound===model.profile
+ const island=useRef(),film=useRef()
  const previews=useRef(new Map())
  const serial=useRef(5)
  function variations(i){
@@ -67,16 +68,36 @@ export function Edit({active,model,angle}){
   if(x<area.scrollLeft||y>area.scrollLeft+area.clientWidth)area.scrollTo({left:x-(area.clientWidth-tile.offsetWidth)/2,behavior:lite?'instant':'smooth'})
  }
 
+ const index=list.findIndex(item=>item.uid===clip),selected=list[index]
+ useLayoutEffect(()=>{
+   const el=viewport.current,host=film.current,tools=island.current
+   const tile=track.current.querySelector('[data-cut="'+index+'"]')
+   let frame=0
+   function align(){
+    frame=0
+    const left=el.scrollLeft,w=el.clientWidth
+    host.toggleAttribute('data-back',left>1)
+    host.toggleAttribute('data-next',el.scrollWidth-w-left>1)
+    if(!tools||!tile)return
+    const x=tile.offsetLeft-left,length=tile.offsetWidth,centre=x+length/2
+    const size=tools.offsetWidth,start=clamp(centre-size/2,0,w-size)
+    tools.style.left=start+'px'
+    tools.style.setProperty('--pin',clamp(centre-start,15,size-15)+'px')
+    tools.style.visibility=x+length<8||x>w-8?'hidden':'visible'
+   }
+   function schedule(){if(!frame)frame=requestAnimationFrame(align)}
+   align()
+   const ro=new ResizeObserver(schedule)
+   ro.observe(el);ro.observe(track.current)
+   el.addEventListener('scroll',schedule,{passive:true})
+   return()=>{el.removeEventListener('scroll',schedule);ro.disconnect();cancelAnimationFrame(frame)}
+ },[index,list,playing,producing])
  const changeKey=(c,key,x)=>{const [min,max,d]=limits[key];return {...c,[key]:clamp(+(Math.round(x/d)*d).toFixed(2),min,max)}}
  const seek=n=>{clock.current=clamp(n,0,total-.001);draw.current()}
  // Keep the current material program between viewport entries. A product
  // change off screen is resolved once, when the visitor reaches the editor.
- useEffect(()=>{
-  if(active){bind(model.profile);return}
-  if(!handheld.matches)return
-  const release=setTimeout(()=>bind(null),16000)
-  return ()=>clearTimeout(release)
- },[active,model.profile])
+ useEffect(()=>{if(active)bind(model.profile)},[active,model.profile])
+ useRendererLifetime(active,()=>bind(null))
  useEffect(()=>{
   mark(false);applied(null)
   if(!bound)return
@@ -85,11 +106,11 @@ export function Edit({active,model,angle}){
   const monitors=el.parentElement
   const resize=()=>{
    const wide=wideMonitor.current=el.clientWidth>0
-   const density=Math.min(devicePixelRatio,wide?1.35:1.55)
-   const h=Math.round(clamp(vertical.current.clientHeight*density,wide?210:390,wide?608:800))
+   const density=Math.min(devicePixelRatio,wide?1.24:1.38)
+   const h=Math.round(clamp(vertical.current.clientHeight*density,wide?210:390,wide?510:672))
    const w=Math.round(h*16/9),portraitWidth=Math.round(h*9/16)
    const renderWidth=wide?w:portraitWidth
-   if(el.height!==h||v&&v.renderer.domElement.width!==renderWidth){
+   if(el.height!==h||v&&(v.renderer.domElement.width!==renderWidth||v.renderer.domElement.height!==h)){
     el.width=w;el.height=h;vertical.current.width=portraitWidth;vertical.current.height=h
     v?.resize(renderWidth,h);draw.current()
    }
@@ -97,13 +118,16 @@ export function Edit({active,model,angle}){
   ro=watch(resize);ro.observe(monitors);resize()
   function lost(e){e.preventDefault();mark(false);v?.destroy();v=null;scene.current=null;draw.current()}
   canvas.addEventListener('webglcontextlost',lost)
-  if(!navigator.connection?.saveData)import('./turntable').then(m=>m.makeView(canvas,model,true)).then(async next=>{
+  const cancelStart=navigator.connection?.saveData?null:whenRested(()=>{
+   import('./turntable').then(m=>dead?null:m.makeView(canvas,model,true)).then(async next=>{
+   if(!next)return
    if(dead){next.destroy();next.renderer.forceContextLoss();return}
    v=next;if(latest.current.profile===bound)await v.tint(latest.current.id)
    if(dead)return
    scene.current=v;resize();mark(true);draw.current()
-  }).catch(()=>{})
-  return ()=>{dead=true;ro.disconnect();canvas.removeEventListener('webglcontextlost',lost);v?.destroy();v?.renderer.forceContextLoss();scene.current=null}
+   }).catch(()=>{})
+  })
+  return ()=>{dead=true;cancelStart?.();ro.disconnect();canvas.removeEventListener('webglcontextlost',lost);v?.destroy();v?.renderer.forceContextLoss();scene.current=null}
  },[bound])
  useEffect(()=>{
   let dead=false
@@ -121,20 +145,22 @@ export function Edit({active,model,angle}){
  },[model,angle])
  useEffect(()=>{
   if(!active||!rendered)return
-  let frame
+  let cancelNext
   const queue=list.slice()
   const next=()=>{
    if(!queue.length)return
-   if(scrolling()){frame=requestAnimationFrame(next);return}
+   if(scene.current?.pending()){cancelNext=whenRested(next);return}
    const c=queue.shift(),v=scene.current
    if(!v||v.tone!==model.id||v.profile!==model.profile)return
    const dest=track.current.querySelector('[data-uid="'+c.uid+'"] canvas')
    if(dest){
-    const stamp=[angle,c.id,c.azimuth,model.profile,model.id].join('/')
+    const stamp=[angle,c.id,c.azimuth,c.zoom,c.arc,model.profile,model.id].join('/')
     let bitmap=previews.current.get(stamp)
     if(!bitmap){
      const pose=lens(model,angle,c,.32)
      pose.defocus=0
+     const w=Math.min(v.renderer.domElement.width,320)
+     pose.thumbnail={w,h:Math.round(w*9/16)};pose.monitor=true
      bitmap=document.createElement('canvas');bitmap.width=320;bitmap.height=180
      light(v,pose);compose(bitmap,v.renderer.domElement,pose)
      if(previews.current.size>14)previews.current.delete(previews.current.keys().next().value)
@@ -142,10 +168,10 @@ export function Edit({active,model,angle}){
     }
     dest.getContext('2d').drawImage(bitmap,0,0);dest.style.visibility='visible'
    }
-   if(queue.length)frame=requestAnimationFrame(next)
+   if(queue.length)cancelNext=whenRested(next)
   }
-  frame=requestAnimationFrame(next)
-  return ()=>cancelAnimationFrame(frame)
+  cancelNext=whenRested(next)
+  return ()=>cancelNext?.()
  },[list,angle,model,active,rendered])
  useEffect(()=>{
   let id,last,dead=false
@@ -163,11 +189,11 @@ export function Edit({active,model,angle}){
    seekbar.current.style.setProperty('--pos',t/total*100+'%')
    const v=scene.current
    let src
-   if(handheld.matches)s.defocus=0
+   if(handheld.matches)s.defocus*=.68
    if(v&&rendered&&v.profile===model.profile&&v.tone===model.id){
     src=v.renderer.domElement
     if(src.width>src.height){light(v,s);compose(surface.current,src,s)}
-    light(v,s,true)
+    s.monitor=true;light(v,s,true)
     compose(vertical.current,src,s,true)
     return
    }
@@ -185,15 +211,19 @@ export function Edit({active,model,angle}){
    compose(vertical.current,src,s,true)
   }
   draw.current()
+  let resume
   const tick=now=>{
-   if(!last||scrolling())last=now
-   if(now-last>=(loaded?(handheld.matches?40:32):78)){
+   if(scrolling()){
+    last=0;resume=whenRested(()=>{if(!dead)id=requestAnimationFrame(tick)});return
+   }
+   if(!last)last=now
+   if(now-last>=(loaded?(handheld.matches?40:32):78)&&!scene.current?.pending()){
     clock.current+=Math.min(.18,(now-last)/1000);last=now;draw.current()
    }
    id=requestAnimationFrame(tick)
   }
   if(active&&playing)id=requestAnimationFrame(tick)
-  return()=>{dead=true;cancelAnimationFrame(id)}
+  return()=>{dead=true;resume?.();cancelAnimationFrame(id)}
  },[list,playing,active,angle,model,loaded,rendered,bound])
  function edit(i,key,x){
   run(false)
@@ -225,6 +255,28 @@ export function Edit({active,model,angle}){
   }catch(e){if(job.current===token)report(token.signal.aborted?null:-1)}
   finally{if(job.current===token)job.current=null}
  }
+ function handle(side){
+  return <div className="trim-handle" data-side={side} role="slider" tabIndex={0}
+   aria-label={side<0?tr('Regola durata da sinistra','Adjust duration from left'):tr('Regola durata da destra','Adjust duration from right')}
+   aria-valuemin={limits.seconds[0]} aria-valuemax={limits.seconds[1]}
+   aria-valuenow={selected.seconds} aria-valuetext={value(selected)}
+   onPointerDown={e=>{
+    if(e.button||!e.isPrimary)return
+    grip(e)
+    drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,origin:selected.seconds,step:clamp(total/track.current.clientWidth,.016,.036)}
+   }}
+   onPointerMove={e=>{
+    const a=drag.current
+    if(!a?.step||!horizontal(a,e))return
+    const seconds=changeKey(selected,mode,a.origin+side*(e.clientX-a.x)*a.step).seconds
+    if(seconds!==selected.seconds)edit(index,mode,seconds)
+   }}
+   onLostPointerCapture={()=>drag.current=null}
+   onKeyDown={e=>{
+    const delta=({ArrowUp:1,ArrowDown:-1,ArrowRight:side,ArrowLeft:-side})[e.key]
+    if(delta){e.preventDefault();edit(index,mode,selected.seconds+delta*limits.seconds[2])}
+   }}><i/></div>
+ }
  const buttons=[
   [playing?'pause':'play',playing?tr('Pausa','Pause'):tr('Riproduci','Play'),()=>run(!playing)],
   ['plus',tr('Aggiungi clip','Add clip'),append],
@@ -238,40 +290,41 @@ export function Edit({active,model,angle}){
    <canvas ref={surface} aria-label="16:9"/><canvas ref={vertical} aria-label="9:16"/>
   </div>
 
-  <div ref={viewport} className="film-window" inert={producing}><div className="cut-film" style={{'--runtime':total,'--clips':list.length}} ref={track}>
+  <div className="film-strip" inert={producing} ref={film}>
+   {!playing&&selected&&!producing&&<div className="clip-island" ref={island} role="group" aria-label={'Clip '+(index+1)+' · '+value(selected)}>
+    {handle(-1)}
+    <Button id="l" label={tr('Sposta a sinistra','Move left')} disabled={index===0} on={()=>reorder(index,index-1)}/>
+    <Button id="star" label={tr('Cambia ripresa','Change shot')} on={()=>remix(index)}/>
+    <Button id="trash" label={tr('Elimina clip','Delete clip')} disabled={list.length===1} on={()=>remove(index)}/>
+    <Button id="r" label={tr('Sposta a destra','Move right')} disabled={index===list.length-1} on={()=>reorder(index,index+1)}/>
+    {handle(1)}
+    <output className="clip-time">{value(selected)}</output>
+   </div>}
+  <div ref={viewport} className="film-window"><div className="cut-film" style={{'--runtime':total,'--clips':list.length}} ref={track}>
    {list.map((c,i)=><div className={'cut-item'+(over===i?' over':'')} key={c.uid} data-id={c.id} data-uid={c.uid} data-selected={!playing&&clip===c.uid?"":undefined} data-cut={i} style={{flex:c.seconds,'--sky':sets[c.id][1],'--foot':sets[c.id][2],'--key':sets[c.id][3]}}>
     <button className="cut-main" type="button" aria-pressed={clip===c.uid} aria-label={'Clip '+(i+1)+' · '+sets[c.id][0]}
      onPointerDown={e=>{if(e.button||!e.isPrimary)return
       const box=e.currentTarget.getBoundingClientRect()
       drag.current={i,x:e.clientX,y:e.clientY,id:e.pointerId,pct:clamp((e.clientX-box.left)/box.width,0,.98)}}}
-     onPointerMove={e=>{const a=drag.current;if(!horizontal(a,e)||e.pointerType==="touch"&&viewport.current.scrollWidth>viewport.current.clientWidth)return
+     onPointerMove={e=>{const a=drag.current;if(!horizontal(a,e))return
+      if(e.pointerType==="touch"&&viewport.current.scrollWidth>viewport.current.clientWidth){
+       // A scrub through the strip should never compete with the auto-follow.
+       if(playing)run(false)
+       return
+      }
       if(!a.drag){a.drag=true;run(false);seek(begin(list,i));grip(e)}
       const n=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-cut]')
       a.to=n?+n.dataset.cut:null;target(a.to??-1)}}
      onPointerUp={drop} onPointerCancel={()=>{drag.current=null;target(-1)}}
      onClick={e=>{if(!e.detail){run(false);seek(begin(list,i))}}}
      onKeyDown={e=>{if(e.key==='Delete'){e.preventDefault();remove(i)}else if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();reorder(i,i+(e.key==='ArrowRight'?1:-1))}}}>
-      <img alt="" className="mm-true-colour" style={{transform:'scale('+Math.min(cuts[c.id][4],2.65)+') translateY('+(c.id===5||c.id===1?18:0)+'%)'}} src={viewAt(model,lens(model,angle,c,.32).deg)}/>
+      <img alt="" className="mm-true-colour" style={{transform:'scale('+Math.min(lens(model,angle,c,.32).mag,2.65)+') translateY('+(c.id===5||c.id===1?18:0)+'%)'}} src={viewAt(model,lens(model,angle,c,.32).deg)}/>
        <canvas key={[model.profile,model.id,angle,c.azimuth].join('/')} width="320" height="180" aria-hidden="true"/>
-       <span>{value(c)}</span>
+
     </button>
-    <button className="cut-remix" type="button" aria-label={tr('Nuova variante per la clip ','New variation for clip ')+(i+1)} onClick={()=>remix(i)}><Icon id="star"/></button>
-    {!playing&&clip===c.uid&&list.length>1&&<button type="button" className="cut-delete" aria-label={tr('Elimina clip ','Delete clip ')+(i+1)} onClick={()=>remove(i)}><Icon id="x"/></button>}
     {clip===c.uid&&<i className="cut-head"/>}
-    {!playing&&clip===c.uid&&<div className="cut-arrows">
-     {[-1,1].map(d=><button type="button"  key={d} disabled={i+d<0||i+d>=list.length}
-      aria-label={d<0?tr('Sposta a sinistra','Move left'):tr('Sposta a destra','Move right')} onClick={()=>reorder(i,i+d)}>
-      <Icon id={d<0?'l':'r'}/></button>)}
-    </div>}
-    {[-1,1].map(side=><div key={side} className={'cut-edge '+(side<0?'in':'out')} role="slider"  tabIndex={0} aria-label={tr('Durata','Duration')+' clip '+(i+1)+(side<0?tr(' · sinistra',' · left'):tr(' · destra',' · right'))} aria-valuemin={limits[mode][0]} aria-valuemax={limits[mode][1]} aria-valuenow={c[mode]} aria-valuetext={value(c,mode)}
-     onPointerDown={e=>{if(e.button||!e.isPrimary)return;run(false);grip(e);drag.current={id:e.pointerId,i,x:e.clientX,y:e.clientY,origin:c[mode],step:Math.min(.045,total/track.current.clientWidth)};seek(begin(list,i)+.2*c.seconds)}}
-     onPointerMove={e=>{const a=drag.current;if(!a?.step||e.pointerId!==a.id)return
-       const next=changeKey(c,mode,a.origin+side*(e.clientX-a.x)*a.step).seconds
-       if(next!==c.seconds)edit(i,mode,next)}}
-     onLostPointerCapture={()=>drag.current=null}
-     onKeyDown={e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();edit(i,mode,c[mode]+(e.key==='ArrowRight'?1:-1)*limits[mode][2])}}}/>)}
    </div>)}
-   </div></div>
+   </div></div></div>
    <div className="cut-cue" inert={producing}><Scrub inputRef={seekbar} defaultValue={0} min={0} max={total} step=".001" aria-label={tr('Posizione nel reel','Reel position')} onValue={t=>{run(false);seek(t)}}/>
   </div>
   <div className="cut-tools">{buttons.map(([id,label,fn,pressed],i)=><Button key={i} className="glass-key" id={id} active={pressed} label={label} on={fn} disabled={producing&&id!=='x'}/>)}</div>

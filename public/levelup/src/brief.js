@@ -13,57 +13,36 @@ const el=(tag,cls,label)=>{
  if(tag==='button')n.type='button'
  return n
 }
-// Print the halftone once. The browser only moves it while the answer is on screen.
-function printWave(canvas,index){
- const g=canvas?.getContext('2d')
- if(!g)return
- const w=canvas.width,h=canvas.height
- g.clearRect(0,0,w,h)
- g.fillStyle='#fff'
- // One halftone screen, with a different motif for goal, timing and budget.
- for(let y=0;y<h;y+=6){
-  g.beginPath()
-  for(let x=0;x<w;x+=6){
-   const u=x/w,v=y/h
-   const phase=index===0?19*(v+.29*Math.sin(u*6.6-1.6)+.13*Math.cos(v*3)):
-     index===1?52*Math.hypot((u-.83)*1.48,(v-.36)*.76):
-     36*(u+.19*v+.085*Math.cos(v*4+u*2))
-   const a=.5+.5*Math.cos(phase),r=(.42+2.35*a*a)*(.11+.89*u)
-   if(index===2)g.rect(x-r,y-r,2*r,2*r)
-   else {g.moveTo(x+r,y);g.arc(x,y,r,0,Math.PI*2)}
-  }
-  g.fill()
- }
-}
 export function mountBrief(list){
  const cards=Array.from(list.querySelectorAll('article'))
- const draw=()=>cards.forEach((card,i)=>printWave(card.querySelector('canvas'),i))
- if('IntersectionObserver' in window){
-  const observer=new IntersectionObserver(rows=>{if(rows[0].isIntersecting){observer.disconnect();draw()}},{rootMargin:'320px'})
-  observer.observe(list)
- }else draw()
  const section=list.closest('section'),ready=document.querySelector('#contact-link')
  const draft=el('div','lead-draft'),text=el('textarea','lead-text')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const pad=el('div','lead-pad')
- text.setAttribute('aria-label',t('Bozza del progetto','Project draft'));text.id='lead-message';text.rows=3;text.maxLength=1200;text.placeholder=t('Raccontaci la tua idea…','Tell us about your idea…')
+ text.setAttribute('aria-label',t('Bozza del progetto','Project draft'));text.id='lead-message';text.dataset.noKeyCue='';text.rows=3;text.maxLength=1200;text.placeholder=t('Raccontaci la tua idea…','Tell us about your idea…')
  const addr=section.dataset.mail.trim(),digits=section.dataset.wa.replace(/\D/g,'')
  const phone='+'+digits.replace(/^(39)(\d{3})(\d{3})(\d{4})$/,'$1 $2 $3 $4')
  const links=el('div','lead-links'),wa=el('a','lead-whatsapp'),mail=el('a','lead-mail')
- const reset=el('button','lead-reset',t('Reset','Reset'))
- reset.title=t('Azzera le scelte e conserva le tue note','Reset choices and keep your notes')
+ const reset=el('button','lead-reset')
  const status=el('div','lead-status');status.setAttribute('aria-live','polite')
- const copyLabel=t('Copia','Copy')
- const copy=el('button','lead-copy',copyLabel)
- copy.setAttribute('aria-live','polite')
+ const copy=el('button','lead-copy')
+ const notice=el('span','lead-notice')
+ notice.setAttribute('role','status')
+ const svg=path=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.45" aria-hidden="true"><path d="'+path+'"/></svg>'
+ reset.setAttribute('aria-label',reset.title=t('Azzera risposte e bozza','Reset answers and draft'))
+ reset.innerHTML=svg('M4 4v6h6M4 10a8.6 8.6 0 1 1 1.8 8')
+ copy.setAttribute('aria-label',copy.title=t('Copia il messaggio','Copy message'))
+ copy.innerHTML=svg('M8.5 8.5h12v12h-12zM15.5 5.5V3H3v12.5h2.5')+svg('m4 12 5 5L20 6')
  wa.target='_blank';wa.rel='noopener noreferrer'
  for(const [a,title,detail] of [[mail,t('Invia email','Send email'),addr],[wa,'WhatsApp',phone]]){
    const label=el('span','lead-address')
    label.append(el('strong','',title),el('small','',detail))
-   a.append(label);a.insertAdjacentHTML('beforeend',sharpChevron('diagonal','lead-arrow'))
+   a.append(label);a.insertAdjacentHTML('beforeend',sharpChevron('right','lead-arrow'))
  }
  mail.target='_self'
- pad.append(text);links.append(copy,reset,mail,wa)
+ const head=el('div','lead-head')
+ head.append(copy,reset)
+ pad.append(text,notice);links.append(head,mail,wa)
  draft.append(pad,links);list.after(status,draft)
  if('IntersectionObserver' in window){
   const show=new IntersectionObserver(rows=>{for(const r of rows)r.target.classList.toggle('onstage',r.isIntersecting)})
@@ -79,7 +58,7 @@ export function mountBrief(list){
  new ResizeObserver(([e])=>{if(e.contentRect.width!==prevWidth){prevWidth=e.contentRect.width;fit()}}).observe(text)
  document.fonts.ready.then(fit)
  let revert=0,revision=0
- const restoreCopy=()=>{clearTimeout(revert);copy.textContent=copyLabel;delete copy.dataset.copied}
+ const restoreCopy=()=>{clearTimeout(revert);notice.textContent='';delete copy.dataset.copied}
  copy.onclick=async()=>{
   const version=revision
   let copied=false
@@ -92,7 +71,7 @@ export function mountBrief(list){
   if(version!==revision)return
   clearTimeout(revert)
   if(copied)copy.dataset.copied=''
-  copy.textContent=copied?t('Copiato ✓','Copied ✓'):t('Testo selezionato','Text selected')
+  notice.textContent=copied?t('Messaggio copiato','Message copied'):t('Testo selezionato','Text selected')
   revert=setTimeout(restoreCopy,2000)
  }
  // Keep the selected row on screen. Reveal only the part of the next block
@@ -117,8 +96,11 @@ export function mountBrief(list){
    b.onclick=e=>{
     clearTimeout(revealTimer)
     const was=picks[i]
-    if(was!==j){const ink=a.querySelector('.lead-ink');ink?.getAnimations?.().forEach(m=>{m.currentTime=0})}
     picks[i]=was===j?-1:j;update()
+    if(picks[i]!==-1&&!reduced.matches){
+     const glow=a.querySelector('.lead-ink')
+     glow.animate([{scale:'1'},{scale:'1.135',offset:.38},{scale:'1'}],{duration:790,easing:'ease-in-out'})
+    }
     if(was===-1&&e.detail)revealNext(i)
    }
    return b
@@ -158,7 +140,7 @@ export function mountBrief(list){
   if(example)reference(example.title,()=>{example=null})
   if(bag)reference(t('Shop di prova','Demo shop'),()=>{bag=''})
   const line=t(['Obiettivo','Partenza','Budget indicativo'],['Goal','Start','Approximate budget'])
-  const body=[t('Ciao Memento, vorrei parlarvi di un progetto.','Hello Memento, I’d like to discuss a project with you.'),
+  const body=[t('Ciao Memento,\nvorrei parlarvi di un progetto.','Hello Memento,\nI’d like to discuss a project with you.'),
    values.map((v,i)=>v&&line[i]+' · '+v).filter(Boolean).join('\n'),
    example&&t('Mi è piaciuta l’esperienza ','I liked the ')+example.title+t('.',' experience.'),
    bag&&t('Mi interessa uno shop come quello provato con ','I’m interested in a store like the one I tried with ')+bag+'.',
@@ -184,7 +166,14 @@ export function mountBrief(list){
   previous=body;sync()
  }
  text.addEventListener('input',()=>{custom=true;sync()})
- reset.onclick=()=>{clearTimeout(revealTimer);picks.fill(-1);example=null;bag='';update();reset.focus({preventScroll:true})}
+ reset.onclick=()=>{
+  clearTimeout(revealTimer)
+  picks=[-1,-1,-1];example=null;bag='';custom=false;previous=''
+  update()
+  text.scrollTop=0
+  notice.textContent=t('Bozza ripristinata','Draft reset')
+  revert=setTimeout(restoreCopy,1800)
+ }
  document.addEventListener('levelup:brief',e=>{
   e.preventDefault();bag=e.detail
   if(picks[0]===-1)picks[0]=0

@@ -1,4 +1,8 @@
-import {offMaps,lines} from "./media.js"
+import {carPaint} from './paint'
+import {strix,aorus} from './hardware'
+import {boxAtlas,panels} from './print'
+import {trimShoe} from './shoe'
+import {offMaps,lines,studioLight} from "./media.js"
 import * as T from 'three'
 import {readModel} from './loader'
 
@@ -22,13 +26,24 @@ function buildMap(){
     [-.59,.77,.56,.14,4.8],[.16,.52,.15,.25,3],[1.56,1.08,1.3,.17,3.8],
     [1.71,.19,.28,.044,3.3],[2.46,.65,.38,.065,7],[2.46,.53,.38,.022,5],[2.96,.21,.03,.35,4],[-1.85,.19,.04,.48,5.1],[2.12,.2,.043,.78,7.8],[-.96,.16,.026,.64,9],[.87,.15,.036,.75,5],[.86,.13,.092,.66,1.3]
   ]
-  for(let i=0;i<w*h;i++) {
-    const x=(i%w/w-.5)*Math.PI*2,y=(Math.floor(i/w)/h-.5)*Math.PI
-    let l=.045+.14*Math.max(y,0)+.13*Math.exp(-((y+.05)**2)*25)
-    for(const [a,b,xr,yr,power] of panels) {
-      const t=Math.max(Math.abs(x-a)/xr,Math.abs(y-b)/yr)
-      if(t<1.12) l+=power*Math.min(1,(1.12-t)*6)
+  // The rectangular softboxes are separable. Compute each edge falloff
+  // once per column or row, without evaluating all 17 lamps at every texel.
+  const energy=new Float32Array(w*h)
+  for(let row=0;row<h;row++){
+    const y=(row/h-.5)*Math.PI
+    energy.fill(.045+.14*Math.max(y,0)+.13*Math.exp(-((y+.05)**2)*25),row*w,row*w+w)
+  }
+  const xWeight=new Float32Array(w)
+  for(const [a,b,xr,yr,power] of panels){
+    for(let i=0;i<w;i++)xWeight[i]=Math.max(0,Math.min(1,(1.12-Math.abs((i/w-.5)*Math.PI*2-a)/xr)*6))
+    for(let row=0;row<h;row++){
+      const weight=(1.12-Math.abs((row/h-.5)*Math.PI-b)/yr)*6
+      if(weight<=0)continue
+      for(let i=0;i<w;i++)energy[row*w+i]+=power*Math.min(weight,xWeight[i])
     }
+  }
+  for(let i=0;i<w*h;i++){
+    const l=energy[i]
     data[4*i]=T.DataUtils.toHalfFloat(l*1.04)
     data[4*i+1]=T.DataUtils.toHalfFloat(l)
     data[4*i+2]=T.DataUtils.toHalfFloat(l*.977)
@@ -37,100 +52,205 @@ function buildMap(){
   return {w,h,data}
 }
 
-export async function makeView(canvas,model,studio=false) {
+// Fixed studio lamps. The left and right halves of a lossless image hold
+// the high and low bytes of the half-float RGB CubeUV atlas, respectively.
+// The data is immutable and shared across the viewer, editor and exporter.
+let atlas
+async function decodeAtlas(){
+ const image=new Image()
+ image.src=studioLight;await image.decode()
+ const c=document.createElement('canvas'),w=image.naturalWidth/2,h=image.naturalHeight
+ if(w!==384||h!==512)throw Error('Studio map')
+ c.width=2*w;c.height=h
+ const g=c.getContext('2d',{willReadFrequently:true})
+ g.drawImage(image,0,0)
+ const src=g.getImageData(0,0,2*w,h).data
+ const data=new Uint16Array(w*h*4)
+ for(let row=0;row<h;row++){
+  for(let col=0;col<w;col++){
+   const k=4*(row*w+col),a=k+4*row*w,b=a+4*w
+   data[k]=src[a]*256+src[b]
+   data[k+1]=src[a+1]*256+src[b+1]
+   data[k+2]=src[a+2]*256+src[b+2]
+   data[k+3]=15360
+  }
+ }
+ c.width=c.height=1
+ return {w,h,data}
+}
+async function reflections(renderer){
+ try{
+  atlas??=decodeAtlas()
+  const {w,h,data}=await atlas
+  const texture=new T.DataTexture(data,w,h,T.RGBAFormat,T.HalfFloatType)
+  texture.mapping=T.CubeUVReflectionMapping
+  texture.minFilter=texture.magFilter=T.LinearFilter
+  texture.colorSpace=T.LinearSRGBColorSpace
+  texture.needsUpdate=true
+  return {texture,dispose(){texture.dispose()}}
+ }catch{
+  // Preserve the original material response if WebP decoding fails.
+  return softboxes(renderer)
+ }
+}
+
+export async function createStudio(canvas) {
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
   if(!gl) throw Error('WebGL2')
   const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true})
   renderer.setClearColor(0,0)
+  const env=await reflections(renderer)
+  return {renderer,env,gl,dispose(){env.dispose();renderer.dispose()}}
+}
+
+// The scan uses discontinuous, partly mirrored UV islands. Map each
+// paper face in carton space and retain the original curved tabs and rim.
+function cartonUV(mesh,lid){
+ const geo=mesh.geometry.index?mesh.geometry.toNonIndexed():mesh.geometry
+ if(geo!==mesh.geometry){mesh.geometry.dispose();mesh.geometry=geo}
+ const pos=geo.attributes.position,uv=new T.BufferAttribute(new Float32Array(pos.count*2),2)
+ const tri=[new T.Vector3(),new T.Vector3(),new T.Vector3()]
+ const turn=new T.Matrix4().makeRotationY(-.289)
+ const norm=new T.Vector3(),edge=new T.Vector3()
+ for(let k=0;k<pos.count;k+=3){
+  tri.forEach((v,i)=>v.fromBufferAttribute(pos,k+i).applyMatrix4(turn))
+  norm.subVectors(tri[1],tri[0]).cross(edge.subVectors(tri[2],tri[0])).normalize()
+  const cap=lid&&Math.abs(norm.y)>.78&&tri[0].y>1.536
+  const side=Math.abs(norm.x)>Math.abs(norm.z),end=tri[0].x>0
+  const [x,y,w,h]=panels[cap?'lid':side?(end?'right':'label'):'front']
+  for(let i=0;i<3;i++){
+   const p=tri[i]
+   if(!cap&&(lid||Math.abs(norm.y)>.8)){uv.setXY(k+i,.5,.683);continue}
+   const u=cap?.5+p.x/4.32:side?.5+(p.z+.047)*(end?-1:1)/2.65:.5+(p.x+.016)*(p.z>0?1:-1)/4.26
+   const v=cap?.5+p.z/2.705:1-p.y/1.187
+   uv.setXY(k+i,x+w*T.MathUtils.clamp(u,0,1),y+h*T.MathUtils.clamp(v,0,1))
+  }
+ }
+ geo.setAttribute('uv',uv)
+}
+
+export async function makeView(canvas,model,studio=false,shared=null) {
+  const hardware=shared||await createStudio(canvas)
+  const {gl,renderer,env}=hardware
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(18,2,.1,65)
+  // The interactive camera never moves into the model. A tighter
+  // depth range keeps the embossed lettering clear of the backplate.
+  if(!studio){camera.near=2.2;camera.far=24;camera.updateProjectionMatrix()}
   const rig=new T.Group()
   const key=new T.DirectionalLight('#fff9f3',1.56),rim=new T.DirectionalLight('#e4efff',3.8)
-  const env=softboxes(renderer)
   if(env)scene.environment=env.texture
   renderer.toneMapping=T.ACESFilmicToneMapping
   renderer.toneMappingExposure=1.08
   key.position.set(4,5,2)
   rim.position.set(-4,2,-3)
   scene.add(key,rim,new T.HemisphereLight(0xf6faff,0x423e38,.5),rig)
-  let object,serial=0
+  let object,serial=0,fence=null,disposed=false
+  // Back pressure for phone GPUs. Keep the most recent pointer angle while
+  // the previous draw finishes instead of accumulating a queue of old poses.
+  function pending(){
+    if(!fence)return false
+    if(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)return true
+    gl.deleteSync(fence);fence=null
+    return false
+  }
+  function submitted(){
+    if(fence)gl.deleteSync(fence)
+    fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+  }
   function destroy(){
-    serial++
+    if(disposed)return
+    disposed=true;serial++
+    if(fence){gl.deleteSync(fence);fence=null}
     const refs=new Set()
     scene.traverse(o=>{ if(o.geometry)refs.add(o.geometry)
       if(o.material) for(const m of [o.material].flat()){refs.add(m);for(const v of Object.values(m))if(v?.isTexture)refs.add(v)}
     })
-    for(const r of refs)r.dispose()
-    env?.dispose();renderer.dispose()
+    for(const r of refs){
+      if(r.isTexture)r.image?.close?.()
+      r.dispose()
+    }
+    if(!shared)hardware.dispose()
   }
-  try{
-    object=(await readModel(model.file)).scene
-  }catch(e){destroy();throw e}
-  // UV cells have fixed borders. Only the base colour atlas changes with the edition.
-  const layout={UPPER:[0,0,3],SOLE:[3,0,3],TONGUE:[0,3,2],CERNIERA:[2,3,2],LACES:[4,3,2],LOGODX:[0,5,1],LOGOSX:[1,5,1],TIP:[2,5,1],BACK:[3,5,1],INNER:[4,5,1]}
-  const textile=[],anodized=[],coatings=[],screens=[]
-  const rubber={value:0}
-  let currentMap=null,applied=-1
-  const texture=async (url,normal=false)=>{
+  // A scene keeps only its current finish. The turntable shares one
+  // WebGL context and one reflection map across the five products.
+  const loading=new Set()
+  async function fetchTexture(url,normal=false){
    const tex=await new T.TextureLoader().loadAsync(url)
+   if(disposed){tex.dispose();throw Error('Viewer closed')}
    tex.flipY=false
    if(!normal)tex.colorSpace=T.SRGBColorSpace
-   tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
+   tex.anisotropy=Math.min(studio?4:2,renderer.capabilities.getMaxAnisotropy())
    return tex
   }
+  let maps,first
+  try{
+   const set=[...(model.map?offMaps:[]),model.map||model.screen].filter(Boolean)
+   const result=await Promise.all([readModel(model.file),...set.map(async path=>{
+    const texture=await fetchTexture(path,path===offMaps[0]);loading.add(texture);return texture
+   })])
+   object=result.shift().scene
+   first=result.pop();maps=result
+  }catch(e){destroy();loading.forEach(t=>t.dispose());throw e}
+  loading.clear()
+  let setLED
+  const bodywork=[],textile=[],anodized=[],coatings=[],screens=[]
+  const rubber={value:0}
+  let currentMap=null,carton,applied=-1
+  const texture=async path=>{
+   if(first){const ready=first;first=null;return ready}
+   return fetchTexture(path)
+  }
   if(model.profile==='off'){
-   const [normal,top,bottom]=await Promise.all(offMaps.map((p,i)=>texture(p,!i)))
-   const remapped=new Set()
+   const [normal]=maps
+   const sheet=document.createElement('canvas')
+   sheet.width=sheet.height=studio?1536:1024
+   carton=new T.CanvasTexture(sheet)
+   carton.colorSpace=T.SRGBColorSpace;carton.flipY=false
+   carton.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
    object.traverse(o=>{
     if(!o.isMesh)return
     const m=o.material,k=m.name.split('_')[0]
     m.color.set(0xffffff);m.side=T.DoubleSide
-    if(!layout[k]){
-     m.map=k==='BoxTop1'?top:bottom;m.roughness=.76
-     if(k==='BoxBottom1'){
-       // The supplied back face points to the kraft side of the atlas.
-       // Remap that island only, preserving the front lettering and end label.
-       const {uv,position}=o.geometry.attributes
-       for(let p=0;p<uv.count;p++){
-         const x=uv.getX(p)*1280,y=uv.getY(p)*1280
-         if(x>279&&x<441&&y>386&&y<832&&position.getZ(p)+.296*position.getX(p)<-1.28){
-          uv.setXY(p,(989-(x-280.75)*.942)/1280,(1277-(y-389)*.985)/1280)
-         }
-       }
-       uv.needsUpdate=true
-     }
+    if(!trimShoe(o,rubber)){
+     cartonUV(o,k==='BoxTop1')
+     m.map=carton;m.roughness=.76
      return
     }
-    const uv=o.geometry.attributes.uv,[x,y,w]=layout[k]
-    if(!remapped.has(uv)){
-     for(let i=0;i<uv.count;i++)uv.setXY(i,(x+uv.getX(i)*w)/6,(y+uv.getY(i)*w)/6)
-     uv.needsUpdate=true;remapped.add(uv)
-    }
-    // Replace just the gum rubber on the sole. The stitched edge, grain,
-    // normal map, coloured uppers and the metallic emblems keep their detail.
-    if(k==='SOLE'){
-     m.onBeforeCompile=shader=>{
-      shader.uniforms.uRubber=rubber
-      shader.fragmentShader='uniform float uRubber;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-       #include <map_fragment>
-       vec3 albedo=diffuseColor.rgb;
-       float gum=smoothstep(.04,.23,(albedo.r-albedo.b)/max(.028,albedo.r));
-       float grain=dot(albedo,vec3(.3,.56,.14));
-       vec3 finish=uRubber>0.0?vec3(.69,.69,.685)*clamp(.65+grain,.57,1.27):
-                                 vec3(.022,.022,.024)*clamp(.53+grain*1.6,.36,1.7);
-       diffuseColor.rgb=mix(albedo,finish,gum*abs(uRubber));
-      `)
-     }
-    }
     m.normalMap=normal;m.normalScale.set(.46,.46)
-    m.roughness=k==='SOLE'?.77:k.startsWith('LOGO')?.39:.67
-    m.metalness=k.startsWith('LOGO')?.15:.02;textile.push(m)
+    textile.push(m)
    })
+
+  }else if(model.profile==='porsche'){
+   object.rotation.y=-Math.PI/2
+   scene.environmentIntensity=.47
+   key.intensity=1.07;rim.intensity=1.36
+   object.traverse(o=>{
+    if(!o.isMesh)return
+    const m=o.material
+    if(m.name.startsWith('Body_Paint')){
+     bodywork.push(carPaint(m))
+    }
+    if(m.name==='Metal_-_Chrome'){m.color.set('#73767c');m.roughness=.32}
+    if(m.name==='material_42'){m.color.set('#646871');m.roughness=.37}
+    if(m.name==='Caliper')m.color.set('#adc747')
+    if(m.transparent)m.forceSinglePass=true
+   })
+  }else if(model.profile==='gpu'){
+   object.rotation.x=-Math.PI/2
+   setLED=strix(object)
+  }else if(model.profile==='aorus'){
+   setLED=aorus(object)
   }else if(model.profile==='phone'){
    const seen=new Set()
    object.traverse(o=>{
     if(!o.isMesh||seen.has(o.material))return
     const m=o.material
     seen.add(m)
+    if(m.transparent)m.forceSinglePass=true
+    if(m.name==='SLmJkLdkhbbuEfG'){
+     m.roughness=.61;m.metalness=.64
+     m.roughnessMap?.dispose();m.metalnessMap=m.roughnessMap=null
+    }
     if(m.name==='BsXHDwLKqtDOfrW'){
      screens.push(m)
      m.emissiveIntensity=1.18
@@ -158,27 +278,32 @@ export async function makeView(canvas,model,studio=false) {
    if(model.profile==='off'){
     const next=await texture(lines[0][i].map)
     if(ticket!==serial){next.dispose();return false}
+    boxAtlas(carton.image,i);carton.needsUpdate=true
     rubber.value=lines[0][i].rubber
-    textile.forEach(m=>{m.map=next;m.needsUpdate=true})
+    textile.forEach(m=>{if(!m.map)m.needsUpdate=true;m.map=next})
     currentMap?.dispose();currentMap=next
    }
    if(model.profile==='phone'&&screens.length){
     const wallpaper=await texture(lines[1][i].screen)
     if(ticket!==serial){wallpaper.dispose();return false}
-    for(const m of screens){m.emissiveMap?.dispose();m.emissiveMap=wallpaper;m.needsUpdate=true}
+    for(const m of screens){if(!m.emissiveMap)m.needsUpdate=true;m.emissiveMap?.dispose();m.emissiveMap=wallpaper}
    }
    if(model.profile==='phone')for(const [m,c] of anodized){
-    if(i===0)m.color.copy(c)
-    else m.color.set(lines[1][i].light).multiplyScalar(.3+.81*c.r)
+    m.color.set(lines[1][i].light).multiplyScalar(.2+.75*c.r)
    }
-   for(const [tone,coat] of coatings){tone.value.set(lines[1][i].light);coat.value=i?1:0}
+   for(const [tone,coat] of coatings){tone.value.set(lines[1][i].light);coat.value=1}
+   for(const paint of bodywork)paint(i)
+   if(setLED)setLED(lines[model.profile==='gpu'?3:4][i])
    applied=i;return true
   }
   object.traverse(o=>{if(o.isMesh)for(const m of [o.material].flat())m.dithering=!m.transparent})
   await tint(model.id)
-  const bounds=new T.Box3().setFromObject(object,true),size=bounds.getSize(new T.Vector3())
+  const bounds=new T.Box3()
+  object.updateMatrixWorld(true)
+  object.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial)bounds.expandByObject(o,true)})
+  const size=bounds.getSize(new T.Vector3())
   const mid=bounds.getCenter(new T.Vector3())
-  const unit=Math.min(4.7/Math.max(size.x,size.z),(model.profile==='off'?1.72:2.12)/size.y)
+  const unit=Math.min((model.profile==='porsche'?4.46:4.7)/Math.max(size.x,size.z),(model.profile==='off'?1.72:2.12)/size.y)
   object.position.sub(new T.Vector3(mid.x,bounds.min.y,mid.z))
   if(model.profile==='off'){
    // An ambient contact patch on the actual lid, rotating with the geometry.
@@ -197,7 +322,7 @@ export async function makeView(canvas,model,studio=false) {
   // Contact on the base in object space. The sole of the phone and the
   // rotated footprint of BoxBottom stay locked to the same plane at every angle.
   {
-    const box=model.profile==='off'
+    const box=model.profile==='off',car=model.profile==='porsche'
     const width=box?4.225:size.x,depth=box?2.633:size.z
     const map=document.createElement('canvas')
     map.width=640;map.height=432
@@ -205,6 +330,13 @@ export async function makeView(canvas,model,studio=false) {
     for(const [blur,a,x,y] of [[48,.48,18,-8],[16,.58,5,0],[4,.9,1,0]]){
       ctx.fillStyle='rgba(6,4,5,'+a+')';ctx.filter='blur('+blur+'px)'
       ctx.beginPath();ctx.roundRect(160+x,108+y,320,216,box?3:65);ctx.fill()
+    }
+    if(car){
+      // Four fixed contact patches underneath the wheels.
+      ctx.filter='blur(3px)';ctx.fillStyle='#060608'
+      for(const x of [-1.35,1.38])for(const z of [-.83,.83]){
+        ctx.beginPath();ctx.ellipse(320+x*320/width,216+z*216/depth,14,16,0,0,Math.PI*2);ctx.fill()
+      }
     }
     const tex=new T.CanvasTexture(map)
     const plane=new T.Mesh(new T.PlaneGeometry(2*width,2*depth),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,opacity:.94}))
@@ -215,71 +347,96 @@ export async function makeView(canvas,model,studio=false) {
     contact.name='floor';rig.add(contact)
   }
   const centerY=size.y*unit*.5
-  // Project the corners of each actual mesh in rig space. Shadows are excluded.
-  // Compute once per load and reuse for every camera move, pose and colour.
-  const corners=[],eye=new T.Vector3(),matrix=new T.Matrix4()
+  // Only studio shots need a gate. Keep a small set of support points
+  // on the actual silhouette. The light/shadow planes never enter the gate.
+  const supports=[],eye=new T.Vector3(),matrix=new T.Matrix4(),aim=new T.Vector3()
   if(studio){
    object.updateWorldMatrix(true,true)
-   const inv=rig.matrixWorld.clone().invert()
+   const dirs=[]
+   for(let j=-2;j<=2;j++)for(let i=0;i<16;i++){
+    const a=i*Math.PI/8
+    dirs.push([Math.cos(a),[ -3,-.56,0,.56,3 ][j+2],Math.sin(a)])
+   }
+   dirs.push([0,-1,0],[0,1,0])
+   const depth=new Float32Array(dirs.length).fill(-Infinity)
+   for(const d of dirs)supports.push(new T.Vector3())
    object.traverse(o=>{
     if(!o.isMesh||o.material.isMeshBasicMaterial)return
-    const g=o.geometry
-    if(!g.boundingBox)g.computeBoundingBox()
-    const {min,max}=g.boundingBox
-    const local=inv.clone().multiply(o.matrixWorld)
-    for(const x of [min.x,max.x])for(const y of [min.y,max.y])for(const z of [min.z,max.z])
-     corners.push(new T.Vector3(x,y,z).applyMatrix4(local))
+    const points=o.geometry.attributes.position
+    for(let i=0;i<points.count;i++){
+     eye.fromBufferAttribute(points,i).applyMatrix4(o.matrixWorld)
+     for(let k=0;k<dirs.length;k++){
+      const d=dirs[k],v=eye.x*d[0]+eye.y*d[1]+eye.z*d[2]
+      if(v>depth[k]){depth[k]=v;supports[k].copy(eye)}
+     }
+    }
    })
   }
-  function aperture(tall,zoom){
-   const {width:w,height:h}=canvas
-   if(!tall){
-    renderer.setViewport(0,0,w,h)
-    camera.aspect=16/9;camera.fov=T.MathUtils.radToDeg(2*Math.atan(3.025/(9.35*camera.aspect)))
-    camera.updateProjectionMatrix();return
+  const floor=rig.getObjectByName('floor')
+  function film(s,tall){
+   const preview=s.thumbnail
+   const h=preview?preview.h:canvas.height,w=preview?preview.w:tall?Math.round(h*9/16):canvas.width
+   const aspect=tall?w/h:16/9
+   renderer.setViewport(0,canvas.height-h,w,h)
+   if(preview){renderer.setScissor(0,canvas.height-h,w,h);renderer.setScissorTest(true)}
+   const tilt=T.MathUtils.degToRad(s.tilt),rot=T.MathUtils.degToRad(s.deg)
+   const r=s.radius
+   rig.rotation.y=rot
+   // The camera follows a point in product space on detail shots. Distance
+   // controls perspective independently of the lens and of the two gates.
+   aim.set(...s.target).applyAxisAngle(up,rot)
+   camera.position.set(aim.x,aim.y+r*Math.sin(tilt),aim.z+r*Math.cos(tilt))
+   camera.lookAt(aim)
+   camera.rotateZ(T.MathUtils.degToRad(s.roll))
+   camera.updateMatrixWorld()
+   floor.visible=s.showFloor
+   let cx=0,cy=0,span
+   if(s.full){
+    matrix.copy(camera.matrixWorldInverse).multiply(rotation.makeRotationY(rot))
+    let l=Infinity,b=Infinity,t=-Infinity,rgt=-Infinity
+    for(const point of supports){
+     eye.copy(point).applyMatrix4(matrix)
+     const x=eye.x/-eye.z,y=eye.y/-eye.z
+     l=Math.min(l,x);rgt=Math.max(rgt,x);t=Math.max(t,y);b=Math.min(b,y)
+    }
+    const wide=(rgt-l)/aspect,high=t-b
+    // A soft maximum avoids a hard change of speed at the limiting axis.
+    span=Math.max(Math.pow(wide**10+high**10,.1),s.minimum/r)/s.fill
+    cx=(l+rgt)*.5;cy=(b+t)*.5
+   }else{
+    // A detail has a fixed field at the focal plane, not a crop of the
+    // landscape monitor. Wide reveals more context, tall follows the detail.
+    span=s.field/(r*(tall?aspect:1))
    }
-   const pw=Math.round(h*9/16)
-   renderer.setViewport(0,0,pw,h)
-   camera.updateMatrixWorld();rig.updateMatrixWorld()
-   matrix.multiplyMatrices(camera.matrixWorldInverse,rig.matrixWorld)
-   let left=Infinity,right=-Infinity,bottom=Infinity,top=-Infinity
-   for(const p of corners){
-    eye.copy(p).applyMatrix4(matrix)
-    const x=eye.x/-eye.z,y=eye.y/-eye.z
-    left=Math.min(left,x);right=Math.max(right,x)
-    bottom=Math.min(bottom,y);top=Math.max(top,y)
-   }
-   const aspect=pw/h,fill=.825+.083*Math.tanh((zoom-1)*3)
-   const span=Math.max((right-left)/aspect,top-bottom)/fill
-   camera.aspect=aspect;camera.fov=T.MathUtils.radToDeg(2*Math.atan(span*.5))
+   camera.aspect=aspect
+   camera.fov=T.MathUtils.radToDeg(2*Math.atan(span*.5))
    camera.updateProjectionMatrix()
-   camera.projectionMatrix.elements[8]=(right+left)/(span*aspect)
-   camera.projectionMatrix.elements[9]=(top+bottom)/span-.018
+   camera.projectionMatrix.elements[8]=2*cx/(span*aspect)-s.offset[0]
+   camera.projectionMatrix.elements[9]=2*cy/span-s.offset[1]
    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+   renderer.render(scene,camera)
+   if(preview)renderer.setScissorTest(false)
+   if(s.monitor)submitted()
   }
-  function render(deg, tilt=13, zoom=1, panX=0, panY=0, isolated=false, tall=false){
+  const up=new T.Vector3(0,1,0),rotation=new T.Matrix4()
+  function render(deg, tilt=13, zoom=1, panX=0, panY=0, isolated=false){
+    // Only the product rotates. The camera, pivot and focal length remain fixed.
     const ang=T.MathUtils.degToRad(tilt),r=9.35/zoom
     camera.position.set(panX,centerY+r*Math.sin(ang)+panY,r*Math.cos(ang))
     camera.lookAt(panX,centerY+panY,0)
     rig.rotation.y=T.MathUtils.degToRad(deg)
-    rig.getObjectByName("floor").visible=!isolated
-    if(studio)aperture(tall,zoom)
+    floor.visible=!isolated
     renderer.render(scene,camera)
-    // Project the base and the edge of its orbit through the exact same camera as the model.
-    const bottom=new T.Vector3().project(camera)
-    const radius=model.profile==='phone'?.65:1.52
-    const near=new T.Vector3(0,0,radius).project(camera)
-    const far=new T.Vector3(0,0,-radius).project(camera)
-    const end=new T.Vector3(radius,0,0).project(camera)
-    return {cx:(bottom.x+1)*50,cy:(1-bottom.y)*50,ry:Math.abs(near.y-far.y)*25,rx:Math.abs(end.x-bottom.x)*50}
-
+    submitted()
   }
   function resize(w,h,framing=w/h){
     renderer.setSize(w,h,false);camera.aspect=w/h
     camera.fov=T.MathUtils.radToDeg(2*Math.atan(3.025/(9.35*framing)))
     camera.updateProjectionMatrix()
   }
-  if(renderer.extensions.has('KHR_parallel_shader_compile'))await renderer.compileAsync(scene,camera)
-  return {get tone(){return applied},profile:model.profile,renderer,render,resize,destroy,rig,scene,camera,key,rim,centerY,tint}
+  try{
+    if(renderer.extensions.has('KHR_parallel_shader_compile'))await renderer.compileAsync(scene,camera)
+  }catch(error){destroy();throw error}
+  return {get tone(){return applied},profile:model.profile,renderer,render,film,resize,destroy,pending,rig,scene,camera,key,rim,centerY,tint}
 }
 
